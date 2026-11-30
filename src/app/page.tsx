@@ -91,7 +91,9 @@ export default async function HomePage() {
     ...picked,
     ...worksheets.filter((w) => !pickedSet.has(w.slug) && !latestSet.has(w.slug)),
   ].slice(0, 8);
-  const popularTopics = topics.slice(0, 6);
+  const popularTopics = topics
+    .filter((t) => worksheets.some((w) => w.topics.includes(t.slug)))
+    .slice(0, 6);
 
   const getSubjectIcon = (slug: string) => {
     switch (slug) {

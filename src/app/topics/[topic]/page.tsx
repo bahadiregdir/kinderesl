@@ -238,6 +238,7 @@ export default async function TopicDetailPage({ params }: Props) {
               <Link
                 key={toolLink.href}
                 href={toolLink.href}
+                rel={toolLink.href.includes('?') ? 'nofollow' : undefined}
                 className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-[#2E6B6B] text-[#2E6B6B] hover:text-white border border-[#d0e3e3] text-xs font-bold transition-colors shadow-2xs"
               >
                 <span>{toolLink.label}</span>

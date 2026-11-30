@@ -169,6 +169,7 @@ export function CollectionLandingView({
                 <Link
                   key={tool.href}
                   href={tool.href}
+                  rel={tool.href.includes('?') ? 'nofollow' : undefined}
                   className="group p-4 rounded-xl bg-white border border-[#d0e3e3] hover:border-[#2E6B6B] hover:shadow-sm transition-all flex flex-col justify-between gap-3"
                 >
                   <div className="space-y-1.5">

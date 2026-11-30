@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     images: [DEFAULT_OG_IMAGE.url],
   },
   robots: {
-    index: false,
+    index: true,
     follow: true,
   },
 };

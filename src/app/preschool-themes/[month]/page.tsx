@@ -118,15 +118,29 @@ export default async function MonthDetailPage({ params }: Props) {
           {/* Connected Topics Pills */}
           <div className="flex flex-wrap items-center gap-2 pt-2">
             <span className="text-xs font-bold text-slate-700">Curriculum topics:</span>
-            {activeTopics.map((t) => (
-              <Link
-                key={t.slug}
-                href={`/topics/${t.slug}`}
-                className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-[#F0F7F7] hover:text-[#2E6B6B] text-xs font-medium text-slate-700 transition-colors"
-              >
-                {t.title} →
-              </Link>
-            ))}
+            {activeTopics.map((t) => {
+              const hasItems = allWorksheets.some((w) => w.topics.includes(t.slug));
+              if (!hasItems) {
+                return (
+                  <span
+                    key={t.slug}
+                    className="px-2.5 py-1 rounded-lg bg-slate-100/70 text-xs font-medium text-slate-500"
+                    title="Worksheets coming soon"
+                  >
+                    {t.title}
+                  </span>
+                );
+              }
+              return (
+                <Link
+                  key={t.slug}
+                  href={`/topics/${t.slug}`}
+                  className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-[#F0F7F7] hover:text-[#2E6B6B] text-xs font-medium text-slate-700 transition-colors"
+                >
+                  {t.title} →
+                </Link>
+              );
+            })}
           </div>
         </div>
 
@@ -230,6 +244,7 @@ export default async function MonthDetailPage({ params }: Props) {
               <Link
                 key={tool.href}
                 href={tool.href}
+                rel={tool.href.includes('?') ? 'nofollow' : undefined}
                 className="group p-4 rounded-xl bg-white border border-[#d0e3e3] hover:border-[#2E6B6B] hover:shadow-sm transition-all flex flex-col justify-between gap-3"
               >
                 <div className="space-y-1.5">

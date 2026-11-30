@@ -285,21 +285,16 @@ export function WorksheetDetailView({
               </button>
             </div>
 
-            <a
+            <button
               id="mobile-download-btn"
-              href={activePdfUrl}
-              target="_blank"
-              rel="noopener"
-              onClick={(e) => {
-                e.preventDefault();
-                setDownloadModalOpen(true);
-              }}
+              type="button"
+              onClick={() => setDownloadModalOpen(true)}
               className="w-full flex items-center justify-center gap-2.5 py-3.5 px-6 rounded-xl text-white font-bold text-base bg-[#2E6B6B] hover:bg-[#235353] active:scale-[0.99] transition-all shadow-sm"
             >
               <FileDown className="w-5 h-5" />
               <span>{downloadCtaLabel}</span>
               <span className="text-xs font-normal opacity-80">({activeFileSize})</span>
-            </a>
+            </button>
             <div className="pt-1 flex items-center justify-center gap-1.5 text-[11px] text-slate-500 font-medium">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
               <span>Free for home &amp; classroom use · No registration required</span>
@@ -509,22 +504,17 @@ export function WorksheetDetailView({
                 </div>
               </div>
 
-              {/* Primary Full-width Download CTA Link */}
-              <a
+              {/* Primary Full-width Download CTA Button */}
+              <button
                 id="desktop-download-btn"
-                href={activePdfUrl}
-                target="_blank"
-                rel="noopener"
-                onClick={(e) => {
-                  e.preventDefault();
-                  setDownloadModalOpen(true);
-                }}
+                type="button"
+                onClick={() => setDownloadModalOpen(true)}
                 className="w-full flex items-center justify-center gap-2.5 py-3.5 px-6 rounded-xl text-white font-bold text-base bg-[#2E6B6B] hover:bg-[#235353] active:scale-[0.99] transition-all shadow-sm"
               >
                 <FileDown className="w-5 h-5" />
                 <span>{downloadCtaLabel}</span>
                 <span className="text-xs font-normal opacity-80">({activeFileSize})</span>
-              </a>
+              </button>
 
               {/* Secondary Buttons: Print, Save to Pack & Pinterest */}
               <div className="grid grid-cols-2 gap-2.5">
@@ -725,6 +715,7 @@ export function WorksheetDetailView({
                     <Link
                       key={idx}
                       href={`/worksheets?q=${encodeURIComponent(searchTerm)}`}
+                      rel="nofollow"
                       title={`Find worksheets with "${searchTerm}"`}
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-800 border border-slate-200 hover:bg-[#F0F7F7] hover:text-[#2E6B6B] hover:border-[#2E6B6B] transition-colors"
                     >
@@ -788,6 +779,7 @@ export function WorksheetDetailView({
                   <Link
                     key={tool.href}
                     href={tool.href}
+                    rel={tool.href.includes('?') ? 'nofollow' : undefined}
                     className="group p-4 rounded-xl bg-white border border-[#d0e3e3] hover:border-[#2E6B6B] hover:shadow-sm transition-all flex flex-col justify-between gap-2.5"
                   >
                     <div className="space-y-1">
@@ -888,14 +880,9 @@ export function WorksheetDetailView({
               {hasColor ? (effectiveColor ? ' Color' : ' B&W') : ''} PDF
             </p>
           </div>
-          <a
-            href={activePdfUrl}
-            target="_blank"
-            rel="noopener"
-            onClick={(e) => {
-              e.preventDefault();
-              setDownloadModalOpen(true);
-            }}
+          <button
+            type="button"
+            onClick={() => setDownloadModalOpen(true)}
             className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#2E6B6B] hover:bg-[#235353] text-white text-xs font-bold rounded-lg shrink-0 shadow-xs"
           >
             <FileDown className="w-4 h-4" />
@@ -912,7 +899,7 @@ export function WorksheetDetailView({
                   : 'B&W PDF'
                 : 'Download PDF'}
             </span>
-          </a>
+          </button>
         </div>
       )}
 
