@@ -8,7 +8,8 @@ import {
   isDatabaseConfigured,
 } from '@/lib/db';
 
-const BOT_UA_RE = /bot|crawl|spider|slurp|bingpreview|lighthouse|headless/i;
+const BOT_UA_RE =
+  /bot|crawl|spider|slurp|bingpreview|lighthouse|headless|puppeteer|playwright|selenium|phantomjs|python-requests|curl\/|wget\/|ahrefs|semrush|mj12bot|dotbot|petalbot|bytespider|gptbot|claudebot|anthropic|facebookexternalhit|twitterbot|whatsapp|telegrambot|slackbot|discordbot|vercel-screenshot|pagespeed|gtmetrix|pingdom|uptimerobot/i;
 
 function normalizePath(raw: unknown): string | null {
   if (typeof raw !== 'string') return null;
@@ -38,6 +39,8 @@ export async function POST(request: Request) {
       sessionId?: string;
       deviceType?: string;
       durationMs?: number;
+      utmSource?: string | null;
+      utmMedium?: string | null;
     };
 
     if (body.type === 'download' && typeof body.slug === 'string') {
@@ -83,7 +86,28 @@ export async function POST(request: Request) {
           typeof body.referrerHost === 'string' && body.referrerHost.trim()
             ? body.referrerHost.trim().toLowerCase().slice(0, 120)
             : null;
-        await dbRecordPageView({ path, referrerHost, sessionId, deviceType });
+        const utmSource =
+          typeof body.utmSource === 'string' && body.utmSource.trim()
+            ? body.utmSource.trim().toLowerCase().slice(0, 60)
+            : null;
+        const utmMedium =
+          typeof body.utmMedium === 'string' && body.utmMedium.trim()
+            ? body.utmMedium.trim().toLowerCase().slice(0, 60)
+            : null;
+        const rawCountry = request.headers.get('x-vercel-ip-country');
+        const country =
+          rawCountry && /^[a-zA-Z]{2}$/.test(rawCountry.trim())
+            ? rawCountry.trim().toUpperCase()
+            : null;
+        await dbRecordPageView({
+          path,
+          referrerHost,
+          sessionId,
+          deviceType,
+          utmSource,
+          utmMedium,
+          country,
+        });
         return NextResponse.json({ ok: true, persisted: true });
       }
 

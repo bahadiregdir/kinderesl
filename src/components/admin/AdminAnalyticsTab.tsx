@@ -1,0 +1,798 @@
+'use client';
+
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  Activity,
+  BarChart3,
+  Clock,
+  Download,
+  Eye,
+  FileText,
+  Globe,
+  Layers,
+  Loader2,
+  Monitor,
+  MousePointerClick,
+  RefreshCw,
+  Search,
+  Smartphone,
+  Users,
+  Wrench,
+} from 'lucide-react';
+import { TOOL_REGISTRY } from '@/data/tools';
+import type { DetailedAnalyticsPayload } from './admin-types';
+
+type DayRange = 7 | 30 | 90 | 0;
+
+const DAY_OPTIONS: Array<{ value: DayRange; label: string }> = [
+  { value: 7, label: 'Son 7 Gün' },
+  { value: 30, label: 'Son 30 Gün' },
+  { value: 90, label: 'Son 90 Gün' },
+  { value: 0, label: 'Tüm Zamanlar' },
+];
+
+const SUBJECT_BADGE_MAP: Record<string, string> = {
+  phonics: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+  vocabulary: 'bg-teal-50 text-teal-700 border-teal-200',
+  tracing: 'bg-amber-50 text-amber-700 border-amber-200',
+  stories: 'bg-rose-50 text-rose-700 border-rose-200',
+  numbers: 'bg-sky-50 text-sky-700 border-sky-200',
+};
+
+function formatDuration(seconds: number): string {
+  const s = Math.max(0, Math.round(seconds));
+  if (s < 60) return `${s} sn`;
+  const m = Math.floor(s / 60);
+  const rem = s % 60;
+  return rem > 0 ? `${m} dk ${rem} sn` : `${m} dk`;
+}
+
+function formatCountryLabel(code: string | null): string {
+  if (!code || code === 'Bilinmiyor') return 'Bilinmiyor';
+  const upper = code.trim().toUpperCase();
+  try {
+    const names = new Intl.DisplayNames(['tr'], { type: 'region' });
+    const resolved = names.of(upper);
+    return resolved && resolved !== upper ? `${upper} · ${resolved}` : upper;
+  } catch {
+    return upper;
+  }
+}
+
+function formatShortTime(iso: string): string {
+  try {
+    return new Date(iso).toLocaleString('tr-TR', {
+      month: 'short',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  } catch {
+    return iso;
+  }
+}
+
+export function AdminAnalyticsTab() {
+  const [days, setDays] = useState<DayRange>(30);
+  const [data, setData] = useState<DetailedAnalyticsPayload | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const toolTitleMap = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const tool of Object.values(TOOL_REGISTRY)) {
+      map.set(tool.slug, tool.ogTitle || tool.slug);
+    }
+    map.set('_index', 'Araçlar Ana Sayfası (/tools)');
+    return map;
+  }, []);
+
+  const loadAnalytics = useCallback(async (selectedDays: DayRange, signal?: AbortSignal) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/admin/analytics?days=${selectedDays}`, {
+        cache: 'no-store',
+        signal,
+      });
+      if (!res.ok) {
+        const body = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(body.error || `Sunucu hatası (${res.status})`);
+      }
+      const json = (await res.json()) as { analytics: DetailedAnalyticsPayload };
+      setData(json.analytics);
+    } catch (err) {
+      if ((err as Error).name === 'AbortError') return;
+      setError((err as Error).message || 'Analitik verileri yüklenemedi.');
+    } finally {
+      if (!signal?.aborted) {
+        setLoading(false);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void loadAnalytics(days, controller.signal);
+    return () => controller.abort();
+  }, [days, loadAnalytics]);
+
+  const maxDailyViews = useMemo(() => {
+    if (!data?.dailyTrend.length) return 1;
+    return Math.max(1, ...data.dailyTrend.map((d) => d.views));
+  }, [data]);
+
+  const totalSectionViews = useMemo(() => {
+    if (!data?.sections.length) return 1;
+    return Math.max(
+      1,
+      data.sections.reduce((acc, s) => acc + s.views, 0)
+    );
+  }, [data]);
+
+  const totalDeviceViews = useMemo(() => {
+    if (!data?.devices.length) return 1;
+    return Math.max(
+      1,
+      data.devices.reduce((acc, d) => acc + d.views, 0)
+    );
+  }, [data]);
+
+  const peakDay = useMemo(() => {
+    if (!data?.dailyTrend.length) return null;
+    return data.dailyTrend.reduce((best, cur) => (cur.views > best.views ? cur : best));
+  }, [data]);
+
+  const totalDownloadsAll =
+    (data?.overview.worksheetDownloadsTotal ?? 0) + (data?.overview.toolDownloadsTotal ?? 0);
+
+  return (
+    <div className="space-y-6">
+      {/* Üst Başlık ve Tarih Filtreleri */}
+      <div className="bg-white border border-slate-200 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+              <BarChart3 className="w-4 h-4" />
+            </div>
+            <h2 className="text-lg font-extrabold text-slate-900 font-heading">
+              Detaylı Site Analitiği
+            </h2>
+          </div>
+          <p className="text-xs text-slate-500">
+            Çerez kullanmayan Neon veritabanı kaydı · Bot/headless filtreli trafik, ülke, UTM, bölüm ve oturum akışı.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex rounded-xl bg-slate-100 p-1">
+            {DAY_OPTIONS.map((opt) => {
+              const active = days === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setDays(opt.value)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    active
+                      ? 'bg-white text-slate-900 shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => void loadAnalytics(days)}
+            disabled={loading}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition-colors cursor-pointer disabled:opacity-50"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+            Yenile
+          </button>
+        </div>
+      </div>
+
+      {error && (
+        <div className="bg-rose-50 border border-rose-200 rounded-2xl p-4 flex items-center justify-between gap-3">
+          <p className="text-xs font-semibold text-rose-700">{error}</p>
+          <button
+            type="button"
+            onClick={() => void loadAnalytics(days)}
+            className="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 cursor-pointer"
+          >
+            Tekrar Dene
+          </button>
+        </div>
+      )}
+
+      {loading && !data ? (
+        <div className="bg-white border border-slate-200 rounded-2xl p-12 flex flex-col items-center justify-center gap-3 text-slate-500">
+          <Loader2 className="w-6 h-6 animate-spin text-indigo-600" />
+          <p className="text-xs font-semibold">Analitik verileri Neon veritabanından okunuyor…</p>
+        </div>
+      ) : data ? (
+        <>
+          {/* 6 KPI Kartı */}
+          <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
+            <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-1.5">
+              <div className="flex items-center justify-between text-slate-500">
+                <span className="text-[11px] font-bold uppercase tracking-wider">Görüntülenme</span>
+                <Eye className="w-4 h-4 text-indigo-500" />
+              </div>
+              <p className="text-2xl font-extrabold text-slate-900 tabular-nums">
+                {data.overview.totalViews.toLocaleString('tr-TR')}
+              </p>
+              <p className="text-[11px] text-slate-500">
+                Bugün <strong className="text-slate-700">{data.overview.todayViews}</strong> giriş
+              </p>
+            </div>
+
+            <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-1.5">
+              <div className="flex items-center justify-between text-slate-500">
+                <span className="text-[11px] font-bold uppercase tracking-wider">Tekil Oturum</span>
+                <Users className="w-4 h-4 text-[#2E6B6B]" />
+              </div>
+              <p className="text-2xl font-extrabold text-slate-900 tabular-nums">
+                {data.overview.uniqueSessions.toLocaleString('tr-TR')}
+              </p>
+              <p className="text-[11px] text-slate-500">
+                Bugün <strong className="text-slate-700">{data.overview.todaySessions}</strong> oturum
+              </p>
+            </div>
+
+            <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-1.5">
+              <div className="flex items-center justify-between text-slate-500">
+                <span className="text-[11px] font-bold uppercase tracking-wider">Sayfa / Oturum</span>
+                <MousePointerClick className="w-4 h-4 text-amber-500" />
+              </div>
+              <p className="text-2xl font-extrabold text-slate-900 tabular-nums">
+                {data.overview.avgPagesPerSession.toFixed(1)}
+              </p>
+              <p className="text-[11px] text-slate-500">
+                Tek sayfa oranı <strong className="text-slate-700">%{data.overview.bounceRatePct}</strong>
+              </p>
+            </div>
+
+            <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-1.5">
+              <div className="flex items-center justify-between text-slate-500">
+                <span className="text-[11px] font-bold uppercase tracking-wider">Ort. Süre</span>
+                <Clock className="w-4 h-4 text-sky-500" />
+              </div>
+              <p className="text-2xl font-extrabold text-slate-900 tabular-nums">
+                {formatDuration(data.overview.avgDurationSec)}
+              </p>
+              <p className="text-[11px] text-slate-500">Sayfa başı aktif süre</p>
+            </div>
+
+            <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-1.5">
+              <div className="flex items-center justify-between text-slate-500">
+                <span className="text-[11px] font-bold uppercase tracking-wider">Toplam İndirme</span>
+                <Download className="w-4 h-4 text-emerald-600" />
+              </div>
+              <p className="text-2xl font-extrabold text-slate-900 tabular-nums">
+                {totalDownloadsAll.toLocaleString('tr-TR')}
+              </p>
+              <p className="text-[11px] text-slate-500">
+                {data.overview.worksheetDownloadsTotal} kağıt · {data.overview.toolDownloadsTotal} araç
+              </p>
+            </div>
+
+            <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-1.5">
+              <div className="flex items-center justify-between text-slate-500">
+                <span className="text-[11px] font-bold uppercase tracking-wider">Bülten Abonesi</span>
+                <Activity className="w-4 h-4 text-rose-500" />
+              </div>
+              <p className="text-2xl font-extrabold text-slate-900 tabular-nums">
+                {data.overview.subscribersTotal.toLocaleString('tr-TR')}
+              </p>
+              <p className="text-[11px] text-slate-500">Toplam kayıtlı e-posta</p>
+            </div>
+          </div>
+
+          {/* Günlük Trafik Grafiği */}
+          <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div>
+                <h3 className="text-sm font-bold text-slate-900 font-heading">
+                  Günlük Ziyaret Trendi
+                </h3>
+                <p className="text-[11px] text-slate-500">
+                  Seçili dönemdeki günlük sayfa görüntülenme ve tekil oturum dağılımı
+                </p>
+              </div>
+              {peakDay && (
+                <span className="text-[11px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-lg">
+                  Zirve: {peakDay.date} · {peakDay.views} giriş ({peakDay.sessions} oturum)
+                </span>
+              )}
+            </div>
+
+            {data.dailyTrend.length > 0 ? (
+              <div className="space-y-3">
+                <div className="flex items-end gap-1.5 h-44 pt-4 pb-1 overflow-x-auto">
+                  {data.dailyTrend.map((day) => {
+                    const heightPct = Math.max(6, Math.round((day.views / maxDailyViews) * 100));
+                    return (
+                      <div
+                        key={day.date}
+                        className="flex-1 min-w-[20px] h-full flex flex-col items-center justify-end gap-1 group"
+                        title={`${day.date}: ${day.views} görüntülenme · ${day.sessions} oturum`}
+                      >
+                        <span className="text-[10px] font-bold text-slate-600 tabular-nums opacity-75 group-hover:opacity-100">
+                          {day.views}
+                        </span>
+                        <div className="w-full max-w-[34px] flex-1 flex items-end">
+                          <div
+                            className="w-full rounded-t-md bg-indigo-500 group-hover:bg-indigo-600 transition-all"
+                            style={{ height: `${heightPct}%` }}
+                          />
+                        </div>
+                        <span className="text-[10px] font-mono text-slate-400 whitespace-nowrap">
+                          {day.date.slice(5)}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : (
+              <p className="text-xs text-slate-500 py-8 text-center">
+                Seçili aralıkta günlük ziyaret verisi bulunamadı.
+              </p>
+            )}
+          </section>
+
+          {/* Bölümler, Kaynaklar, Ülke ve Cihaz */}
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+            {/* Site Bölümleri */}
+            <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+              <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
+                <Layers className="w-4 h-4 text-[#2E6B6B]" />
+                <h3 className="text-sm font-bold text-slate-900 font-heading">
+                  Bölüm Bazlı İlgi Dağılımı
+                </h3>
+              </div>
+
+              {data.sections.length > 0 ? (
+                <div className="space-y-3">
+                  {data.sections.map((sec) => {
+                    const pct = Math.round((sec.views / totalSectionViews) * 100);
+                    return (
+                      <div key={sec.section} className="space-y-1.5">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-bold text-slate-800">{sec.label}</span>
+                          <span className="text-[11px] text-slate-600 font-semibold tabular-nums">
+                            {sec.views} giriş · {sec.sessions} oturum · %{pct} · Ort.{' '}
+                            {sec.avgDurationSec} sn
+                          </span>
+                        </div>
+                        <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-[#2E6B6B]"
+                            style={{ width: `${Math.max(4, pct)}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="text-xs text-slate-500 py-6 text-center">Veri yok.</p>
+              )}
+            </section>
+
+            {/* Trafik Kaynakları & UTM */}
+            <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+              <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                <div className="flex items-center gap-2">
+                  <Globe className="w-4 h-4 text-indigo-600" />
+                  <h3 className="text-sm font-bold text-slate-900 font-heading">
+                    Trafik Kaynakları &amp; UTM
+                  </h3>
+                </div>
+                <span className="text-[10px] text-slate-400 font-semibold">
+                  İlk 25 kaynak
+                </span>
+              </div>
+
+              {data.sources.length > 0 ? (
+                <div className="max-h-72 overflow-y-auto divide-y divide-slate-100">
+                  {data.sources.map((src) => (
+                    <div
+                      key={`${src.source}-${src.medium}`}
+                      className="py-2 flex items-center justify-between gap-3 text-xs"
+                    >
+                      <div className="min-w-0 flex items-center gap-2">
+                        <span className="font-semibold text-slate-800 truncate">{src.source}</span>
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 shrink-0">
+                          {src.medium}
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-slate-600 font-bold tabular-nums shrink-0">
+                        {src.views} giriş · {src.sessions} oturum · {src.avgDurationSec} sn
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-slate-500 py-6 text-center">Kaynak kaydı yok.</p>
+              )}
+            </section>
+
+            {/* Ülkeler */}
+            <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+              <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                <div className="flex items-center gap-2">
+                  <Globe className="w-4 h-4 text-emerald-600" />
+                  <h3 className="text-sm font-bold text-slate-900 font-heading">
+                    Ülke Dağılımı
+                  </h3>
+                </div>
+                <span className="text-[10px] text-slate-400">
+                  Yeni ziyaretlerde otomatik kaydedilir
+                </span>
+              </div>
+
+              {data.countries.length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-64 overflow-y-auto">
+                  {data.countries.map((c) => (
+                    <div
+                      key={c.country}
+                      className="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs"
+                    >
+                      <span className="font-semibold text-slate-800 truncate">
+                        {formatCountryLabel(c.country)}
+                      </span>
+                      <span className="font-bold text-slate-700 tabular-nums shrink-0 ml-2">
+                        {c.views} ({c.sessions} otr.)
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-slate-500 py-6 text-center">Henüz ülke verisi yok.</p>
+              )}
+            </section>
+
+            {/* Cihaz Dağılımı */}
+            <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+              <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
+                <Monitor className="w-4 h-4 text-sky-600" />
+                <h3 className="text-sm font-bold text-slate-900 font-heading">
+                  Cihaz Kullanımı (Masaüstü vs Mobil)
+                </h3>
+              </div>
+
+              {data.devices.length > 0 ? (
+                <div className="space-y-4">
+                  {data.devices.map((d) => {
+                    const pct = Math.round((d.views / totalDeviceViews) * 100);
+                    const isMobile = d.deviceType === 'mobile';
+                    return (
+                      <div key={d.deviceType} className="space-y-1.5">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="inline-flex items-center gap-1.5 font-bold text-slate-800">
+                            {isMobile ? (
+                              <Smartphone className="w-4 h-4 text-amber-500" />
+                            ) : (
+                              <Monitor className="w-4 h-4 text-indigo-600" />
+                            )}
+                            {isMobile ? 'Mobil / Tablet' : 'Masaüstü'}
+                          </span>
+                          <span className="font-bold text-slate-700 tabular-nums">
+                            {d.views} giriş · {d.sessions} oturum · %{pct}
+                          </span>
+                        </div>
+                        <div className="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                          <div
+                            className={`h-full rounded-full ${
+                              isMobile ? 'bg-amber-500' : 'bg-indigo-600'
+                            }`}
+                            style={{ width: `${Math.max(4, pct)}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="text-xs text-slate-500 py-6 text-center">Cihaz verisi yok.</p>
+              )}
+            </section>
+          </div>
+
+          {/* Araçlar & Çalışma Kağıtları Performansı */}
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+            {/* Öğretmen Araçları */}
+            <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+              <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                <div className="flex items-center gap-2">
+                  <Wrench className="w-4 h-4 text-indigo-600" />
+                  <h3 className="text-sm font-bold text-slate-900 font-heading">
+                    Öğretmen Araçları Performansı
+                  </h3>
+                </div>
+                <span className="text-[10px] text-slate-400">
+                  İndirmeler tüm zamanların toplamıdır
+                </span>
+              </div>
+
+              {data.toolsPerformance.length > 0 ? (
+                <div className="overflow-x-auto max-h-80 overflow-y-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="text-[10px] uppercase text-slate-400 border-b border-slate-100">
+                      <tr>
+                        <th className="py-2 pr-2 font-bold">Araç</th>
+                        <th className="py-2 px-2 font-bold text-right">Giriş</th>
+                        <th className="py-2 px-2 font-bold text-right">Oturum</th>
+                        <th className="py-2 px-2 font-bold text-right">Ort. Süre</th>
+                        <th className="py-2 pl-2 font-bold text-right">PDF/PNG İndirme</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {data.toolsPerformance.map((tool) => (
+                        <tr key={`${tool.slug}-${tool.path}`} className="hover:bg-slate-50">
+                          <td className="py-2 pr-2">
+                            <p className="font-semibold text-slate-800">
+                              {toolTitleMap.get(tool.slug) || tool.slug}
+                            </p>
+                            <p className="text-[10px] font-mono text-slate-400">{tool.path}</p>
+                          </td>
+                          <td className="py-2 px-2 text-right font-bold text-slate-800 tabular-nums">
+                            {tool.views}
+                          </td>
+                          <td className="py-2 px-2 text-right text-slate-600 tabular-nums">
+                            {tool.sessions}
+                          </td>
+                          <td className="py-2 px-2 text-right text-slate-600 tabular-nums">
+                            {tool.avgDurationSec} sn
+                          </td>
+                          <td className="py-2 pl-2 text-right font-bold text-emerald-700 tabular-nums">
+                            {tool.downloads}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <p className="text-xs text-slate-500 py-6 text-center">Araç trafiği henüz yok.</p>
+              )}
+            </section>
+
+            {/* En Çok İncelenen Çalışma Kağıtları */}
+            <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+              <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                <div className="flex items-center gap-2">
+                  <FileText className="w-4 h-4 text-[#2E6B6B]" />
+                  <h3 className="text-sm font-bold text-slate-900 font-heading">
+                    Çalışma Kağıtları Performansı
+                  </h3>
+                </div>
+                <span className="text-[10px] text-slate-400">İlk 25 çalışma kağıdı</span>
+              </div>
+
+              {data.topWorksheets.length > 0 ? (
+                <div className="overflow-x-auto max-h-80 overflow-y-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="text-[10px] uppercase text-slate-400 border-b border-slate-100">
+                      <tr>
+                        <th className="py-2 pr-2 font-bold">Çalışma Kağıdı</th>
+                        <th className="py-2 px-2 font-bold text-right">Dönem Gör.</th>
+                        <th className="py-2 px-2 font-bold text-right">Toplam Gör.</th>
+                        <th className="py-2 pl-2 font-bold text-right">PDF İndirme</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {data.topWorksheets.map((ws) => (
+                        <tr key={ws.slug} className="hover:bg-slate-50">
+                          <td className="py-2 pr-2 max-w-[230px]">
+                            <p className="font-semibold text-slate-800 truncate">{ws.title}</p>
+                            <div className="flex items-center gap-1.5 mt-0.5">
+                              <span
+                                className={`px-1.5 py-0.5 rounded border text-[9px] font-bold uppercase ${
+                                  SUBJECT_BADGE_MAP[ws.subject] ||
+                                  'bg-slate-50 text-slate-600 border-slate-200'
+                                }`}
+                              >
+                                {ws.subject}
+                              </span>
+                              <span className="text-[10px] font-mono text-slate-400 truncate">
+                                /{ws.slug}
+                              </span>
+                            </div>
+                          </td>
+                          <td className="py-2 px-2 text-right font-bold text-indigo-700 tabular-nums">
+                            {ws.periodViews}
+                          </td>
+                          <td className="py-2 px-2 text-right text-slate-600 tabular-nums">
+                            {ws.totalViews}
+                          </td>
+                          <td className="py-2 pl-2 text-right font-bold text-emerald-700 tabular-nums">
+                            {ws.downloads}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <p className="text-xs text-slate-500 py-6 text-center">Kayıtlı kağıt yok.</p>
+              )}
+            </section>
+          </div>
+
+          {/* En Çok Ziyaret Edilen Sayfalar & Site İçi Aramalar */}
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+            <section className="xl:col-span-2 bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+              <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                <h3 className="text-sm font-bold text-slate-900 font-heading">
+                  En Çok Ziyaret Edilen Sayfalar (İlk 30)
+                </h3>
+              </div>
+
+              {data.topPages.length > 0 ? (
+                <div className="overflow-x-auto max-h-80 overflow-y-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="text-[10px] uppercase text-slate-400 border-b border-slate-100">
+                      <tr>
+                        <th className="py-2 pr-2 font-bold">Sayfa Yolu</th>
+                        <th className="py-2 px-2 font-bold text-right">Giriş</th>
+                        <th className="py-2 px-2 font-bold text-right">Oturum</th>
+                        <th className="py-2 px-2 font-bold text-right">Çıkış</th>
+                        <th className="py-2 pl-2 font-bold text-right">Ort. Süre</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {data.topPages.map((pg) => (
+                        <tr key={pg.path} className="hover:bg-slate-50">
+                          <td className="py-2 pr-2 font-mono text-[11px] text-slate-800 max-w-[280px] truncate">
+                            {pg.path}
+                          </td>
+                          <td className="py-2 px-2 text-right font-bold text-slate-800 tabular-nums">
+                            {pg.views}
+                          </td>
+                          <td className="py-2 px-2 text-right text-slate-600 tabular-nums">
+                            {pg.sessions}
+                          </td>
+                          <td className="py-2 px-2 text-right text-slate-500 tabular-nums">
+                            {pg.exits}
+                          </td>
+                          <td className="py-2 pl-2 text-right font-semibold text-indigo-700 tabular-nums">
+                            {pg.avgDurationSec} sn
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <p className="text-xs text-slate-500 py-6 text-center">Sayfa verisi yok.</p>
+              )}
+            </section>
+
+            <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+              <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
+                <Search className="w-4 h-4 text-amber-500" />
+                <h3 className="text-sm font-bold text-slate-900 font-heading">
+                  Site İçi Aramalar
+                </h3>
+              </div>
+
+              {data.topSearches.length > 0 ? (
+                <div className="divide-y divide-slate-100 max-h-80 overflow-y-auto">
+                  {data.topSearches.map((s) => (
+                    <div key={s.query} className="py-2.5 flex items-center justify-between gap-2 text-xs">
+                      <div className="min-w-0">
+                        <p className="font-semibold text-slate-800 truncate">&ldquo;{s.query}&rdquo;</p>
+                        <p className="text-[10px] text-slate-400">
+                          Son: {formatShortTime(s.lastSearchedAt)}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {s.zeroResults > 0 && (
+                          <span className="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">
+                            {s.zeroResults} sonuçsuz
+                          </span>
+                        )}
+                        <span className="font-bold text-slate-700 tabular-nums">{s.count}×</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-slate-500 py-6 text-center">
+                  Seçili dönemde arama kaydı yok.
+                </p>
+              )}
+            </section>
+          </div>
+
+          {/* Son 25 Ziyaretçi Oturumu */}
+          <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div>
+                <h3 className="text-sm font-bold text-slate-900 font-heading">
+                  Son 25 Ziyaretçi Oturumu
+                </h3>
+                <p className="text-[11px] text-slate-500">
+                  Her ziyaretçinin giriş yaptığı sayfa, gezdiği sayfa sayısı, kalış süresi ve çıkış sayfası
+                </p>
+              </div>
+              <span className="text-[10px] text-slate-400">
+                Güncelleme: {formatShortTime(data.generatedAt)}
+              </span>
+            </div>
+
+            {data.recentSessions.length > 0 ? (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="text-[10px] uppercase text-slate-400 border-b border-slate-100">
+                    <tr>
+                      <th className="py-2 pr-3 font-bold">Zaman</th>
+                      <th className="py-2 px-2 font-bold">Ülke / Cihaz</th>
+                      <th className="py-2 px-2 font-bold">Kaynak</th>
+                      <th className="py-2 px-2 font-bold">Giriş → Çıkış Sayfası</th>
+                      <th className="py-2 px-2 font-bold text-right">Sayfa</th>
+                      <th className="py-2 pl-2 font-bold text-right">Süre</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {data.recentSessions.map((ses) => (
+                      <tr key={ses.sessionId} className="hover:bg-slate-50">
+                        <td className="py-2 pr-3 whitespace-nowrap">
+                          <p className="font-semibold text-slate-800">
+                            {formatShortTime(ses.lastSeenAt)}
+                          </p>
+                          <p className="text-[10px] font-mono text-slate-400">
+                            {ses.sessionId.slice(0, 12)}
+                          </p>
+                        </td>
+                        <td className="py-2 px-2 whitespace-nowrap">
+                          <span className="inline-flex items-center gap-1 text-slate-700 font-medium">
+                            {ses.deviceType === 'mobile' ? (
+                              <Smartphone className="w-3.5 h-3.5 text-amber-500" />
+                            ) : (
+                              <Monitor className="w-3.5 h-3.5 text-indigo-500" />
+                            )}
+                            {ses.country || '—'}
+                          </span>
+                        </td>
+                        <td className="py-2 px-2 whitespace-nowrap">
+                          <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold text-[11px]">
+                            {ses.source}
+                          </span>
+                        </td>
+                        <td className="py-2 px-2 font-mono text-[11px] text-slate-700 max-w-[320px]">
+                          <div className="truncate">
+                            {ses.entryPath}
+                            {ses.exitPath !== ses.entryPath ? ` → ${ses.exitPath}` : ''}
+                          </div>
+                        </td>
+                        <td className="py-2 px-2 text-right font-bold text-slate-800 tabular-nums">
+                          {ses.pageCount}
+                        </td>
+                        <td className="py-2 pl-2 text-right font-semibold text-indigo-700 tabular-nums whitespace-nowrap">
+                          {formatDuration(ses.durationSec)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p className="text-xs text-slate-500 py-6 text-center">
+                Seçili dönemde oturum kaydı bulunamadı.
+              </p>
+            )}
+          </section>
+        </>
+      ) : null}
+    </div>
+  );
+}

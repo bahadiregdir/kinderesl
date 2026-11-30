@@ -505,7 +505,7 @@ export function AdminDashboardTab({
               Çerez kullanmadan Neon veritabanında tutulan anonim ziyaret, sayfa kalış süresi ve yönlendirme özeti (botlar hariç).
             </p>
           </div>
-          <div className="flex items-center gap-3 text-[11px] font-semibold text-slate-600">
+          <div className="flex flex-wrap items-center gap-2.5 text-[11px] font-semibold text-slate-600">
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200">
               <Users className="w-3.5 h-3.5 text-[#2E6B6B]" />
               Bugün {traffic?.todaySessions ?? 0} oturum
@@ -514,6 +514,13 @@ export function AdminDashboardTab({
               <Clock className="w-3.5 h-3.5 text-indigo-600" />
               Ort. {traffic?.avgDurationSec ?? 0} sn
             </span>
+            <button
+              type="button"
+              onClick={() => onNavigateTab('analytics')}
+              className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100 transition-colors cursor-pointer"
+            >
+              Detaylı Analitik →
+            </button>
           </div>
         </div>
 

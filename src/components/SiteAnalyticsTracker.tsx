@@ -63,6 +63,7 @@ export function SiteAnalyticsTracker() {
 
   useEffect(() => {
     if (pathname.startsWith('/admin') || pathname.startsWith('/api')) return;
+    if (typeof navigator !== 'undefined' && navigator.webdriver === true) return;
 
     if (!sessionRef.current) {
       sessionRef.current = getAnonymousSessionId();
@@ -88,6 +89,9 @@ export function SiteAnalyticsTracker() {
 
     const deviceType = window.innerWidth < 768 ? 'mobile' : 'desktop';
     const referrerHost = getExternalReferrerHost();
+    const searchParams = new URLSearchParams(window.location.search);
+    const rawUtmSource = searchParams.get('utm_source')?.trim().toLowerCase().slice(0, 60) || null;
+    const rawUtmMedium = searchParams.get('utm_medium')?.trim().toLowerCase().slice(0, 60) || null;
 
     sendAnalyticsBeacon(
       {
@@ -96,6 +100,8 @@ export function SiteAnalyticsTracker() {
         referrerHost,
         sessionId,
         deviceType,
+        utmSource: rawUtmSource,
+        utmMedium: rawUtmMedium,
       },
       false
     );

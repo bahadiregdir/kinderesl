@@ -12,6 +12,7 @@ import type {
   RequestPrefillDraft,
 } from './admin-types';
 import { AdminDashboardTab } from './AdminDashboardTab';
+import { AdminAnalyticsTab } from './AdminAnalyticsTab';
 import { AdminWorksheetsTab } from './AdminWorksheetsTab';
 import { AdminUploadForm } from './AdminUploadForm';
 import { AdminRequestsTab } from './AdminRequestsTab';
@@ -19,6 +20,7 @@ import { AdminMonetizationTab } from './AdminMonetizationTab';
 import { AdminSettingsTab } from './AdminSettingsTab';
 import {
   LayoutDashboard,
+  BarChart3,
   FileText,
   Upload,
   Inbox,
@@ -241,6 +243,7 @@ export function AdminStudio() {
     badge?: number;
   }> = [
     { id: 'dashboard', label: 'Genel Bakış', icon: LayoutDashboard },
+    { id: 'analytics', label: 'Analitik', icon: BarChart3 },
     { id: 'worksheets', label: 'Çalışma Kağıtları', icon: FileText, badge: worksheets.length },
     { id: 'upload', label: editingWorksheet ? 'Çalışmayı Düzenle' : '+ PDF Yükle', icon: Upload },
     { id: 'requests', label: 'İstekler', icon: Inbox, badge: newReqCount || undefined },
@@ -414,6 +417,8 @@ export function AdminStudio() {
                 }}
               />
             )}
+
+            {activeTab === 'analytics' && <AdminAnalyticsTab />}
 
             {activeTab === 'worksheets' && (
               <AdminWorksheetsTab

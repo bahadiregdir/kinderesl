@@ -1,4 +1,5 @@
 import { neon, type NeonQueryFunction } from '@neondatabase/serverless';
+import type { DetailedAnalyticsPayload } from '@/components/admin/admin-types';
 import type { SiteSettings, Worksheet, WorksheetRequest } from '@/types/worksheet';
 
 let cachedSql: NeonQueryFunction<false, false> | null = null;
@@ -89,6 +90,12 @@ export async function ensureDatabaseSchema(): Promise<void> {
       `;
       await sql`
         CREATE INDEX IF NOT EXISTS idx_page_views_session ON page_views (session_id, path, created_at DESC)
+      `;
+      await sql`
+        ALTER TABLE page_views
+          ADD COLUMN IF NOT EXISTS utm_source TEXT,
+          ADD COLUMN IF NOT EXISTS utm_medium TEXT,
+          ADD COLUMN IF NOT EXISTS country TEXT
       `;
       await sql`
         CREATE TABLE IF NOT EXISTS newsletter_subscribers (
@@ -349,6 +356,9 @@ export async function dbRecordPageView(input: {
   referrerHost: string | null;
   sessionId: string;
   deviceType: 'mobile' | 'desktop';
+  utmSource?: string | null;
+  utmMedium?: string | null;
+  country?: string | null;
 }): Promise<void> {
   const cleanPath = input.path.trim().slice(0, 200) || '/';
   const cleanSession = input.sessionId.trim().slice(0, 64);
@@ -357,12 +367,26 @@ export async function dbRecordPageView(input: {
     ? input.referrerHost.trim().toLowerCase().slice(0, 120) || null
     : null;
   const device = input.deviceType === 'mobile' ? 'mobile' : 'desktop';
+  const cleanUtmSource = input.utmSource
+    ? input.utmSource.trim().toLowerCase().slice(0, 60) || null
+    : null;
+  const cleanUtmMedium = input.utmMedium
+    ? input.utmMedium.trim().toLowerCase().slice(0, 60) || null
+    : null;
+  const cleanCountry = input.country
+    ? input.country.trim().toUpperCase().slice(0, 8) || null
+    : null;
 
   await ensureDatabaseSchema();
   const sql = getSql();
   await sql`
-    INSERT INTO page_views (path, referrer_host, session_id, device_type)
-    VALUES (${cleanPath}, ${cleanReferrer}, ${cleanSession}, ${device})
+    INSERT INTO page_views (
+      path, referrer_host, session_id, device_type, utm_source, utm_medium, country
+    )
+    VALUES (
+      ${cleanPath}, ${cleanReferrer}, ${cleanSession}, ${device},
+      ${cleanUtmSource}, ${cleanUtmMedium}, ${cleanCountry}
+    )
   `;
 }
 
@@ -586,4 +610,349 @@ export async function dbCountSubscribers(): Promise<number> {
   const sql = getSql();
   const rows = await sql`SELECT COUNT(*)::int AS total FROM newsletter_subscribers`;
   return Number(rows[0]?.total ?? 0);
+}
+
+const SECTION_LABELS: Record<string, string> = {
+  home: 'Ana Sayfa',
+  tools: 'Öğretmen Araçları',
+  worksheets: 'Çalışma Kağıtları',
+  games: 'Sınıf Oyunları',
+  clipart: 'Çizim Kütüphanesi',
+  blog: 'Blog & Rehberler',
+  other: 'Diğer Sayfalar',
+};
+
+export async function dbGetDetailedAnalytics(days: number): Promise<DetailedAnalyticsPayload> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const safeDays = days === 0 ? 0 : Math.min(Math.max(Math.floor(days) || 30, 1), 365);
+  const sinceIso =
+    safeDays === 0
+      ? '1970-01-01T00:00:00.000Z'
+      : new Date(Date.now() - safeDays * 86_400_000).toISOString();
+
+  const [
+    overviewRows,
+    dailyRows,
+    sourceRows,
+    sectionRows,
+    deviceRows,
+    countryRows,
+    toolViewRows,
+    toolDownloadRows,
+    topPageRows,
+    topWorksheetRows,
+    searchRows,
+    recentSessionRows,
+    wsTotalRows,
+    toolTotalRows,
+    subTotalRows,
+  ] = await Promise.all([
+    sql`
+      WITH range_pv AS (
+        SELECT path, session_id, duration_ms, created_at
+        FROM page_views
+        WHERE created_at >= ${sinceIso}::timestamptz
+      ),
+      session_counts AS (
+        SELECT session_id, COUNT(*)::int AS pv_count
+        FROM range_pv
+        GROUP BY session_id
+      )
+      SELECT
+        (SELECT COUNT(*)::int FROM range_pv) AS total_views,
+        (SELECT COUNT(*)::int FROM session_counts) AS unique_sessions,
+        (SELECT COUNT(*) FILTER (WHERE pv_count = 1)::int FROM session_counts) AS single_page_sessions,
+        (SELECT COALESCE(ROUND(AVG(duration_ms) FILTER (WHERE duration_ms > 0) / 1000.0), 0)::int FROM range_pv) AS avg_duration_sec,
+        (SELECT COUNT(*) FILTER (WHERE created_at >= DATE_TRUNC('day', NOW()))::int FROM page_views) AS today_views,
+        (SELECT COUNT(DISTINCT session_id) FILTER (WHERE created_at >= DATE_TRUNC('day', NOW()))::int FROM page_views) AS today_sessions
+    `,
+    sql`
+      SELECT
+        TO_CHAR(DATE_TRUNC('day', created_at), 'YYYY-MM-DD') AS date,
+        COUNT(*)::int AS views,
+        COUNT(DISTINCT session_id)::int AS sessions
+      FROM page_views
+      WHERE created_at >= ${sinceIso}::timestamptz
+      GROUP BY DATE_TRUNC('day', created_at)
+      ORDER BY DATE_TRUNC('day', created_at) ASC
+    `,
+    sql`
+      SELECT
+        COALESCE(NULLIF(utm_source, ''), NULLIF(referrer_host, ''), 'Direct') AS source,
+        COALESCE(
+          NULLIF(utm_medium, ''),
+          CASE WHEN NULLIF(referrer_host, '') IS NOT NULL THEN 'referral' ELSE 'direct' END
+        ) AS medium,
+        COUNT(*)::int AS views,
+        COUNT(DISTINCT session_id)::int AS sessions,
+        COALESCE(ROUND(AVG(duration_ms) FILTER (WHERE duration_ms > 0) / 1000.0), 0)::int AS avg_duration_sec
+      FROM page_views
+      WHERE created_at >= ${sinceIso}::timestamptz
+      GROUP BY 1, 2
+      ORDER BY views DESC, sessions DESC
+      LIMIT 25
+    `,
+    sql`
+      SELECT
+        CASE
+          WHEN path = '/' THEN 'home'
+          WHEN path LIKE '/tools%' THEN 'tools'
+          WHEN path LIKE '/worksheets%' THEN 'worksheets'
+          WHEN path LIKE '/games%' THEN 'games'
+          WHEN path LIKE '/clipart%' THEN 'clipart'
+          WHEN path LIKE '/blog%' THEN 'blog'
+          ELSE 'other'
+        END AS section,
+        COUNT(*)::int AS views,
+        COUNT(DISTINCT session_id)::int AS sessions,
+        COALESCE(ROUND(AVG(duration_ms) FILTER (WHERE duration_ms > 0) / 1000.0), 0)::int AS avg_duration_sec
+      FROM page_views
+      WHERE created_at >= ${sinceIso}::timestamptz
+      GROUP BY 1
+      ORDER BY views DESC
+    `,
+    sql`
+      SELECT
+        COALESCE(NULLIF(device_type, ''), 'desktop') AS device_type,
+        COUNT(*)::int AS views,
+        COUNT(DISTINCT session_id)::int AS sessions
+      FROM page_views
+      WHERE created_at >= ${sinceIso}::timestamptz
+      GROUP BY 1
+      ORDER BY views DESC
+    `,
+    sql`
+      SELECT
+        COALESCE(NULLIF(country, ''), 'Bilinmiyor') AS country,
+        COUNT(*)::int AS views,
+        COUNT(DISTINCT session_id)::int AS sessions
+      FROM page_views
+      WHERE created_at >= ${sinceIso}::timestamptz
+      GROUP BY 1
+      ORDER BY views DESC, sessions DESC
+      LIMIT 20
+    `,
+    sql`
+      SELECT
+        path,
+        CASE
+          WHEN path = '/tools' THEN '_index'
+          ELSE SPLIT_PART(SUBSTRING(path FROM 8), '/', 1)
+        END AS slug,
+        COUNT(*)::int AS views,
+        COUNT(DISTINCT session_id)::int AS sessions,
+        COALESCE(ROUND(AVG(duration_ms) FILTER (WHERE duration_ms > 0) / 1000.0), 0)::int AS avg_duration_sec
+      FROM page_views
+      WHERE created_at >= ${sinceIso}::timestamptz
+        AND (path = '/tools' OR path LIKE '/tools/%')
+      GROUP BY path, 2
+      ORDER BY views DESC
+    `,
+    sql`SELECT slug, download_count FROM tool_downloads`,
+    sql`
+      SELECT
+        path,
+        COUNT(*)::int AS views,
+        COUNT(DISTINCT session_id)::int AS sessions,
+        COUNT(*) FILTER (WHERE is_exit = TRUE)::int AS exits,
+        COALESCE(ROUND(AVG(duration_ms) FILTER (WHERE duration_ms > 0) / 1000.0), 0)::int AS avg_duration_sec
+      FROM page_views
+      WHERE created_at >= ${sinceIso}::timestamptz
+      GROUP BY path
+      ORDER BY views DESC, sessions DESC
+      LIMIT 30
+    `,
+    sql`
+      WITH period_pv AS (
+        SELECT
+          SPLIT_PART(SUBSTRING(path FROM 13), '/', 1) AS slug,
+          COUNT(*)::int AS period_views
+        FROM page_views
+        WHERE created_at >= ${sinceIso}::timestamptz
+          AND path LIKE '/worksheets/%'
+        GROUP BY 1
+      ),
+      all_pv AS (
+        SELECT
+          SPLIT_PART(SUBSTRING(path FROM 13), '/', 1) AS slug,
+          COUNT(*)::int AS total_views
+        FROM page_views
+        WHERE path LIKE '/worksheets/%'
+        GROUP BY 1
+      )
+      SELECT
+        w.slug,
+        w.title,
+        w.subject,
+        COALESCE(p.period_views, 0)::int AS period_views,
+        COALESCE(a.total_views, 0)::int AS total_views,
+        w.download_count::int AS downloads
+      FROM worksheets w
+      LEFT JOIN period_pv p ON p.slug = w.slug
+      LEFT JOIN all_pv a ON a.slug = w.slug
+      ORDER BY period_views DESC, downloads DESC, total_views DESC
+      LIMIT 25
+    `,
+    sql`
+      SELECT query, search_count, zero_result_count, last_searched_at
+      FROM search_queries
+      WHERE last_searched_at >= ${sinceIso}::timestamptz
+      ORDER BY search_count DESC, last_searched_at DESC
+      LIMIT 20
+    `,
+    sql`
+      SELECT
+        session_id,
+        MIN(created_at) AS started_at,
+        MAX(created_at) AS last_seen_at,
+        COUNT(*)::int AS page_count,
+        COALESCE(ROUND(SUM(duration_ms) / 1000.0), 0)::int AS duration_sec,
+        (ARRAY_AGG(path ORDER BY created_at ASC, id ASC))[1] AS entry_path,
+        (ARRAY_AGG(path ORDER BY created_at DESC, id DESC))[1] AS exit_path,
+        COALESCE(
+          (ARRAY_AGG(COALESCE(NULLIF(utm_source, ''), NULLIF(referrer_host, '')) ORDER BY created_at ASC, id ASC)
+            FILTER (WHERE COALESCE(NULLIF(utm_source, ''), NULLIF(referrer_host, '')) IS NOT NULL))[1],
+          'Direct'
+        ) AS source,
+        COALESCE((ARRAY_AGG(device_type ORDER BY created_at ASC, id ASC))[1], 'desktop') AS device_type,
+        (ARRAY_AGG(country ORDER BY created_at ASC, id ASC) FILTER (WHERE country IS NOT NULL))[1] AS country
+      FROM page_views
+      WHERE created_at >= ${sinceIso}::timestamptz
+      GROUP BY session_id
+      ORDER BY MAX(created_at) DESC
+      LIMIT 25
+    `,
+    sql`SELECT COALESCE(SUM(download_count), 0)::int AS total FROM worksheets`,
+    sql`SELECT COALESCE(SUM(download_count), 0)::int AS total FROM tool_downloads`,
+    sql`SELECT COUNT(*)::int AS total FROM newsletter_subscribers`,
+  ]);
+
+  const ov = overviewRows[0] || {};
+  const totalViews = Number(ov.total_views ?? 0);
+  const uniqueSessions = Number(ov.unique_sessions ?? 0);
+  const singlePageSessions = Number(ov.single_page_sessions ?? 0);
+
+  const downloadMap = new Map<string, number>();
+  for (const r of toolDownloadRows) {
+    downloadMap.set(String(r.slug), Number(r.download_count ?? 0));
+  }
+
+  const seenToolSlugs = new Set<string>();
+  const toolsPerformance: DetailedAnalyticsPayload['toolsPerformance'] = [];
+  for (const r of toolViewRows) {
+    const slug = String(r.slug || '_index');
+    seenToolSlugs.add(slug);
+    toolsPerformance.push({
+      slug,
+      path: String(r.path),
+      views: Number(r.views ?? 0),
+      sessions: Number(r.sessions ?? 0),
+      avgDurationSec: Number(r.avg_duration_sec ?? 0),
+      downloads: downloadMap.get(slug) ?? 0,
+    });
+  }
+  for (const [slug, downloads] of downloadMap.entries()) {
+    if (!seenToolSlugs.has(slug) && downloads > 0) {
+      toolsPerformance.push({
+        slug,
+        path: `/tools/${slug}`,
+        views: 0,
+        sessions: 0,
+        avgDurationSec: 0,
+        downloads,
+      });
+    }
+  }
+  toolsPerformance.sort((a, b) => b.views - a.views || b.downloads - a.downloads);
+
+  return {
+    days: safeDays,
+    generatedAt: new Date().toISOString(),
+    overview: {
+      totalViews,
+      uniqueSessions,
+      avgPagesPerSession:
+        uniqueSessions > 0 ? Math.round((totalViews / uniqueSessions) * 10) / 10 : 0,
+      avgDurationSec: Number(ov.avg_duration_sec ?? 0),
+      bounceRatePct:
+        uniqueSessions > 0 ? Math.round((singlePageSessions / uniqueSessions) * 100) : 0,
+      todayViews: Number(ov.today_views ?? 0),
+      todaySessions: Number(ov.today_sessions ?? 0),
+      worksheetDownloadsTotal: Number(wsTotalRows[0]?.total ?? 0),
+      toolDownloadsTotal: Number(toolTotalRows[0]?.total ?? 0),
+      subscribersTotal: Number(subTotalRows[0]?.total ?? 0),
+    },
+    dailyTrend: dailyRows.map((r) => ({
+      date: String(r.date),
+      views: Number(r.views ?? 0),
+      sessions: Number(r.sessions ?? 0),
+    })),
+    sources: sourceRows.map((r) => ({
+      source: String(r.source),
+      medium: String(r.medium),
+      views: Number(r.views ?? 0),
+      sessions: Number(r.sessions ?? 0),
+      avgDurationSec: Number(r.avg_duration_sec ?? 0),
+    })),
+    sections: sectionRows.map((r) => {
+      const section = String(r.section);
+      return {
+        section,
+        label: SECTION_LABELS[section] ?? section,
+        views: Number(r.views ?? 0),
+        sessions: Number(r.sessions ?? 0),
+        avgDurationSec: Number(r.avg_duration_sec ?? 0),
+      };
+    }),
+    devices: deviceRows.map((r) => ({
+      deviceType: String(r.device_type),
+      views: Number(r.views ?? 0),
+      sessions: Number(r.sessions ?? 0),
+    })),
+    countries: countryRows.map((r) => ({
+      country: String(r.country),
+      views: Number(r.views ?? 0),
+      sessions: Number(r.sessions ?? 0),
+    })),
+    toolsPerformance,
+    topPages: topPageRows.map((r) => ({
+      path: String(r.path),
+      views: Number(r.views ?? 0),
+      sessions: Number(r.sessions ?? 0),
+      exits: Number(r.exits ?? 0),
+      avgDurationSec: Number(r.avg_duration_sec ?? 0),
+    })),
+    topWorksheets: topWorksheetRows.map((r) => ({
+      slug: String(r.slug),
+      title: String(r.title),
+      subject: String(r.subject),
+      periodViews: Number(r.period_views ?? 0),
+      totalViews: Number(r.total_views ?? 0),
+      downloads: Number(r.downloads ?? 0),
+    })),
+    topSearches: searchRows.map((r) => ({
+      query: String(r.query),
+      count: Number(r.search_count ?? 0),
+      zeroResults: Number(r.zero_result_count ?? 0),
+      lastSearchedAt:
+        r.last_searched_at instanceof Date
+          ? r.last_searched_at.toISOString()
+          : String(r.last_searched_at),
+    })),
+    recentSessions: recentSessionRows.map((r) => ({
+      sessionId: String(r.session_id),
+      startedAt:
+        r.started_at instanceof Date ? r.started_at.toISOString() : String(r.started_at),
+      lastSeenAt:
+        r.last_seen_at instanceof Date ? r.last_seen_at.toISOString() : String(r.last_seen_at),
+      pageCount: Number(r.page_count ?? 0),
+      durationSec: Number(r.duration_sec ?? 0),
+      entryPath: String(r.entry_path ?? '/'),
+      exitPath: String(r.exit_path ?? '/'),
+      source: String(r.source ?? 'Direct'),
+      deviceType: String(r.device_type ?? 'desktop'),
+      country: r.country ? String(r.country) : null,
+    })),
+  };
 }

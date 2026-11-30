@@ -3,6 +3,7 @@ import type { StorageInfo } from '@/lib/cms-storage';
 
 export type AdminTabId =
   | 'dashboard'
+  | 'analytics'
   | 'worksheets'
   | 'upload'
   | 'requests'
@@ -91,4 +92,91 @@ export interface AdminBootstrapData {
   requests: WorksheetRequest[];
   stats: CollectionStats | null;
   storage: StorageInfo | null;
+}
+
+export interface DetailedAnalyticsPayload {
+  days: number;
+  generatedAt: string;
+  overview: {
+    totalViews: number;
+    uniqueSessions: number;
+    avgPagesPerSession: number;
+    avgDurationSec: number;
+    bounceRatePct: number;
+    todayViews: number;
+    todaySessions: number;
+    worksheetDownloadsTotal: number;
+    toolDownloadsTotal: number;
+    subscribersTotal: number;
+  };
+  dailyTrend: Array<{
+    date: string;
+    views: number;
+    sessions: number;
+  }>;
+  sources: Array<{
+    source: string;
+    medium: string;
+    views: number;
+    sessions: number;
+    avgDurationSec: number;
+  }>;
+  sections: Array<{
+    section: string;
+    label: string;
+    views: number;
+    sessions: number;
+    avgDurationSec: number;
+  }>;
+  devices: Array<{
+    deviceType: string;
+    views: number;
+    sessions: number;
+  }>;
+  countries: Array<{
+    country: string;
+    views: number;
+    sessions: number;
+  }>;
+  toolsPerformance: Array<{
+    slug: string;
+    path: string;
+    views: number;
+    sessions: number;
+    avgDurationSec: number;
+    downloads: number;
+  }>;
+  topPages: Array<{
+    path: string;
+    views: number;
+    sessions: number;
+    exits: number;
+    avgDurationSec: number;
+  }>;
+  topWorksheets: Array<{
+    slug: string;
+    title: string;
+    subject: string;
+    periodViews: number;
+    totalViews: number;
+    downloads: number;
+  }>;
+  topSearches: Array<{
+    query: string;
+    count: number;
+    zeroResults: number;
+    lastSearchedAt: string;
+  }>;
+  recentSessions: Array<{
+    sessionId: string;
+    startedAt: string;
+    lastSeenAt: string;
+    pageCount: number;
+    durationSec: number;
+    entryPath: string;
+    exitPath: string;
+    source: string;
+    deviceType: string;
+    country: string | null;
+  }>;
 }
