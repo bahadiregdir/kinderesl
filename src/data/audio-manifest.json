@@ -658,6 +658,18 @@
     "url": "https://cdn.kinderesl.com/audio/words/pen.m4a"
   },
   {
+    "id": "pencil",
+    "word": "pencil",
+    "theme": "classroom",
+    "tags": [],
+    "cvc": false,
+    "voice": "Zephyr",
+    "durationMs": 1147,
+    "sizeBytes": 14853,
+    "localPath": "/audio/words/pencil.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/pencil.m4a"
+  },
+  {
     "id": "penguin",
     "word": "penguin",
     "theme": "animals",
@@ -745,6 +757,18 @@
     "sizeBytes": 13615,
     "localPath": "/audio/words/scarf.m4a",
     "url": "https://cdn.kinderesl.com/audio/words/scarf.m4a"
+  },
+  {
+    "id": "scissors",
+    "word": "scissors",
+    "theme": "classroom",
+    "tags": [],
+    "cvc": false,
+    "voice": "Zephyr",
+    "durationMs": 1193,
+    "sizeBytes": 15745,
+    "localPath": "/audio/words/scissors.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/scissors.m4a"
   },
   {
     "id": "sheep",
@@ -889,6 +913,18 @@
     "url": "https://cdn.kinderesl.com/audio/words/sunglasses.m4a"
   },
   {
+    "id": "table",
+    "word": "table",
+    "theme": "classroom",
+    "tags": [],
+    "cvc": false,
+    "voice": "Zephyr",
+    "durationMs": 1177,
+    "sizeBytes": 14463,
+    "localPath": "/audio/words/table.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/table.m4a"
+  },
+  {
     "id": "truck",
     "word": "truck",
     "theme": "transport",
@@ -968,5 +1004,17 @@
     "sizeBytes": 12413,
     "localPath": "/audio/words/wind.m4a",
     "url": "https://cdn.kinderesl.com/audio/words/wind.m4a"
+  },
+  {
+    "id": "yarn",
+    "word": "yarn",
+    "theme": "classroom",
+    "tags": [],
+    "cvc": false,
+    "voice": "Zephyr",
+    "durationMs": 918,
+    "sizeBytes": 12715,
+    "localPath": "/audio/words/yarn.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/yarn.m4a"
   }
 ]
