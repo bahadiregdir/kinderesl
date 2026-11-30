@@ -13,6 +13,7 @@ import {
   Loader2,
   Monitor,
   MousePointerClick,
+  Radio,
   RefreshCw,
   Search,
   Smartphone,
@@ -20,6 +21,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import { TOOL_REGISTRY } from '@/data/tools';
+import { AdminLiveTab } from './AdminLiveTab';
 import type { DetailedAnalyticsPayload } from './admin-types';
 
 type DayRange = 7 | 30 | 90 | 0;
@@ -72,7 +74,16 @@ function formatShortTime(iso: string): string {
   }
 }
 
-export function AdminAnalyticsTab() {
+interface AdminAnalyticsTabProps {
+  liveCount?: number | null;
+  onLiveCountChange?: (count: number) => void;
+}
+
+export function AdminAnalyticsTab({
+  liveCount,
+  onLiveCountChange,
+}: AdminAnalyticsTabProps) {
+  const [subTab, setSubTab] = useState<'overview' | 'live'>('overview');
   const [days, setDays] = useState<DayRange>(30);
   const [data, setData] = useState<DetailedAnalyticsPayload | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -112,10 +123,11 @@ export function AdminAnalyticsTab() {
   }, []);
 
   useEffect(() => {
+    if (subTab !== 'overview') return;
     const controller = new AbortController();
     void loadAnalytics(days, controller.signal);
     return () => controller.abort();
-  }, [days, loadAnalytics]);
+  }, [days, subTab, loadAnalytics]);
 
   const maxDailyViews = useMemo(() => {
     if (!data?.dailyTrend.length) return 1;
@@ -148,7 +160,58 @@ export function AdminAnalyticsTab() {
 
   return (
     <div className="space-y-6">
-      {/* Üst Başlık ve Tarih Filtreleri */}
+      {/* Analitik Alt Sekme Seçici */}
+      <div className="inline-flex flex-wrap items-center gap-1.5 bg-white border border-slate-200 rounded-2xl p-1.5">
+        <button
+          type="button"
+          onClick={() => setSubTab('overview')}
+          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            subTab === 'overview'
+              ? 'bg-slate-900 text-white shadow-xs'
+              : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+          }`}
+        >
+          <BarChart3 className="w-3.5 h-3.5" />
+          <span>Genel Analitik</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setSubTab('live')}
+          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            subTab === 'live'
+              ? 'bg-emerald-600 text-white shadow-xs'
+              : 'text-slate-600 hover:bg-emerald-50 hover:text-emerald-800'
+          }`}
+        >
+          <Radio className="w-3.5 h-3.5" />
+          <span>Canlı Ziyaretçiler</span>
+          <span
+            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold tabular-nums ${
+              subTab === 'live'
+                ? 'bg-white/20 text-white'
+                : (liveCount ?? 0) > 0
+                ? 'bg-emerald-100 text-emerald-700'
+                : 'bg-slate-100 text-slate-500'
+            }`}
+          >
+            {(liveCount ?? 0) > 0 && (
+              <span
+                className={`w-1.5 h-1.5 rounded-full animate-pulse ${
+                  subTab === 'live' ? 'bg-white' : 'bg-emerald-500'
+                }`}
+              />
+            )}
+            {liveCount ?? 0}
+          </span>
+        </button>
+      </div>
+
+      {subTab === 'live' ? (
+        <AdminLiveTab onLiveCountChange={onLiveCountChange} />
+      ) : (
+        <>
+          {/* Üst Başlık ve Tarih Filtreleri */}
       <div className="bg-white border border-slate-200 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
@@ -793,6 +856,8 @@ export function AdminAnalyticsTab() {
           </section>
         </>
       ) : null}
+        </>
+      )}
     </div>
   );
 }

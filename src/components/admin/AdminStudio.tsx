@@ -12,7 +12,6 @@ import type {
   RequestPrefillDraft,
 } from './admin-types';
 import { AdminDashboardTab } from './AdminDashboardTab';
-import { AdminLiveTab } from './AdminLiveTab';
 import { AdminAnalyticsTab } from './AdminAnalyticsTab';
 import { AdminWorksheetsTab } from './AdminWorksheetsTab';
 import { AdminUploadForm } from './AdminUploadForm';
@@ -21,7 +20,6 @@ import { AdminMonetizationTab } from './AdminMonetizationTab';
 import { AdminSettingsTab } from './AdminSettingsTab';
 import {
   LayoutDashboard,
-  Radio,
   BarChart3,
   FileText,
   Upload,
@@ -255,13 +253,12 @@ export function AdminStudio() {
   }> = [
     { id: 'dashboard', label: 'Genel Bakış', icon: LayoutDashboard },
     {
-      id: 'live',
-      label: 'Canlı',
-      icon: Radio,
-      badge: liveCount ?? undefined,
+      id: 'analytics',
+      label: 'Analitik',
+      icon: BarChart3,
+      badge: (liveCount ?? 0) > 0 ? (liveCount ?? undefined) : undefined,
       liveDot: (liveCount ?? 0) > 0,
     },
-    { id: 'analytics', label: 'Analitik', icon: BarChart3 },
     { id: 'worksheets', label: 'Çalışma Kağıtları', icon: FileText, badge: worksheets.length },
     { id: 'upload', label: editingWorksheet ? 'Çalışmayı Düzenle' : '+ PDF Yükle', icon: Upload },
     { id: 'requests', label: 'İstekler', icon: Inbox, badge: newReqCount || undefined },
@@ -445,9 +442,9 @@ export function AdminStudio() {
               />
             )}
 
-            {activeTab === 'live' && <AdminLiveTab onLiveCountChange={setLiveCount} />}
-
-            {activeTab === 'analytics' && <AdminAnalyticsTab />}
+            {activeTab === 'analytics' && (
+              <AdminAnalyticsTab liveCount={liveCount} onLiveCountChange={setLiveCount} />
+            )}
 
             {activeTab === 'worksheets' && (
               <AdminWorksheetsTab

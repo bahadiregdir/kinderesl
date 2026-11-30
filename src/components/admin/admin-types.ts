@@ -3,7 +3,6 @@ import type { StorageInfo } from '@/lib/cms-storage';
 
 export type AdminTabId =
   | 'dashboard'
-  | 'live'
   | 'analytics'
   | 'worksheets'
   | 'upload'
