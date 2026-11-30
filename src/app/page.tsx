@@ -352,7 +352,7 @@ export default async function HomePage() {
               Free Flashcards, Patterns, Mini-Books, I Spy &amp; Tracing PDF Makers
             </h2>
             <p className="text-xs sm:text-sm text-teal-50/90 leading-relaxed">
-              Create personalized name sheets, A–Z letters, 0–20 Ten-Frame numbers, sight words, picture flashcards, cut-and-paste patterns, foldable mini-books, picture dominoes, I Spy, matching, word searches, clip cards, or picture bingo—US Letter &amp; A4 ready.
+              Create personalized name sheets, A–Z letters, 0–20 Ten-Frame numbers, sight words, Elkonin sound boxes, CVC decodable mini-books, picture flashcards, cut-and-paste patterns, picture dominoes, I Spy, matching, word searches, clip cards, or picture bingo—US Letter &amp; A4 ready.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">

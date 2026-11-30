@@ -88,6 +88,18 @@ export async function GET() {
   lines.push(
     `- [Custom ESL Picture & Word Bingo Card Generator](${baseUrl}/tools/bingo-maker): Build up to 30 uniquely shuffled 3x3 or 4x4 ESL picture or word bingo boards plus a visual Teacher Caller Checklist in US Letter or A4 PDF.`
   );
+  lines.push(
+    `- [Free Cut & Paste Pattern Worksheet Maker](${baseUrl}/tools/pattern-maker): Build AB, AAB, ABB, ABC, or mixed cut-and-paste sequencing PDFs from ${CLIPART_COUNT} drawings with bottom scissor tiles and an Answer Key.`
+  );
+  lines.push(
+    `- [Free Foldable CVC Decodable & ESL Mini-Book Maker](${baseUrl}/tools/mini-book-maker): Pick 6 ready-made Science of Reading CVC Decodable Mini-Books (Short A-U) or build half-page and 1-sheet 8-panel foldable booklets.`
+  );
+  lines.push(
+    `- [Free Elkonin Sound Boxes Generator](${baseUrl}/tools/sound-boxes-maker): Create printable Say It, Tap It, Map It phoneme mapping practice worksheets and 2x2 center mats for CVC words, digraphs, and consonant blends.`
+  );
+  lines.push(
+    `- [Free Picture Dominoes & Memory Match Maker](${baseUrl}/tools/domino-maker): Generate closed-loop Picture-Word Domino chains or 3x4 Memory Match card decks with patterned card backs.`
+  );
   lines.push('');
 
   lines.push('## Educator Teaching Guides');

@@ -21,13 +21,23 @@ import {
 import { layoutNameStrokes } from '@/lib/tracing-strokes';
 
 export type MiniBookFormat = 'half-page' | 'one-sheet-zine';
-export type MiniBookCaptionMode = 'i-see' | 'this-is' | 'word-only' | 'trace-word';
+export type MiniBookCaptionMode =
+  | 'i-see'
+  | 'this-is'
+  | 'word-only'
+  | 'trace-word'
+  | 'decodable';
 
 export interface MiniBookPreset {
   id: string;
   label: string;
   title: string;
   clipartIds: string[];
+  category?: 'theme' | 'decodable';
+  focusSkill?: string;
+  heartWords?: string[];
+  defaultCaptionMode?: MiniBookCaptionMode;
+  decodableSentences?: Record<string, string>;
 }
 
 export interface MiniBookConfig {
@@ -37,7 +47,165 @@ export interface MiniBookConfig {
   captionMode: MiniBookCaptionMode;
   paperSize: PaperSizeOption;
   showFoldGuides: boolean;
+  focusSkill?: string;
+  heartWords?: string[];
+  customSentences?: Record<string, string>;
 }
+
+export const DECODABLE_CVC_SENTENCES: Record<string, string> = {
+  cat: 'A cat is on the mat.',
+  hat: 'The cat has a hat.',
+  rat: 'A rat is in the hat!',
+  mat: 'The rat sat on the mat.',
+  bat: 'A bat can tap the hat.',
+  'flying-bat': 'A bat can flit up high.',
+  bag: 'Put the hat in the bag.',
+  van: 'A red van can go fast.',
+  sad: 'The pup is not sad.',
+  bed: 'Ted sat on the bed.',
+  pen: 'A red pen is on the bed.',
+  web: 'A bug is in the web.',
+  net: 'Get the net! Get the bug!',
+  egg: 'An egg is in the nest.',
+  nest: 'The hen sits on the nest.',
+  pig: 'A big pig can sit.',
+  wig: 'The pig has a wig.',
+  bib: 'The pig has a red bib.',
+  bin: 'A tin bin is big.',
+  lid: 'Put the lid on the bin.',
+  sit: 'Sit, pig! Sit on the mat.',
+  dog: 'A dog is on a log.',
+  log: 'Hop on the big log!',
+  pot: 'The pot is hot.',
+  mop: 'Mom has a wet mop.',
+  top: 'Tap the top on the box.',
+  box: 'The dog sat in a box.',
+  bug: 'A bug is in the sun.',
+  sun: 'The hot sun is up!',
+  jug: 'The bug is on a jug.',
+  cup: 'A bug sat in my cup.',
+  bun: 'A bun is in the cup.',
+  bus: 'Hop on the big bus!',
+  bell: 'Ring the big red bell!',
+  fish: 'A red fish can swim.',
+  duck: 'The duck sat on the mud.',
+  sheep: 'The sheep is on the hill.',
+  chick: 'A yellow chick can peep.',
+  sled: 'The red sled is on the hill.',
+  boat: 'A red boat is on the pond.',
+  rain: 'Rain fell on the green leaf.',
+};
+
+export const DECODABLE_MINI_BOOK_PRESETS: MiniBookPreset[] = [
+  {
+    id: 'decodable-short-a',
+    label: 'Short A (-at) · Cat on Mat',
+    title: 'The Cat on the Mat',
+    category: 'decodable',
+    focusSkill: 'Short a (-at, -ag)',
+    heartWords: ['a', 'the', 'is', 'on', 'has', 'put'],
+    defaultCaptionMode: 'decodable',
+    clipartIds: ['cat', 'hat', 'rat', 'mat', 'bat', 'bag'],
+    decodableSentences: {
+      cat: 'A cat is on the mat.',
+      hat: 'The cat has a hat.',
+      rat: 'A rat is in the hat!',
+      mat: 'The rat sat on the mat.',
+      bat: 'A bat can tap the hat.',
+      bag: 'Put the hat in the bag.',
+    },
+  },
+  {
+    id: 'decodable-short-e',
+    label: 'Short E (-ed/-en/-et) · Red Pen',
+    title: 'The Red Pen and Net',
+    category: 'decodable',
+    focusSkill: 'Short e (-ed, -en, -eb, -et)',
+    heartWords: ['a', 'the', 'is', 'on', 'in'],
+    defaultCaptionMode: 'decodable',
+    clipartIds: ['bed', 'pen', 'web', 'net', 'egg', 'nest'],
+    decodableSentences: {
+      bed: 'Ted sat on the bed.',
+      pen: 'A red pen is on the bed.',
+      web: 'A bug is in the web.',
+      net: 'Get the net! Get the bug!',
+      egg: 'An egg is in the nest.',
+      nest: 'The hen sits on the nest.',
+    },
+  },
+  {
+    id: 'decodable-short-i',
+    label: 'Short I (-ig/-ib/-in) · Big Pig',
+    title: 'The Big Pig',
+    category: 'decodable',
+    focusSkill: 'Short i (-ig, -ib, -in, -id, -it)',
+    heartWords: ['a', 'the', 'is', 'has', 'put'],
+    defaultCaptionMode: 'decodable',
+    clipartIds: ['pig', 'wig', 'bib', 'bin', 'lid', 'sit'],
+    decodableSentences: {
+      pig: 'A big pig can sit.',
+      wig: 'The pig has a wig.',
+      bib: 'The pig has a red bib.',
+      bin: 'A tin bin is big.',
+      lid: 'Put the lid on the bin.',
+      sit: 'Sit, pig! Sit on the mat.',
+    },
+  },
+  {
+    id: 'decodable-short-o',
+    label: 'Short O (-og/-ot/-op) · Dog on Log',
+    title: 'The Dog on the Log',
+    category: 'decodable',
+    focusSkill: 'Short o (-og, -ot, -op, -ox)',
+    heartWords: ['a', 'the', 'is', 'on', 'in'],
+    defaultCaptionMode: 'decodable',
+    clipartIds: ['dog', 'log', 'pot', 'mop', 'top', 'box'],
+    decodableSentences: {
+      dog: 'A dog is on a log.',
+      log: 'Hop on the big log!',
+      pot: 'The pot is hot.',
+      mop: 'Mom has a wet mop.',
+      top: 'Tap the top on the box.',
+      box: 'The dog sat in a box.',
+    },
+  },
+  {
+    id: 'decodable-short-u',
+    label: 'Short U (-ug/-un/-up) · Bug in Sun',
+    title: 'A Bug in the Sun',
+    category: 'decodable',
+    focusSkill: 'Short u (-ug, -un, -up, -us)',
+    heartWords: ['a', 'the', 'is', 'in', 'on', 'my'],
+    defaultCaptionMode: 'decodable',
+    clipartIds: ['bug', 'sun', 'jug', 'cup', 'bun', 'bus'],
+    decodableSentences: {
+      bug: 'A bug is in the sun.',
+      sun: 'The hot sun is up!',
+      jug: 'The bug is on a jug.',
+      cup: 'A bug sat in my cup.',
+      bun: 'A bun is in the cup.',
+      bus: 'Hop on the big bus!',
+    },
+  },
+  {
+    id: 'decodable-cvc-mix',
+    label: 'Mixed CVC · Hop on the Bus',
+    title: 'Hop on the Bus',
+    category: 'decodable',
+    focusSkill: 'Mixed Short Vowels (a, e, i, o, u)',
+    heartWords: ['a', 'the', 'is', 'to', 'has', 'go'],
+    defaultCaptionMode: 'decodable',
+    clipartIds: ['cat', 'dog', 'pig', 'bug', 'sun', 'bus'],
+    decodableSentences: {
+      cat: 'The cat ran to the bus.',
+      dog: 'The dog sat on the mat.',
+      pig: 'A pig has a red cup.',
+      bug: 'A bug is on the log.',
+      sun: 'The sun is hot and big.',
+      bus: 'Get on the bus! Let us go!',
+    },
+  },
+];
 
 function idsFromTheme(key: string, limit = 6): string[] {
   return getClipartByThemeOrTag(key)
@@ -173,6 +341,11 @@ export const MINI_BOOK_PRESETS: MiniBookPreset[] = [
   },
 ];
 
+export const ALL_MINI_BOOK_PRESETS: MiniBookPreset[] = [
+  ...DECODABLE_MINI_BOOK_PRESETS,
+  ...MINI_BOOK_PRESETS,
+];
+
 const VOWEL_ARTICLE_EXCEPTIONS = new Set(['umbrella', 'unicorn', 'x-ray']);
 
 const CUSTOM_PHRASE_MAP: Record<string, string> = {
@@ -229,11 +402,29 @@ const ROUTINE_SENTENCES: Record<string, { 'i-see': string; 'this-is': string }> 
   wash: { 'i-see': 'I wash my hands.', 'this-is': 'Time to wash hands.' },
 };
 
-export function formatMiniBookSentence(wordRaw: string, mode: MiniBookCaptionMode): string {
+export function formatMiniBookSentence(
+  wordRaw: string,
+  mode: MiniBookCaptionMode,
+  options?: {
+    clipartId?: string;
+    customSentences?: Record<string, string>;
+  }
+): string {
   const clean = toWinAnsiSafe(wordRaw);
   const lower = clean.toLowerCase();
   if (mode === 'word-only' || mode === 'trace-word') {
     return clean;
+  }
+
+  if (mode === 'decodable') {
+    const id = options?.clipartId?.toLowerCase();
+    const fromCustom =
+      (id && options?.customSentences?.[id]) || options?.customSentences?.[lower];
+    if (fromCustom) return toWinAnsiSafe(fromCustom);
+
+    const fromBuiltIn =
+      (id && DECODABLE_CVC_SENTENCES[id]) || DECODABLE_CVC_SENTENCES[lower];
+    if (fromBuiltIn) return toWinAnsiSafe(fromBuiltIn);
   }
 
   const routine = ROUTINE_SENTENCES[lower];
@@ -291,9 +482,12 @@ function fitFontSize(
   return { text: clean, size };
 }
 
-function normalizeBookTitle(raw: string): string {
+export function normalizeBookTitle(raw: string, isDecodable = false): string {
   const clean = toWinAnsiSafe(raw) || 'Mini Book';
-  return /^my\s+/i.test(clean) ? clean : `My ${clean}`;
+  if (isDecodable || /^(my|the|a|an|hop)\s+/i.test(clean)) {
+    return clean;
+  }
+  return `My ${clean}`;
 }
 
 export async function generateMiniBookPdf(
@@ -342,8 +536,17 @@ export async function generateMiniBookPdf(
 
   const { width: pageW, height: pageH } = getSheetSize(config.paperSize, 'landscape');
   const toY = (yTop: number) => pageH - yTop;
-  const bookTitle = normalizeBookTitle(config.title);
+  const isDecodable = config.captionMode === 'decodable' || Boolean(config.focusSkill);
+  const bookTitle = normalizeBookTitle(config.title, isDecodable);
   const paperLabel = getPaperLabel(config.paperSize);
+  const focusWords = Array.from(
+    new Set(
+      effectiveIds
+        .map((id) => getClipart(id))
+        .filter((it): it is ClipartItem => Boolean(it))
+        .map((it) => toWinAnsiSafe(it.name.toLowerCase()))
+    )
+  );
 
   if (config.format === 'half-page') {
     type PanelSpec =
@@ -419,15 +622,39 @@ export async function generateMiniBookPdf(
           color: PDF_PALETTE.inkDark,
         });
 
+        let coverTopY = fy + 78;
+        if (isDecodable) {
+          const badgeText = `Phonics Focus: ${toWinAnsiSafe(config.focusSkill || 'CVC Decodable Reader')}`;
+          const { text: bText, size: bSize } = fitFontSize(badgeText, fontBold, fw - 44, 10, 8);
+          const bw = fontBold.widthOfTextAtSize(bText, bSize);
+          page.drawRectangle({
+            x: fx + 20,
+            y: toY(fy + 84),
+            width: fw - 40,
+            height: 20,
+            color: rgb(1, 0.96, 0.87),
+            borderColor: rgb(0.95, 0.71, 0.27),
+            borderWidth: 0.9,
+          });
+          page.drawText(bText, {
+            x: fx + (fw - bw) / 2,
+            y: toY(fy + 77),
+            size: bSize,
+            font: fontBold,
+            color: PDF_PALETTE.inkDark,
+          });
+          coverTopY = fy + 94;
+        }
+
         const img = imageMap.get(panel.clipartId);
         if (img) {
-          const avail = Math.min(fw - 70, fh - 190);
+          const avail = Math.min(fw - 70, fh - (coverTopY - fy) - 112);
           const sc = Math.min(avail / img.width, avail / img.height);
           const dw = img.width * sc;
           const dh = img.height * sc;
           page.drawImage(img, {
             x: fx + (fw - dw) / 2,
-            y: toY(fy + 78 + (avail - dh) / 2 + dh),
+            y: toY(coverTopY + (avail - dh) / 2 + dh),
             width: dw,
             height: dh,
           });
@@ -456,47 +683,153 @@ export async function generateMiniBookPdf(
       }
 
       if (panel.kind === 'back') {
-        const endStr = 'The End!';
-        const ew = fontBold.widthOfTextAtSize(endStr, 26);
-        page.drawText(endStr, {
-          x: fx + (fw - ew) / 2,
-          y: toY(fy + 115),
-          size: 26,
-          font: fontBold,
-          color: PDF_PALETTE.teal,
-        });
-
-        const sub = 'Great reading! Read your mini-book 3 times:';
-        const sw = fontRegular.widthOfTextAtSize(sub, 12);
-        page.drawText(sub, {
-          x: fx + (fw - sw) / 2,
-          y: toY(fy + 170),
-          size: 12,
-          font: fontRegular,
-          color: PDF_PALETTE.inkDark,
-        });
-
-        // 3 check circles to color after each read
-        const centerXs = [fx + fw / 2 - 70, fx + fw / 2, fx + fw / 2 + 70];
-        centerXs.forEach((cx, idx) => {
-          page.drawCircle({
-            x: cx,
-            y: toY(fy + 250),
+        if (isDecodable) {
+          const endStr = 'The End!';
+          const ew = fontBold.widthOfTextAtSize(endStr, 24);
+          page.drawText(endStr, {
+            x: fx + (fw - ew) / 2,
+            y: toY(fy + 76),
             size: 24,
-            color: PDF_PALETTE.white,
-            borderColor: PDF_PALETTE.teal,
-            borderWidth: 1.6,
-          });
-          const lbl = `${idx + 1}x`;
-          const lw = fontBold.widthOfTextAtSize(lbl, 13);
-          page.drawText(lbl, {
-            x: cx - lw / 2,
-            y: toY(fy + 254),
-            size: 13,
             font: fontBold,
             color: PDF_PALETTE.teal,
           });
-        });
+
+          const sub = 'Great decoding! Read your book 3 times:';
+          const sw = fontRegular.widthOfTextAtSize(sub, 11);
+          page.drawText(sub, {
+            x: fx + (fw - sw) / 2,
+            y: toY(fy + 116),
+            size: 11,
+            font: fontRegular,
+            color: PDF_PALETTE.inkDark,
+          });
+
+          const centerXs = [fx + fw / 2 - 64, fx + fw / 2, fx + fw / 2 + 64];
+          centerXs.forEach((cx, idx) => {
+            page.drawCircle({
+              x: cx,
+              y: toY(fy + 170),
+              size: 20,
+              color: PDF_PALETTE.white,
+              borderColor: PDF_PALETTE.teal,
+              borderWidth: 1.5,
+            });
+            const lbl = `${idx + 1}x`;
+            const lw = fontBold.widthOfTextAtSize(lbl, 12);
+            page.drawText(lbl, {
+              x: cx - lw / 2,
+              y: toY(fy + 174),
+              size: 12,
+              font: fontBold,
+              color: PDF_PALETTE.teal,
+            });
+          });
+
+          const boxTop = fy + 224;
+          const boxH = config.heartWords?.length ? 114 : 74;
+          page.drawRectangle({
+            x: fx + 20,
+            y: toY(boxTop + boxH),
+            width: fw - 40,
+            height: boxH,
+            color: PDF_PALETTE.tealSoft,
+            borderColor: PDF_PALETTE.tealBorder,
+            borderWidth: 1,
+          });
+          const wHdr = 'Words to Blend:';
+          const whw = fontBold.widthOfTextAtSize(wHdr, 10.5);
+          page.drawText(wHdr, {
+            x: fx + (fw - whw) / 2,
+            y: toY(boxTop + 22),
+            size: 10.5,
+            font: fontBold,
+            color: PDF_PALETTE.teal,
+          });
+          const { text: wordsStr, size: wSize } = fitFontSize(
+            focusWords.join('  ·  '),
+            fontBold,
+            fw - 56,
+            13,
+            9
+          );
+          const wsw = fontBold.widthOfTextAtSize(wordsStr, wSize);
+          page.drawText(wordsStr, {
+            x: fx + (fw - wsw) / 2,
+            y: toY(boxTop + 48),
+            size: wSize,
+            font: fontBold,
+            color: PDF_PALETTE.inkDark,
+          });
+
+          if (config.heartWords?.length) {
+            const hHdr = 'Heart Words:';
+            const hhw = fontBold.widthOfTextAtSize(hHdr, 10);
+            page.drawText(hHdr, {
+              x: fx + (fw - hhw) / 2,
+              y: toY(boxTop + 76),
+              size: 10,
+              font: fontBold,
+              color: PDF_PALETTE.inkMuted,
+            });
+            const { text: hwStr, size: hSize } = fitFontSize(
+              config.heartWords.join(', '),
+              fontRegular,
+              fw - 56,
+              11.5,
+              8.5
+            );
+            const hwWidth = fontRegular.widthOfTextAtSize(hwStr, hSize);
+            page.drawText(hwStr, {
+              x: fx + (fw - hwWidth) / 2,
+              y: toY(boxTop + 96),
+              size: hSize,
+              font: fontRegular,
+              color: PDF_PALETTE.inkDark,
+            });
+          }
+        } else {
+          const endStr = 'The End!';
+          const ew = fontBold.widthOfTextAtSize(endStr, 26);
+          page.drawText(endStr, {
+            x: fx + (fw - ew) / 2,
+            y: toY(fy + 115),
+            size: 26,
+            font: fontBold,
+            color: PDF_PALETTE.teal,
+          });
+
+          const sub = 'Great reading! Read your mini-book 3 times:';
+          const sw = fontRegular.widthOfTextAtSize(sub, 12);
+          page.drawText(sub, {
+            x: fx + (fw - sw) / 2,
+            y: toY(fy + 170),
+            size: 12,
+            font: fontRegular,
+            color: PDF_PALETTE.inkDark,
+          });
+
+          // 3 check circles to color after each read
+          const centerXs = [fx + fw / 2 - 70, fx + fw / 2, fx + fw / 2 + 70];
+          centerXs.forEach((cx, idx) => {
+            page.drawCircle({
+              x: cx,
+              y: toY(fy + 250),
+              size: 24,
+              color: PDF_PALETTE.white,
+              borderColor: PDF_PALETTE.teal,
+              borderWidth: 1.6,
+            });
+            const lbl = `${idx + 1}x`;
+            const lw = fontBold.widthOfTextAtSize(lbl, 13);
+            page.drawText(lbl, {
+              x: cx - lw / 2,
+              y: toY(fy + 254),
+              size: 13,
+              font: fontBold,
+              color: PDF_PALETTE.teal,
+            });
+          });
+        }
 
         const foot = 'Free preschool & ESL printables at KinderESL.com';
         const ftW = fontRegular.widthOfTextAtSize(foot, 8.5);
@@ -563,7 +896,10 @@ export async function generateMiniBookPdf(
           }
         }
       } else {
-        const caption = formatMiniBookSentence(wordLabel, config.captionMode);
+        const caption = formatMiniBookSentence(wordLabel, config.captionMode, {
+          clipartId: panel.clipartId,
+          customSentences: config.customSentences,
+        });
         const { text: cText, size: cSize } = fitFontSize(caption, fontBold, fw - 36, 22, 12);
         const cw = fontBold.widthOfTextAtSize(cText, cSize);
         page.drawText(cText, {
@@ -755,7 +1091,10 @@ export async function generateMiniBookPdf(
           const { text, size } = fitFontSize(word, fontBold, pw - 44, 18, 10);
           drawTextCentered(text, pw / 2, ph - 58, size, true, rgb(0.68, 0.74, 0.78));
         } else {
-          const caption = formatMiniBookSentence(word, config.captionMode);
+          const caption = formatMiniBookSentence(word, config.captionMode, {
+            clipartId,
+            customSentences: config.customSentences,
+          });
           const { text, size } = fitFontSize(caption, fontBold, pw - 36, 15, 9);
           drawTextCentered(text, pw / 2, ph - 56, size, true, PDF_PALETTE.inkDark);
         }
@@ -772,9 +1111,33 @@ export async function generateMiniBookPdf(
 
     // Row 1 (bottom, upright): Back Cover, Front Cover, Page 1, Page 2
     drawZinePanel(0, 1, false, ({ drawTextCentered }) => {
-      drawTextCentered('The End!', pw / 2, 110, 18, true, PDF_PALETTE.teal);
-      drawTextCentered('I read my mini-book!', pw / 2, 146, 10, false, PDF_PALETTE.inkDark);
-      drawTextCentered('kinderesl.com', pw / 2, ph - 24, 8, true, PDF_PALETTE.inkMuted);
+      if (isDecodable) {
+        drawTextCentered('The End!', pw / 2, 68, 17, true, PDF_PALETTE.teal);
+        drawTextCentered('I decoded this book!', pw / 2, 92, 9, false, PDF_PALETTE.inkDark);
+        const { text: blendTxt, size: bSize } = fitFontSize(
+          `Blend: ${focusWords.join(' · ')}`,
+          fontBold,
+          pw - 28,
+          9,
+          6.5
+        );
+        drawTextCentered(blendTxt, pw / 2, 134, bSize, true, PDF_PALETTE.inkDark);
+        if (config.heartWords?.length) {
+          const { text: hwTxt, size: hSize } = fitFontSize(
+            `Heart: ${config.heartWords.join(', ')}`,
+            fontRegular,
+            pw - 28,
+            8.5,
+            6.5
+          );
+          drawTextCentered(hwTxt, pw / 2, 162, hSize, false, PDF_PALETTE.inkMuted);
+        }
+        drawTextCentered('kinderesl.com', pw / 2, ph - 24, 8, true, PDF_PALETTE.inkMuted);
+      } else {
+        drawTextCentered('The End!', pw / 2, 110, 18, true, PDF_PALETTE.teal);
+        drawTextCentered('I read my mini-book!', pw / 2, 146, 10, false, PDF_PALETTE.inkDark);
+        drawTextCentered('kinderesl.com', pw / 2, ph - 24, 8, true, PDF_PALETTE.inkMuted);
+      }
     });
 
     drawZinePanel(1, 1, false, ({ box, drawTextCentered, drawImageCentered }) => {
@@ -789,9 +1152,26 @@ export async function generateMiniBookPdf(
       const { text, size } = fitFontSize(bookTitle, fontBold, pw - 36, 14, 9);
       drawTextCentered(text, pw / 2, 41, size, true, PDF_PALETTE.inkDark);
 
+      if (isDecodable) {
+        const { text: pTxt, size: pSize } = fitFontSize(
+          config.focusSkill || 'CVC Decodable',
+          fontBold,
+          pw - 32,
+          8,
+          6.5
+        );
+        drawTextCentered(pTxt, pw / 2, 68, pSize, true, PDF_PALETTE.teal);
+      }
+
       const coverImg = imageMap.get(effectiveIds[0]);
       if (coverImg) {
-        drawImageCentered(coverImg, 26, 66, pw - 52, ph - 134);
+        drawImageCentered(
+          coverImg,
+          26,
+          isDecodable ? 78 : 66,
+          pw - 52,
+          isDecodable ? ph - 146 : ph - 134
+        );
       }
       drawTextCentered('By: ___________________', pw / 2, ph - 40, 9.5, true, PDF_PALETTE.inkDark);
       drawTextCentered('Fold into 8-page book', pw / 2, ph - 21, 7.5, false, PDF_PALETTE.inkMuted);

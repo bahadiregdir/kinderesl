@@ -2,9 +2,12 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  ALL_MINI_BOOK_PRESETS,
+  DECODABLE_MINI_BOOK_PRESETS,
   MINI_BOOK_PRESETS,
   formatMiniBookSentence,
   generateMiniBookPdf,
+  normalizeBookTitle,
   type MiniBookCaptionMode,
   type MiniBookFormat,
   type MiniBookPreset,
@@ -34,10 +37,16 @@ import {
 
 export function MiniBookGenerator() {
   const defaultPreset = MINI_BOOK_PRESETS[0];
+  const [activePresetId, setActivePresetId] = useState<string>(defaultPreset.id);
   const [title, setTitle] = useState(defaultPreset.title);
   const [selectedIds, setSelectedIds] = useState<string[]>(defaultPreset.clipartIds);
   const [format, setFormat] = useState<MiniBookFormat>('half-page');
   const [captionMode, setCaptionMode] = useState<MiniBookCaptionMode>('i-see');
+  const [focusSkill, setFocusSkill] = useState<string | undefined>(undefined);
+  const [heartWords, setHeartWords] = useState<string[] | undefined>(undefined);
+  const [customSentences, setCustomSentences] = useState<Record<string, string> | undefined>(
+    undefined
+  );
   const [paperSize, setPaperSize] = useState<PaperSizeOption>('letter');
   const [colorMode, setColorMode] = useState<ClipartColorMode>('bw');
   const [showFoldGuides, setShowFoldGuides] = useState(true);
@@ -46,14 +55,30 @@ export function MiniBookGenerator() {
   const [spreadIdx, setSpreadIdx] = useState(0);
   const [generating, setGenerating] = useState(false);
 
+  const applyPreset = (preset: MiniBookPreset) => {
+    setActivePresetId(preset.id);
+    setTitle(preset.title);
+    setSelectedIds(preset.clipartIds);
+    setSpreadIdx(0);
+    if (preset.category === 'decodable') {
+      setCaptionMode(preset.defaultCaptionMode ?? 'decodable');
+      setFocusSkill(preset.focusSkill);
+      setHeartWords(preset.heartWords);
+      setCustomSentences(preset.decodableSentences);
+    } else {
+      setFocusSkill(undefined);
+      setHeartWords(undefined);
+      setCustomSentences(undefined);
+      setCaptionMode((prev) => (prev === 'decodable' ? 'i-see' : prev));
+    }
+  };
+
   useEffect(() => {
     const param = new URLSearchParams(window.location.search).get('theme');
     if (!param) return;
-    const found = MINI_BOOK_PRESETS.find((p) => p.id === param);
+    const found = ALL_MINI_BOOK_PRESETS.find((p) => p.id === param);
     if (found) {
-      setTitle(found.title);
-      setSelectedIds(found.clipartIds);
-      setSpreadIdx(0);
+      applyPreset(found);
     }
   }, []);
 
@@ -95,13 +120,20 @@ export function MiniBookGenerator() {
 
   const safeSpreadIdx = Math.min(spreadIdx, Math.max(0, halfPageSpreads.length - 1));
   const paperLabel = getPaperLabel(paperSize);
-  const displayTitle = /^my\s+/i.test(title.trim()) ? title.trim() : `My ${title.trim() || 'Mini Book'}`;
-
-  const applyPreset = (preset: MiniBookPreset) => {
-    setTitle(preset.title);
-    setSelectedIds(preset.clipartIds);
-    setSpreadIdx(0);
-  };
+  const isDecodable = captionMode === 'decodable' || Boolean(focusSkill);
+  const displayTitle = normalizeBookTitle(title, isDecodable);
+  const focusWords = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          activeIds
+            .map((id) => getClipart(id))
+            .filter((it): it is ClipartItem => Boolean(it))
+            .map((it) => it.name.toLowerCase())
+        )
+      ),
+    [activeIds]
+  );
 
   const toggleClipart = (item: ClipartItem) => {
     setSelectedIds((prev) => {
@@ -116,16 +148,20 @@ export function MiniBookGenerator() {
   };
 
   const buildPdfBytes = () =>
-    generateMiniBookPdf({
-      title,
-      clipartIds: activeIds,
-      format,
-      captionMode,
-      paperSize,
-      showFoldGuides,
-    },
-    { colorMode }
-  );
+    generateMiniBookPdf(
+      {
+        title,
+        clipartIds: activeIds,
+        format,
+        captionMode,
+        paperSize,
+        showFoldGuides,
+        focusSkill,
+        heartWords,
+        customSentences,
+      },
+      { colorMode }
+    );
 
   const handleDownload = async () => {
     if (generating) return;
@@ -174,25 +210,54 @@ export function MiniBookGenerator() {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
       <div className="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-5">
-        <div className="space-y-2">
-          <span className="block text-xs font-bold uppercase tracking-wider text-slate-600">
-            1. Quick Story Book Themes
-          </span>
-          <div className="flex flex-wrap gap-1.5">
-            {MINI_BOOK_PRESETS.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => applyPreset(p)}
-                className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
-                  title === p.title
-                    ? 'bg-[#2E6B6B] text-white border-[#2E6B6B]'
-                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#2E6B6B] hover:text-[#2E6B6B]'
-                }`}
-              >
-                {p.label}
-              </button>
-            ))}
+        <div className="space-y-3">
+          <div className="p-3 rounded-xl bg-amber-50/80 border border-amber-200/90 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-900">
+                1A. Science of Reading · CVC Decodable Mini-Books
+              </span>
+              <span className="px-1.5 py-0.5 rounded bg-amber-200/70 text-[10px] font-bold text-amber-900">
+                6 Ready Packs
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {DECODABLE_MINI_BOOK_PRESETS.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => applyPreset(p)}
+                  className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+                    activePresetId === p.id
+                      ? 'bg-[#2E6B6B] text-white border-[#2E6B6B]'
+                      : 'bg-white text-slate-800 border-amber-200 hover:border-[#2E6B6B] hover:text-[#2E6B6B]'
+                  }`}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <span className="block text-xs font-bold uppercase tracking-wider text-slate-600">
+              1B. Classic ESL Story Book Themes
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {MINI_BOOK_PRESETS.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => applyPreset(p)}
+                  className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+                    activePresetId === p.id
+                      ? 'bg-[#2E6B6B] text-white border-[#2E6B6B]'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#2E6B6B] hover:text-[#2E6B6B]'
+                  }`}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -328,6 +393,7 @@ export function MiniBookGenerator() {
             >
               <option value="i-see">I see a / an ...</option>
               <option value="this-is">This is a / an ...</option>
+              <option value="decodable">Decodable CVC Story (SoR)</option>
               <option value="word-only">Single Word Only</option>
               <option value="trace-word">Traceable Word</option>
             </select>
@@ -468,6 +534,11 @@ export function MiniBookGenerator() {
                       <div className="rounded bg-[#F0F7F7] px-2 py-2 text-center font-extrabold text-xs sm:text-sm text-slate-900 truncate">
                         {displayTitle}
                       </div>
+                      {isDecodable && (
+                        <div className="mt-1 rounded bg-amber-50 border border-amber-200 px-1.5 py-0.5 text-center text-[9px] font-bold text-amber-900 truncate">
+                          Phonics: {focusSkill || 'CVC Decodable Reader'}
+                        </div>
+                      )}
                       <div className="flex-1 min-h-0 flex items-center justify-center p-2">
                         {item && (
                           <img
@@ -509,6 +580,18 @@ export function MiniBookGenerator() {
                           </span>
                         ))}
                       </div>
+                      {isDecodable && (
+                        <div className="w-full rounded-lg bg-[#F0F7F7] border border-[#d0e3e3] px-2 py-1.5 text-[9px] space-y-0.5">
+                          <p className="font-bold text-[#2E6B6B]">
+                            Blend: <span className="text-slate-800">{focusWords.join(' · ')}</span>
+                          </p>
+                          {heartWords && heartWords.length > 0 && (
+                            <p className="text-slate-600">
+                              Heart Words: {heartWords.join(', ')}
+                            </p>
+                          )}
+                        </div>
+                      )}
                     </div>
                   );
                 }
@@ -535,7 +618,10 @@ export function MiniBookGenerator() {
                       </div>
                     ) : (
                       <p className="text-center text-xs sm:text-sm font-extrabold text-slate-900">
-                        {formatMiniBookSentence(word, captionMode)}
+                        {formatMiniBookSentence(word, captionMode, {
+                          clipartId: panel.id,
+                          customSentences,
+                        })}
                       </p>
                     )}
                     <span className="text-[9px] font-bold text-slate-400 text-right">
@@ -567,7 +653,10 @@ export function MiniBookGenerator() {
                         />
                       )}
                       <span className="text-[8px] font-bold text-slate-800 truncate w-full text-center">
-                        {formatMiniBookSentence(word, captionMode)}
+                        {formatMiniBookSentence(word, captionMode, {
+                          clipartId: item?.id,
+                          customSentences,
+                        })}
                       </span>
                     </div>
                   );
@@ -578,9 +667,15 @@ export function MiniBookGenerator() {
                   <span className="text-xs font-extrabold text-[#2E6B6B]">
                     The End!
                   </span>
-                  <span className="text-[8px] text-slate-500 mt-1">
-                    Back Cover
-                  </span>
+                  {isDecodable ? (
+                    <span className="text-[7px] font-bold text-slate-700 mt-1 line-clamp-2">
+                      Blend: {focusWords.join(' · ')}
+                    </span>
+                  ) : (
+                    <span className="text-[8px] text-slate-500 mt-1">
+                      Back Cover
+                    </span>
+                  )}
                 </div>
 
                 {/* Front Cover */}
@@ -588,6 +683,11 @@ export function MiniBookGenerator() {
                   <span className="w-full rounded bg-[#F0F7F7] py-1 text-[8px] font-extrabold text-slate-900 text-center truncate px-1">
                     {displayTitle}
                   </span>
+                  {isDecodable && (
+                    <span className="text-[7px] font-bold text-[#2E6B6B] truncate max-w-full">
+                      {focusSkill || 'CVC Decodable'}
+                    </span>
+                  )}
                   {(() => {
                     const cov = getClipart(activeIds[0]);
                     return cov ? (
@@ -623,7 +723,10 @@ export function MiniBookGenerator() {
                         />
                       )}
                       <span className="text-[8px] font-bold text-slate-800 truncate w-full text-center">
-                        {formatMiniBookSentence(word, captionMode)}
+                        {formatMiniBookSentence(word, captionMode, {
+                          clipartId: item?.id,
+                          customSentences,
+                        })}
                       </span>
                     </div>
                   );

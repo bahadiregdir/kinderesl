@@ -1916,6 +1916,142 @@ function DominoMakerPreviewCard() {
   );
 }
 
+function SoundBoxesPreviewCard() {
+  const rows = [
+    { word: 'Cat', phonemes: ['c', 'a', 't'] },
+    { word: 'Fish', phonemes: ['f', 'i', 'sh'] },
+  ];
+
+  return (
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        width: '100%',
+        height: '100%',
+        backgroundColor: '#FFFFFF',
+        borderRadius: 24,
+        padding: '24px 28px',
+        boxShadow: '0 24px 48px rgba(10, 32, 32, 0.35)',
+        border: '2px solid #D0E3E3',
+      }}
+    >
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          borderBottom: '2px solid #2E6B6B',
+          paddingBottom: 10,
+          marginBottom: 16,
+        }}
+      >
+        <div style={{ display: 'flex', fontSize: 21, fontWeight: 700, color: '#0F172A' }}>
+          Elkonin Sound Boxes
+        </div>
+        <div
+          style={{
+            display: 'flex',
+            fontSize: 13,
+            fontWeight: 700,
+            color: '#2E6B6B',
+            backgroundColor: '#F0F7F7',
+            padding: '4px 10px',
+            borderRadius: 999,
+          }}
+        >
+          Say · Tap · Map
+        </div>
+      </div>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        {rows.map((r) => (
+          <div
+            key={r.word}
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              padding: '12px 16px',
+              borderRadius: 14,
+              border: '2px solid #D0E3E3',
+              backgroundColor: '#FFFFFF',
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                fontSize: 20,
+                fontWeight: 700,
+                color: '#0F172A',
+                width: 72,
+              }}
+            >
+              {r.word}
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+              <div style={{ display: 'flex', flexDirection: 'row', gap: 4 }}>
+                {r.phonemes.map((ph, idx) => (
+                  <div
+                    key={`${r.word}-${idx}`}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      width: 46,
+                      height: 46,
+                      borderRadius: 8,
+                      border: idx === 1 ? '2px solid #D99B2B' : '2px solid #2E6B6B',
+                      backgroundColor: idx === 1 ? '#FFF6DD' : '#FFFFFF',
+                      fontSize: 20,
+                      fontWeight: 700,
+                      color: '#0F172A',
+                    }}
+                  >
+                    {ph}
+                  </div>
+                ))}
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'row', gap: 38 }}>
+                {r.phonemes.map((_, idx) => (
+                  <div
+                    key={idx}
+                    style={{
+                      display: 'flex',
+                      width: 10,
+                      height: 10,
+                      borderRadius: 999,
+                      border: '2px solid #2E6B6B',
+                      backgroundColor: '#FFFFFF',
+                    }}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          marginTop: 'auto',
+          paddingTop: 10,
+          fontSize: 13,
+          color: '#64748B',
+        }}
+      >
+        <span>CVC · Digraphs · Blends + Answer Key</span>
+        <span style={{ color: '#2E6B6B', fontWeight: 700 }}>kinderesl.com</span>
+      </div>
+    </div>
+  );
+}
+
 export function renderToolOgImage(slug: string): ImageResponse {
   const tool = getToolConfig(slug);
 
@@ -2110,6 +2246,8 @@ export function renderToolOgImage(slug: string): ImageResponse {
             <MiniBookPreviewCard />
           ) : tool.previewKind === 'domino-maker' ? (
             <DominoMakerPreviewCard />
+          ) : tool.previewKind === 'sound-boxes-maker' ? (
+            <SoundBoxesPreviewCard />
           ) : (
             <GenericToolPreviewCard title={tool.ogTitle} />
           )}

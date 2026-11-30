@@ -32,6 +32,8 @@ const TOOL_EVENT_TO_SLUG: Record<string, string> = {
   mini_book_pdf_print: 'mini-book-maker',
   domino_pdf_download: 'domino-maker',
   domino_pdf_print: 'domino-maker',
+  sound_boxes_pdf_download: 'sound-boxes-maker',
+  sound_boxes_pdf_print: 'sound-boxes-maker',
 };
 
 function postAnalyticsEvent(payload: Record<string, unknown>): void {

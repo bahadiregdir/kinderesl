@@ -459,22 +459,22 @@ export function getRelatedToolsForWorksheet(worksheet: Worksheet): RelatedToolLi
   if (worksheet.subject === 'phonics') {
     return [
       {
+        href: '/tools/sound-boxes-maker',
+        title: 'Elkonin Sound Boxes (Say · Tap · Map)',
+        subtitle: 'Segment CVC words, digraphs, and blends into phoneme boxes + Answer Key.',
+        badge: 'Sound Boxes',
+      },
+      {
+        href: '/tools/mini-book-maker?theme=decodable-short-a',
+        title: 'CVC Decodable Mini-Book Maker',
+        subtitle: 'Print 6 ready-made Short A–U decodable booklets in 1-sheet zine or half-page.',
+        badge: 'Decodables',
+      },
+      {
         href: '/tools/clip-cards-maker?theme=cvc',
         title: 'CVC Beginning Sounds Clip Cards',
         subtitle: 'Build 2×2 or 2×3 clothespin phonics cards with a teacher Answer Key.',
-        badge: 'CVC Phonics',
-      },
-      {
-        href: '/tools/matching-maker?theme=cvc',
-        title: 'CVC Picture & Letter Matching',
-        subtitle: 'Match CVC pictures to target words or beginning consonant letters.',
-        badge: 'Matching',
-      },
-      {
-        href: '/tools/handwriting-maker',
-        title: 'Sight Word & CVC Handwriting Maker',
-        subtitle: 'Generate Read-Trace-Write practice sheets from CVC word families.',
-        badge: 'Handwriting',
+        badge: 'Clip Cards',
       },
     ];
   }

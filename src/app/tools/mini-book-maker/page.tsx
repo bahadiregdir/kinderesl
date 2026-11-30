@@ -26,14 +26,14 @@ const miniBookFaqs: FAQItem[] = [
       'Fold the paper in half lengthwise (hot dog), open it, fold in half crosswise (hamburger), cut only the middle teal dashed slit, then pinch and push outward so all 8 numbered pages fold cleanly with the Cover on front.',
   },
   {
-    question: 'Why are repeated frames like "I see a..." effective for ESL beginners?',
+    question: 'Why are CVC Decodable Mini-Books & "I see a..." frames effective?',
     answer:
-      'Predictable sentence stems let non-reading 3- to 6-year-olds "read" a whole mini-book with pride on Day 1 simply by combining one familiar stem with crisp picture clues.',
+      'CVC Decodable packs pair controlled short-vowel sentences (like "A cat is on the mat.") with a Words-to-Blend and Heart Words back cover for Science of Reading phonics lessons, while "I see a..." frames help non-reading ESL beginners build confidence on Day 1.',
   },
   {
     question: 'Can children color and trace words inside these mini-books?',
     answer:
-      'Yes. Every illustration uses high-contrast black-ink coloring line art, and switching Sentence Pattern to Traceable Word adds handwriting guidelines on half-page booklets.',
+      'Yes. Choose Ink-Saver Black & White for student coloring or Full Color for classroom reading bins, and switch Sentence Pattern to Traceable Word to add handwriting guidelines on half-page booklets.',
   },
 ];
 
@@ -63,13 +63,13 @@ export default async function MiniBookMakerToolPage() {
         <header className="max-w-3xl space-y-3">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#F0F7F7] text-[#2E6B6B] border border-[#d0e3e3]">
             <Sparkles className="w-3.5 h-3.5 text-[#F2B544]" />
-            <span>Emergent ESL Readers · Half-Page &amp; 1-Sheet Zine</span>
+            <span>CVC Decodable Readers &amp; Emergent ESL Books · Half-Page &amp; 1-Sheet Zine</span>
           </span>
           <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight font-heading">
-            Free Foldable ESL Mini-Book Maker
+            Free Foldable ESL &amp; CVC Decodable Mini-Book Maker
           </h1>
           <p className="text-base text-slate-600 leading-relaxed">
-            Turn {CLIPART_COUNT} coloring-friendly illustrations into take-home emergent reader mini-books in seconds—choose Half-Page Staple booklets or single-sheet 8-panel foldable zines with &ldquo;I see a...&rdquo;, &ldquo;This is a...&rdquo;, or traceable words.
+            Pick one of 6 ready-made Science of Reading CVC Decodable Mini-Books (Short A, E, I, O, U &amp; Mixed CVC) or turn {CLIPART_COUNT} Full Color and ink-saver B&amp;W drawings into Half-Page staple booklets or single-sheet 8-panel foldable zines.
           </p>
         </header>
 
@@ -78,8 +78,8 @@ export default async function MiniBookMakerToolPage() {
         <section className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {[
             {
-              step: 'Reading Tip 1 · Finger-Pointing Fluency',
-              text: 'Ask students to tap under each English word as they read "I see a cow" aloud so spoken rhythm matches printed word boundaries.',
+              step: 'Reading Tip 1 · Science of Reading Blending',
+              text: 'Before reading a CVC Decodable pack, tap and blend the "Words to Blend" list on the back cover together—or pair it with our Elkonin Sound Boxes Generator.',
             },
             {
               step: 'Reading Tip 2 · Paper-Saving 1-Sheet Zine',
@@ -87,7 +87,7 @@ export default async function MiniBookMakerToolPage() {
             },
             {
               step: 'Reading Tip 3 · 3× Read Homework Bag',
-              text: 'Children color the black-ink art in class, read the booklet three times to family members over the weekend, and fill the 1x, 2x, 3x stars.',
+              text: 'Children color the black-ink art in class, read the booklet three times to family members over the weekend, and fill the 1x, 2x, 3x fluency circles.',
             },
           ].map((tip) => (
             <div
@@ -104,6 +104,22 @@ export default async function MiniBookMakerToolPage() {
             </div>
           ))}
         </section>
+
+        <div className="p-4 rounded-2xl bg-[#F0F7F7]/80 border border-[#d0e3e3] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p className="text-xs sm:text-sm text-slate-700">
+            <strong className="text-[#2E6B6B]">Science of Reading Pair:</strong> Practice phoneme mapping before reading your decodable book with our{' '}
+            <Link href="/tools/sound-boxes-maker" className="font-bold text-[#2E6B6B] underline">
+              Elkonin Sound Boxes Generator (Say It, Tap It, Map It)
+            </Link>.
+          </p>
+          <Link
+            href="/tools/sound-boxes-maker"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-[#2E6B6B] hover:bg-[#225151] px-3.5 py-2 rounded-xl shrink-0 transition-colors"
+          >
+            <span>Open Sound Boxes</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
 
         <AdUnit slotType="in-content" />
 

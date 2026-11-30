@@ -27,6 +27,7 @@ import {
   Scissors,
   Repeat,
   RectangleHorizontal,
+  Blocks,
   ArrowRight,
   ShieldCheck,
 } from 'lucide-react';
@@ -175,13 +176,23 @@ export default function ToolsHubPage() {
     },
     {
       href: '/tools/mini-book-maker',
-      badge: 'Emergent Readers · Booklet & 8p Zine',
-      title: 'Foldable ESL Mini-Book Maker',
+      badge: 'Decodable & ESL · Booklet & 8p Zine',
+      title: 'Foldable CVC Decodable & ESL Mini-Book Maker',
       description:
-        `Turn ${CLIPART_COUNT} black-ink drawings into Half-Page staple booklets or single-sheet 8-panel foldable mini-books with "I see a...", "This is a...", or traceable words.`,
-      features: ['Half-Page Booklet', '1-Sheet 8-Panel Zine', 'Traceable Word Option'],
+        `Launch 6 Science of Reading CVC Decodable Mini-Books (Short A–U) or turn ${CLIPART_COUNT} Full Color and B&W drawings into Half-Page or 1-sheet 8-panel foldable mini-books.`,
+      features: ['6 CVC Decodable Packs', '1-Sheet 8-Panel Zine', 'Full Color & B&W'],
       cta: 'Create Mini-Book PDF',
       icon: BookOpen,
+    },
+    {
+      href: '/tools/sound-boxes-maker',
+      badge: 'Science of Reading · Say · Tap · Map',
+      title: 'Elkonin Sound Boxes Generator',
+      description:
+        'Build Say It, Tap It, Map It phoneme mapping practice sheets and 2×2 dry-erase center mats for CVC words, digraphs (sh/ch/ck), 4-sound blends, and vowel teams.',
+      features: ['CVC, Digraphs & Blends', 'Blank / 1st Sound / Trace', 'Worksheet & 2×2 Mats'],
+      cta: 'Create Sound Boxes PDF',
+      icon: Blocks,
     },
     {
       href: '/tools/domino-maker',

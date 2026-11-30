@@ -17,6 +17,7 @@ export type ToolPreviewKind =
   | 'pattern-maker'
   | 'mini-book-maker'
   | 'domino-maker'
+  | 'sound-boxes-maker'
   | 'generic';
 
 export interface ToolRegistryItem {
@@ -248,20 +249,20 @@ export const TOOL_REGISTRY: Record<string, ToolRegistryItem> = {
   'mini-book-maker': {
     slug: 'mini-book-maker',
     path: '/tools/mini-book-maker',
-    seoTitle: 'Free Foldable ESL Mini-Book Maker (1-Sheet & Half-Page)',
+    seoTitle: 'Free Foldable ESL & CVC Decodable Mini-Book Maker',
     description:
-      `Turn ${CLIPART_COUNT} drawings into foldable 1-sheet or half-page ESL mini-books in B&W (coloring) or Full Color, with "I see a..." & traceable text.`,
-    ogTitle: 'Free Foldable Mini-Book Maker',
-    ogSubtitle: 'Half-Page & 1-Sheet Zine · Free PDF',
-    ogBadges: ['I See / This Is', 'Traceable Word Mode'],
+      `Build 6 ready-made CVC Decodable Mini-Books (Short A–U) or turn ${CLIPART_COUNT} drawings into 1-sheet & half-page ESL books in Full Color or B&W (Letter & A4).`,
+    ogTitle: 'Free Decodable Mini-Book Maker',
+    ogSubtitle: 'CVC Phonics & ESL Readers · Free PDF',
+    ogBadges: ['6 CVC Decodable Packs', 'Half-Page & 1-Sheet Zine'],
     ogAlt:
-      'Free Foldable ESL Mini-Book Maker — Printable half-page and 1-sheet 8-panel emergent reader booklet for preschool and kindergarten',
+      'Free Foldable ESL and CVC Decodable Mini-Book Maker — Printable half-page and 1-sheet 8-panel emergent reader booklet for preschool and kindergarten',
     pinDescription:
-      'Free Foldable ESL Mini-Book Maker for Preschool & Kindergarten! Create Half-Page staple booklets or single-sheet 8-panel foldable books in US Letter or A4 at KinderESL.com.',
+      'Free Foldable CVC Decodable & ESL Mini-Book Maker for Preschool & Kindergarten! Pick Short A–U decodable story packs or Half-Page & 1-sheet 8-panel booklets in US Letter or A4 at KinderESL.com.',
     sampleHeading: 'Printable Output Preview',
     sampleCaption:
-      'Colorable emergent reader booklets with predictable English sentence frames.',
-    schemaName: 'KinderESL Free Foldable ESL Mini-Book Maker',
+      'Colorable CVC decodable readers and emergent ESL story booklets.',
+    schemaName: 'KinderESL Free Foldable ESL & CVC Decodable Mini-Book Maker',
     previewKind: 'mini-book-maker',
   },
   'domino-maker': {
@@ -282,6 +283,25 @@ export const TOOL_REGISTRY: Record<string, ToolRegistryItem> = {
       'Guaranteed closed-loop domino chains and double-sided memory matching cards.',
     schemaName: 'KinderESL Free Picture Dominoes & Memory Match Maker',
     previewKind: 'domino-maker',
+  },
+  'sound-boxes-maker': {
+    slug: 'sound-boxes-maker',
+    path: '/tools/sound-boxes-maker',
+    seoTitle: 'Free Elkonin Sound Boxes Generator (Say It, Tap It, Map It)',
+    description:
+      'Create printable Elkonin Sound Boxes & Say It, Tap It, Map It PDFs for CVC words, digraphs & blends in Full Color or B&W (US Letter & A4) + Answer Key.',
+    ogTitle: 'Free Elkonin Sound Boxes Maker',
+    ogSubtitle: 'Say It · Tap It · Map It · Free PDF',
+    ogBadges: ['CVC, Digraphs & Blends', 'Sheet & 2×2 Mats'],
+    ogAlt:
+      'Free Elkonin Sound Boxes Generator — Printable Say It, Tap It, Map It phonics worksheet with tapping dots and Answer Key',
+    pinDescription:
+      'Free Printable Elkonin Sound Boxes Generator (Say It, Tap It, Map It) for Kindergarten & ESL! Create CVC, digraph (sh/ch/ck), and blend phoneme mapping PDFs in US Letter or A4 at KinderESL.com.',
+    sampleHeading: 'Printable Output Preview',
+    sampleCaption:
+      'Connected phoneme mapping boxes with tapping dots, Write-It lines, and 2×2 center mats.',
+    schemaName: 'KinderESL Free Elkonin Sound Boxes Generator',
+    previewKind: 'sound-boxes-maker',
   },
 };
 
