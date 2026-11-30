@@ -12,6 +12,7 @@ import type {
   RequestPrefillDraft,
 } from './admin-types';
 import { AdminDashboardTab } from './AdminDashboardTab';
+import { AdminLiveTab } from './AdminLiveTab';
 import { AdminAnalyticsTab } from './AdminAnalyticsTab';
 import { AdminWorksheetsTab } from './AdminWorksheetsTab';
 import { AdminUploadForm } from './AdminUploadForm';
@@ -20,6 +21,7 @@ import { AdminMonetizationTab } from './AdminMonetizationTab';
 import { AdminSettingsTab } from './AdminSettingsTab';
 import {
   LayoutDashboard,
+  Radio,
   BarChart3,
   FileText,
   Upload,
@@ -54,6 +56,7 @@ export function AdminStudio() {
   const [stats, setStats] = useState<CollectionStats | null>(null);
   const [storage, setStorage] = useState<StorageInfo | null>(null);
   const [analytics, setAnalytics] = useState<AdminAnalyticsSummary | null>(null);
+  const [liveCount, setLiveCount] = useState<number | null>(null);
   const [subscribers, setSubscribers] = useState<NewsletterSubscriber[]>([]);
 
   const [editingWorksheet, setEditingWorksheet] = useState<Worksheet | null>(null);
@@ -67,11 +70,12 @@ export function AdminStudio() {
   const loadAllCmsData = useCallback(async () => {
     setLoadingData(true);
     try {
-      const [wsRes, setRes, reqRes, subRes] = await Promise.all([
+      const [wsRes, setRes, reqRes, subRes, liveRes] = await Promise.all([
         fetch('/api/admin/worksheets', { cache: 'no-store' }),
         fetch('/api/admin/settings', { cache: 'no-store' }),
         fetch('/api/admin/requests', { cache: 'no-store' }),
         fetch('/api/admin/subscribers', { cache: 'no-store' }),
+        fetch('/api/admin/analytics/live', { cache: 'no-store' }),
       ]);
 
       if (wsRes.ok) {
@@ -92,6 +96,12 @@ export function AdminStudio() {
       if (subRes.ok) {
         const subData = await subRes.json();
         setSubscribers(subData.subscribers || []);
+      }
+      if (liveRes.ok) {
+        const liveData = await liveRes.json();
+        if (typeof liveData?.live?.activeNowCount === 'number') {
+          setLiveCount(liveData.live.activeNowCount);
+        }
       }
     } catch {
       showToast('err', 'CMS verileri yenilenemedi.');
@@ -241,8 +251,16 @@ export function AdminStudio() {
     label: string;
     icon: React.ComponentType<{ className?: string }>;
     badge?: number;
+    liveDot?: boolean;
   }> = [
     { id: 'dashboard', label: 'Genel Bakış', icon: LayoutDashboard },
+    {
+      id: 'live',
+      label: 'Canlı',
+      icon: Radio,
+      badge: liveCount ?? undefined,
+      liveDot: (liveCount ?? 0) > 0,
+    },
     { id: 'analytics', label: 'Analitik', icon: BarChart3 },
     { id: 'worksheets', label: 'Çalışma Kağıtları', icon: FileText, badge: worksheets.length },
     { id: 'upload', label: editingWorksheet ? 'Çalışmayı Düzenle' : '+ PDF Yükle', icon: Upload },
@@ -308,10 +326,19 @@ export function AdminStudio() {
                 </span>
                 {typeof item.badge === 'number' && (
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
-                      active ? 'bg-white/20 text-white' : 'bg-slate-800 text-teal-300'
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                      item.liveDot
+                        ? active
+                          ? 'bg-emerald-400/25 text-white'
+                          : 'bg-emerald-500/20 text-emerald-300'
+                        : active
+                        ? 'bg-white/20 text-white'
+                        : 'bg-slate-800 text-teal-300'
                     }`}
                   >
+                    {item.liveDot && (
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    )}
                     {item.badge}
                   </span>
                 )}
@@ -417,6 +444,8 @@ export function AdminStudio() {
                 }}
               />
             )}
+
+            {activeTab === 'live' && <AdminLiveTab onLiveCountChange={setLiveCount} />}
 
             {activeTab === 'analytics' && <AdminAnalyticsTab />}
 

@@ -1,5 +1,9 @@
 import { neon, type NeonQueryFunction } from '@neondatabase/serverless';
-import type { DetailedAnalyticsPayload } from '@/components/admin/admin-types';
+import type {
+  DetailedAnalyticsPayload,
+  LiveAnalyticsPayload,
+  LiveVisitorSession,
+} from '@/components/admin/admin-types';
 import type { SiteSettings, Worksheet, WorksheetRequest } from '@/types/worksheet';
 
 let cachedSql: NeonQueryFunction<false, false> | null = null;
@@ -111,6 +115,24 @@ export async function ensureDatabaseSchema(): Promise<void> {
           download_count INTEGER NOT NULL DEFAULT 0,
           updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         )
+      `;
+      await sql`
+        CREATE TABLE IF NOT EXISTS active_sessions (
+          session_id TEXT PRIMARY KEY,
+          current_path TEXT NOT NULL,
+          entry_path TEXT NOT NULL,
+          page_count INTEGER NOT NULL DEFAULT 1,
+          device_type TEXT NOT NULL DEFAULT 'desktop',
+          source TEXT NOT NULL DEFAULT 'Direct',
+          country TEXT,
+          city TEXT,
+          is_online BOOLEAN NOT NULL DEFAULT TRUE,
+          started_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          last_seen_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `;
+      await sql`
+        CREATE INDEX IF NOT EXISTS idx_active_sessions_last_seen ON active_sessions (last_seen_at DESC)
       `;
     })().catch((err) => {
       schemaReadyPromise = null;
@@ -954,5 +976,163 @@ export async function dbGetDetailedAnalytics(days: number): Promise<DetailedAnal
       deviceType: String(r.device_type ?? 'desktop'),
       country: r.country ? String(r.country) : null,
     })),
+  };
+}
+
+export async function dbUpsertActiveSession(input: {
+  sessionId: string;
+  path: string;
+  deviceType: 'mobile' | 'desktop';
+  source?: string | null;
+  country?: string | null;
+  city?: string | null;
+  incrementPage?: boolean;
+}): Promise<void> {
+  const cleanSession = input.sessionId.trim().slice(0, 64);
+  if (!cleanSession) return;
+  const cleanPath = input.path.trim().slice(0, 200) || '/';
+  const device = input.deviceType === 'mobile' ? 'mobile' : 'desktop';
+  const cleanSource = input.source
+    ? input.source.trim().slice(0, 120) || 'Direct'
+    : 'Direct';
+  const cleanCountry = input.country
+    ? input.country.trim().toUpperCase().slice(0, 8) || null
+    : null;
+  const cleanCity = input.city ? input.city.trim().slice(0, 80) || null : null;
+  const pageDelta = input.incrementPage ? 1 : 0;
+
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  await sql`
+    INSERT INTO active_sessions (
+      session_id, current_path, entry_path, page_count, device_type, source, country, city, is_online, started_at, last_seen_at
+    )
+    VALUES (
+      ${cleanSession}, ${cleanPath}, ${cleanPath}, 1, ${device}, ${cleanSource}, ${cleanCountry}, ${cleanCity}, TRUE, NOW(), NOW()
+    )
+    ON CONFLICT (session_id) DO UPDATE SET
+      current_path = EXCLUDED.current_path,
+      page_count = active_sessions.page_count + ${pageDelta},
+      device_type = EXCLUDED.device_type,
+      source = CASE
+        WHEN active_sessions.source = 'Direct' AND EXCLUDED.source <> 'Direct' THEN EXCLUDED.source
+        ELSE active_sessions.source
+      END,
+      country = COALESCE(active_sessions.country, EXCLUDED.country),
+      city = COALESCE(active_sessions.city, EXCLUDED.city),
+      is_online = TRUE,
+      last_seen_at = NOW()
+  `;
+}
+
+export async function dbMarkSessionOffline(sessionId: string): Promise<void> {
+  const cleanSession = sessionId.trim().slice(0, 64);
+  if (!cleanSession) return;
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  await sql`
+    UPDATE active_sessions
+    SET is_online = FALSE
+    WHERE session_id = ${cleanSession}
+  `;
+}
+
+export async function dbGetLiveAnalytics(): Promise<LiveAnalyticsPayload> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+
+  await sql`
+    DELETE FROM active_sessions
+    WHERE last_seen_at < NOW() - INTERVAL '24 hours'
+  `;
+
+  const [countRows, visitorRows] = await Promise.all([
+    sql`
+      SELECT
+        COUNT(*) FILTER (WHERE is_online = TRUE AND last_seen_at >= NOW() - INTERVAL '90 seconds')::int AS active_now,
+        COUNT(*) FILTER (WHERE last_seen_at >= NOW() - INTERVAL '5 minutes')::int AS active_5m,
+        COUNT(*) FILTER (WHERE last_seen_at >= NOW() - INTERVAL '30 minutes')::int AS active_30m
+      FROM active_sessions
+      WHERE last_seen_at >= NOW() - INTERVAL '30 minutes'
+    `,
+    sql`
+      SELECT
+        session_id,
+        current_path,
+        entry_path,
+        page_count,
+        device_type,
+        source,
+        country,
+        city,
+        (is_online = TRUE AND last_seen_at >= NOW() - INTERVAL '90 seconds') AS is_active_now,
+        started_at,
+        last_seen_at,
+        GREATEST(0, EXTRACT(EPOCH FROM (last_seen_at - started_at)))::int AS active_seconds,
+        GREATEST(0, EXTRACT(EPOCH FROM (NOW() - last_seen_at)))::int AS seconds_since_last_seen
+      FROM active_sessions
+      WHERE last_seen_at >= NOW() - INTERVAL '5 minutes'
+      ORDER BY is_active_now DESC, last_seen_at DESC
+      LIMIT 100
+    `,
+  ]);
+
+  const visitors: LiveVisitorSession[] = visitorRows.map((r) => ({
+    sessionId: String(r.session_id),
+    currentPath: String(r.current_path ?? '/'),
+    entryPath: String(r.entry_path ?? '/'),
+    pageCount: Number(r.page_count ?? 1),
+    deviceType: String(r.device_type ?? 'desktop'),
+    source: String(r.source ?? 'Direct'),
+    country: r.country ? String(r.country) : null,
+    city: r.city ? String(r.city) : null,
+    isOnline: Boolean(r.is_active_now),
+    startedAt: r.started_at instanceof Date ? r.started_at.toISOString() : String(r.started_at),
+    lastSeenAt:
+      r.last_seen_at instanceof Date ? r.last_seen_at.toISOString() : String(r.last_seen_at),
+    activeSeconds: Number(r.active_seconds ?? 0),
+    secondsSinceLastSeen: Number(r.seconds_since_last_seen ?? 0),
+  }));
+
+  const pageMap = new Map<string, { path: string; activeNow: number; active5m: number }>();
+  const countryMap = new Map<string, number>();
+  let desktop = 0;
+  let mobile = 0;
+
+  for (const v of visitors) {
+    const existingPage = pageMap.get(v.currentPath) || {
+      path: v.currentPath,
+      activeNow: 0,
+      active5m: 0,
+    };
+    existingPage.active5m += 1;
+    if (v.isOnline) existingPage.activeNow += 1;
+    pageMap.set(v.currentPath, existingPage);
+
+    if (v.isOnline) {
+      const countryKey = v.country || 'Bilinmiyor';
+      countryMap.set(countryKey, (countryMap.get(countryKey) ?? 0) + 1);
+      if (v.deviceType === 'mobile') mobile += 1;
+      else desktop += 1;
+    }
+  }
+
+  const activePages = Array.from(pageMap.values()).sort(
+    (a, b) => b.activeNow - a.activeNow || b.active5m - a.active5m
+  );
+  const activeCountries = Array.from(countryMap.entries())
+    .map(([country, count]) => ({ country, count }))
+    .sort((a, b) => b.count - a.count);
+
+  const counts = countRows[0] || {};
+  return {
+    generatedAt: new Date().toISOString(),
+    activeNowCount: Number(counts.active_now ?? 0),
+    active5mCount: Number(counts.active_5m ?? 0),
+    active30mCount: Number(counts.active_30m ?? 0),
+    visitors,
+    activePages,
+    activeCountries,
+    activeDevices: { desktop, mobile },
   };
 }

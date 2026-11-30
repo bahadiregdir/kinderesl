@@ -60,6 +60,7 @@ export function SiteAnalyticsTracker() {
   const currentPathRef = useRef<string | null>(null);
   const enteredAtRef = useRef<number>(0);
   const exitSentForCurrentRef = useRef<boolean>(false);
+  const lastInteractionAtRef = useRef<number>(0);
 
   useEffect(() => {
     if (pathname.startsWith('/admin') || pathname.startsWith('/api')) return;
@@ -85,6 +86,7 @@ export function SiteAnalyticsTracker() {
 
     currentPathRef.current = pathname;
     enteredAtRef.current = Date.now();
+    lastInteractionAtRef.current = Date.now();
     exitSentForCurrentRef.current = false;
 
     const deviceType = window.innerWidth < 768 ? 'mobile' : 'desktop';
@@ -108,6 +110,8 @@ export function SiteAnalyticsTracker() {
   }, [pathname]);
 
   useEffect(() => {
+    if (typeof navigator !== 'undefined' && navigator.webdriver === true) return;
+
     const flushExit = () => {
       if (exitSentForCurrentRef.current || !currentPathRef.current || !sessionRef.current) return;
       exitSentForCurrentRef.current = true;
@@ -123,19 +127,56 @@ export function SiteAnalyticsTracker() {
       );
     };
 
+    const sendHeartbeat = () => {
+      if (document.visibilityState !== 'visible') return;
+      if (!currentPathRef.current || !sessionRef.current) return;
+      if (currentPathRef.current.startsWith('/admin') || currentPathRef.current.startsWith('/api')) {
+        return;
+      }
+      if (Date.now() - lastInteractionAtRef.current >= 15 * 60 * 1000) return;
+
+      const deviceType = window.innerWidth < 768 ? 'mobile' : 'desktop';
+      sendAnalyticsBeacon(
+        {
+          type: 'ping',
+          path: currentPathRef.current,
+          sessionId: sessionRef.current,
+          deviceType,
+        },
+        false
+      );
+    };
+
+    const markInteraction = () => {
+      if (!currentPathRef.current || currentPathRef.current.startsWith('/admin')) return;
+      lastInteractionAtRef.current = Date.now();
+    };
+
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'hidden') {
         flushExit();
       } else if (document.visibilityState === 'visible') {
         exitSentForCurrentRef.current = false;
+        lastInteractionAtRef.current = Date.now();
+        sendHeartbeat();
       }
     };
 
+    const heartbeatTimer = window.setInterval(sendHeartbeat, 30_000);
     window.addEventListener('pagehide', flushExit);
     document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('pointerdown', markInteraction, { passive: true });
+    window.addEventListener('keydown', markInteraction, { passive: true });
+    window.addEventListener('scroll', markInteraction, { passive: true });
+    window.addEventListener('touchstart', markInteraction, { passive: true });
     return () => {
+      window.clearInterval(heartbeatTimer);
       window.removeEventListener('pagehide', flushExit);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('pointerdown', markInteraction);
+      window.removeEventListener('keydown', markInteraction);
+      window.removeEventListener('scroll', markInteraction);
+      window.removeEventListener('touchstart', markInteraction);
     };
   }, []);
 

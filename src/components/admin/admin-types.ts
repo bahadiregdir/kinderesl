@@ -3,6 +3,7 @@ import type { StorageInfo } from '@/lib/cms-storage';
 
 export type AdminTabId =
   | 'dashboard'
+  | 'live'
   | 'analytics'
   | 'worksheets'
   | 'upload'
@@ -179,4 +180,31 @@ export interface DetailedAnalyticsPayload {
     deviceType: string;
     country: string | null;
   }>;
+}
+
+export interface LiveVisitorSession {
+  sessionId: string;
+  currentPath: string;
+  entryPath: string;
+  pageCount: number;
+  deviceType: string;
+  source: string;
+  country: string | null;
+  city: string | null;
+  isOnline: boolean;
+  startedAt: string;
+  lastSeenAt: string;
+  activeSeconds: number;
+  secondsSinceLastSeen: number;
+}
+
+export interface LiveAnalyticsPayload {
+  generatedAt: string;
+  activeNowCount: number;
+  active5mCount: number;
+  active30mCount: number;
+  visitors: LiveVisitorSession[];
+  activePages: Array<{ path: string; activeNow: number; active5m: number }>;
+  activeCountries: Array<{ country: string; count: number }>;
+  activeDevices: { desktop: number; mobile: number };
 }

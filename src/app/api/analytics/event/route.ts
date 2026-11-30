@@ -2,9 +2,11 @@ import { NextResponse } from 'next/server';
 import {
   dbIncrementDownload,
   dbIncrementToolDownload,
+  dbMarkSessionOffline,
   dbRecordPageExit,
   dbRecordPageView,
   dbRecordSearch,
+  dbUpsertActiveSession,
   isDatabaseConfigured,
 } from '@/lib/db';
 
@@ -67,7 +69,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: true, persisted: true });
     }
 
-    if (body.type === 'pageview' || body.type === 'exit') {
+    if (body.type === 'pageview' || body.type === 'exit' || body.type === 'ping') {
       const ua = request.headers.get('user-agent') || '';
       if (BOT_UA_RE.test(ua)) {
         return NextResponse.json({ ok: true, persisted: false });
@@ -78,6 +80,21 @@ export async function POST(request: Request) {
         typeof body.sessionId === 'string' ? body.sessionId.trim().slice(0, 64) : '';
       if (!path || !sessionId || path.startsWith('/admin') || path.startsWith('/api')) {
         return NextResponse.json({ ok: true, persisted: false });
+      }
+
+      const rawCountry = request.headers.get('x-vercel-ip-country');
+      const country =
+        rawCountry && /^[a-zA-Z]{2}$/.test(rawCountry.trim())
+          ? rawCountry.trim().toUpperCase()
+          : null;
+      const rawCity = request.headers.get('x-vercel-ip-city');
+      let city: string | null = null;
+      if (rawCity) {
+        try {
+          city = decodeURIComponent(rawCity).trim().slice(0, 80) || null;
+        } catch {
+          city = rawCity.trim().slice(0, 80) || null;
+        }
       }
 
       if (body.type === 'pageview') {
@@ -94,28 +111,50 @@ export async function POST(request: Request) {
           typeof body.utmMedium === 'string' && body.utmMedium.trim()
             ? body.utmMedium.trim().toLowerCase().slice(0, 60)
             : null;
-        const rawCountry = request.headers.get('x-vercel-ip-country');
-        const country =
-          rawCountry && /^[a-zA-Z]{2}$/.test(rawCountry.trim())
-            ? rawCountry.trim().toUpperCase()
-            : null;
-        await dbRecordPageView({
-          path,
-          referrerHost,
+        await Promise.all([
+          dbRecordPageView({
+            path,
+            referrerHost,
+            sessionId,
+            deviceType,
+            utmSource,
+            utmMedium,
+            country,
+          }),
+          dbUpsertActiveSession({
+            sessionId,
+            path,
+            deviceType,
+            source: utmSource || referrerHost || 'Direct',
+            country,
+            city,
+            incrementPage: true,
+          }),
+        ]);
+        return NextResponse.json({ ok: true, persisted: true });
+      }
+
+      if (body.type === 'ping') {
+        const deviceType = body.deviceType === 'mobile' ? 'mobile' : 'desktop';
+        await dbUpsertActiveSession({
           sessionId,
+          path,
           deviceType,
-          utmSource,
-          utmMedium,
           country,
+          city,
+          incrementPage: false,
         });
         return NextResponse.json({ ok: true, persisted: true });
       }
 
-      await dbRecordPageExit({
-        path,
-        sessionId,
-        durationMs: Number(body.durationMs) || 0,
-      });
+      await Promise.all([
+        dbRecordPageExit({
+          path,
+          sessionId,
+          durationMs: Number(body.durationMs) || 0,
+        }),
+        dbMarkSessionOffline(sessionId),
+      ]);
       return NextResponse.json({ ok: true, persisted: true });
     }
 
