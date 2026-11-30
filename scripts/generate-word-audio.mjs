@@ -53,7 +53,7 @@ const r2Client = hasR2
   : null;
 
 const VOICE_NAME = process.env.TTS_VOICE || 'Zephyr';
-const TTS_MODEL = 'gemini-2.5-flash-preview-tts';
+const TTS_MODEL = process.env.TTS_MODEL || 'gemini-2.5-flash-preview-tts';
 const SAMPLE_IDS = ['cat', 'cow', 'sun', 'snowman', 'fish'];
 
 function parseArgs() {
@@ -67,7 +67,10 @@ function parseArgs() {
 
 async function synthesizeWord(word, attempt = 1) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${TTS_MODEL}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
-  const prompt = `Say cheerfully and clearly like a warm, friendly female preschool English teacher speaking to young children, with gentle natural intonation: "${word}"`;
+  const prompt =
+    attempt === 1
+      ? `Say cheerfully and clearly like a warm, friendly female preschool English teacher speaking to young children, with gentle natural intonation: "${word}"`
+      : `Read this English vocabulary word aloud clearly for preschool children: ${word}.`;
 
   const res = await fetch(url, {
     method: 'POST',
@@ -91,6 +94,9 @@ async function synthesizeWord(word, attempt = 1) {
     const errText = await res.text();
     const retryMatch = errText.match(/"retryDelay"\s*:\s*"(\d+)s"/);
     const waitSec = retryMatch ? Number(retryMatch[1]) + 2 : 62;
+    if (waitSec > 180) {
+      throw new Error(`Daily quota reached on ${TTS_MODEL} (${waitSec}s wait). Stop cleanly so progress is preserved.`);
+    }
     console.log(`Rate limited (429) on "${word}", waiting ${waitSec}s (attempt ${attempt}/5)...`);
     await new Promise((r) => setTimeout(r, waitSec * 1000));
     return synthesizeWord(word, attempt + 1);
