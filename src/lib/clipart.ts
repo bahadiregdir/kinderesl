@@ -2,7 +2,8 @@ import manifestJson from '@/data/clipart-manifest.json';
 
 /**
  * KinderESL clip-art library: original black line art on transparent
- * backgrounds (PNG, plus SVG for a few vector items).
+ * backgrounds (PNG, plus SVG for a few vector items), with a matching
+ * color set in public/clipart-color/<theme>/<slug>.png when hasColor is true.
  * Assets live in public/clipart/<theme>/<slug>.png and are described by
  * src/data/clipart-manifest.json. See docs/clipart.md.
  */
@@ -44,6 +45,8 @@ export interface ClipartItem {
   file: string;
   /** SVG path relative to public/clipart, when the art is vector. */
   svg?: string;
+  /** True when a colored PNG exists at public/clipart-color/<file>. */
+  hasColor?: boolean;
   width: number;
   height: number;
   style: 'lineart';

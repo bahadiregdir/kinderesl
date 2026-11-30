@@ -8,6 +8,7 @@
     ],
     "cvc": false,
     "file": "animals/ant.png",
+    "hasColor": true,
     "width": 894,
     "height": 1024,
     "style": "lineart"
@@ -21,6 +22,7 @@
     ],
     "cvc": false,
     "file": "animals/bee.png",
+    "hasColor": true,
     "width": 997,
     "height": 1024,
     "style": "lineart"
@@ -36,6 +38,7 @@
       "word": "bug"
     },
     "file": "animals/bug.png",
+    "hasColor": true,
     "width": 1024,
     "height": 967,
     "style": "lineart"
@@ -51,6 +54,7 @@
       "word": "cat"
     },
     "file": "animals/cat.png",
+    "hasColor": true,
     "width": 847,
     "height": 1024,
     "style": "lineart"
@@ -66,6 +70,7 @@
       "word": "dog"
     },
     "file": "animals/dog.png",
+    "hasColor": true,
     "width": 955,
     "height": 1024,
     "style": "lineart"
@@ -80,6 +85,7 @@
     ],
     "cvc": false,
     "file": "animals/fish.png",
+    "hasColor": true,
     "width": 1024,
     "height": 876,
     "style": "lineart"
@@ -93,6 +99,7 @@
     ],
     "cvc": false,
     "file": "animals/ladybug.png",
+    "hasColor": true,
     "width": 797,
     "height": 1024,
     "style": "lineart"
@@ -107,6 +114,7 @@
     ],
     "cvc": false,
     "file": "animals/penguin.png",
+    "hasColor": true,
     "width": 745,
     "height": 1024,
     "style": "lineart"
@@ -122,6 +130,7 @@
       "word": "rat"
     },
     "file": "animals/rat.png",
+    "hasColor": true,
     "width": 1024,
     "height": 1019,
     "style": "lineart"
@@ -137,6 +146,7 @@
       "word": "web"
     },
     "file": "animals/web.png",
+    "hasColor": true,
     "width": 1024,
     "height": 1008,
     "style": "lineart"
@@ -151,6 +161,7 @@
     ],
     "cvc": false,
     "file": "farm/chicken.png",
+    "hasColor": true,
     "width": 886,
     "height": 1024,
     "style": "lineart"
@@ -164,6 +175,7 @@
     ],
     "cvc": false,
     "file": "farm/cow.png",
+    "hasColor": true,
     "width": 1024,
     "height": 932,
     "style": "lineart"
@@ -178,6 +190,7 @@
     ],
     "cvc": false,
     "file": "farm/duck.png",
+    "hasColor": true,
     "width": 873,
     "height": 1024,
     "style": "lineart"
@@ -192,6 +205,7 @@
     ],
     "cvc": false,
     "file": "farm/egg.png",
+    "hasColor": true,
     "width": 827,
     "height": 1024,
     "style": "lineart"
@@ -208,6 +222,7 @@
       "word": "hen"
     },
     "file": "farm/hen.png",
+    "hasColor": true,
     "width": 885,
     "height": 1024,
     "style": "lineart",
@@ -222,6 +237,7 @@
     ],
     "cvc": false,
     "file": "farm/horse.png",
+    "hasColor": true,
     "width": 1024,
     "height": 1011,
     "style": "lineart"
@@ -236,6 +252,7 @@
     ],
     "cvc": false,
     "file": "farm/nest.png",
+    "hasColor": true,
     "width": 1024,
     "height": 874,
     "style": "lineart"
@@ -251,6 +268,7 @@
       "word": "pig"
     },
     "file": "farm/pig.png",
+    "hasColor": true,
     "width": 1024,
     "height": 841,
     "style": "lineart"
@@ -264,6 +282,7 @@
     ],
     "cvc": false,
     "file": "farm/sheep.png",
+    "hasColor": true,
     "width": 1024,
     "height": 939,
     "style": "lineart"
@@ -277,6 +296,7 @@
     ],
     "cvc": false,
     "file": "food/apple.png",
+    "hasColor": true,
     "width": 903,
     "height": 1024,
     "style": "lineart"
@@ -292,6 +312,7 @@
       "word": "bun"
     },
     "file": "food/bun.png",
+    "hasColor": true,
     "width": 1024,
     "height": 858,
     "style": "lineart"
@@ -307,6 +328,7 @@
     ],
     "cvc": false,
     "file": "food/cocoa.png",
+    "hasColor": true,
     "width": 945,
     "height": 1024,
     "style": "lineart"
@@ -323,6 +345,7 @@
       "word": "cup"
     },
     "file": "food/cup.png",
+    "hasColor": true,
     "width": 1024,
     "height": 832,
     "style": "lineart"
@@ -336,6 +359,7 @@
     ],
     "cvc": false,
     "file": "food/grapes.png",
+    "hasColor": true,
     "width": 792,
     "height": 1024,
     "style": "lineart"
@@ -352,6 +376,7 @@
       "word": "jug"
     },
     "file": "food/jug.png",
+    "hasColor": true,
     "width": 981,
     "height": 1024,
     "style": "lineart"
@@ -367,6 +392,7 @@
       "word": "lid"
     },
     "file": "food/lid.png",
+    "hasColor": true,
     "width": 1024,
     "height": 745,
     "style": "lineart"
@@ -380,6 +406,7 @@
     ],
     "cvc": false,
     "file": "food/orange.png",
+    "hasColor": true,
     "width": 910,
     "height": 1024,
     "style": "lineart"
@@ -395,6 +422,7 @@
       "word": "pot"
     },
     "file": "food/pot.png",
+    "hasColor": true,
     "width": 1024,
     "height": 759,
     "style": "lineart"
@@ -408,6 +436,7 @@
     ],
     "cvc": false,
     "file": "food/snack.png",
+    "hasColor": true,
     "width": 1024,
     "height": 986,
     "style": "lineart"
@@ -422,6 +451,7 @@
     ],
     "cvc": false,
     "file": "food/watermelon.png",
+    "hasColor": true,
     "width": 1024,
     "height": 726,
     "style": "lineart"
@@ -436,6 +466,7 @@
     ],
     "cvc": false,
     "file": "winter/beanie.png",
+    "hasColor": true,
     "width": 863,
     "height": 1024,
     "style": "lineart"
@@ -449,6 +480,7 @@
     ],
     "cvc": false,
     "file": "winter/boot.png",
+    "hasColor": true,
     "width": 893,
     "height": 1024,
     "style": "lineart"
@@ -462,6 +494,7 @@
     ],
     "cvc": false,
     "file": "winter/boots.png",
+    "hasColor": true,
     "width": 1024,
     "height": 890,
     "style": "lineart",
@@ -476,6 +509,7 @@
     ],
     "cvc": false,
     "file": "winter/coat.png",
+    "hasColor": true,
     "width": 1019,
     "height": 1024,
     "style": "lineart"
@@ -489,6 +523,7 @@
     ],
     "cvc": false,
     "file": "winter/ice-skate.png",
+    "hasColor": true,
     "width": 1024,
     "height": 978,
     "style": "lineart"
@@ -500,6 +535,7 @@
     "tags": [],
     "cvc": false,
     "file": "winter/igloo.png",
+    "hasColor": true,
     "width": 1024,
     "height": 951,
     "style": "lineart"
@@ -514,6 +550,7 @@
     ],
     "cvc": false,
     "file": "winter/mitten.png",
+    "hasColor": true,
     "width": 848,
     "height": 1024,
     "style": "lineart"
@@ -527,6 +564,7 @@
     ],
     "cvc": false,
     "file": "winter/scarf.png",
+    "hasColor": true,
     "width": 1024,
     "height": 931,
     "style": "lineart"
@@ -541,6 +579,7 @@
     ],
     "cvc": false,
     "file": "winter/sled.png",
+    "hasColor": true,
     "width": 1024,
     "height": 588,
     "style": "lineart"
@@ -554,6 +593,7 @@
     ],
     "cvc": false,
     "file": "winter/snow.png",
+    "hasColor": true,
     "width": 1014,
     "height": 1024,
     "style": "lineart"
@@ -568,10 +608,11 @@
     ],
     "cvc": false,
     "file": "winter/snowflake.png",
+    "svg": "winter/snowflake.svg",
+    "hasColor": true,
     "width": 1024,
     "height": 909,
-    "style": "lineart",
-    "svg": "winter/snowflake.svg"
+    "style": "lineart"
   },
   {
     "id": "snowman",
@@ -582,6 +623,7 @@
     ],
     "cvc": false,
     "file": "winter/snowman.png",
+    "hasColor": true,
     "width": 639,
     "height": 1024,
     "style": "lineart"
@@ -593,10 +635,11 @@
     "tags": [],
     "cvc": false,
     "file": "christmas/bell.png",
+    "svg": "christmas/bell.svg",
+    "hasColor": true,
     "width": 970,
     "height": 1024,
-    "style": "lineart",
-    "svg": "christmas/bell.svg"
+    "style": "lineart"
   },
   {
     "id": "candy-cane",
@@ -605,10 +648,11 @@
     "tags": [],
     "cvc": false,
     "file": "christmas/candy-cane.png",
+    "svg": "christmas/candy-cane.svg",
+    "hasColor": true,
     "width": 663,
     "height": 1024,
-    "style": "lineart",
-    "svg": "christmas/candy-cane.svg"
+    "style": "lineart"
   },
   {
     "id": "gift",
@@ -617,10 +661,11 @@
     "tags": [],
     "cvc": false,
     "file": "christmas/gift.png",
+    "svg": "christmas/gift.svg",
+    "hasColor": true,
     "width": 1024,
     "height": 974,
-    "style": "lineart",
-    "svg": "christmas/gift.svg"
+    "style": "lineart"
   },
   {
     "id": "ornament",
@@ -629,10 +674,11 @@
     "tags": [],
     "cvc": false,
     "file": "christmas/ornament.png",
+    "svg": "christmas/ornament.svg",
+    "hasColor": true,
     "width": 845,
     "height": 1024,
-    "style": "lineart",
-    "svg": "christmas/ornament.svg"
+    "style": "lineart"
   },
   {
     "id": "star",
@@ -643,10 +689,11 @@
     ],
     "cvc": false,
     "file": "christmas/star.png",
+    "svg": "christmas/star.svg",
+    "hasColor": true,
     "width": 1024,
     "height": 981,
-    "style": "lineart",
-    "svg": "christmas/star.svg"
+    "style": "lineart"
   },
   {
     "id": "stocking",
@@ -655,10 +702,11 @@
     "tags": [],
     "cvc": false,
     "file": "christmas/stocking.png",
+    "svg": "christmas/stocking.svg",
+    "hasColor": true,
     "width": 755,
     "height": 1024,
-    "style": "lineart",
-    "svg": "christmas/stocking.svg"
+    "style": "lineart"
   },
   {
     "id": "christmas-tree",
@@ -669,10 +717,11 @@
     ],
     "cvc": false,
     "file": "christmas/christmas-tree.png",
+    "svg": "christmas/christmas-tree.svg",
+    "hasColor": true,
     "width": 942,
     "height": 1024,
-    "style": "lineart",
-    "svg": "christmas/christmas-tree.svg"
+    "style": "lineart"
   },
   {
     "id": "balloon",
@@ -683,6 +732,7 @@
     ],
     "cvc": false,
     "file": "summer/balloon.png",
+    "hasColor": true,
     "width": 582,
     "height": 1024,
     "style": "lineart"
@@ -697,6 +747,7 @@
     ],
     "cvc": false,
     "file": "summer/beach-ball.png",
+    "hasColor": true,
     "width": 1024,
     "height": 1024,
     "style": "lineart"
@@ -711,6 +762,7 @@
     ],
     "cvc": false,
     "file": "summer/kite.png",
+    "hasColor": true,
     "width": 588,
     "height": 1024,
     "style": "lineart"
@@ -724,6 +776,7 @@
     ],
     "cvc": false,
     "file": "summer/sunglasses.png",
+    "hasColor": true,
     "width": 1024,
     "height": 439,
     "style": "lineart"
@@ -735,6 +788,7 @@
     "tags": [],
     "cvc": false,
     "file": "weather/cloud.png",
+    "hasColor": true,
     "width": 1024,
     "height": 717,
     "style": "lineart"
@@ -746,6 +800,7 @@
     "tags": [],
     "cvc": false,
     "file": "weather/rain.png",
+    "hasColor": true,
     "width": 1024,
     "height": 1008,
     "style": "lineart"
@@ -761,6 +816,7 @@
       "word": "sun"
     },
     "file": "weather/sun.png",
+    "hasColor": true,
     "width": 1024,
     "height": 1021,
     "style": "lineart"
@@ -772,6 +828,7 @@
     "tags": [],
     "cvc": false,
     "file": "weather/umbrella.png",
+    "hasColor": true,
     "width": 1024,
     "height": 1024,
     "style": "lineart"
@@ -783,6 +840,7 @@
     "tags": [],
     "cvc": false,
     "file": "weather/wind.png",
+    "hasColor": true,
     "width": 1024,
     "height": 661,
     "style": "lineart"
@@ -797,6 +855,7 @@
     ],
     "cvc": false,
     "file": "transport/boat.png",
+    "hasColor": true,
     "width": 888,
     "height": 1024,
     "style": "lineart"
@@ -812,6 +871,7 @@
       "word": "bus"
     },
     "file": "transport/bus.png",
+    "hasColor": true,
     "width": 1024,
     "height": 717,
     "style": "lineart"
@@ -825,6 +885,7 @@
     ],
     "cvc": false,
     "file": "transport/fire-truck.png",
+    "hasColor": true,
     "width": 1024,
     "height": 761,
     "style": "lineart"
@@ -836,6 +897,7 @@
     "tags": [],
     "cvc": false,
     "file": "transport/truck.png",
+    "hasColor": true,
     "width": 1024,
     "height": 732,
     "style": "lineart"
@@ -849,6 +911,7 @@
       "word": "van"
     },
     "file": "transport/van.png",
+    "hasColor": true,
     "width": 1024,
     "height": 635,
     "style": "lineart"
@@ -864,6 +927,7 @@
       "word": "bag"
     },
     "file": "classroom/bag.png",
+    "hasColor": true,
     "width": 922,
     "height": 1024,
     "style": "lineart"
@@ -877,6 +941,7 @@
     ],
     "cvc": false,
     "file": "classroom/book.png",
+    "hasColor": true,
     "width": 848,
     "height": 1024,
     "style": "lineart"
@@ -890,6 +955,7 @@
       "word": "box"
     },
     "file": "classroom/box.png",
+    "hasColor": true,
     "width": 1024,
     "height": 952,
     "style": "lineart"
@@ -901,6 +967,7 @@
     "tags": [],
     "cvc": false,
     "file": "classroom/chair.png",
+    "hasColor": true,
     "width": 729,
     "height": 1024,
     "style": "lineart"
@@ -912,6 +979,7 @@
     "tags": [],
     "cvc": false,
     "file": "classroom/crayon.png",
+    "hasColor": true,
     "width": 604,
     "height": 1024,
     "style": "lineart"
@@ -923,6 +991,7 @@
     "tags": [],
     "cvc": false,
     "file": "classroom/glue.png",
+    "hasColor": true,
     "width": 415,
     "height": 1024,
     "style": "lineart"
@@ -938,6 +1007,7 @@
       "word": "kit"
     },
     "file": "classroom/kit.png",
+    "hasColor": true,
     "width": 1004,
     "height": 1024,
     "style": "lineart",
@@ -952,6 +1022,7 @@
       "word": "pen"
     },
     "file": "classroom/pen.png",
+    "hasColor": true,
     "width": 798,
     "height": 1024,
     "style": "lineart"
@@ -963,6 +1034,7 @@
     "tags": [],
     "cvc": false,
     "file": "classroom/pencil.png",
+    "hasColor": true,
     "width": 589,
     "height": 1024,
     "style": "lineart"
@@ -974,6 +1046,7 @@
     "tags": [],
     "cvc": false,
     "file": "classroom/scissors.png",
+    "hasColor": true,
     "width": 856,
     "height": 1024,
     "style": "lineart"
@@ -985,6 +1058,7 @@
     "tags": [],
     "cvc": false,
     "file": "classroom/table.png",
+    "hasColor": true,
     "width": 1024,
     "height": 727,
     "style": "lineart"
@@ -996,6 +1070,7 @@
     "tags": [],
     "cvc": false,
     "file": "classroom/yarn.png",
+    "hasColor": true,
     "width": 984,
     "height": 1024,
     "style": "lineart"
@@ -1009,6 +1084,7 @@
       "word": "bib"
     },
     "file": "clothes/bib.png",
+    "hasColor": true,
     "width": 1015,
     "height": 1024,
     "style": "lineart"
@@ -1022,6 +1098,7 @@
       "word": "hat"
     },
     "file": "clothes/hat.png",
+    "hasColor": true,
     "width": 1024,
     "height": 755,
     "style": "lineart"
@@ -1035,6 +1112,7 @@
     ],
     "cvc": false,
     "file": "clothes/quilt.png",
+    "hasColor": true,
     "width": 1024,
     "height": 831,
     "style": "lineart"
@@ -1048,6 +1126,7 @@
       "word": "wig"
     },
     "file": "clothes/wig.png",
+    "hasColor": true,
     "width": 1024,
     "height": 978,
     "style": "lineart"
@@ -1059,6 +1138,7 @@
     "tags": [],
     "cvc": false,
     "file": "clothes/zipper.png",
+    "hasColor": true,
     "width": 314,
     "height": 1024,
     "style": "lineart"
@@ -1075,6 +1155,7 @@
       "word": "bat"
     },
     "file": "household/bat.png",
+    "hasColor": true,
     "width": 506,
     "height": 1024,
     "style": "lineart"
@@ -1088,6 +1169,7 @@
       "word": "bed"
     },
     "file": "household/bed.png",
+    "hasColor": true,
     "width": 1024,
     "height": 808,
     "style": "lineart"
@@ -1101,6 +1183,7 @@
       "word": "bin"
     },
     "file": "household/bin.png",
+    "hasColor": true,
     "width": 809,
     "height": 1024,
     "style": "lineart"
@@ -1112,6 +1195,7 @@
     "tags": [],
     "cvc": false,
     "file": "household/home.png",
+    "hasColor": true,
     "width": 993,
     "height": 1024,
     "style": "lineart"
@@ -1125,6 +1209,7 @@
       "word": "mat"
     },
     "file": "household/mat.png",
+    "hasColor": true,
     "width": 1024,
     "height": 623,
     "style": "lineart"
@@ -1138,6 +1223,7 @@
       "word": "mop"
     },
     "file": "household/mop.png",
+    "hasColor": true,
     "width": 893,
     "height": 1024,
     "style": "lineart"
@@ -1154,6 +1240,7 @@
       "word": "net"
     },
     "file": "household/net.png",
+    "hasColor": true,
     "width": 1024,
     "height": 1022,
     "style": "lineart"
@@ -1169,6 +1256,7 @@
       "word": "top"
     },
     "file": "household/top.png",
+    "hasColor": true,
     "width": 1024,
     "height": 978,
     "style": "lineart"
@@ -1182,6 +1270,7 @@
     ],
     "cvc": false,
     "file": "body/body.png",
+    "hasColor": true,
     "width": 941,
     "height": 1024,
     "style": "lineart"
@@ -1193,6 +1282,7 @@
     "tags": [],
     "cvc": false,
     "file": "body/ear.png",
+    "hasColor": true,
     "width": 1024,
     "height": 874,
     "style": "lineart"
@@ -1204,6 +1294,7 @@
     "tags": [],
     "cvc": false,
     "file": "body/eye.png",
+    "hasColor": true,
     "width": 1024,
     "height": 518,
     "style": "lineart"
@@ -1215,6 +1306,7 @@
     "tags": [],
     "cvc": false,
     "file": "body/foot.png",
+    "hasColor": true,
     "width": 1024,
     "height": 996,
     "style": "lineart"
@@ -1226,6 +1318,7 @@
     "tags": [],
     "cvc": false,
     "file": "body/hand.png",
+    "hasColor": true,
     "width": 1024,
     "height": 688,
     "style": "lineart"
@@ -1237,6 +1330,7 @@
     "tags": [],
     "cvc": false,
     "file": "body/mouth.png",
+    "hasColor": true,
     "width": 1024,
     "height": 722,
     "style": "lineart"
@@ -1250,6 +1344,7 @@
     ],
     "cvc": false,
     "file": "body/x-ray.png",
+    "hasColor": true,
     "width": 1023,
     "height": 1024,
     "style": "lineart"
@@ -1264,6 +1359,7 @@
     ],
     "cvc": false,
     "file": "feelings/angry.png",
+    "hasColor": true,
     "width": 966,
     "height": 1024,
     "style": "lineart"
@@ -1278,6 +1374,7 @@
     ],
     "cvc": false,
     "file": "feelings/calm.png",
+    "hasColor": true,
     "width": 964,
     "height": 1024,
     "style": "lineart"
@@ -1292,6 +1389,7 @@
     ],
     "cvc": false,
     "file": "feelings/happy.png",
+    "hasColor": true,
     "width": 967,
     "height": 1024,
     "style": "lineart"
@@ -1308,6 +1406,7 @@
       "word": "sad"
     },
     "file": "feelings/sad.png",
+    "hasColor": true,
     "width": 964,
     "height": 1024,
     "style": "lineart"
@@ -1322,6 +1421,7 @@
     ],
     "cvc": false,
     "file": "feelings/sleepy.png",
+    "hasColor": true,
     "width": 966,
     "height": 1024,
     "style": "lineart"
@@ -1336,6 +1436,7 @@
     ],
     "cvc": false,
     "file": "feelings/surprised.png",
+    "hasColor": true,
     "width": 969,
     "height": 1024,
     "style": "lineart"
@@ -1350,6 +1451,7 @@
     ],
     "cvc": false,
     "file": "helpers/chef.png",
+    "hasColor": true,
     "width": 684,
     "height": 1024,
     "style": "lineart"
@@ -1364,6 +1466,7 @@
     ],
     "cvc": false,
     "file": "helpers/doctor.png",
+    "hasColor": true,
     "width": 701,
     "height": 1024,
     "style": "lineart"
@@ -1379,6 +1482,7 @@
     ],
     "cvc": false,
     "file": "helpers/driver.png",
+    "hasColor": true,
     "width": 542,
     "height": 1024,
     "style": "lineart"
@@ -1393,6 +1497,7 @@
     ],
     "cvc": false,
     "file": "helpers/firefighter.png",
+    "hasColor": true,
     "width": 678,
     "height": 1024,
     "style": "lineart"
@@ -1407,6 +1512,7 @@
     ],
     "cvc": false,
     "file": "helpers/police.png",
+    "hasColor": true,
     "width": 653,
     "height": 1024,
     "style": "lineart"
@@ -1422,6 +1528,7 @@
     ],
     "cvc": false,
     "file": "helpers/teacher.png",
+    "hasColor": true,
     "width": 696,
     "height": 1024,
     "style": "lineart"
@@ -1437,6 +1544,7 @@
     ],
     "cvc": false,
     "file": "routines/arrive.png",
+    "hasColor": true,
     "width": 971,
     "height": 1024,
     "style": "lineart"
@@ -1452,6 +1560,7 @@
     ],
     "cvc": false,
     "file": "routines/circle-time.png",
+    "hasColor": true,
     "width": 1024,
     "height": 865,
     "style": "lineart"
@@ -1466,6 +1575,7 @@
     ],
     "cvc": false,
     "file": "routines/clap.png",
+    "hasColor": true,
     "width": 547,
     "height": 1024,
     "style": "lineart"
@@ -1480,6 +1590,7 @@
     ],
     "cvc": false,
     "file": "routines/jump.png",
+    "hasColor": true,
     "width": 785,
     "height": 1024,
     "style": "lineart"
@@ -1494,6 +1605,7 @@
     ],
     "cvc": false,
     "file": "routines/listen.png",
+    "hasColor": true,
     "width": 601,
     "height": 1024,
     "style": "lineart"
@@ -1509,6 +1621,7 @@
     ],
     "cvc": false,
     "file": "routines/outdoor.png",
+    "hasColor": true,
     "width": 1024,
     "height": 974,
     "style": "lineart"
@@ -1523,6 +1636,7 @@
     ],
     "cvc": false,
     "file": "routines/raise-hand.png",
+    "hasColor": true,
     "width": 674,
     "height": 1024,
     "style": "lineart"
@@ -1539,6 +1653,7 @@
       "word": "sit"
     },
     "file": "routines/sit.png",
+    "hasColor": true,
     "width": 554,
     "height": 1024,
     "style": "lineart"
@@ -1553,6 +1668,7 @@
     ],
     "cvc": false,
     "file": "routines/stand.png",
+    "hasColor": true,
     "width": 566,
     "height": 1024,
     "style": "lineart"
@@ -1568,6 +1684,7 @@
     ],
     "cvc": false,
     "file": "routines/story.png",
+    "hasColor": true,
     "width": 1024,
     "height": 834,
     "style": "lineart"
@@ -1583,6 +1700,7 @@
     ],
     "cvc": false,
     "file": "routines/table-work.png",
+    "hasColor": true,
     "width": 762,
     "height": 1024,
     "style": "lineart"
@@ -1598,6 +1716,7 @@
     ],
     "cvc": false,
     "file": "routines/wash.png",
+    "hasColor": true,
     "width": 738,
     "height": 1024,
     "style": "lineart"
@@ -1611,6 +1730,7 @@
     ],
     "cvc": false,
     "file": "nature/tree.png",
+    "hasColor": true,
     "width": 957,
     "height": 1024,
     "style": "lineart"
@@ -1625,6 +1745,7 @@
     ],
     "cvc": false,
     "file": "nature/heart.png",
+    "hasColor": true,
     "width": 1024,
     "height": 964,
     "style": "lineart"
@@ -1636,10 +1757,11 @@
     "tags": [],
     "cvc": false,
     "file": "shapes/circle.png",
+    "svg": "shapes/circle.svg",
+    "hasColor": true,
     "width": 1024,
     "height": 1024,
-    "style": "lineart",
-    "svg": "shapes/circle.svg"
+    "style": "lineart"
   },
   {
     "id": "square",
@@ -1648,10 +1770,11 @@
     "tags": [],
     "cvc": false,
     "file": "shapes/square.png",
+    "svg": "shapes/square.svg",
+    "hasColor": true,
     "width": 1024,
     "height": 1024,
-    "style": "lineart",
-    "svg": "shapes/square.svg"
+    "style": "lineart"
   },
   {
     "id": "triangle",
@@ -1660,10 +1783,11 @@
     "tags": [],
     "cvc": false,
     "file": "shapes/triangle.png",
+    "svg": "shapes/triangle.svg",
+    "hasColor": true,
     "width": 1024,
     "height": 960,
-    "style": "lineart",
-    "svg": "shapes/triangle.svg"
+    "style": "lineart"
   },
   {
     "id": "rectangle",
@@ -1672,10 +1796,11 @@
     "tags": [],
     "cvc": false,
     "file": "shapes/rectangle.png",
+    "svg": "shapes/rectangle.svg",
+    "hasColor": true,
     "width": 1024,
     "height": 685,
-    "style": "lineart",
-    "svg": "shapes/rectangle.svg"
+    "style": "lineart"
   },
   {
     "id": "pumpkin",
@@ -1687,6 +1812,7 @@
     ],
     "cvc": false,
     "file": "fall/pumpkin.png",
+    "hasColor": true,
     "width": 1024,
     "height": 999,
     "style": "lineart"
@@ -1700,6 +1826,7 @@
     ],
     "cvc": false,
     "file": "fall/leaf.png",
+    "hasColor": true,
     "width": 977,
     "height": 1024,
     "style": "lineart"
@@ -1713,6 +1840,7 @@
     ],
     "cvc": false,
     "file": "fall/acorn.png",
+    "hasColor": true,
     "width": 823,
     "height": 1024,
     "style": "lineart"
@@ -1728,6 +1856,7 @@
     ],
     "cvc": false,
     "file": "fall/owl.png",
+    "hasColor": true,
     "width": 1024,
     "height": 947,
     "style": "lineart"
@@ -1741,6 +1870,7 @@
     ],
     "cvc": false,
     "file": "fall/squirrel.png",
+    "hasColor": true,
     "width": 1024,
     "height": 949,
     "style": "lineart"
@@ -1755,6 +1885,7 @@
     ],
     "cvc": false,
     "file": "fall/apple-basket.png",
+    "hasColor": true,
     "width": 954,
     "height": 1024,
     "style": "lineart"
@@ -1768,6 +1899,7 @@
     ],
     "cvc": false,
     "file": "fall/mushroom.png",
+    "hasColor": true,
     "width": 1008,
     "height": 1024,
     "style": "lineart"
@@ -1781,6 +1913,7 @@
     ],
     "cvc": false,
     "file": "fall/scarecrow.png",
+    "hasColor": true,
     "width": 760,
     "height": 1024,
     "style": "lineart"
@@ -1794,6 +1927,7 @@
     ],
     "cvc": false,
     "file": "halloween/jack-o-lantern.png",
+    "hasColor": true,
     "width": 1024,
     "height": 974,
     "style": "lineart"
@@ -1805,6 +1939,7 @@
     "tags": [],
     "cvc": false,
     "file": "halloween/ghost.png",
+    "hasColor": true,
     "width": 1024,
     "height": 1008,
     "style": "lineart"
@@ -1820,6 +1955,7 @@
       "word": "bat"
     },
     "file": "halloween/flying-bat.png",
+    "hasColor": true,
     "width": 1024,
     "height": 697,
     "style": "lineart"
@@ -1833,6 +1969,7 @@
     ],
     "cvc": false,
     "file": "halloween/witch-hat.png",
+    "hasColor": true,
     "width": 1024,
     "height": 807,
     "style": "lineart"
@@ -1847,6 +1984,7 @@
     ],
     "cvc": false,
     "file": "halloween/spider.png",
+    "hasColor": true,
     "width": 831,
     "height": 1024,
     "style": "lineart"
@@ -1860,6 +1998,7 @@
     ],
     "cvc": false,
     "file": "halloween/candy.png",
+    "hasColor": true,
     "width": 1024,
     "height": 665,
     "style": "lineart"
@@ -1871,6 +2010,7 @@
     "tags": [],
     "cvc": false,
     "file": "halloween/cauldron.png",
+    "hasColor": true,
     "width": 875,
     "height": 1024,
     "style": "lineart"
@@ -1885,6 +2025,7 @@
     ],
     "cvc": false,
     "file": "halloween/candy-corn.png",
+    "hasColor": true,
     "width": 924,
     "height": 1024,
     "style": "lineart"
@@ -1899,6 +2040,7 @@
     ],
     "cvc": false,
     "file": "spring/bunny.png",
+    "hasColor": true,
     "width": 613,
     "height": 1024,
     "style": "lineart"
@@ -1912,6 +2054,7 @@
     ],
     "cvc": false,
     "file": "spring/easter-egg.png",
+    "hasColor": true,
     "width": 835,
     "height": 1024,
     "style": "lineart"
@@ -1925,6 +2068,7 @@
     ],
     "cvc": false,
     "file": "spring/flower.png",
+    "hasColor": true,
     "width": 632,
     "height": 1024,
     "style": "lineart"
@@ -1940,6 +2084,7 @@
     ],
     "cvc": false,
     "file": "spring/butterfly.png",
+    "hasColor": true,
     "width": 1024,
     "height": 758,
     "style": "lineart"
@@ -1953,6 +2098,7 @@
     ],
     "cvc": false,
     "file": "spring/rainbow.png",
+    "hasColor": true,
     "width": 1024,
     "height": 690,
     "style": "lineart"
@@ -1968,6 +2114,7 @@
     ],
     "cvc": false,
     "file": "spring/chick.png",
+    "hasColor": true,
     "width": 775,
     "height": 1024,
     "style": "lineart"
@@ -1981,6 +2128,7 @@
     ],
     "cvc": false,
     "file": "spring/raindrop.png",
+    "hasColor": true,
     "width": 773,
     "height": 1024,
     "style": "lineart"
@@ -1995,6 +2143,7 @@
     ],
     "cvc": false,
     "file": "spring/watering-can.png",
+    "hasColor": true,
     "width": 1024,
     "height": 705,
     "style": "lineart"
@@ -2008,6 +2157,7 @@
     ],
     "cvc": false,
     "file": "valentines/heart-arrow.png",
+    "hasColor": true,
     "width": 1024,
     "height": 819,
     "style": "lineart",
@@ -2020,6 +2170,7 @@
     "tags": [],
     "cvc": false,
     "file": "valentines/love-letter.png",
+    "hasColor": true,
     "width": 1024,
     "height": 733,
     "style": "lineart"
@@ -2034,6 +2185,7 @@
     ],
     "cvc": false,
     "file": "valentines/bouquet.png",
+    "hasColor": true,
     "width": 696,
     "height": 1024,
     "style": "lineart"
@@ -2047,6 +2199,7 @@
     ],
     "cvc": false,
     "file": "valentines/teddy-bear.png",
+    "hasColor": true,
     "width": 789,
     "height": 1024,
     "style": "lineart"
@@ -2060,6 +2213,7 @@
     ],
     "cvc": false,
     "file": "valentines/cupcake.png",
+    "hasColor": true,
     "width": 771,
     "height": 1024,
     "style": "lineart"
@@ -2073,6 +2227,7 @@
     ],
     "cvc": false,
     "file": "valentines/chocolate-box.png",
+    "hasColor": true,
     "width": 1024,
     "height": 803,
     "style": "lineart"
@@ -2086,6 +2241,7 @@
     ],
     "cvc": false,
     "file": "valentines/lollipop.png",
+    "hasColor": true,
     "width": 576,
     "height": 1024,
     "style": "lineart"
@@ -2097,6 +2253,7 @@
     "tags": [],
     "cvc": false,
     "file": "valentines/card.png",
+    "hasColor": true,
     "width": 1024,
     "height": 1024,
     "style": "lineart"
@@ -2110,6 +2267,7 @@
     ],
     "cvc": false,
     "file": "summer/ice-cream.png",
+    "hasColor": true,
     "width": 473,
     "height": 1024,
     "style": "lineart"
@@ -2123,6 +2281,7 @@
     ],
     "cvc": false,
     "file": "summer/sandcastle.png",
+    "hasColor": true,
     "width": 1024,
     "height": 912,
     "style": "lineart"
@@ -2137,6 +2296,7 @@
     ],
     "cvc": false,
     "file": "summer/sand-bucket.png",
+    "hasColor": true,
     "width": 841,
     "height": 1024,
     "style": "lineart"
@@ -2152,6 +2312,7 @@
     ],
     "cvc": false,
     "file": "summer/seashell.png",
+    "hasColor": true,
     "width": 1024,
     "height": 909,
     "style": "lineart"
@@ -2163,6 +2324,7 @@
     "tags": [],
     "cvc": false,
     "file": "weather/storm.png",
+    "hasColor": true,
     "width": 1024,
     "height": 1003,
     "style": "lineart"
@@ -2174,6 +2336,7 @@
     "tags": [],
     "cvc": false,
     "file": "weather/thermometer.png",
+    "hasColor": true,
     "width": 370,
     "height": 1024,
     "style": "lineart"
@@ -2185,6 +2348,7 @@
     "tags": [],
     "cvc": false,
     "file": "weather/tornado.png",
+    "hasColor": true,
     "width": 1024,
     "height": 1004,
     "style": "lineart"
@@ -2196,6 +2360,7 @@
     "tags": [],
     "cvc": false,
     "file": "transport/airplane.png",
+    "hasColor": true,
     "width": 1024,
     "height": 550,
     "style": "lineart"
@@ -2207,6 +2372,7 @@
     "tags": [],
     "cvc": false,
     "file": "transport/train.png",
+    "hasColor": true,
     "width": 1024,
     "height": 953,
     "style": "lineart"
@@ -2218,6 +2384,7 @@
     "tags": [],
     "cvc": false,
     "file": "transport/car.png",
+    "hasColor": true,
     "width": 1024,
     "height": 705,
     "style": "lineart"
@@ -2229,6 +2396,7 @@
     "tags": [],
     "cvc": false,
     "file": "clothes/dress.png",
+    "hasColor": true,
     "width": 1012,
     "height": 1024,
     "style": "lineart"
@@ -2240,6 +2408,7 @@
     "tags": [],
     "cvc": false,
     "file": "clothes/shirt.png",
+    "hasColor": true,
     "width": 1024,
     "height": 872,
     "style": "lineart"
@@ -2251,6 +2420,7 @@
     "tags": [],
     "cvc": false,
     "file": "clothes/socks.png",
+    "hasColor": true,
     "width": 1024,
     "height": 848,
     "style": "lineart"
@@ -2262,6 +2432,7 @@
     "tags": [],
     "cvc": false,
     "file": "nature/mountain.png",
+    "hasColor": true,
     "width": 1024,
     "height": 789,
     "style": "lineart"
@@ -2273,6 +2444,7 @@
     "tags": [],
     "cvc": false,
     "file": "nature/rock.png",
+    "hasColor": true,
     "width": 1024,
     "height": 777,
     "style": "lineart"
@@ -2286,6 +2458,7 @@
     ],
     "cvc": false,
     "file": "nature/grass.png",
+    "hasColor": true,
     "width": 1024,
     "height": 664,
     "style": "lineart"
@@ -2299,6 +2472,7 @@
     ],
     "cvc": false,
     "file": "nature/cactus.png",
+    "hasColor": true,
     "width": 867,
     "height": 1024,
     "style": "lineart"
@@ -2314,6 +2488,7 @@
       "word": "log"
     },
     "file": "nature/log.png",
+    "hasColor": true,
     "width": 1024,
     "height": 703,
     "style": "lineart"
@@ -2328,6 +2503,7 @@
     ],
     "cvc": false,
     "file": "nature/sunflower.png",
+    "hasColor": true,
     "width": 716,
     "height": 1024,
     "style": "lineart"
@@ -2341,9 +2517,10 @@
     ],
     "cvc": false,
     "file": "animals/deer.png",
-    "style": "lineart",
+    "hasColor": true,
     "width": 851,
-    "height": 1024
+    "height": 1024,
+    "style": "lineart"
   },
   {
     "id": "earmuffs",
@@ -2354,9 +2531,10 @@
     ],
     "cvc": false,
     "file": "winter/earmuffs.png",
-    "style": "lineart",
+    "hasColor": true,
     "width": 1024,
-    "height": 925
+    "height": 925,
+    "style": "lineart"
   },
   {
     "id": "fireplace",
@@ -2367,9 +2545,10 @@
     ],
     "cvc": false,
     "file": "winter/fireplace.png",
-    "style": "lineart",
+    "hasColor": true,
     "width": 1024,
-    "height": 793
+    "height": 793,
+    "style": "lineart"
   },
   {
     "id": "gloves",
@@ -2380,9 +2559,10 @@
     ],
     "cvc": false,
     "file": "winter/gloves.png",
-    "style": "lineart",
+    "hasColor": true,
     "width": 1024,
-    "height": 835
+    "height": 835,
+    "style": "lineart"
   },
   {
     "id": "winter-owl",
@@ -2394,9 +2574,10 @@
     ],
     "cvc": false,
     "file": "winter/winter-owl.png",
-    "style": "lineart",
-    "variantOf": "owl",
+    "hasColor": true,
     "width": 802,
-    "height": 1024
+    "height": 1024,
+    "style": "lineart",
+    "variantOf": "owl"
   }
 ]
