@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { getSiteUrl, siteConfig } from '@/config/site';
 import { DEFAULT_OG_IMAGE } from '@/lib/seo-meta';
 import { fetchAllWorksheets, fetchSiteSettings } from '@/lib/worksheets-store';
+import { toWorksheetCardItem } from '@/lib/worksheet-slim';
 import { TOOL_COUNT } from '@/data/tools';
 import { subjects } from '@/data/subjects';
 import { topics } from '@/data/topics';
@@ -416,7 +417,7 @@ export default async function HomePage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {latestWorksheets.map((ws) => (
-              <WorksheetCard key={ws.slug} worksheet={ws} />
+              <WorksheetCard key={ws.slug} worksheet={toWorksheetCardItem(ws)} />
             ))}
           </div>
         </div>
@@ -445,7 +446,7 @@ export default async function HomePage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {featuredWorksheets.map((ws) => (
-              <WorksheetCard key={ws.slug} worksheet={ws} />
+              <WorksheetCard key={ws.slug} worksheet={toWorksheetCardItem(ws)} />
             ))}
           </div>
         </div>

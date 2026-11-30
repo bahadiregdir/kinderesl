@@ -102,6 +102,33 @@ export interface SubjectMeta {
   plannedTitles?: string[];
 }
 
+export interface WorksheetCardItem {
+  id: string;
+  slug: string;
+  title: string;
+  subject: WorksheetSubject;
+  subjectName: string;
+  categoryName?: string;
+  ages: string;
+  pages: number;
+  pdfPath: string;
+  pdfFileSize: string;
+  previewImages: string[];
+  colorPdfPath?: string;
+  colorPreviewImages?: string[];
+}
+
+export interface WorksheetCatalogItem extends WorksheetCardItem {
+  activityTypes: ActivityType[];
+  ageBands: AgeBand[];
+  searchIndex: string;
+}
+
+export interface SubjectFilterOption {
+  slug: WorksheetSubject;
+  shortTitle: string;
+}
+
 export interface TopicMeta {
   slug: string;
   title: string;

@@ -8,6 +8,7 @@ import {
   fetchAllWorksheets,
   fetchWorksheetsByMonth,
 } from '@/lib/worksheets-store';
+import { toWorksheetCardItem } from '@/lib/worksheet-slim';
 import { isIndexableCollection } from '@/types/worksheet';
 import { WorksheetCard } from '@/components/WorksheetCard';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
@@ -162,7 +163,7 @@ export default async function MonthDetailPage({ params }: Props) {
                 : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
             }`}>
               {worksheets.map((ws) => (
-                <WorksheetCard key={ws.slug} worksheet={ws} />
+                <WorksheetCard key={ws.slug} worksheet={toWorksheetCardItem(ws)} />
               ))}
             </div>
           )}
@@ -207,7 +208,7 @@ export default async function MonthDetailPage({ params }: Props) {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                   {otherWorksheets.slice(0, 4).map((ws) => (
-                    <WorksheetCard key={ws.slug} worksheet={ws} />
+                    <WorksheetCard key={ws.slug} worksheet={toWorksheetCardItem(ws)} />
                   ))}
                 </div>
               </div>

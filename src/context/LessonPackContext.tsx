@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import type { Worksheet } from '@/types/worksheet';
+import type { Worksheet, WorksheetCardItem } from '@/types/worksheet';
 import { trackEvent } from '@/lib/analytics';
 
 const STORAGE_KEY = 'kinderesl_lesson_pack_v1';
@@ -23,7 +23,7 @@ interface LessonPackContextValue {
   isOpen: boolean;
   openDrawer: () => void;
   closeDrawer: () => void;
-  toggleItem: (ws: Worksheet | PackWorksheetItem) => void;
+  toggleItem: (ws: Worksheet | WorksheetCardItem | PackWorksheetItem) => void;
   removeItem: (slug: string) => void;
   clearPack: () => void;
   hasItem: (slug: string) => boolean;
@@ -31,7 +31,7 @@ interface LessonPackContextValue {
 
 const LessonPackContext = createContext<LessonPackContextValue | null>(null);
 
-function toPackItem(ws: Worksheet | PackWorksheetItem): PackWorksheetItem {
+function toPackItem(ws: Worksheet | WorksheetCardItem | PackWorksheetItem): PackWorksheetItem {
   if ('previewImage' in ws) {
     return ws;
   }
@@ -81,7 +81,8 @@ export function LessonPackProvider({ children }: { children: React.ReactNode }) 
   const openDrawer = useCallback(() => setIsOpen(true), []);
   const closeDrawer = useCallback(() => setIsOpen(false), []);
 
-  const toggleItem = useCallback((ws: Worksheet | PackWorksheetItem) => {
+  const toggleItem = useCallback(
+    (ws: Worksheet | WorksheetCardItem | PackWorksheetItem) => {
     const item = toPackItem(ws);
     setItems((prev) => {
       const exists = prev.some((p) => p.slug === item.slug);

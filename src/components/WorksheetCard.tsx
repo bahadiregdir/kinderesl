@@ -3,12 +3,12 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Worksheet } from '@/types/worksheet';
+import { Worksheet, WorksheetCardItem } from '@/types/worksheet';
 import { useLessonPack } from '@/context/LessonPackContext';
 import { Layers, Plus, Check } from 'lucide-react';
 
 interface WorksheetCardProps {
-  worksheet: Worksheet;
+  worksheet: Worksheet | WorksheetCardItem;
 }
 
 export function WorksheetCard({ worksheet }: WorksheetCardProps) {

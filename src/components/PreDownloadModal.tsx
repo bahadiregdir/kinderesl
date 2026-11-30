@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Worksheet } from '@/types/worksheet';
+import { Worksheet, WorksheetCardItem } from '@/types/worksheet';
 import { AdUnit } from '@/components/AdUnit';
 import { triggerPdfFileDownload } from '@/lib/download-helper';
 import { trackEvent, trackPdfDownload, recordWorksheetDownloadInDb } from '@/lib/analytics';
@@ -25,7 +25,7 @@ interface PreDownloadModalProps {
   isOpen: boolean;
   onClose: () => void;
   worksheet: Worksheet;
-  relatedWorksheets: Worksheet[];
+  relatedWorksheets: Array<Worksheet | WorksheetCardItem>;
   paperSize?: 'letter' | 'a4';
   onPaperSizeChange?: (size: 'letter' | 'a4') => void;
   colorMode?: 'color' | 'bw';

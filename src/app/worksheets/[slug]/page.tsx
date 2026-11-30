@@ -9,6 +9,7 @@ import {
   fetchRelatedWorksheets,
   fetchSiteSettings,
 } from '@/lib/worksheets-store';
+import { toWorksheetCardItem } from '@/lib/worksheet-slim';
 import { subjects, getSubjectBySlug } from '@/data/subjects';
 import { isIndexableCollection } from '@/types/worksheet';
 import { WorksheetDetailView } from '@/components/WorksheetDetailView';
@@ -88,7 +89,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     const imgWidth = hasPin ? 1000 : worksheet.previewImages[0] ? 1224 : 1200;
     const imgHeight = hasPin ? 1500 : worksheet.previewImages[0] ? 1584 : 630;
     const seoTitle = buildSeoTitle(worksheet.seoTitle || worksheet.title);
-    const seoDescription = buildSeoDescription(worksheet.description);
+    const hasColorVariant = Boolean(worksheet.colorPdfPath);
+    const rawDesc = hasColorVariant
+      ? `${worksheet.description} Includes Full Color & ink-saver B&W PDFs in US Letter & A4.`
+      : worksheet.description;
+    const seoDescription = buildSeoDescription(rawDesc);
     const modifiedTime = worksheet.updatedAt || `${worksheet.dateModified}T00:00:00.000Z`;
 
     return {
@@ -246,7 +251,7 @@ export default async function WorksheetOrSubjectPage({ params }: PageProps) {
                 : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
             }`}>
               {subjectWorksheets.map((ws) => (
-                <WorksheetCard key={ws.slug} worksheet={ws} />
+                <WorksheetCard key={ws.slug} worksheet={toWorksheetCardItem(ws)} />
               ))}
             </div>
           </div>
@@ -290,7 +295,7 @@ export default async function WorksheetOrSubjectPage({ params }: PageProps) {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                     {otherWorksheets.slice(0, 4).map((ws) => (
-                      <WorksheetCard key={ws.slug} worksheet={ws} />
+                      <WorksheetCard key={ws.slug} worksheet={toWorksheetCardItem(ws)} />
                     ))}
                   </div>
                 </div>
@@ -357,8 +362,12 @@ export default async function WorksheetOrSubjectPage({ params }: PageProps) {
         />
         <WorksheetDetailView
           worksheet={worksheet}
-          relatedWorksheets={relatedWorksheets}
-          nextInSeriesWorksheet={nextInSeriesWorksheet}
+          relatedWorksheets={relatedWorksheets.map(toWorksheetCardItem)}
+          nextInSeriesWorksheet={
+            nextInSeriesWorksheet
+              ? { slug: nextInSeriesWorksheet.slug, title: nextInSeriesWorksheet.title }
+              : null
+          }
           author={settings.author}
         />
       </>

@@ -35,7 +35,7 @@ const siteUrl = getSiteUrl();
 const pageUrl = `${siteUrl}/tools`;
 const pageTitle = buildSeoTitle('Free Printable Teacher Tools');
 const pageDescription = buildSeoDescription(
-  `${TOOL_COUNT} free browser-private PDF generators for preschool and ESL teachers: patterns, mini-books, picture dominoes, I Spy, flashcards, bingo, matching, word search, clip cards, tracing, and sight words.`
+  `${TOOL_COUNT} free browser-private PDF generators for preschool & ESL teachers in Full Color or ink-saver B&W (US Letter & A4): flashcards, bingo, I Spy, tracing, and more.`
 );
 
 export const metadata: Metadata = {

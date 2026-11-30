@@ -1,6 +1,7 @@
 import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { fetchAllWorksheets } from '@/lib/worksheets-store';
+import { toWorksheetCatalogItem } from '@/lib/worksheet-slim';
 import { subjects } from '@/data/subjects';
 import { WorksheetsCatalog } from '@/components/WorksheetsCatalog';
 import { NewsletterBox } from '@/components/NewsletterBox';
@@ -13,7 +14,7 @@ const siteUrl = getSiteUrl();
 const canonicalUrl = `${siteUrl}/worksheets`;
 const pageTitle = buildSeoTitle('Free Printable Preschool & ESL Worksheets');
 const pageDescription = buildSeoDescription(
-  'Browse our complete library of free printable US Letter & A4 PDF worksheets for early childhood educators and parents. Filter by subject, theme, or age.'
+  'Browse free printable preschool & ESL PDFs in Full Color and ink-saver B&W (US Letter & A4). Filter worksheets by subject, theme, activity, or age.'
 );
 
 export const metadata: Metadata = {
@@ -61,8 +62,8 @@ async function WorksheetsCatalogSection({
 
   return (
     <WorksheetsCatalog
-      worksheets={worksheets}
-      subjects={subjects}
+      worksheets={worksheets.map(toWorksheetCatalogItem)}
+      subjects={subjects.map(({ slug, shortTitle }) => ({ slug, shortTitle }))}
       initialQuery={firstParam(resolvedParams.q)}
       initialSubject={firstParam(resolvedParams.subject)}
       initialActivity={firstParam(resolvedParams.activity)}

@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import type { FAQItem, Worksheet } from '@/types/worksheet';
+import type { FAQItem, Worksheet, WorksheetCardItem } from '@/types/worksheet';
 import type { RelatedToolLink } from '@/lib/related-tools';
 import { TOOL_COUNT } from '@/data/tools';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
@@ -23,8 +23,8 @@ interface CollectionLandingViewProps {
   description: string;
   skillsFocus: string[];
   classroomTip: string;
-  worksheets: Worksheet[];
-  relatedFallback: Worksheet[];
+  worksheets: Array<Worksheet | WorksheetCardItem>;
+  relatedFallback: Array<Worksheet | WorksheetCardItem>;
   relatedTools?: RelatedToolLink[];
   relatedToolsHeading?: string;
   relatedToolsSubtitle?: string;

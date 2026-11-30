@@ -2,15 +2,20 @@
 
 import React, { useState, useMemo, useTransition, useEffect, useRef } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { Worksheet, SubjectMeta } from '@/types/worksheet';
+import {
+  SubjectFilterOption,
+  SubjectMeta,
+  Worksheet,
+  WorksheetCatalogItem,
+} from '@/types/worksheet';
 import { WorksheetCard } from '@/components/WorksheetCard';
 import { trackEvent } from '@/lib/analytics';
 import { filterWorksheets } from '@/lib/worksheet-filter';
 import { Search, X, SlidersHorizontal, BookOpen } from 'lucide-react';
 
 interface WorksheetsCatalogProps {
-  worksheets: Worksheet[];
-  subjects: SubjectMeta[];
+  worksheets: Array<Worksheet | WorksheetCatalogItem>;
+  subjects: Array<SubjectMeta | SubjectFilterOption>;
   initialQuery?: string;
   initialSubject?: string;
   initialActivity?: string;

@@ -6,6 +6,7 @@ import {
   fetchAllWorksheets,
   fetchWorksheetsByAgeBand,
 } from '@/lib/worksheets-store';
+import { toWorksheetCardItem } from '@/lib/worksheet-slim';
 import { isIndexableCollection } from '@/types/worksheet';
 import { getRelatedToolsForAgeBand } from '@/lib/related-tools';
 import { CollectionLandingView } from '@/components/CollectionLandingView';
@@ -75,8 +76,8 @@ export default async function AgeBandPage({ params }: Props) {
       description={meta.description}
       skillsFocus={meta.skillsFocus}
       classroomTip={meta.classroomTip}
-      worksheets={worksheets}
-      relatedFallback={allWorksheets.slice(0, 4)}
+      worksheets={worksheets.map(toWorksheetCardItem)}
+      relatedFallback={allWorksheets.slice(0, 4).map(toWorksheetCardItem)}
       relatedTools={getRelatedToolsForAgeBand(meta.slug)}
       relatedToolsHeading={`Best Custom PDF Makers for ${meta.shortTitle}`}
       relatedToolsSubtitle={`Build developmentally matched classroom PDFs for ${meta.shortTitle.toLowerCase()} in US Letter or A4.`}

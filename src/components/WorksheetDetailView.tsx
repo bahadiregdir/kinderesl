@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Worksheet, type SiteSettings } from '@/types/worksheet';
+import { Worksheet, WorksheetCardItem, type SiteSettings } from '@/types/worksheet';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { AuthorBox } from '@/components/AuthorBox';
 import { FAQAccordion } from '@/components/FAQAccordion';
@@ -40,8 +40,8 @@ import {
 
 interface WorksheetDetailViewProps {
   worksheet: Worksheet;
-  relatedWorksheets: Worksheet[];
-  nextInSeriesWorksheet?: Worksheet | null;
+  relatedWorksheets: Array<Worksheet | WorksheetCardItem>;
+  nextInSeriesWorksheet?: { slug: string; title: string } | null;
   author?: SiteSettings['author'];
 }
 

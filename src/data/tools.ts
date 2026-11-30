@@ -60,7 +60,7 @@ export const TOOL_REGISTRY: Record<string, ToolRegistryItem> = {
     path: '/tools/bingo-maker',
     seoTitle: 'Free ESL Picture & Word Bingo Card Generator',
     description:
-      `Create up to 30 unique shuffled printable ESL picture or word bingo cards in US Letter or A4 PDF with a teacher caller checklist. ${CLIPART_COUNT} illustrations built in.`,
+      `Create up to 30 shuffled ESL picture or word bingo cards in Full Color or ink-saver B&W (US Letter & A4 PDF) + caller checklist. ${CLIPART_COUNT} drawings.`,
     ogTitle: 'Free ESL Picture Bingo Maker',
     ogSubtitle: 'Pictures & Words · 3×3 & 4×4 Free PDF',
     ogBadges: ['Picture & Word Modes', 'Caller Checklist'],
@@ -79,7 +79,7 @@ export const TOOL_REGISTRY: Record<string, ToolRegistryItem> = {
     path: '/tools/flashcard-maker',
     seoTitle: 'Free Printable ESL Picture Flashcard Maker',
     description:
-      `Build custom printable ESL picture flashcards in US Letter or A4 PDF from ${CLIPART_COUNT} coloring-friendly drawings or your own uploaded images. Supports 2×2, 2×3, and 3×3 cards.`,
+      `Build ESL picture flashcards in Full Color or B&W (US Letter & A4 PDF) from ${CLIPART_COUNT} drawings or custom uploads. Supports 2×2, 2×3, and 3×3 decks.`,
     ogTitle: 'Free ESL Picture Flashcard Maker',
     ogSubtitle: `${CLIPART_COUNT} Drawings + Custom Upload · Free PDF`,
     ogBadges: ['2×2, 2×3 & 3×3 Cards', 'Picture + Trace Mode'],
@@ -98,7 +98,7 @@ export const TOOL_REGISTRY: Record<string, ToolRegistryItem> = {
     path: '/tools/i-spy-maker',
     seoTitle: 'Free Printable I Spy Worksheet Maker',
     description:
-      `Create custom find-and-count printable I Spy PDF worksheets in US Letter or A4 from ${CLIPART_COUNT} coloring-friendly drawings, complete with counting boxes and a verified Page 2 Answer Key.`,
+      `Create find-and-count I Spy PDFs in B&W (ink-saver) or Full Color in US Letter & A4 from ${CLIPART_COUNT} drawings, with counting boxes and Page 2 Answer Key.`,
     ogTitle: 'Free I Spy Worksheet Maker',
     ogSubtitle: 'Find, Color & Count · + Answer Key PDF',
     ogBadges: ['11 Seasonal & CVC Themes', 'Auto Answer Key'],
@@ -117,7 +117,7 @@ export const TOOL_REGISTRY: Record<string, ToolRegistryItem> = {
     path: '/tools/matching-maker',
     seoTitle: 'Free Beginning Sounds & Picture Matching Maker',
     description:
-      `Create printable draw-a-line matching PDF worksheets in US Letter or A4 from ${CLIPART_COUNT} preschool drawings. Supports Picture-Word and Picture-Beginning Letter modes + Answer Key.`,
+      `Create draw-a-line matching PDF worksheets in Full Color or ink-saver B&W (US Letter & A4) from ${CLIPART_COUNT} drawings, with Answer Key.`,
     ogTitle: 'Free Picture Matching Maker',
     ogSubtitle: 'Pictures ↔ Words & Letters · Free PDF',
     ogBadges: ['Picture & Phonics Modes', 'Auto Answer Key'],
@@ -136,7 +136,7 @@ export const TOOL_REGISTRY: Record<string, ToolRegistryItem> = {
     path: '/tools/word-search-maker',
     seoTitle: 'Free Easy Picture Word Search Maker (Pre-K & K)',
     description:
-      'Generate beginner-friendly 6×6 and 8×8 picture word search PDF puzzles for preschool and kindergarten with strictly across/down words, Picture Word Bank, and Answer Key.',
+      'Generate beginner 6×6 & 8×8 picture word search PDFs in B&W or Full Color with across/down words, Picture Word Bank, and Answer Key.',
     ogTitle: 'Free Picture Word Search Maker',
     ogSubtitle: 'Kid-Friendly 6×6 & 8×8 · + Word Bank',
     ogBadges: ['No Backwards Words', 'Picture Word Bank'],
@@ -155,7 +155,7 @@ export const TOOL_REGISTRY: Record<string, ToolRegistryItem> = {
     path: '/tools/clip-cards-maker',
     seoTitle: 'Free Beginning Sounds Clip Cards Maker',
     description:
-      `Create printable 2×2 and 2×3 beginning-sound phonics clip cards in US Letter or A4 PDF from ${CLIPART_COUNT} drawings, complete with dashed cut guides and Teacher Answer Key.`,
+      `Create 2×2 & 2×3 beginning-sound clip cards in Full Color or B&W (US Letter & A4 PDF) from ${CLIPART_COUNT} drawings, with cut guides and Answer Key.`,
     ogTitle: 'Free Beginning Sounds Clip Cards',
     ogSubtitle: '2×2 & 2×3 Phonics Cards · Free PDF',
     ogBadges: [`${CLIPART_COUNT} Line-Art Drawings`, 'Dashed Cut Guides'],
@@ -231,7 +231,7 @@ export const TOOL_REGISTRY: Record<string, ToolRegistryItem> = {
     path: '/tools/pattern-maker',
     seoTitle: 'Free Cut & Paste Pattern Worksheet Maker',
     description:
-      `Create printable AB, AAB, ABB, ABC, and mixed cut-and-paste pattern PDF worksheets from ${CLIPART_COUNT} KinderESL drawings in US Letter or A4, with optional distractors and Answer Key.`,
+      `Create AB, AAB, ABB & ABC cut-and-paste pattern PDFs in Full Color or B&W from ${CLIPART_COUNT} drawings (US Letter & A4), with Answer Key.`,
     ogTitle: 'Free Cut & Paste Pattern Maker',
     ogSubtitle: 'AB · AAB · ABB · ABC · Free PDF',
     ogBadges: ['4 Pattern Rows', 'Cut & Glue Tiles'],
@@ -250,7 +250,7 @@ export const TOOL_REGISTRY: Record<string, ToolRegistryItem> = {
     path: '/tools/mini-book-maker',
     seoTitle: 'Free Foldable ESL Mini-Book Maker (1-Sheet & Half-Page)',
     description:
-      `Turn ${CLIPART_COUNT} coloring-friendly illustrations into printable half-page booklets or 1-sheet 8-panel foldable mini-books with "I see a...", "This is a...", or traceable words.`,
+      `Turn ${CLIPART_COUNT} drawings into foldable 1-sheet or half-page ESL mini-books in B&W (coloring) or Full Color, with "I see a..." & traceable text.`,
     ogTitle: 'Free Foldable Mini-Book Maker',
     ogSubtitle: 'Half-Page & 1-Sheet Zine · Free PDF',
     ogBadges: ['I See / This Is', 'Traceable Word Mode'],
@@ -269,7 +269,7 @@ export const TOOL_REGISTRY: Record<string, ToolRegistryItem> = {
     path: '/tools/domino-maker',
     seoTitle: 'Free Picture Dominoes & Memory Match Maker',
     description:
-      `Generate closed-loop printable ESL Picture Dominoes or 3×4 Memory Match card decks from ${CLIPART_COUNT} drawings with cut lines, patterned backs, and Loop Key in US Letter or A4.`,
+      `Generate ESL Picture Dominoes or 3×4 Memory Match PDFs in Full Color or B&W from ${CLIPART_COUNT} drawings, with patterned backs and Loop Key.`,
     ogTitle: 'Free Dominoes & Memory Maker',
     ogSubtitle: 'Closed-Loop Dominoes & Pairs · Free PDF',
     ogBadges: ['Picture ↔ Word', 'Card Backs Included'],

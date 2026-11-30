@@ -6,6 +6,7 @@ import {
   fetchAllWorksheets,
   fetchWorksheetsByActivityType,
 } from '@/lib/worksheets-store';
+import { toWorksheetCardItem } from '@/lib/worksheet-slim';
 import { isIndexableCollection } from '@/types/worksheet';
 import { getRelatedToolsForActivity } from '@/lib/related-tools';
 import { CollectionLandingView } from '@/components/CollectionLandingView';
@@ -75,8 +76,8 @@ export default async function ActivityTypePage({ params }: Props) {
       description={meta.description}
       skillsFocus={meta.skillsFocus}
       classroomTip={meta.classroomTip}
-      worksheets={worksheets}
-      relatedFallback={allWorksheets.slice(0, 4)}
+      worksheets={worksheets.map(toWorksheetCardItem)}
+      relatedFallback={allWorksheets.slice(0, 4).map(toWorksheetCardItem)}
       relatedTools={getRelatedToolsForActivity(meta.slug)}
       relatedToolsHeading={`Build Custom ${meta.shortTitle} PDFs Free`}
       relatedToolsSubtitle={`Generate unlimited personalized ${meta.shortTitle.toLowerCase()} sheets in US Letter or A4 right in your browser.`}
