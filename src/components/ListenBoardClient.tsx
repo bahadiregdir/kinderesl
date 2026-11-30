@@ -9,6 +9,7 @@ import {
   type ListenCardItem,
 } from '@/lib/audio';
 import { clipartUrl, formatClipartLabel } from '@/lib/clipart';
+import { trackInteraction } from '@/lib/analytics';
 import {
   Volume2,
   Play,
@@ -98,6 +99,9 @@ export function ListenBoardClient({
     if (quizTarget) {
       if (item.id === quizTarget.id) {
         setQuizStatus('correct');
+        trackInteraction('listen', 'quiz_correct', item.id, {
+          pack: activePackSlug || 'custom',
+        });
         await playOne(item);
         setTimeout(() => {
           const nextPool = items.filter((x) => x.id !== item.id);
@@ -114,6 +118,10 @@ export function ListenBoardClient({
       return;
     }
 
+    trackInteraction('listen', 'word_play', item.id, {
+      pack: activePackSlug || 'custom',
+      speed,
+    });
     await playOne(item);
   };
 
@@ -129,6 +137,10 @@ export function ListenBoardClient({
     setQuizStatus('idle');
     playAllStopRef.current = false;
     setPlayingAll(true);
+    trackInteraction('listen', 'play_all', activePackSlug || 'custom', {
+      count: items.length,
+      speed,
+    });
 
     for (const item of items) {
       if (playAllStopRef.current) break;
@@ -154,6 +166,9 @@ export function ListenBoardClient({
     const pick = items[Math.floor(Math.random() * items.length)];
     setQuizTarget(pick);
     setQuizStatus('idle');
+    trackInteraction('listen', 'quiz_start', activePackSlug || 'custom', {
+      count: items.length,
+    });
     await playOne(pick);
   };
 
@@ -334,6 +349,9 @@ export function ListenBoardClient({
             <a
               href={qrDataUrl}
               download={`qr-${activePackSlug || 'listen'}.png`}
+              onClick={() =>
+                trackInteraction('listen', 'qr_download', activePackSlug || 'custom')
+              }
               className="inline-flex items-center gap-1.5 mt-1 px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:border-[#2E6B6B] text-xs font-bold text-slate-800 transition-colors"
             >
               <Download className="w-3.5 h-3.5 text-[#2E6B6B]" />

@@ -17,7 +17,11 @@ import {
   RefreshCw,
   Search,
   Smartphone,
+  TrendingDown,
+  TrendingUp,
   Users,
+  Volume2,
+  Gamepad2,
   Wrench,
 } from 'lucide-react';
 import { TOOL_REGISTRY } from '@/data/tools';
@@ -83,7 +87,7 @@ export function AdminAnalyticsTab({
   liveCount,
   onLiveCountChange,
 }: AdminAnalyticsTabProps) {
-  const [subTab, setSubTab] = useState<'overview' | 'live'>('overview');
+  const [subTab, setSubTab] = useState<'overview' | 'engagement' | 'live'>('overview');
   const [days, setDays] = useState<DayRange>(30);
   const [data, setData] = useState<DetailedAnalyticsPayload | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -123,11 +127,28 @@ export function AdminAnalyticsTab({
   }, []);
 
   useEffect(() => {
-    if (subTab !== 'overview') return;
+    if (subTab === 'live') return;
     const controller = new AbortController();
     void loadAnalytics(days, controller.signal);
     return () => controller.abort();
   }, [days, subTab, loadAnalytics]);
+
+  const ctrInsights = useMemo(() => {
+    const list = (data?.topWorksheets ?? [])
+      .filter((w) => w.totalViews >= 3)
+      .map((w) => ({
+        ...w,
+        ctr: w.totalViews > 0 ? Math.round((w.downloads / w.totalViews) * 100) : 0,
+      }));
+    const lowCtr = [...list]
+      .filter((w) => w.ctr < 25)
+      .sort((a, b) => a.ctr - b.ctr || b.totalViews - a.totalViews)
+      .slice(0, 8);
+    const highCtr = [...list]
+      .sort((a, b) => b.ctr - a.ctr || b.downloads - a.downloads)
+      .slice(0, 6);
+    return { lowCtr, highCtr };
+  }, [data]);
 
   const maxDailyViews = useMemo(() => {
     if (!data?.dailyTrend.length) return 1;
@@ -177,6 +198,19 @@ export function AdminAnalyticsTab({
 
         <button
           type="button"
+          onClick={() => setSubTab('engagement')}
+          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            subTab === 'engagement'
+              ? 'bg-[#2E6B6B] text-white shadow-xs'
+              : 'text-slate-600 hover:bg-[#F0F7F7] hover:text-[#2E6B6B]'
+          }`}
+        >
+          <Volume2 className="w-3.5 h-3.5" />
+          <span>QR &amp; Oyunlar</span>
+        </button>
+
+        <button
+          type="button"
           onClick={() => setSubTab('live')}
           className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
             subTab === 'live'
@@ -209,6 +243,158 @@ export function AdminAnalyticsTab({
 
       {subTab === 'live' ? (
         <AdminLiveTab onLiveCountChange={onLiveCountChange} />
+      ) : subTab === 'engagement' ? (
+        <div className="space-y-6">
+          <div className="bg-white border border-slate-200 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-xl bg-[#F0F7F7] text-[#2E6B6B] flex items-center justify-center">
+                  <Volume2 className="w-4 h-4" />
+                </div>
+                <h2 className="text-lg font-extrabold text-slate-900 font-heading">
+                  QR Ses Kartları &amp; WebGL Oyun Etkileşim Kokpiti
+                </h2>
+              </div>
+              <p className="text-xs text-slate-500">
+                /listen QR okutmaları, kelime dinleme sayıları, Play All / Listen &amp; Find etkileşimleri ve /games WebGL oyun metrikleri.
+              </p>
+            </div>
+            <div className="inline-flex rounded-xl bg-slate-100 p-1">
+              {DAY_OPTIONS.map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setDays(opt.value)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    days === opt.value
+                      ? 'bg-white text-slate-900 shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {loading && !data ? (
+            <div className="bg-white border border-slate-200 rounded-2xl p-10 text-center text-xs text-slate-500">
+              Etkileşim verileri yükleniyor...
+            </div>
+          ) : data ? (
+            <>
+              <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-1">
+                  <span className="text-[11px] font-bold text-slate-500 uppercase">/listen Görüntüleme</span>
+                  <p className="text-2xl font-extrabold text-slate-900 tabular-nums">{data.engagement.listenViews}</p>
+                  <span className="text-[11px] text-slate-400">{data.engagement.listenSessions} oturum</span>
+                </div>
+                <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-1">
+                  <span className="text-[11px] font-bold text-slate-500 uppercase">Kelime Dinleme</span>
+                  <p className="text-2xl font-extrabold text-[#2E6B6B] tabular-nums">{data.engagement.wordPlays}</p>
+                  <span className="text-[11px] text-slate-400">Tekil kart tıklama</span>
+                </div>
+                <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-1">
+                  <span className="text-[11px] font-bold text-slate-500 uppercase">Play All / Quiz</span>
+                  <p className="text-2xl font-extrabold text-indigo-700 tabular-nums">
+                    {data.engagement.playAllCount} / {data.engagement.quizCorrects}
+                  </p>
+                  <span className="text-[11px] text-slate-400">Sıralı oku / Doğru bilme</span>
+                </div>
+                <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-1">
+                  <span className="text-[11px] font-bold text-slate-500 uppercase">QR PNG İndirme</span>
+                  <p className="text-2xl font-extrabold text-amber-700 tabular-nums">{data.engagement.qrDownloads}</p>
+                  <span className="text-[11px] text-slate-400">Öğretmen paylaşımı</span>
+                </div>
+                <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-1">
+                  <span className="text-[11px] font-bold text-slate-500 uppercase">/games Görüntüleme</span>
+                  <p className="text-2xl font-extrabold text-slate-900 tabular-nums">{data.engagement.gameViews}</p>
+                  <span className="text-[11px] text-slate-400">{data.engagement.gameSessions} oturum</span>
+                </div>
+                <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-1">
+                  <span className="text-[11px] font-bold text-slate-500 uppercase">Oyun Başlat / Bitir</span>
+                  <p className="text-2xl font-extrabold text-emerald-700 tabular-nums">
+                    {data.engagement.gameStarts} / {data.engagement.gameCompletes}
+                  </p>
+                  <span className="text-[11px] text-slate-400">WebGL etkileşimi</span>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+                  <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
+                    <Volume2 className="w-4 h-4 text-[#2E6B6B]" />
+                    <h3 className="text-sm font-bold text-slate-900 font-heading">
+                      En Çok Dinlenen Kelimeler
+                    </h3>
+                  </div>
+                  {data.engagement.topWords.length > 0 ? (
+                    <div className="space-y-2 max-h-72 overflow-y-auto">
+                      {data.engagement.topWords.map((w, idx) => (
+                        <div key={w.word} className="flex items-center justify-between text-xs py-1 border-b border-slate-50">
+                          <span className="font-semibold text-slate-800">
+                            {idx + 1}. {w.word}
+                          </span>
+                          <span className="font-bold text-[#2E6B6B] tabular-nums">{w.plays} dinleme</span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-slate-500 py-6 text-center">Henüz kelime dinleme kaydı yok.</p>
+                  )}
+                </section>
+
+                <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+                  <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
+                    <Layers className="w-4 h-4 text-indigo-600" />
+                    <h3 className="text-sm font-bold text-slate-900 font-heading">
+                      Popüler /listen Sayfaları
+                    </h3>
+                  </div>
+                  {data.engagement.topListenPages.length > 0 ? (
+                    <div className="space-y-2 max-h-72 overflow-y-auto">
+                      {data.engagement.topListenPages.map((p) => (
+                        <div key={p.path} className="flex items-center justify-between text-xs py-1 border-b border-slate-50">
+                          <span className="font-mono text-slate-700 truncate pr-2">{p.path}</span>
+                          <span className="font-bold text-slate-900 tabular-nums shrink-0">
+                            {p.views} ({p.sessions} otr.)
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-slate-500 py-6 text-center">Henüz /listen trafiği yok.</p>
+                  )}
+                </section>
+
+                <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+                  <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
+                    <Gamepad2 className="w-4 h-4 text-emerald-600" />
+                    <h3 className="text-sm font-bold text-slate-900 font-heading">
+                      WebGL Oyun Performansı
+                    </h3>
+                  </div>
+                  {data.engagement.topGames.length > 0 ? (
+                    <div className="space-y-2 max-h-72 overflow-y-auto">
+                      {data.engagement.topGames.map((g) => (
+                        <div key={g.slug} className="flex items-center justify-between text-xs py-1.5 border-b border-slate-50">
+                          <span className="font-semibold text-slate-800">{g.slug}</span>
+                          <span className="text-slate-600 tabular-nums">
+                            {g.views} gör. · {g.starts} başla · {g.completes} bitir
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-slate-500 py-6 text-center">
+                      Henüz oyun verisi yok. Oyunlarda <code className="text-[10px]">trackInteraction(&apos;game&apos;, &apos;game_start&apos;, slug)</code> çağırabilirsin.
+                    </p>
+                  )}
+                </section>
+              </div>
+            </>
+          ) : null}
+        </div>
       ) : (
         <>
           {/* Üst Başlık ve Tarih Filtreleri */}
@@ -594,11 +780,15 @@ export function AdminAnalyticsTab({
                         <th className="py-2 px-2 font-bold text-right">Giriş</th>
                         <th className="py-2 px-2 font-bold text-right">Oturum</th>
                         <th className="py-2 px-2 font-bold text-right">Ort. Süre</th>
-                        <th className="py-2 pl-2 font-bold text-right">PDF/PNG İndirme</th>
+                        <th className="py-2 px-2 font-bold text-right">İndirme</th>
+                        <th className="py-2 pl-2 font-bold text-right">CTR %</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
-                      {data.toolsPerformance.map((tool) => (
+                      {data.toolsPerformance.map((tool) => {
+                        const ctr =
+                          tool.views > 0 ? Math.round((tool.downloads / tool.views) * 100) : 0;
+                        return (
                         <tr key={`${tool.slug}-${tool.path}`} className="hover:bg-slate-50">
                           <td className="py-2 pr-2">
                             <p className="font-semibold text-slate-800">
@@ -615,11 +805,15 @@ export function AdminAnalyticsTab({
                           <td className="py-2 px-2 text-right text-slate-600 tabular-nums">
                             {tool.avgDurationSec} sn
                           </td>
-                          <td className="py-2 pl-2 text-right font-bold text-emerald-700 tabular-nums">
+                          <td className="py-2 px-2 text-right font-bold text-emerald-700 tabular-nums">
                             {tool.downloads}
                           </td>
+                          <td className="py-2 pl-2 text-right font-bold text-indigo-700 tabular-nums">
+                            %{ctr}
+                          </td>
                         </tr>
-                      ))}
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
@@ -648,11 +842,15 @@ export function AdminAnalyticsTab({
                         <th className="py-2 pr-2 font-bold">Çalışma Kağıdı</th>
                         <th className="py-2 px-2 font-bold text-right">Dönem Gör.</th>
                         <th className="py-2 px-2 font-bold text-right">Toplam Gör.</th>
-                        <th className="py-2 pl-2 font-bold text-right">PDF İndirme</th>
+                        <th className="py-2 px-2 font-bold text-right">PDF İndirme</th>
+                        <th className="py-2 pl-2 font-bold text-right">CTR %</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
-                      {data.topWorksheets.map((ws) => (
+                      {data.topWorksheets.map((ws) => {
+                        const ctr =
+                          ws.totalViews > 0 ? Math.round((ws.downloads / ws.totalViews) * 100) : 0;
+                        return (
                         <tr key={ws.slug} className="hover:bg-slate-50">
                           <td className="py-2 pr-2 max-w-[230px]">
                             <p className="font-semibold text-slate-800 truncate">{ws.title}</p>
@@ -676,16 +874,97 @@ export function AdminAnalyticsTab({
                           <td className="py-2 px-2 text-right text-slate-600 tabular-nums">
                             {ws.totalViews}
                           </td>
-                          <td className="py-2 pl-2 text-right font-bold text-emerald-700 tabular-nums">
+                          <td className="py-2 px-2 text-right font-bold text-emerald-700 tabular-nums">
                             {ws.downloads}
                           </td>
+                          <td className="py-2 pl-2 text-right font-bold text-slate-700 tabular-nums">
+                            %{ctr}
+                          </td>
                         </tr>
-                      ))}
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
               ) : (
                 <p className="text-xs text-slate-500 py-6 text-center">Kayıtlı kağıt yok.</p>
+              )}
+            </section>
+          </div>
+
+          {/* Dönüşüm & Düşük İndirme Radarı (Download CTR) */}
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+            <section className="bg-white border border-amber-200 rounded-2xl p-6 space-y-4">
+              <div className="flex items-center justify-between gap-2 border-b border-amber-100 pb-3">
+                <div className="flex items-center gap-2">
+                  <TrendingDown className="w-4 h-4 text-amber-600" />
+                  <h3 className="text-sm font-bold text-slate-900 font-heading">
+                    Düşük İndirme Radarı (CTR &lt; %25)
+                  </h3>
+                </div>
+                <span className="text-[10px] text-slate-500">En az 3 görüntüleme alanlar</span>
+              </div>
+              {ctrInsights.lowCtr.length > 0 ? (
+                <div className="space-y-2 max-h-64 overflow-y-auto">
+                  {ctrInsights.lowCtr.map((w) => (
+                    <div
+                      key={w.slug}
+                      className="flex items-center justify-between gap-3 py-1.5 px-2.5 rounded-xl bg-amber-50/50 border border-amber-100 text-xs"
+                    >
+                      <div className="min-w-0">
+                        <p className="font-semibold text-slate-800 truncate">{w.title}</p>
+                        <p className="text-[10px] font-mono text-slate-400 truncate">/{w.slug}</p>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <span className="font-extrabold text-amber-700 tabular-nums">%{w.ctr}</span>
+                        <p className="text-[10px] text-slate-500 tabular-nums">
+                          {w.downloads} / {w.totalViews} gör.
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-slate-500 py-6 text-center">
+                  3+ görüntüleme alıp %25 altında kalan düşük dönüşümlü sayfa yok.
+                </p>
+              )}
+            </section>
+
+            <section className="bg-white border border-emerald-200 rounded-2xl p-6 space-y-4">
+              <div className="flex items-center justify-between gap-2 border-b border-emerald-100 pb-3">
+                <div className="flex items-center gap-2">
+                  <TrendingUp className="w-4 h-4 text-emerald-600" />
+                  <h3 className="text-sm font-bold text-slate-900 font-heading">
+                    En İyi Dönüştüren Çalışma Kağıtları (Yüksek CTR)
+                  </h3>
+                </div>
+                <span className="text-[10px] text-slate-500">Altın konular</span>
+              </div>
+              {ctrInsights.highCtr.length > 0 ? (
+                <div className="space-y-2 max-h-64 overflow-y-auto">
+                  {ctrInsights.highCtr.map((w) => (
+                    <div
+                      key={w.slug}
+                      className="flex items-center justify-between gap-3 py-1.5 px-2.5 rounded-xl bg-emerald-50/50 border border-emerald-100 text-xs"
+                    >
+                      <div className="min-w-0">
+                        <p className="font-semibold text-slate-800 truncate">{w.title}</p>
+                        <p className="text-[10px] font-mono text-slate-400 truncate">/{w.slug}</p>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <span className="font-extrabold text-emerald-700 tabular-nums">%{w.ctr}</span>
+                        <p className="text-[10px] text-slate-500 tabular-nums">
+                          {w.downloads} / {w.totalViews} gör.
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-slate-500 py-6 text-center">
+                  Henüz yeterli görüntüleme verisi birikmedi.
+                </p>
               )}
             </section>
           </div>

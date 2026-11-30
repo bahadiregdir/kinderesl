@@ -4,6 +4,7 @@ import type { StorageInfo } from '@/lib/cms-storage';
 export type AdminTabId =
   | 'dashboard'
   | 'analytics'
+  | 'qa'
   | 'worksheets'
   | 'upload'
   | 'requests'
@@ -179,6 +180,22 @@ export interface DetailedAnalyticsPayload {
     deviceType: string;
     country: string | null;
   }>;
+  engagement: {
+    listenViews: number;
+    listenSessions: number;
+    wordPlays: number;
+    playAllCount: number;
+    quizStarts: number;
+    quizCorrects: number;
+    qrDownloads: number;
+    topWords: Array<{ word: string; plays: number }>;
+    topListenPages: Array<{ path: string; views: number; sessions: number }>;
+    gameViews: number;
+    gameSessions: number;
+    gameStarts: number;
+    gameCompletes: number;
+    topGames: Array<{ slug: string; views: number; starts: number; completes: number }>;
+  };
 }
 
 export interface LiveVisitorSession {

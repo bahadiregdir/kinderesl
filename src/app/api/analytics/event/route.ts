@@ -3,6 +3,7 @@ import {
   dbIncrementDownload,
   dbIncrementToolDownload,
   dbMarkSessionOffline,
+  dbRecordInteraction,
   dbRecordPageExit,
   dbRecordPageView,
   dbRecordSearch,
@@ -43,7 +44,30 @@ export async function POST(request: Request) {
       durationMs?: number;
       utmSource?: string | null;
       utmMedium?: string | null;
+      category?: string;
+      action?: string;
+      target?: string;
+      meta?: Record<string, unknown> | null;
     };
+
+    if (
+      body.type === 'interaction' &&
+      (body.category === 'listen' || body.category === 'game') &&
+      typeof body.action === 'string' &&
+      typeof body.target === 'string'
+    ) {
+      const ua = request.headers.get('user-agent') || '';
+      if (BOT_UA_RE.test(ua)) {
+        return NextResponse.json({ ok: true, persisted: false });
+      }
+      await dbRecordInteraction({
+        category: body.category,
+        action: body.action,
+        target: body.target,
+        meta: body.meta ?? null,
+      });
+      return NextResponse.json({ ok: true, persisted: true });
+    }
 
     if (body.type === 'download' && typeof body.slug === 'string') {
       const cleanSlug = body.slug.trim().toLowerCase().slice(0, 120);

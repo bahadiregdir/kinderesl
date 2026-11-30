@@ -134,6 +134,19 @@ export async function ensureDatabaseSchema(): Promise<void> {
       await sql`
         CREATE INDEX IF NOT EXISTS idx_active_sessions_last_seen ON active_sessions (last_seen_at DESC)
       `;
+      await sql`
+        CREATE TABLE IF NOT EXISTS interaction_events (
+          id BIGSERIAL PRIMARY KEY,
+          category TEXT NOT NULL,
+          action TEXT NOT NULL,
+          target TEXT NOT NULL,
+          meta_json JSONB,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `;
+      await sql`
+        CREATE INDEX IF NOT EXISTS idx_interaction_events_cat_created ON interaction_events (category, created_at DESC)
+      `;
     })().catch((err) => {
       schemaReadyPromise = null;
       throw err;
@@ -638,11 +651,29 @@ const SECTION_LABELS: Record<string, string> = {
   home: 'Ana Sayfa',
   tools: 'Öğretmen Araçları',
   worksheets: 'Çalışma Kağıtları',
+  listen: 'QR & Sesli Kartlar',
   games: 'Sınıf Oyunları',
   clipart: 'Çizim Kütüphanesi',
   blog: 'Blog & Rehberler',
   other: 'Diğer Sayfalar',
 };
+
+export async function dbRecordInteraction(input: {
+  category: 'listen' | 'game';
+  action: string;
+  target: string;
+  meta?: Record<string, unknown> | null;
+}): Promise<void> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const cleanAction = input.action.trim().toLowerCase().slice(0, 48);
+  const cleanTarget = input.target.trim().slice(0, 140) || '_unknown';
+  const metaJson = input.meta ? JSON.stringify(input.meta) : null;
+  await sql`
+    INSERT INTO interaction_events (category, action, target, meta_json, created_at)
+    VALUES (${input.category}, ${cleanAction}, ${cleanTarget}, ${metaJson}::jsonb, NOW())
+  `;
+}
 
 export async function dbGetDetailedAnalytics(days: number): Promise<DetailedAnalyticsPayload> {
   await ensureDatabaseSchema();
@@ -669,6 +700,11 @@ export async function dbGetDetailedAnalytics(days: number): Promise<DetailedAnal
     wsTotalRows,
     toolTotalRows,
     subTotalRows,
+    listenPageRows,
+    listenEventSummaryRows,
+    topWordRows,
+    gamePageRows,
+    gameEventRows,
   ] = await Promise.all([
     sql`
       WITH range_pv AS (
@@ -721,9 +757,10 @@ export async function dbGetDetailedAnalytics(days: number): Promise<DetailedAnal
           WHEN path = '/' THEN 'home'
           WHEN path LIKE '/tools%' THEN 'tools'
           WHEN path LIKE '/worksheets%' THEN 'worksheets'
+          WHEN path LIKE '/listen%' THEN 'listen'
           WHEN path LIKE '/games%' THEN 'games'
           WHEN path LIKE '/clipart%' THEN 'clipart'
-          WHEN path LIKE '/blog%' THEN 'blog'
+          WHEN path LIKE '/blog%' OR path LIKE '/guides%' THEN 'blog'
           ELSE 'other'
         END AS section,
         COUNT(*)::int AS views,
@@ -814,7 +851,7 @@ export async function dbGetDetailedAnalytics(days: number): Promise<DetailedAnal
       LEFT JOIN period_pv p ON p.slug = w.slug
       LEFT JOIN all_pv a ON a.slug = w.slug
       ORDER BY period_views DESC, downloads DESC, total_views DESC
-      LIMIT 25
+      LIMIT 60
     `,
     sql`
       SELECT query, search_count, zero_result_count, last_searched_at
@@ -848,6 +885,64 @@ export async function dbGetDetailedAnalytics(days: number): Promise<DetailedAnal
     sql`SELECT COALESCE(SUM(download_count), 0)::int AS total FROM worksheets`,
     sql`SELECT COALESCE(SUM(download_count), 0)::int AS total FROM tool_downloads`,
     sql`SELECT COUNT(*)::int AS total FROM newsletter_subscribers`,
+    sql`
+      SELECT
+        path,
+        COUNT(*)::int AS views,
+        COUNT(DISTINCT session_id)::int AS sessions
+      FROM page_views
+      WHERE created_at >= ${sinceIso}::timestamptz
+        AND path LIKE '/listen%'
+      GROUP BY path
+      ORDER BY views DESC
+      LIMIT 15
+    `,
+    sql`
+      SELECT
+        COUNT(*) FILTER (WHERE action = 'word_play')::int AS word_plays,
+        COUNT(*) FILTER (WHERE action = 'play_all')::int AS play_all_count,
+        COUNT(*) FILTER (WHERE action = 'quiz_start')::int AS quiz_starts,
+        COUNT(*) FILTER (WHERE action = 'quiz_correct')::int AS quiz_corrects,
+        COUNT(*) FILTER (WHERE action = 'qr_download')::int AS qr_downloads
+      FROM interaction_events
+      WHERE category = 'listen'
+        AND created_at >= ${sinceIso}::timestamptz
+    `,
+    sql`
+      SELECT target AS word, COUNT(*)::int AS plays
+      FROM interaction_events
+      WHERE category = 'listen'
+        AND action = 'word_play'
+        AND created_at >= ${sinceIso}::timestamptz
+      GROUP BY target
+      ORDER BY plays DESC
+      LIMIT 15
+    `,
+    sql`
+      SELECT
+        CASE
+          WHEN path = '/games' THEN '_hub'
+          ELSE SPLIT_PART(SUBSTRING(path FROM 8), '/', 1)
+        END AS slug,
+        COUNT(*)::int AS views,
+        COUNT(DISTINCT session_id)::int AS sessions
+      FROM page_views
+      WHERE created_at >= ${sinceIso}::timestamptz
+        AND path LIKE '/games%'
+      GROUP BY 1
+      ORDER BY views DESC
+      LIMIT 15
+    `,
+    sql`
+      SELECT
+        target AS slug,
+        COUNT(*) FILTER (WHERE action = 'game_start')::int AS starts,
+        COUNT(*) FILTER (WHERE action = 'game_complete')::int AS completes
+      FROM interaction_events
+      WHERE category = 'game'
+        AND created_at >= ${sinceIso}::timestamptz
+      GROUP BY target
+    `,
   ]);
 
   const ov = overviewRows[0] || {};
@@ -976,6 +1071,55 @@ export async function dbGetDetailedAnalytics(days: number): Promise<DetailedAnal
       deviceType: String(r.device_type ?? 'desktop'),
       country: r.country ? String(r.country) : null,
     })),
+    engagement: (() => {
+      const listenViews = listenPageRows.reduce((s, r) => s + Number(r.views ?? 0), 0);
+      const listenSessions = listenPageRows.reduce((s, r) => s + Number(r.sessions ?? 0), 0);
+      const lSum = listenEventSummaryRows[0] || {};
+      const gameEventMap = new Map<string, { starts: number; completes: number }>();
+      let gameStarts = 0;
+      let gameCompletes = 0;
+      for (const r of gameEventRows) {
+        const st = Number(r.starts ?? 0);
+        const cp = Number(r.completes ?? 0);
+        gameStarts += st;
+        gameCompletes += cp;
+        gameEventMap.set(String(r.slug), { starts: st, completes: cp });
+      }
+      const gameViews = gamePageRows.reduce((s, r) => s + Number(r.views ?? 0), 0);
+      const gameSessions = gamePageRows.reduce((s, r) => s + Number(r.sessions ?? 0), 0);
+      return {
+        listenViews,
+        listenSessions,
+        wordPlays: Number(lSum.word_plays ?? 0),
+        playAllCount: Number(lSum.play_all_count ?? 0),
+        quizStarts: Number(lSum.quiz_starts ?? 0),
+        quizCorrects: Number(lSum.quiz_corrects ?? 0),
+        qrDownloads: Number(lSum.qr_downloads ?? 0),
+        topWords: topWordRows.map((r) => ({
+          word: String(r.word),
+          plays: Number(r.plays ?? 0),
+        })),
+        topListenPages: listenPageRows.map((r) => ({
+          path: String(r.path),
+          views: Number(r.views ?? 0),
+          sessions: Number(r.sessions ?? 0),
+        })),
+        gameViews,
+        gameSessions,
+        gameStarts,
+        gameCompletes,
+        topGames: gamePageRows.map((r) => {
+          const slug = String(r.slug);
+          const ev = gameEventMap.get(slug);
+          return {
+            slug,
+            views: Number(r.views ?? 0),
+            starts: ev?.starts ?? 0,
+            completes: ev?.completes ?? 0,
+          };
+        }),
+      };
+    })(),
   };
 }
 

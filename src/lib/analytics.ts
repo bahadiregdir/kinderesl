@@ -96,6 +96,30 @@ export function trackEvent(
   }
 }
 
+export function trackInteraction(
+  category: 'listen' | 'game',
+  action: string,
+  target: string,
+  meta?: Record<string, string | number | boolean>
+): void {
+  if (typeof window === 'undefined') return;
+  try {
+    postAnalyticsEvent({
+      type: 'interaction',
+      category,
+      action,
+      target,
+      meta: meta || null,
+    });
+    trackEvent(`${category}_${action}`, {
+      target,
+      ...(meta || {}),
+    });
+  } catch {
+    // Analytics should never break interactive UI
+  }
+}
+
 export function trackPdfDownload(input: {
   slug: string;
   title: string;

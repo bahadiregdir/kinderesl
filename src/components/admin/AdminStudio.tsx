@@ -13,6 +13,7 @@ import type {
 } from './admin-types';
 import { AdminDashboardTab } from './AdminDashboardTab';
 import { AdminAnalyticsTab } from './AdminAnalyticsTab';
+import { AdminQaTab } from './AdminQaTab';
 import { AdminWorksheetsTab } from './AdminWorksheetsTab';
 import { AdminUploadForm } from './AdminUploadForm';
 import { AdminRequestsTab } from './AdminRequestsTab';
@@ -33,6 +34,7 @@ import {
   Eye,
   CheckCircle2,
   AlertCircle,
+  ShieldAlert,
 } from 'lucide-react';
 
 export function AdminStudio() {
@@ -259,6 +261,7 @@ export function AdminStudio() {
       badge: (liveCount ?? 0) > 0 ? (liveCount ?? undefined) : undefined,
       liveDot: (liveCount ?? 0) > 0,
     },
+    { id: 'qa', label: 'Bot QA Denetçisi', icon: ShieldAlert },
     { id: 'worksheets', label: 'Çalışma Kağıtları', icon: FileText, badge: worksheets.length },
     { id: 'upload', label: editingWorksheet ? 'Çalışmayı Düzenle' : '+ PDF Yükle', icon: Upload },
     { id: 'requests', label: 'İstekler', icon: Inbox, badge: newReqCount || undefined },
@@ -445,6 +448,8 @@ export function AdminStudio() {
             {activeTab === 'analytics' && (
               <AdminAnalyticsTab liveCount={liveCount} onLiveCountChange={setLiveCount} />
             )}
+
+            {activeTab === 'qa' && <AdminQaTab />}
 
             {activeTab === 'worksheets' && (
               <AdminWorksheetsTab
