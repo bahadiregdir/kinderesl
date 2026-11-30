@@ -55,6 +55,9 @@ export interface Worksheet {
   pdfPath: string;
   pdfFileSize: string;
   previewImages: string[];
+  colorPdfPath?: string;
+  colorPdfFileSize?: string;
+  colorPreviewImages?: string[];
   pinterestPinImage: string;
   vocabulary: string[];
   series?: {

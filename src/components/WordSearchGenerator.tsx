@@ -17,8 +17,10 @@ import {
   getClipart,
   listThemes,
   searchClipart,
+  type ClipartColorMode,
   type ClipartItem,
 } from '@/lib/clipart';
+import { ClipartColorToggle } from '@/components/ClipartColorToggle';
 import { getPaperLabel, type PaperSizeOption } from '@/lib/pdf-stroke-utils';
 import { trackEvent } from '@/lib/analytics';
 import {
@@ -41,6 +43,7 @@ export function WordSearchGenerator() {
     useState<WordSearchDirectionMode>('across-down');
   const [caseMode, setCaseMode] = useState<WordSearchCaseMode>('upper');
   const [paperSize, setPaperSize] = useState<PaperSizeOption>('letter');
+  const [colorMode, setColorMode] = useState<ClipartColorMode>('bw');
   const [includeAnswerKey, setIncludeAnswerKey] = useState(true);
   const [seed, setSeed] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');
@@ -117,7 +120,9 @@ export function WordSearchGenerator() {
       paperSize,
       includeAnswerKey,
       seed,
-    });
+    },
+    { colorMode }
+  );
 
   const handleDownload = async () => {
     if (generating) return;
@@ -134,7 +139,7 @@ export function WordSearchGenerator() {
 
       const link = document.createElement('a');
       link.href = blobUrl;
-      link.download = `word-search-${slug || 'puzzle'}.pdf`;
+      link.download = `word-search-${slug || 'puzzle'}${colorMode === 'color' ? '-color' : ''}.pdf`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -264,7 +269,7 @@ export function WordSearchGenerator() {
                   }`}
                 >
                   <img
-                    src={clipartUrl(item)}
+                    src={clipartUrl(item, { colorMode })}
                     alt={item.name}
                     className="w-8 h-8 object-contain"
                     loading="lazy"
@@ -413,6 +418,8 @@ export function WordSearchGenerator() {
             </div>
           </div>
         </div>
+
+        <ClipartColorToggle value={colorMode} onChange={setColorMode} />
 
         <label className="flex items-center gap-2.5 p-2.5 rounded-xl bg-[#F0F7F7]/70 border border-[#d0e3e3] cursor-pointer text-xs font-semibold text-slate-800">
           <input
@@ -574,7 +581,7 @@ export function WordSearchGenerator() {
                       >
                         {item && (
                           <img
-                            src={clipartUrl(item)}
+                            src={clipartUrl(item, { colorMode })}
                             alt={p.label}
                             className="w-6 h-6 object-contain shrink-0"
                           />

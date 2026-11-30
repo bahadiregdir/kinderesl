@@ -57,17 +57,47 @@ export function WorksheetDetailView({
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [paperSize, setPaperSize] = useState<'letter' | 'a4'>('letter');
+  const hasColor = Boolean(worksheet.colorPdfPath);
+  const [colorMode, setColorMode] = useState<'color' | 'bw'>(hasColor ? 'color' : 'bw');
   const { hasItem, toggleItem } = useLessonPack();
   const inPack = hasItem(worksheet.slug);
   const relatedTools = getRelatedToolsForWorksheet(worksheet);
 
+  const effectiveColor = hasColor && colorMode === 'color';
+  const activePreviewImages =
+    effectiveColor && worksheet.colorPreviewImages && worksheet.colorPreviewImages.length > 0
+      ? worksheet.colorPreviewImages
+      : worksheet.previewImages;
+  const safeSelectedImage = Math.min(
+    selectedImage,
+    Math.max(0, activePreviewImages.length - 1)
+  );
+  const activeRawPdfPath =
+    effectiveColor && worksheet.colorPdfPath ? worksheet.colorPdfPath : worksheet.pdfPath;
+  const activeFileSize =
+    effectiveColor && worksheet.colorPdfFileSize
+      ? worksheet.colorPdfFileSize
+      : worksheet.pdfFileSize;
+
   const siteUrl = getSiteUrl();
   const currentUrl = `${siteUrl}/worksheets/${worksheet.slug}`;
-  const directPdfUrl = toAbsoluteAssetUrl(worksheet.pdfPath, siteUrl);
+  const directPdfUrl = toAbsoluteAssetUrl(activeRawPdfPath, siteUrl);
   const activePdfUrl =
     paperSize === 'a4'
-      ? `/api/pdf/a4?slug=${encodeURIComponent(worksheet.slug)}`
+      ? `/api/pdf/a4?slug=${encodeURIComponent(worksheet.slug)}${effectiveColor ? '&variant=color' : ''}`
       : directPdfUrl;
+  const downloadCtaLabel =
+    paperSize === 'a4'
+      ? hasColor
+        ? effectiveColor
+          ? 'Download A4 Color PDF'
+          : 'Download A4 B&W PDF'
+        : 'Download A4 PDF'
+      : hasColor
+      ? effectiveColor
+        ? 'Download Color PDF'
+        : 'Download B&W PDF'
+      : 'Download free PDF';
 
   const { title, description, quickSummary, teacherNote, whatsInside, faqs } = worksheet;
 
@@ -105,17 +135,17 @@ export function WorksheetDetailView({
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setLightboxOpen(false);
-      } else if (e.key === 'ArrowRight' && worksheet.previewImages.length > 1) {
-        setSelectedImage((i) => (i + 1) % worksheet.previewImages.length);
-      } else if (e.key === 'ArrowLeft' && worksheet.previewImages.length > 1) {
-        setSelectedImage((i) =>
-          (i - 1 + worksheet.previewImages.length) % worksheet.previewImages.length
+      } else if (e.key === 'ArrowRight' && activePreviewImages.length > 1) {
+        setSelectedImage((i) => (i + 1) % activePreviewImages.length);
+      } else if (e.key === 'ArrowLeft' && activePreviewImages.length > 1) {
+        setSelectedImage(
+          (i) => (i - 1 + activePreviewImages.length) % activePreviewImages.length
         );
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [lightboxOpen, worksheet.previewImages.length]);
+  }, [lightboxOpen, activePreviewImages.length]);
 
   // Scroll detection for mobile sticky download bar
   useEffect(() => {
@@ -131,7 +161,12 @@ export function WorksheetDetailView({
   }, []);
 
   const handlePrint = () => {
-    trackEvent('worksheet_print', { slug: worksheet.slug, subject: worksheet.subject, paperSize });
+    trackEvent('worksheet_print', {
+      slug: worksheet.slug,
+      subject: worksheet.subject,
+      paperSize,
+      colorMode: effectiveColor ? 'color' : 'bw',
+    });
     recordWorksheetDownloadInDb(worksheet.slug);
     const printWindow = window.open(activePdfUrl, '_blank');
     if (printWindow) {
@@ -181,6 +216,11 @@ export function WorksheetDetailView({
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200/80">
               US Letter &amp; A4
             </span>
+            {hasColor && (
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200/80">
+                Color &amp; B&amp;W
+              </span>
+            )}
           </div>
 
           {/* Single H1 for all breakpoints */}
@@ -193,6 +233,33 @@ export function WorksheetDetailView({
 
           {/* Mobile Download CTA Button */}
           <div className="pt-1 lg:hidden space-y-2.5">
+            {hasColor && (
+              <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 border border-slate-200 text-xs">
+                <button
+                  type="button"
+                  onClick={() => setColorMode('color')}
+                  className={`py-2 px-3 rounded-lg font-bold transition-colors ${
+                    colorMode === 'color'
+                      ? 'bg-white text-[#2E6B6B] shadow-2xs border border-slate-200/80'
+                      : 'text-slate-600'
+                  }`}
+                >
+                  Full Color
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setColorMode('bw')}
+                  className={`py-2 px-3 rounded-lg font-bold transition-colors ${
+                    colorMode === 'bw'
+                      ? 'bg-white text-[#2E6B6B] shadow-2xs border border-slate-200/80'
+                      : 'text-slate-600'
+                  }`}
+                >
+                  Black &amp; White
+                </button>
+              </div>
+            )}
+
             <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 border border-slate-200 text-xs">
               <button
                 type="button"
@@ -230,8 +297,8 @@ export function WorksheetDetailView({
               className="w-full flex items-center justify-center gap-2.5 py-3.5 px-6 rounded-xl text-white font-bold text-base bg-[#2E6B6B] hover:bg-[#235353] active:scale-[0.99] transition-all shadow-sm"
             >
               <FileDown className="w-5 h-5" />
-              <span>{paperSize === 'a4' ? 'Download A4 PDF' : 'Download free PDF'}</span>
-              <span className="text-xs font-normal opacity-80">({worksheet.pdfFileSize})</span>
+              <span>{downloadCtaLabel}</span>
+              <span className="text-xs font-normal opacity-80">({activeFileSize})</span>
             </a>
             <div className="pt-1 flex items-center justify-center gap-1.5 text-[11px] text-slate-500 font-medium">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
@@ -260,8 +327,8 @@ export function WorksheetDetailView({
             >
               <div className="relative w-full aspect-[1224/1584] max-w-[560px] mx-auto shadow-md rounded-lg overflow-hidden bg-white">
                 <Image
-                  src={worksheet.previewImages[selectedImage] || worksheet.previewImages[0]}
-                  alt={`${title} - Preview Page ${selectedImage + 1}`}
+                  src={activePreviewImages[safeSelectedImage] || activePreviewImages[0]}
+                  alt={`${title} - Preview Page ${safeSelectedImage + 1}`}
                   fill
                   priority
                   sizes="(max-width: 1024px) 100vw, 560px"
@@ -290,17 +357,17 @@ export function WorksheetDetailView({
             </div>
 
             {/* Thumbnail switcher if multi-page */}
-            {worksheet.previewImages.length > 1 && (
+            {activePreviewImages.length > 1 && (
               <div className="flex items-center gap-3 pt-2">
                 <span className="text-xs text-slate-500 font-medium">Pages:</span>
                 <div className="flex gap-2.5">
-                  {worksheet.previewImages.map((img, idx) => (
+                  {activePreviewImages.map((img, idx) => (
                     <button
                       key={idx}
                       type="button"
                       onClick={() => setSelectedImage(idx)}
                       className={`relative w-14 h-18 rounded-md overflow-hidden border-2 transition-all ${
-                        selectedImage === idx
+                        safeSelectedImage === idx
                           ? 'border-[#2E6B6B] shadow-xs scale-105'
                           : 'border-slate-200 hover:border-slate-300 opacity-70 hover:opacity-100'
                       }`}
@@ -325,14 +392,14 @@ export function WorksheetDetailView({
             )}
 
             {/* If 2 pages, display second page below on desktop for complete visual review */}
-            {worksheet.previewImages.length > 1 && (
+            {activePreviewImages.length > 1 && (
               <div className="hidden lg:block pt-6">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
                   Page 2 Full Preview
                 </h3>
                 <div className="relative w-full aspect-[1224/1584] max-w-[560px] mx-auto shadow-sm border border-slate-200 rounded-xl overflow-hidden bg-white p-4">
                   <Image
-                    src={worksheet.previewImages[1]}
+                    src={activePreviewImages[1]}
                     alt={`${title} - Page 2`}
                     fill
                     sizes="560px"
@@ -363,6 +430,11 @@ export function WorksheetDetailView({
                 <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200/80">
                   US Letter &amp; A4
                 </span>
+                {hasColor && (
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200/80">
+                    Color &amp; B&amp;W
+                  </span>
+                )}
               </div>
 
               {/* Title lives in the shared H1 above the grid; avoid a second H1 */}
@@ -370,6 +442,41 @@ export function WorksheetDetailView({
 
             {/* CTA Action Box */}
             <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-3.5">
+              {hasColor && (
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500">
+                    <span>Print version</span>
+                    <span>
+                      {colorMode === 'color' ? 'Full Color' : 'Black & White (Ink-Saver)'}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 border border-slate-200 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => setColorMode('color')}
+                      className={`py-2 px-3 rounded-lg font-bold transition-colors ${
+                        colorMode === 'color'
+                          ? 'bg-white text-[#2E6B6B] shadow-2xs border border-slate-200/80'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      Full Color
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setColorMode('bw')}
+                      className={`py-2 px-3 rounded-lg font-bold transition-colors ${
+                        colorMode === 'bw'
+                          ? 'bg-white text-[#2E6B6B] shadow-2xs border border-slate-200/80'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      Black &amp; White
+                    </button>
+                  </div>
+                </div>
+              )}
+
               {/* Paper Size Toggle */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500">
@@ -415,8 +522,8 @@ export function WorksheetDetailView({
                 className="w-full flex items-center justify-center gap-2.5 py-3.5 px-6 rounded-xl text-white font-bold text-base bg-[#2E6B6B] hover:bg-[#235353] active:scale-[0.99] transition-all shadow-sm"
               >
                 <FileDown className="w-5 h-5" />
-                <span>{paperSize === 'a4' ? 'Download A4 PDF' : 'Download free PDF'}</span>
-                <span className="text-xs font-normal opacity-80">({worksheet.pdfFileSize})</span>
+                <span>{downloadCtaLabel}</span>
+                <span className="text-xs font-normal opacity-80">({activeFileSize})</span>
               </a>
 
               {/* Secondary Buttons: Print, Save to Pack & Pinterest */}
@@ -777,7 +884,8 @@ export function WorksheetDetailView({
           <div className="min-w-0 flex-1">
             <p className="text-xs font-bold text-slate-900 truncate">{title}</p>
             <p className="text-[10px] text-slate-500">
-              {worksheet.pages}p · Free {paperSize === 'a4' ? 'A4' : 'US Letter'} PDF
+              {worksheet.pages}p · Free {paperSize === 'a4' ? 'A4' : 'US Letter'}
+              {hasColor ? (effectiveColor ? ' Color' : ' B&W') : ''} PDF
             </p>
           </div>
           <a
@@ -791,7 +899,19 @@ export function WorksheetDetailView({
             className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#2E6B6B] hover:bg-[#235353] text-white text-xs font-bold rounded-lg shrink-0 shadow-xs"
           >
             <FileDown className="w-4 h-4" />
-            <span>{paperSize === 'a4' ? 'Download A4' : 'Download PDF'}</span>
+            <span>
+              {paperSize === 'a4'
+                ? hasColor
+                  ? effectiveColor
+                    ? 'A4 Color'
+                    : 'A4 B&W'
+                  : 'Download A4'
+                : hasColor
+                ? effectiveColor
+                  ? 'Color PDF'
+                  : 'B&W PDF'
+                : 'Download PDF'}
+            </span>
           </a>
         </div>
       )}
@@ -804,6 +924,8 @@ export function WorksheetDetailView({
         relatedWorksheets={relatedWorksheets}
         paperSize={paperSize}
         onPaperSizeChange={setPaperSize}
+        colorMode={colorMode}
+        onColorModeChange={setColorMode}
       />
 
       {/* Fullscreen Preview Zoom Lightbox */}
@@ -822,10 +944,33 @@ export function WorksheetDetailView({
             <div className="min-w-0">
               <p className="text-sm font-bold truncate">{title}</p>
               <p className="text-xs text-slate-300">
-                Page {selectedImage + 1} of {worksheet.previewImages.length} · US Letter &amp; A4 PDF
+                Page {safeSelectedImage + 1} of {activePreviewImages.length}
+                {hasColor ? ` · ${effectiveColor ? 'Full Color' : 'Black & White'}` : ''} · US Letter &amp; A4 PDF
               </p>
             </div>
             <div className="flex items-center gap-2 shrink-0">
+              {hasColor && (
+                <div className="inline-flex rounded-lg bg-white/10 p-0.5 text-[11px] font-bold">
+                  <button
+                    type="button"
+                    onClick={() => setColorMode('color')}
+                    className={`px-2.5 py-1.5 rounded-md transition-colors ${
+                      colorMode === 'color' ? 'bg-[#2E6B6B] text-white' : 'text-slate-200 hover:text-white'
+                    }`}
+                  >
+                    Color
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setColorMode('bw')}
+                    className={`px-2.5 py-1.5 rounded-md transition-colors ${
+                      colorMode === 'bw' ? 'bg-[#2E6B6B] text-white' : 'text-slate-200 hover:text-white'
+                    }`}
+                  >
+                    B&amp;W
+                  </button>
+                </div>
+              )}
               <button
                 type="button"
                 onClick={() => {
@@ -852,14 +997,14 @@ export function WorksheetDetailView({
             className="relative flex items-center justify-center w-full max-w-4xl"
             onClick={(e) => e.stopPropagation()}
           >
-            {worksheet.previewImages.length > 1 && (
+            {activePreviewImages.length > 1 && (
               <button
                 type="button"
                 onClick={() =>
                   setSelectedImage(
                     (i) =>
-                      (i - 1 + worksheet.previewImages.length) %
-                      worksheet.previewImages.length
+                      (i - 1 + activePreviewImages.length) %
+                      activePreviewImages.length
                   )
                 }
                 aria-label="Previous preview page"
@@ -870,16 +1015,16 @@ export function WorksheetDetailView({
             )}
 
             <img
-              src={worksheet.previewImages[selectedImage] || worksheet.previewImages[0]}
-              alt={`${title} - Full Size Page ${selectedImage + 1}`}
+              src={activePreviewImages[safeSelectedImage] || activePreviewImages[0]}
+              alt={`${title} - Full Size Page ${safeSelectedImage + 1}`}
               className="max-h-[82vh] w-auto max-w-full rounded-xl bg-white shadow-2xl object-contain"
             />
 
-            {worksheet.previewImages.length > 1 && (
+            {activePreviewImages.length > 1 && (
               <button
                 type="button"
                 onClick={() =>
-                  setSelectedImage((i) => (i + 1) % worksheet.previewImages.length)
+                  setSelectedImage((i) => (i + 1) % activePreviewImages.length)
                 }
                 aria-label="Next preview page"
                 className="absolute right-2 sm:right-4 z-10 p-2.5 rounded-full bg-slate-900/80 hover:bg-[#2E6B6B] text-white border border-white/20 shadow-lg transition-colors"

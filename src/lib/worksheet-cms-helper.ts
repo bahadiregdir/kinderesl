@@ -398,6 +398,19 @@ export function validateWorksheetMetadata(
     previewImages: Array.isArray(raw.previewImages)
       ? raw.previewImages.map((s) => String(s).trim()).filter(Boolean)
       : [],
+    ...(typeof raw.colorPdfPath === 'string' && raw.colorPdfPath.trim()
+      ? { colorPdfPath: raw.colorPdfPath.trim() }
+      : {}),
+    ...(typeof raw.colorPdfFileSize === 'string' && raw.colorPdfFileSize.trim()
+      ? { colorPdfFileSize: raw.colorPdfFileSize.trim() }
+      : {}),
+    ...(Array.isArray(raw.colorPreviewImages) && raw.colorPreviewImages.length > 0
+      ? {
+          colorPreviewImages: raw.colorPreviewImages
+            .map((s) => String(s).trim())
+            .filter(Boolean),
+        }
+      : {}),
     pinterestPinImage: String(raw.pinterestPinImage || '').trim(),
     vocabulary,
     ...(series ? { series } : {}),

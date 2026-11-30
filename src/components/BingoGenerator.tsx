@@ -19,8 +19,10 @@ import {
   getClipart,
   listThemes,
   searchClipart,
+  type ClipartColorMode,
   type ClipartItem,
 } from '@/lib/clipart';
+import { ClipartColorToggle } from '@/components/ClipartColorToggle';
 import { trackEvent } from '@/lib/analytics';
 import {
   FileDown,
@@ -49,6 +51,7 @@ export function BingoGenerator() {
   const [cardCount, setCardCount] = useState(10);
   const [cardsPerPage, setCardsPerPage] = useState<1 | 2>(1);
   const [paperSize, setPaperSize] = useState<'letter' | 'a4'>('letter');
+  const [colorMode, setColorMode] = useState<ClipartColorMode>('color');
   const [includeCallerSheet, setIncludeCallerSheet] = useState(true);
   const [seed, setSeed] = useState(1);
   const [previewIdx, setPreviewIdx] = useState(0);
@@ -177,7 +180,9 @@ export function BingoGenerator() {
       includeCallerSheet,
       paperSize,
       seed,
-    });
+    },
+    { colorMode }
+  );
 
   const handleDownload = async () => {
     if (generating) return;
@@ -193,7 +198,7 @@ export function BingoGenerator() {
 
       const link = document.createElement('a');
       link.href = blobUrl;
-      link.download = `esl-bingo-${slug || 'cards'}.pdf`;
+      link.download = `esl-bingo-${slug || 'cards'}${cardMode !== 'word-only' && colorMode === 'color' ? '-color' : ''}.pdf`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -425,7 +430,7 @@ export function BingoGenerator() {
                     }`}
                   >
                     <img
-                      src={clipartUrl(item)}
+                      src={clipartUrl(item, { colorMode })}
                       alt={item.name}
                       className="w-8 h-8 object-contain"
                       loading="lazy"
@@ -559,6 +564,10 @@ export function BingoGenerator() {
             </div>
           </div>
         </div>
+
+        {cardMode !== 'word-only' && (
+          <ClipartColorToggle value={colorMode} onChange={setColorMode} />
+        )}
 
         {/* Options Checkboxes */}
         <div className="space-y-2">
@@ -744,7 +753,7 @@ export function BingoGenerator() {
                       ) : clipItem ? (
                         cardMode === 'picture-only' ? (
                           <img
-                            src={clipartUrl(clipItem)}
+                            src={clipartUrl(clipItem, { colorMode })}
                             alt={cell.label}
                             className="w-4/5 h-4/5 object-contain"
                           />
@@ -752,7 +761,7 @@ export function BingoGenerator() {
                           <>
                             <div className="flex-1 min-h-0 w-full flex items-center justify-center p-0.5">
                               <img
-                                src={clipartUrl(clipItem)}
+                                src={clipartUrl(clipItem, { colorMode })}
                                 alt={cell.label}
                                 className="max-w-full max-h-full object-contain"
                               />
@@ -809,7 +818,7 @@ export function BingoGenerator() {
                       <span className="w-3.5 h-3.5 rounded border border-[#2E6B6B] bg-white shrink-0" />
                       {clipItem && (
                         <img
-                          src={clipartUrl(clipItem)}
+                          src={clipartUrl(clipItem, { colorMode })}
                           alt={item.label}
                           className="w-5 h-5 object-contain shrink-0"
                         />

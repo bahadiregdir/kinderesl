@@ -12,20 +12,23 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const rawSlug = searchParams.get('slug') || '';
   const slug = rawSlug.trim().toLowerCase();
+  const variant = searchParams.get('variant') === 'color' ? 'color' : 'bw';
 
   if (!/^[a-z0-9-]+$/.test(slug)) {
     return NextResponse.json({ error: 'Invalid worksheet slug' }, { status: 400 });
   }
 
   const worksheet = await fetchWorksheetBySlug(slug);
-  if (!worksheet || !worksheet.pdfPath) {
+  const targetPdfPath =
+    variant === 'color' ? worksheet?.colorPdfPath : worksheet?.pdfPath;
+  if (!worksheet || !targetPdfPath) {
     return NextResponse.json({ error: 'Worksheet PDF not found' }, { status: 404 });
   }
 
   try {
     let sourceBytes: Uint8Array;
-    if (/^https?:\/\//i.test(worksheet.pdfPath)) {
-      const upstream = await fetch(worksheet.pdfPath);
+    if (/^https?:\/\//i.test(targetPdfPath)) {
+      const upstream = await fetch(targetPdfPath);
       if (!upstream.ok) {
         return NextResponse.json(
           { error: 'Unable to fetch source PDF' },
@@ -34,7 +37,7 @@ export async function GET(request: Request) {
       }
       sourceBytes = new Uint8Array(await upstream.arrayBuffer());
     } else {
-      const cleanRel = worksheet.pdfPath.replace(/^\/+/, '');
+      const cleanRel = targetPdfPath.replace(/^\/+/, '');
       const localPath = path.join(process.cwd(), 'public', cleanRel);
       sourceBytes = new Uint8Array(await fs.readFile(localPath));
     }
@@ -66,7 +69,7 @@ export async function GET(request: Request) {
     return new NextResponse(Buffer.from(a4Bytes), {
       headers: {
         'Content-Type': 'application/pdf',
-        'Content-Disposition': `attachment; filename="${slug}-A4.pdf"`,
+        'Content-Disposition': `attachment; filename="${slug}${variant === 'color' ? '-color' : ''}-A4.pdf"`,
         'Cache-Control': 'public, max-age=86400, s-maxage=604800',
       },
     });

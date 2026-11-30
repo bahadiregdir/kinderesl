@@ -18,8 +18,10 @@ import {
   getClipart,
   listThemes,
   searchClipart,
+  type ClipartColorMode,
   type ClipartItem,
 } from '@/lib/clipart';
+import { ClipartColorToggle } from '@/components/ClipartColorToggle';
 import { getPaperLabel, type PaperSizeOption } from '@/lib/pdf-stroke-utils';
 import { trackEvent } from '@/lib/analytics';
 import {
@@ -41,6 +43,7 @@ export function DominoGenerator() {
   const [mode, setMode] = useState<DominoGameMode>('dominoes');
   const [letterCase, setLetterCase] = useState<DominoLetterCase>('title');
   const [paperSize, setPaperSize] = useState<PaperSizeOption>('letter');
+  const [colorMode, setColorMode] = useState<ClipartColorMode>('color');
   const [showCutLines, setShowCutLines] = useState(true);
   const [includeAnswerKeyOrBacks, setIncludeAnswerKeyOrBacks] = useState(true);
   const [seed, setSeed] = useState(1);
@@ -140,7 +143,9 @@ export function DominoGenerator() {
       showCutLines,
       includeAnswerKeyOrBacks,
       seed,
-    });
+    },
+    { colorMode }
+  );
 
   const handleDownload = async () => {
     if (generating) return;
@@ -157,7 +162,7 @@ export function DominoGenerator() {
 
       const link = document.createElement('a');
       link.href = blobUrl;
-      link.download = `${mode === 'dominoes' ? 'dominoes' : 'memory-match'}-${slug || 'esl'}.pdf`;
+      link.download = `${mode === 'dominoes' ? 'dominoes' : 'memory-match'}-${slug || 'esl'}${colorMode === 'color' ? '-color' : ''}.pdf`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -280,7 +285,7 @@ export function DominoGenerator() {
                   }`}
                 >
                   <img
-                    src={clipartUrl(item)}
+                    src={clipartUrl(item, { colorMode })}
                     alt={item.name}
                     className="w-8 h-8 object-contain"
                     loading="lazy"
@@ -382,6 +387,8 @@ export function DominoGenerator() {
             </div>
           </div>
         </div>
+
+        <ClipartColorToggle value={colorMode} onChange={setColorMode} />
 
         <div className="space-y-2">
           <label className="flex items-center gap-2.5 p-2.5 rounded-xl bg-[#F0F7F7]/70 border border-[#d0e3e3] cursor-pointer text-xs font-semibold text-slate-800">
@@ -524,7 +531,7 @@ export function DominoGenerator() {
                           <div className="p-2 flex items-center justify-center border-r-2 border-[#2E6B6B]">
                             {imgItem && (
                               <img
-                                src={clipartUrl(imgItem)}
+                                src={clipartUrl(imgItem, { colorMode })}
                                 alt={tile.leftWord}
                                 className="max-w-full max-h-full object-contain"
                               />
@@ -561,7 +568,7 @@ export function DominoGenerator() {
                               <div className="flex-1 min-h-0 flex items-center justify-center p-1">
                                 {imgItem && (
                                   <img
-                                    src={clipartUrl(imgItem)}
+                                    src={clipartUrl(imgItem, { colorMode })}
                                     alt={card.label}
                                     className="max-w-full max-h-full object-contain"
                                   />

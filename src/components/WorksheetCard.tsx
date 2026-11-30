@@ -17,6 +17,9 @@ export function WorksheetCard({ worksheet }: WorksheetCardProps) {
   const metaLine = `${worksheet.ages} · ${pagesText}`;
   const { hasItem, toggleItem } = useLessonPack();
   const inPack = hasItem(worksheet.slug);
+  const hasColor = Boolean(worksheet.colorPdfPath);
+  const thumbSrc =
+    (hasColor ? worksheet.colorPreviewImages?.[0] : undefined) || worksheet.previewImages[0];
 
   const handleTogglePack = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -30,7 +33,7 @@ export function WorksheetCard({ worksheet }: WorksheetCardProps) {
         {/* Preview Container */}
         <div className="relative aspect-[1224/1584] bg-slate-50/70 overflow-hidden border-b border-slate-100">
           <Image
-            src={worksheet.previewImages[0]}
+            src={thumbSrc}
             alt={worksheet.title}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 320px"
@@ -48,6 +51,14 @@ export function WorksheetCard({ worksheet }: WorksheetCardProps) {
               <span>{worksheet.pages}p</span>
             </span>
           </div>
+
+          {hasColor && (
+            <div className="absolute bottom-2.5 left-2.5 pointer-events-none">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50/95 text-amber-800 border border-amber-200/90 shadow-xs">
+                <span>Color + B&amp;W</span>
+              </span>
+            </div>
+          )}
         </div>
 
         {/* Content */}

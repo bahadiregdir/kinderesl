@@ -17,8 +17,10 @@ import {
   getClipart,
   listThemes,
   searchClipart,
+  type ClipartColorMode,
   type ClipartItem,
 } from '@/lib/clipart';
+import { ClipartColorToggle } from '@/components/ClipartColorToggle';
 import { getPaperLabel, type PaperSizeOption } from '@/lib/pdf-stroke-utils';
 import { trackEvent } from '@/lib/analytics';
 import {
@@ -39,6 +41,7 @@ export function MatchingGenerator() {
   const [mode, setMode] = useState<MatchingMode>('picture-word');
   const [caseMode, setCaseMode] = useState<MatchingCaseMode>('title');
   const [paperSize, setPaperSize] = useState<PaperSizeOption>('letter');
+  const [colorMode, setColorMode] = useState<ClipartColorMode>('color');
   const [includeAnswerKey, setIncludeAnswerKey] = useState(true);
   const [seed, setSeed] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');
@@ -110,7 +113,9 @@ export function MatchingGenerator() {
       paperSize,
       includeAnswerKey,
       seed,
-    });
+    },
+    { colorMode }
+  );
 
   const handleDownload = async () => {
     if (generating) return;
@@ -127,7 +132,7 @@ export function MatchingGenerator() {
 
       const link = document.createElement('a');
       link.href = blobUrl;
-      link.download = `matching-${slug || 'worksheet'}.pdf`;
+      link.download = `matching-${slug || 'worksheet'}${colorMode === 'color' ? '-color' : ''}.pdf`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -290,7 +295,7 @@ export function MatchingGenerator() {
                   }`}
                 >
                   <img
-                    src={clipartUrl(item)}
+                    src={clipartUrl(item, { colorMode })}
                     alt={item.name}
                     className="w-8 h-8 object-contain"
                     loading="lazy"
@@ -361,6 +366,8 @@ export function MatchingGenerator() {
             </div>
           </div>
         </div>
+
+        <ClipartColorToggle value={colorMode} onChange={setColorMode} />
 
         <label className="flex items-center gap-2.5 p-2.5 rounded-xl bg-[#F0F7F7]/70 border border-[#d0e3e3] cursor-pointer text-xs font-semibold text-slate-800">
           <input
@@ -509,7 +516,7 @@ export function MatchingGenerator() {
                         <div className="flex-1 h-full border-2 border-[#2E6B6B] rounded-lg bg-white flex items-center justify-center p-1.5">
                           {item && (
                             <img
-                              src={clipartUrl(item)}
+                              src={clipartUrl(item, { colorMode })}
                               alt={left.word}
                               className="max-h-12 max-w-full object-contain"
                             />

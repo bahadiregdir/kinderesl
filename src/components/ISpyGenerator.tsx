@@ -16,8 +16,10 @@ import {
   getClipart,
   listThemes,
   searchClipart,
+  type ClipartColorMode,
   type ClipartItem,
 } from '@/lib/clipart';
+import { ClipartColorToggle } from '@/components/ClipartColorToggle';
 import { getPaperLabel, type PaperSizeOption } from '@/lib/pdf-stroke-utils';
 import { trackEvent } from '@/lib/analytics';
 import {
@@ -37,6 +39,7 @@ export function ISpyGenerator() {
   const [selectedIds, setSelectedIds] = useState<string[]>(defaultPreset.clipartIds);
   const [difficulty, setDifficulty] = useState<ISpyDifficulty>('medium');
   const [paperSize, setPaperSize] = useState<PaperSizeOption>('letter');
+  const [colorMode, setColorMode] = useState<ClipartColorMode>('bw');
   const [showWordLabels, setShowWordLabels] = useState(true);
   const [allowRotation, setAllowRotation] = useState(true);
   const [includeAnswerKey, setIncludeAnswerKey] = useState(true);
@@ -120,7 +123,9 @@ export function ISpyGenerator() {
       allowRotation,
       includeAnswerKey,
       seed,
-    });
+    },
+    { colorMode }
+  );
 
   const handleDownload = async () => {
     if (generating) return;
@@ -139,7 +144,7 @@ export function ISpyGenerator() {
 
       const link = document.createElement('a');
       link.href = blobUrl;
-      link.download = `${slug || 'i-spy-worksheet'}.pdf`;
+      link.download = `${slug || 'i-spy-worksheet'}${colorMode === 'color' ? '-color' : ''}.pdf`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -279,7 +284,7 @@ export function ISpyGenerator() {
                   }`}
                 >
                   <img
-                    src={clipartUrl(item)}
+                    src={clipartUrl(item, { colorMode })}
                     alt={item.name}
                     className="w-8 h-8 object-contain"
                     loading="lazy"
@@ -354,6 +359,8 @@ export function ISpyGenerator() {
             </div>
           </div>
         </div>
+
+        <ClipartColorToggle value={colorMode} onChange={setColorMode} />
 
         {/* Options */}
         <div className="space-y-2">
@@ -509,7 +516,7 @@ export function ISpyGenerator() {
                     return (
                       <img
                         key={obj.id}
-                        src={clipartUrl(item)}
+                        src={clipartUrl(item, { colorMode })}
                         alt={obj.label}
                         style={{
                           position: 'absolute',
@@ -545,7 +552,7 @@ export function ISpyGenerator() {
                           <div className="flex items-center gap-1 min-w-0">
                             {item && (
                               <img
-                                src={clipartUrl(item)}
+                                src={clipartUrl(item, { colorMode })}
                                 alt={target.label}
                                 className="w-5 h-5 object-contain shrink-0"
                               />
@@ -589,7 +596,7 @@ export function ISpyGenerator() {
                       <div className="flex items-center gap-3">
                         {item && (
                           <img
-                            src={clipartUrl(item)}
+                            src={clipartUrl(item, { colorMode })}
                             alt={target.label}
                             className="w-8 h-8 object-contain"
                           />

@@ -5,6 +5,7 @@ import {
   getClipart,
   getClipartByThemeOrTag,
   listCvcClipart,
+  type ClipartColorMode,
   type ClipartItem,
 } from '@/lib/clipart';
 
@@ -426,6 +427,7 @@ function fitCellText(
 export async function generateBingoPdf(
   config: BingoConfig,
   options: {
+    colorMode?: ClipartColorMode;
     loadClipartBytes?: (item: ClipartItem) => Promise<Uint8Array>;
   } = {}
 ): Promise<Uint8Array> {
@@ -457,7 +459,8 @@ export async function generateBingoPdf(
   const clipartImageMap = new Map<string, PDFImage>();
   if (effectiveMode !== 'word-only') {
     const loadClipart =
-      options.loadClipartBytes ?? ((item) => fetchClipartBytesCached(item));
+      options.loadClipartBytes ??
+      ((item) => fetchClipartBytesCached(item, '', options.colorMode ?? 'bw'));
     const uniqueIds = Array.from(
       new Set(
         sourceItems

@@ -5,6 +5,7 @@ import {
   getClipart,
   getClipartByThemeOrTag,
   listCvcClipart,
+  type ClipartColorMode,
   type ClipartItem,
 } from '@/lib/clipart';
 import {
@@ -330,11 +331,13 @@ export function getMatchingSheetGeometry(
 export async function generateMatchingPdf(
   config: MatchingConfig,
   options: {
+    colorMode?: ClipartColorMode;
     loadClipartBytes?: (item: ClipartItem) => Promise<Uint8Array>;
   } = {}
 ): Promise<Uint8Array> {
   const loadClipart =
-    options.loadClipartBytes ?? ((item) => fetchClipartBytesCached(item));
+    options.loadClipartBytes ??
+    ((item) => fetchClipartBytesCached(item, '', options.colorMode ?? 'bw'));
   const layout = buildMatchingLayout(config);
   const geom = getMatchingSheetGeometry(config.paperSize, layout.leftItems.length);
   const {

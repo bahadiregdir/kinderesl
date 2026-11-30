@@ -3,6 +3,7 @@ import {
   fetchClipartBytesCached,
   formatClipartLabel,
   getClipart,
+  type ClipartColorMode,
   type ClipartItem,
 } from '@/lib/clipart';
 import {
@@ -325,11 +326,13 @@ export function getWordSearchGeometry(paperSize: PaperSizeOption) {
 export async function generateWordSearchPdf(
   config: WordSearchConfig,
   options: {
+    colorMode?: ClipartColorMode;
     loadClipartBytes?: (item: ClipartItem) => Promise<Uint8Array>;
   } = {}
 ): Promise<Uint8Array> {
   const loadClipart =
-    options.loadClipartBytes ?? ((item) => fetchClipartBytesCached(item));
+    options.loadClipartBytes ??
+    ((item) => fetchClipartBytesCached(item, '', options.colorMode ?? 'bw'));
   const layout = buildWordSearchLayout(config);
   const geom = getWordSearchGeometry(config.paperSize);
   const {

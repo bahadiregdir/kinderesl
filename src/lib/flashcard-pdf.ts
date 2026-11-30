@@ -5,6 +5,7 @@ import {
   getClipart,
   getClipartByThemeOrTag,
   listCvcClipart,
+  type ClipartColorMode,
   type ClipartItem,
 } from '@/lib/clipart';
 import {
@@ -272,10 +273,13 @@ export function getFlashcardSheetGeometry(
 export async function generateFlashcardPdf(
   config: FlashcardConfig,
   options: {
+    colorMode?: ClipartColorMode;
     loadClipartBytes?: (item: ClipartItem) => Promise<Uint8Array>;
   } = {}
 ): Promise<Uint8Array> {
-  const loadClipart = options.loadClipartBytes ?? ((item) => fetchClipartBytesCached(item));
+  const loadClipart =
+    options.loadClipartBytes ??
+    ((item) => fetchClipartBytesCached(item, '', options.colorMode ?? 'bw'));
   const entries = (
     config.entries.length > 0
       ? config.entries

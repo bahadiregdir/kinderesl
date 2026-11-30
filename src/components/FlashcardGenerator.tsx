@@ -17,8 +17,10 @@ import {
   getClipart,
   listThemes,
   searchClipart,
+  type ClipartColorMode,
   type ClipartItem,
 } from '@/lib/clipart';
+import { ClipartColorToggle } from '@/components/ClipartColorToggle';
 import { getPaperLabel, type PaperSizeOption } from '@/lib/pdf-stroke-utils';
 import {
   layoutNameStrokes,
@@ -136,6 +138,7 @@ export function FlashcardGenerator() {
   const [gridSize, setGridSize] = useState<FlashcardGridSize>('2x2');
   const [labelMode, setLabelMode] = useState<FlashcardLabelMode>('picture-word');
   const [paperSize, setPaperSize] = useState<PaperSizeOption>('letter');
+  const [colorMode, setColorMode] = useState<ClipartColorMode>('color');
   const [showCutLines, setShowCutLines] = useState(true);
   const [includeWordDeck, setIncludeWordDeck] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -271,7 +274,9 @@ export function FlashcardGenerator() {
       paperSize,
       showCutLines,
       includeWordDeck,
-    });
+    },
+    { colorMode }
+  );
   };
 
   const handleDownload = async () => {
@@ -291,7 +296,7 @@ export function FlashcardGenerator() {
 
       const link = document.createElement('a');
       link.href = blobUrl;
-      link.download = `flashcards-${slug || 'set'}.pdf`;
+      link.download = `flashcards-${slug || 'set'}${colorMode === 'color' ? '-color' : ''}.pdf`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -431,7 +436,7 @@ export function FlashcardGenerator() {
                   }`}
                 >
                   <img
-                    src={clipartUrl(item)}
+                    src={clipartUrl(item, { colorMode })}
                     alt={item.name}
                     className="w-9 h-9 object-contain"
                     loading="lazy"
@@ -466,7 +471,7 @@ export function FlashcardGenerator() {
             {entries.map((entry) => {
               const item = entry.clipartId ? getClipart(entry.clipartId) : undefined;
               const imgSrc = item
-                ? clipartUrl(item)
+                ? clipartUrl(item, { colorMode })
                 : entry.customImageDataUrl || '';
               return (
                 <div
@@ -564,6 +569,8 @@ export function FlashcardGenerator() {
             </div>
           </div>
         </div>
+
+        <ClipartColorToggle value={colorMode} onChange={setColorMode} />
 
         {/* Label Mode */}
         <div className="space-y-1.5">
@@ -720,7 +727,7 @@ export function FlashcardGenerator() {
                     ? getClipart(entry.clipartId)
                     : undefined;
                   const imgSrc = item
-                    ? clipartUrl(item)
+                    ? clipartUrl(item, { colorMode })
                     : entry.customImageDataUrl || '';
                   return (
                     <div

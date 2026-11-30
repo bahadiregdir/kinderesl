@@ -185,7 +185,12 @@
     "category": "numbers-counting",
     "categoryName": "Numbers & Counting",
     "theme": "insects",
-    "themeName": "Insects & Bugs"
+    "themeName": "Insects & Bugs",
+    "colorPdfPath": "/worksheets/counting-1-to-5-ladybug-party/color.pdf",
+    "colorPdfFileSize": "248 KB",
+    "colorPreviewImages": [
+      "/worksheets/counting-1-to-5-ladybug-party/color-preview-page-1.png"
+    ]
   },
   {
     "id": "ws-thinking-winter-odd-one-out",
@@ -284,7 +289,12 @@
     "category": "thinking-skills",
     "categoryName": "Thinking Skills",
     "theme": "winter",
-    "themeName": "Winter"
+    "themeName": "Winter",
+    "colorPdfPath": "/worksheets/winter-odd-one-out-visual-discrimination/color.pdf",
+    "colorPdfFileSize": "924 KB",
+    "colorPreviewImages": [
+      "/worksheets/winter-odd-one-out-visual-discrimination/color-preview-page-1.png"
+    ]
   },
   {
     "id": "ws-esl-farm-animals",
@@ -379,7 +389,13 @@
     "category": "vocabulary",
     "categoryName": "ESL Vocabulary",
     "theme": "farm-animals",
-    "themeName": "Farm Animals"
+    "themeName": "Farm Animals",
+    "colorPdfPath": "/worksheets/farm-animals-esl-vocabulary-and-tracing/color.pdf",
+    "colorPdfFileSize": "447 KB",
+    "colorPreviewImages": [
+      "/worksheets/farm-animals-esl-vocabulary-and-tracing/color-preview-page-1.png",
+      "/worksheets/farm-animals-esl-vocabulary-and-tracing/color-preview-page-2.png"
+    ]
   },
   {
     "id": "ws-colors-esl-flashcards",
@@ -467,7 +483,13 @@
     "datePublished": "2026-11-19",
     "dateModified": "2026-11-19",
     "category": "shapes-colors",
-    "categoryName": "Shapes & Colors"
+    "categoryName": "Shapes & Colors",
+    "colorPdfPath": "/worksheets/colors-esl-flashcards-preschool/color.pdf",
+    "colorPdfFileSize": "761 KB",
+    "colorPreviewImages": [
+      "/worksheets/colors-esl-flashcards-preschool/color-preview-page-1.png",
+      "/worksheets/colors-esl-flashcards-preschool/color-preview-page-2.png"
+    ]
   },
   {
     "id": "ws-body-parts-cards-chant",
@@ -553,7 +575,13 @@
     "datePublished": "2026-11-19",
     "dateModified": "2026-11-19",
     "category": "vocabulary",
-    "categoryName": "ESL Vocabulary"
+    "categoryName": "ESL Vocabulary",
+    "colorPdfPath": "/worksheets/body-parts-flashcards-and-song/color.pdf",
+    "colorPdfFileSize": "337 KB",
+    "colorPreviewImages": [
+      "/worksheets/body-parts-flashcards-and-song/color-preview-page-1.png",
+      "/worksheets/body-parts-flashcards-and-song/color-preview-page-2.png"
+    ]
   },
   {
     "id": "ws-classroom-objects-flashcards",
@@ -633,7 +661,13 @@
     "datePublished": "2026-11-19",
     "dateModified": "2026-11-19",
     "category": "vocabulary",
-    "categoryName": "ESL Vocabulary"
+    "categoryName": "ESL Vocabulary",
+    "colorPdfPath": "/worksheets/classroom-objects-esl-flashcards/color.pdf",
+    "colorPdfFileSize": "433 KB",
+    "colorPreviewImages": [
+      "/worksheets/classroom-objects-esl-flashcards/color-preview-page-1.png",
+      "/worksheets/classroom-objects-esl-flashcards/color-preview-page-2.png"
+    ]
   },
   {
     "id": "ws-preschool-weather-chart",
@@ -716,7 +750,13 @@
     "datePublished": "2026-11-19",
     "dateModified": "2026-11-19",
     "category": "vocabulary",
-    "categoryName": "ESL Vocabulary"
+    "categoryName": "ESL Vocabulary",
+    "colorPdfPath": "/worksheets/preschool-weather-chart-and-cards/color.pdf",
+    "colorPdfFileSize": "306 KB",
+    "colorPreviewImages": [
+      "/worksheets/preschool-weather-chart-and-cards/color-preview-page-1.png",
+      "/worksheets/preschool-weather-chart-and-cards/color-preview-page-2.png"
+    ]
   },
   {
     "id": "ws-feelings-cards-circle-time",
@@ -802,7 +842,13 @@
     "datePublished": "2026-11-19",
     "dateModified": "2026-11-19",
     "category": "vocabulary",
-    "categoryName": "ESL Vocabulary"
+    "categoryName": "ESL Vocabulary",
+    "colorPdfPath": "/worksheets/feelings-cards-for-circle-time/color.pdf",
+    "colorPdfFileSize": "327 KB",
+    "colorPreviewImages": [
+      "/worksheets/feelings-cards-for-circle-time/color-preview-page-1.png",
+      "/worksheets/feelings-cards-for-circle-time/color-preview-page-2.png"
+    ]
   },
   {
     "id": "ws-esl-circle-time-chants",
@@ -880,7 +926,12 @@
     "datePublished": "2026-11-19",
     "dateModified": "2026-11-19",
     "category": "vocabulary",
-    "categoryName": "ESL Vocabulary"
+    "categoryName": "ESL Vocabulary",
+    "colorPdfPath": "/worksheets/esl-circle-time-song-lyric-cards/color.pdf",
+    "colorPdfFileSize": "60 KB",
+    "colorPreviewImages": [
+      "/worksheets/esl-circle-time-song-lyric-cards/color-preview-page-1.png"
+    ]
   },
   {
     "id": "ws-circle-time-board",
@@ -967,7 +1018,13 @@
     "datePublished": "2026-11-19",
     "dateModified": "2026-11-19",
     "category": "vocabulary",
-    "categoryName": "ESL Vocabulary"
+    "categoryName": "ESL Vocabulary",
+    "colorPdfPath": "/worksheets/circle-time-board-day-and-weather/color.pdf",
+    "colorPdfFileSize": "306 KB",
+    "colorPreviewImages": [
+      "/worksheets/circle-time-board-day-and-weather/color-preview-page-1.png",
+      "/worksheets/circle-time-board-day-and-weather/color-preview-page-2.png"
+    ]
   },
   {
     "id": "ws-visual-schedule-cards",
@@ -1048,7 +1105,13 @@
     "datePublished": "2026-11-19",
     "dateModified": "2026-11-19",
     "category": "vocabulary",
-    "categoryName": "ESL Vocabulary"
+    "categoryName": "ESL Vocabulary",
+    "colorPdfPath": "/worksheets/visual-schedule-cards-preschool/color.pdf",
+    "colorPdfFileSize": "710 KB",
+    "colorPreviewImages": [
+      "/worksheets/visual-schedule-cards-preschool/color-preview-page-1.png",
+      "/worksheets/visual-schedule-cards-preschool/color-preview-page-2.png"
+    ]
   },
   {
     "id": "ws-farm-animals-lesson-plan",
@@ -1138,7 +1201,13 @@
     "datePublished": "2026-11-19",
     "dateModified": "2026-11-19",
     "category": "vocabulary",
-    "categoryName": "ESL Vocabulary"
+    "categoryName": "ESL Vocabulary",
+    "colorPdfPath": "/worksheets/farm-animals-esl-lesson-plan/color.pdf",
+    "colorPdfFileSize": "357 KB",
+    "colorPreviewImages": [
+      "/worksheets/farm-animals-esl-lesson-plan/color-preview-page-1.png",
+      "/worksheets/farm-animals-esl-lesson-plan/color-preview-page-2.png"
+    ]
   },
   {
     "id": "ws-letter-tracing-a-to-z",
@@ -1493,7 +1562,13 @@
     "datePublished": "2026-11-19",
     "dateModified": "2026-11-19",
     "category": "vocabulary",
-    "categoryName": "ESL Vocabulary"
+    "categoryName": "ESL Vocabulary",
+    "colorPdfPath": "/worksheets/winter-clothes-esl-word-cards/color.pdf",
+    "colorPdfFileSize": "782 KB",
+    "colorPreviewImages": [
+      "/worksheets/winter-clothes-esl-word-cards/color-preview-page-1.png",
+      "/worksheets/winter-clothes-esl-word-cards/color-preview-page-2.png"
+    ]
   },
   {
     "id": "ws-valentines-friendship-printables",
@@ -1651,7 +1726,13 @@
     "datePublished": "2026-11-19",
     "dateModified": "2026-11-19",
     "category": "vocabulary",
-    "categoryName": "ESL Vocabulary"
+    "categoryName": "ESL Vocabulary",
+    "colorPdfPath": "/worksheets/community-helpers-cards-and-match/color.pdf",
+    "colorPdfFileSize": "780 KB",
+    "colorPreviewImages": [
+      "/worksheets/community-helpers-cards-and-match/color-preview-page-1.png",
+      "/worksheets/community-helpers-cards-and-match/color-preview-page-2.png"
+    ]
   },
   {
     "id": "ws-shapes-flashcards-tracing",
@@ -1729,7 +1810,13 @@
     "datePublished": "2026-11-19",
     "dateModified": "2026-11-19",
     "category": "shapes-colors",
-    "categoryName": "Shapes & Colors"
+    "categoryName": "Shapes & Colors",
+    "colorPdfPath": "/worksheets/shapes-flashcards-and-tracing/color.pdf",
+    "colorPdfFileSize": "338 KB",
+    "colorPreviewImages": [
+      "/worksheets/shapes-flashcards-and-tracing/color-preview-page-1.png",
+      "/worksheets/shapes-flashcards-and-tracing/color-preview-page-2.png"
+    ]
   },
   {
     "id": "ws-farm-animal-bingo",
@@ -1810,7 +1897,13 @@
     "datePublished": "2026-11-19",
     "dateModified": "2026-11-19",
     "category": "vocabulary",
-    "categoryName": "ESL Vocabulary"
+    "categoryName": "ESL Vocabulary",
+    "colorPdfPath": "/worksheets/farm-animal-bingo-preschool/color.pdf",
+    "colorPdfFileSize": "424 KB",
+    "colorPreviewImages": [
+      "/worksheets/farm-animal-bingo-preschool/color-preview-page-1.png",
+      "/worksheets/farm-animal-bingo-preschool/color-preview-page-2.png"
+    ]
   },
   {
     "id": "ws-tpr-command-cards",
@@ -1888,7 +1981,13 @@
     "datePublished": "2026-11-19",
     "dateModified": "2026-11-19",
     "category": "vocabulary",
-    "categoryName": "ESL Vocabulary"
+    "categoryName": "ESL Vocabulary",
+    "colorPdfPath": "/worksheets/tpr-classroom-command-cards-esl/color.pdf",
+    "colorPdfFileSize": "408 KB",
+    "colorPreviewImages": [
+      "/worksheets/tpr-classroom-command-cards-esl/color-preview-page-1.png",
+      "/worksheets/tpr-classroom-command-cards-esl/color-preview-page-2.png"
+    ]
   },
   {
     "id": "ws-beginning-sounds-clip-cards",
@@ -1993,7 +2092,13 @@
     "datePublished": "2026-11-19",
     "dateModified": "2026-11-19",
     "category": "phonics",
-    "categoryName": "Phonics"
+    "categoryName": "Phonics",
+    "colorPdfPath": "/worksheets/beginning-sounds-clip-cards/color.pdf",
+    "colorPdfFileSize": "1.5 MB",
+    "colorPreviewImages": [
+      "/worksheets/beginning-sounds-clip-cards/color-preview-page-1.png",
+      "/worksheets/beginning-sounds-clip-cards/color-preview-page-2.png"
+    ]
   },
   {
     "id": "ws-uppercase-lowercase-match",
@@ -2068,6 +2173,12 @@
     "datePublished": "2026-11-19",
     "dateModified": "2026-11-19",
     "category": "alphabet",
-    "categoryName": "Alphabet"
+    "categoryName": "Alphabet",
+    "colorPdfPath": "/worksheets/uppercase-lowercase-letter-match/color.pdf",
+    "colorPdfFileSize": "64 KB",
+    "colorPreviewImages": [
+      "/worksheets/uppercase-lowercase-letter-match/color-preview-page-1.png",
+      "/worksheets/uppercase-lowercase-letter-match/color-preview-page-2.png"
+    ]
   }
 ]

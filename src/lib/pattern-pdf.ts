@@ -5,6 +5,7 @@ import {
   getClipart,
   getClipartByThemeOrTag,
   listCvcClipart,
+  type ClipartColorMode,
   type ClipartItem,
 } from '@/lib/clipart';
 import {
@@ -295,11 +296,13 @@ function fitFontSize(
 export async function generatePatternPdf(
   config: PatternConfig,
   options: {
+    colorMode?: ClipartColorMode;
     loadClipartBytes?: (item: ClipartItem) => Promise<Uint8Array>;
   } = {}
 ): Promise<Uint8Array> {
   const loadClipart =
-    options.loadClipartBytes ?? ((item) => fetchClipartBytesCached(item));
+    options.loadClipartBytes ??
+    ((item) => fetchClipartBytesCached(item, '', options.colorMode ?? 'bw'));
   const sheet = buildPatternSheet(config);
 
   const doc = await PDFDocument.create();

@@ -28,6 +28,8 @@ interface PreDownloadModalProps {
   relatedWorksheets: Worksheet[];
   paperSize?: 'letter' | 'a4';
   onPaperSizeChange?: (size: 'letter' | 'a4') => void;
+  colorMode?: 'color' | 'bw';
+  onColorModeChange?: (mode: 'color' | 'bw') => void;
 }
 
 export function PreDownloadModal({
@@ -37,15 +39,26 @@ export function PreDownloadModal({
   relatedWorksheets,
   paperSize: controlledPaperSize,
   onPaperSizeChange,
+  colorMode: controlledColorMode,
+  onColorModeChange,
 }: PreDownloadModalProps) {
   const initialSeconds = siteConfig.adsense.rewardedAdEnabled !== false ? 3 : 0;
   const [countdown, setCountdown] = useState(initialSeconds);
   const [downloadStarted, setDownloadStarted] = useState(false);
   const [internalPaperSize, setInternalPaperSize] = useState<'letter' | 'a4'>('letter');
+  const hasColor = Boolean(worksheet.colorPdfPath);
+  const [internalColorMode, setInternalColorMode] = useState<'color' | 'bw'>(
+    hasColor ? 'color' : 'bw'
+  );
   const paperSize = controlledPaperSize ?? internalPaperSize;
   const setPaperSize = (next: 'letter' | 'a4') => {
     setInternalPaperSize(next);
     onPaperSizeChange?.(next);
+  };
+  const colorMode = controlledColorMode ?? internalColorMode;
+  const setColorMode = (next: 'color' | 'bw') => {
+    setInternalColorMode(next);
+    onColorModeChange?.(next);
   };
   const { hasItem, toggleItem } = useLessonPack();
   const downloadRecordedRef = useRef(false);
@@ -56,11 +69,26 @@ export function PreDownloadModal({
     recordWorksheetDownloadInDb(worksheet.slug);
   }, [worksheet.slug]);
 
+  const effectiveColor = hasColor && colorMode === 'color';
   const activePdfUrl =
-    paperSize === 'a4' ? `/api/pdf/a4?slug=${worksheet.slug}` : worksheet.pdfPath;
-  const activeDownloadTitle =
-    paperSize === 'a4' ? `${worksheet.title} a4` : worksheet.title;
-  const paperFormatLabel = paperSize === 'a4' ? 'A4 PDF (210×297mm)' : 'US Letter PDF';
+    paperSize === 'a4'
+      ? `/api/pdf/a4?slug=${encodeURIComponent(worksheet.slug)}${effectiveColor ? '&variant=color' : ''}`
+      : effectiveColor && worksheet.colorPdfPath
+      ? worksheet.colorPdfPath
+      : worksheet.pdfPath;
+  const activeFileSize =
+    effectiveColor && worksheet.colorPdfFileSize
+      ? worksheet.colorPdfFileSize
+      : worksheet.pdfFileSize;
+  const activeDownloadTitle = `${worksheet.title}${effectiveColor ? ' color' : ''}${
+    paperSize === 'a4' ? ' a4' : ''
+  }`;
+  const trackedFileName = `${worksheet.slug}${effectiveColor ? '-color' : ''}${
+    paperSize === 'a4' ? '-a4' : ''
+  }.pdf`;
+  const paperFormatLabel = `${effectiveColor ? 'Full Color · ' : hasColor ? 'B&W · ' : ''}${
+    paperSize === 'a4' ? 'A4 PDF (210×297mm)' : 'US Letter PDF'
+  }`;
 
   useEffect(() => {
     if (!isOpen) {
@@ -101,7 +129,7 @@ export function PreDownloadModal({
         subject: worksheet.subject,
         pages: worksheet.pages,
         paperSize,
-        fileName: `${worksheet.slug}${paperSize === 'a4' ? '-a4' : ''}.pdf`,
+        fileName: trackedFileName,
         source: 'modal',
       });
       recordDownloadInDb();
@@ -113,6 +141,7 @@ export function PreDownloadModal({
     worksheet,
     activePdfUrl,
     activeDownloadTitle,
+    trackedFileName,
     paperSize,
     recordDownloadInDb,
   ]);
@@ -175,6 +204,36 @@ export function PreDownloadModal({
 
         {/* Body */}
         <div className="p-6 space-y-5">
+          {hasColor && (
+            <div className="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200 text-[11px]">
+              <span className="font-bold text-slate-600 pl-1.5">Print version:</span>
+              <div className="grid grid-cols-2 gap-1 bg-white p-0.5 rounded-lg border border-slate-200">
+                <button
+                  type="button"
+                  onClick={() => setColorMode('color')}
+                  className={`px-2.5 py-1 rounded-md font-bold transition-colors ${
+                    colorMode === 'color'
+                      ? 'bg-[#2E6B6B] text-white'
+                      : 'text-slate-600 hover:bg-slate-100'
+                  }`}
+                >
+                  Full Color
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setColorMode('bw')}
+                  className={`px-2.5 py-1 rounded-md font-bold transition-colors ${
+                    colorMode === 'bw'
+                      ? 'bg-[#2E6B6B] text-white'
+                      : 'text-slate-600 hover:bg-slate-100'
+                  }`}
+                >
+                  B&amp;W (Ink-Saver)
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* Paper Format Toggle inside modal */}
           <div className="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200 text-[11px]">
             <span className="font-bold text-slate-600 pl-1.5">Paper size:</span>
@@ -226,7 +285,7 @@ export function PreDownloadModal({
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
                   <CheckCircle2 className="w-4 h-4" />
                   <span>
-                    {worksheet.pages} {worksheet.pages > 1 ? 'pages' : 'page'} · {worksheet.pdfFileSize} {paperFormatLabel}
+                    {worksheet.pages} {worksheet.pages > 1 ? 'pages' : 'page'} · {activeFileSize} {paperFormatLabel}
                   </span>
                 </span>
                 <button
@@ -239,7 +298,7 @@ export function PreDownloadModal({
                       subject: worksheet.subject,
                       pages: worksheet.pages,
                       paperSize,
-                      fileName: `${worksheet.slug}${paperSize === 'a4' ? '-a4' : ''}.pdf`,
+                      fileName: trackedFileName,
                       source: 'modal_retry',
                     });
                     recordDownloadInDb();

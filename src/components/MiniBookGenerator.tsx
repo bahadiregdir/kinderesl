@@ -16,8 +16,10 @@ import {
   getClipart,
   listThemes,
   searchClipart,
+  type ClipartColorMode,
   type ClipartItem,
 } from '@/lib/clipart';
+import { ClipartColorToggle } from '@/components/ClipartColorToggle';
 import { getPaperLabel, type PaperSizeOption } from '@/lib/pdf-stroke-utils';
 import { trackEvent } from '@/lib/analytics';
 import {
@@ -37,6 +39,7 @@ export function MiniBookGenerator() {
   const [format, setFormat] = useState<MiniBookFormat>('half-page');
   const [captionMode, setCaptionMode] = useState<MiniBookCaptionMode>('i-see');
   const [paperSize, setPaperSize] = useState<PaperSizeOption>('letter');
+  const [colorMode, setColorMode] = useState<ClipartColorMode>('bw');
   const [showFoldGuides, setShowFoldGuides] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [themeFilter, setThemeFilter] = useState('all');
@@ -120,7 +123,9 @@ export function MiniBookGenerator() {
       captionMode,
       paperSize,
       showFoldGuides,
-    });
+    },
+    { colorMode }
+  );
 
   const handleDownload = async () => {
     if (generating) return;
@@ -137,7 +142,7 @@ export function MiniBookGenerator() {
 
       const link = document.createElement('a');
       link.href = blobUrl;
-      link.download = `mini-book-${slug || 'esl'}.pdf`;
+      link.download = `mini-book-${slug || 'esl'}${colorMode === 'color' ? '-color' : ''}.pdf`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -260,7 +265,7 @@ export function MiniBookGenerator() {
                   }`}
                 >
                   <img
-                    src={clipartUrl(item)}
+                    src={clipartUrl(item, { colorMode })}
                     alt={item.name}
                     className="w-8 h-8 object-contain"
                     loading="lazy"
@@ -355,6 +360,8 @@ export function MiniBookGenerator() {
             </div>
           </div>
         </div>
+
+        <ClipartColorToggle value={colorMode} onChange={setColorMode} />
 
         <label className="flex items-center gap-2.5 p-2.5 rounded-xl bg-[#F0F7F7]/70 border border-[#d0e3e3] cursor-pointer text-xs font-semibold text-slate-800">
           <input
@@ -464,7 +471,7 @@ export function MiniBookGenerator() {
                       <div className="flex-1 min-h-0 flex items-center justify-center p-2">
                         {item && (
                           <img
-                            src={clipartUrl(item)}
+                            src={clipartUrl(item, { colorMode })}
                             alt={formatClipartLabel(item)}
                             className="max-w-full max-h-full object-contain"
                           />
@@ -516,7 +523,7 @@ export function MiniBookGenerator() {
                     <div className="flex-1 min-h-0 flex items-center justify-center p-2">
                       {item && (
                         <img
-                          src={clipartUrl(item)}
+                          src={clipartUrl(item, { colorMode })}
                           alt={word}
                           className="max-w-full max-h-full object-contain"
                         />
@@ -554,7 +561,7 @@ export function MiniBookGenerator() {
                       </span>
                       {item && (
                         <img
-                          src={clipartUrl(item)}
+                          src={clipartUrl(item, { colorMode })}
                           alt={word}
                           className="w-10 h-10 object-contain"
                         />
@@ -585,7 +592,7 @@ export function MiniBookGenerator() {
                     const cov = getClipart(activeIds[0]);
                     return cov ? (
                       <img
-                        src={clipartUrl(cov)}
+                        src={clipartUrl(cov, { colorMode })}
                         alt={formatClipartLabel(cov)}
                         className="w-10 h-10 object-contain"
                       />
@@ -610,7 +617,7 @@ export function MiniBookGenerator() {
                       </span>
                       {item && (
                         <img
-                          src={clipartUrl(item)}
+                          src={clipartUrl(item, { colorMode })}
                           alt={word}
                           className="w-10 h-10 object-contain"
                         />

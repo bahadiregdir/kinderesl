@@ -54,7 +54,10 @@ export interface ClipartItem {
   variantOf?: string;
 }
 
+export type ClipartColorMode = 'bw' | 'color';
+
 export const CLIPART_BASE_PATH = '/clipart';
+export const CLIPART_COLOR_BASE_PATH = '/clipart-color';
 
 const items = manifestJson as ClipartItem[];
 const byId = new Map(items.map((item) => [item.id, item]));
@@ -90,11 +93,25 @@ export function listThemes(): { theme: ClipartTheme; count: number }[] {
     .sort((a, b) => a.theme.localeCompare(b.theme));
 }
 
-/** Public URL path for an item's PNG (or SVG when `format` is 'svg'). */
-export function clipartUrl(item: ClipartItem, format: 'png' | 'svg' = 'png'): string {
+/**
+ * Public URL path for an item's PNG (or SVG when `format` is 'svg').
+ * Pass `{ colorMode: 'color' }` to resolve `/clipart-color/<file>` when `item.hasColor` is true.
+ */
+export function clipartUrl(
+  item: ClipartItem,
+  formatOrOptions: 'png' | 'svg' | { format?: 'png' | 'svg'; colorMode?: ClipartColorMode } = 'png',
+): string {
+  const format =
+    typeof formatOrOptions === 'string' ? formatOrOptions : (formatOrOptions.format ?? 'png');
+  const colorMode =
+    typeof formatOrOptions === 'object' ? (formatOrOptions.colorMode ?? 'bw') : 'bw';
+
   if (format === 'svg') {
     if (!item.svg) throw new Error(`Clipart "${item.id}" has no SVG version`);
     return `${CLIPART_BASE_PATH}/${item.svg}`;
+  }
+  if (colorMode === 'color' && item.hasColor) {
+    return `${CLIPART_COLOR_BASE_PATH}/${item.file}`;
   }
   return `${CLIPART_BASE_PATH}/${item.file}`;
 }
@@ -108,8 +125,9 @@ export function clipartUrl(item: ClipartItem, format: 'png' | 'svg' = 'png'): st
 export async function fetchClipartBytes(
   item: ClipartItem,
   baseUrl = '',
+  colorMode: ClipartColorMode = 'bw',
 ): Promise<Uint8Array> {
-  const res = await fetch(`${baseUrl}${clipartUrl(item)}`);
+  const res = await fetch(`${baseUrl}${clipartUrl(item, { colorMode })}`);
   if (!res.ok) {
     throw new Error(`Failed to load clipart "${item.id}" (${res.status})`);
   }
@@ -122,12 +140,13 @@ const bytesCache = new Map<string, Promise<Uint8Array>>();
 export async function fetchClipartBytesCached(
   item: ClipartItem,
   baseUrl = '',
+  colorMode: ClipartColorMode = 'bw',
 ): Promise<Uint8Array> {
-  const key = `${baseUrl}|${item.id}`;
+  const key = `${baseUrl}|${colorMode}|${item.id}`;
   const cached = bytesCache.get(key);
   if (cached) return cached;
 
-  const promise = fetchClipartBytes(item, baseUrl).catch((err) => {
+  const promise = fetchClipartBytes(item, baseUrl, colorMode).catch((err) => {
     bytesCache.delete(key);
     throw err;
   });

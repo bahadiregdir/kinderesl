@@ -5,6 +5,7 @@ import {
   getClipart,
   getClipartByThemeOrTag,
   listCvcClipart,
+  type ClipartColorMode,
   type ClipartItem,
 } from '@/lib/clipart';
 import {
@@ -363,11 +364,13 @@ export function buildISpyLayout(config: ISpyConfig): ISpyLayoutResult {
 export async function generateISpyPdf(
   config: ISpyConfig,
   options: {
+    colorMode?: ClipartColorMode;
     loadClipartBytes?: (item: ClipartItem) => Promise<Uint8Array>;
   } = {}
 ): Promise<Uint8Array> {
   const loadClipart =
-    options.loadClipartBytes ?? ((item) => fetchClipartBytesCached(item));
+    options.loadClipartBytes ??
+    ((item) => fetchClipartBytesCached(item, '', options.colorMode ?? 'bw'));
   const layout = buildISpyLayout(config);
   const geom = getISpySheetGeometry(config.paperSize);
   const {
