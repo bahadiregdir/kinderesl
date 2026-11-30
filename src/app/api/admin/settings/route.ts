@@ -72,6 +72,7 @@ export async function PUT(request: Request) {
       },
       analytics: {
         ga4MeasurementId: String(body.analytics?.ga4MeasurementId || '').trim(),
+        gtmContainerId: String(body.analytics?.gtmContainerId || '').trim(),
       },
     };
 
