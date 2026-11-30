@@ -137,33 +137,21 @@ export default async function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
         />
-        {/* Google Tag Manager */}
+        {/* Google Tag Manager (disabled on /admin) */}
         {isRealGtm && (
-          <>
-            <script
-              dangerouslySetInnerHTML={{
-                __html: `window.dataLayer=window.dataLayer||[];window.dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});function gtag(){dataLayer.push(arguments);}gtag('js',new Date());`,
-              }}
-            />
-            <script
-              async
-              src={`https://www.googletagmanager.com/gtm.js?id=${gtmId}`}
-            />
-          </>
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `if(!window.location.pathname.startsWith('/admin')){window.dataLayer=window.dataLayer||[];window.dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});function gtag(){dataLayer.push(arguments);}gtag('js',new Date());var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtm.js?id='+${JSON.stringify(gtmId)};document.head.appendChild(s);}`,
+            }}
+          />
         )}
-        {/* Anonymous GA4 (no advertising signals, IP anonymized for child-safe privacy) */}
+        {/* Anonymous GA4 (no advertising signals, IP anonymized, disabled on /admin) */}
         {isRealGa4 && (
-          <>
-            <script
-              async
-              src={`https://www.googletagmanager.com/gtag/js?id=${ga4Id}`}
-            />
-            <script
-              dangerouslySetInnerHTML={{
-                __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',${JSON.stringify(ga4Id)},{anonymize_ip:true,allow_google_signals:false,allow_ad_personalization_signals:false});`,
-              }}
-            />
-          </>
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `if(!window.location.pathname.startsWith('/admin')){window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',${JSON.stringify(ga4Id)},{anonymize_ip:true,allow_google_signals:false,allow_ad_personalization_signals:false});var g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtag/js?id='+${JSON.stringify(ga4Id)};document.head.appendChild(g);}else{window[${JSON.stringify(`ga-disable-${ga4Id}`)}]=true;}`,
+            }}
+          />
         )}
         {/* Google AdSense CMP Script - only loaded when real AdSense client ID is active */}
         {isRealAdSense && (
