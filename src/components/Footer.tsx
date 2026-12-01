@@ -20,10 +20,11 @@ export function Footer() {
   ];
 
   const popularTopics = [
+    { title: 'Picture Sound Library', href: '/listen' },
+    { title: 'Elkonin Sound Boxes', href: '/tools/sound-boxes-maker' },
+    { title: 'CVC Mini-Book Maker', href: '/tools/mini-book-maker' },
+    { title: 'Classroom Games', href: '/games' },
     { title: 'Farm Animals', href: '/topics/farm-animals' },
-    { title: 'Winter & Snow', href: '/topics/winter' },
-    { title: 'Insects & Bugs', href: '/topics/insects' },
-    { title: 'Food & Nutrition', href: '/topics/food' },
     { title: 'Monthly Themes', href: '/preschool-themes' },
     { title: 'Teaching Guides', href: '/guides' },
     { title: 'Name Tracing Generator', href: '/tools/name-tracing' },

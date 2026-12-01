@@ -45,11 +45,11 @@ export function Navbar() {
   const navItems = [
     { title: 'Worksheets', href: '/worksheets', isMega: true },
     { title: 'Teacher Tools', href: '/tools' },
+    { title: 'Sound Library', href: '/listen' },
     { title: 'Topics', href: '/topics' },
     { title: 'Guides', href: '/guides' },
-    { title: 'Monthly Themes', href: '/preschool-themes' },
+    { title: 'Themes', href: '/preschool-themes' },
     { title: 'Games', href: '/games' },
-    { title: 'About', href: '/about' },
   ];
 
   const subjectsList = [
@@ -327,6 +327,17 @@ export function Navbar() {
                 {item.title}
               </Link>
             ))}
+            <Link
+              href="/about"
+              onClick={() => setMobileOpen(false)}
+              className={`block px-3 py-2 rounded-lg text-sm font-semibold transition-colors ${
+                pathname === '/about'
+                  ? 'bg-[#F0F7F7] text-[#2E6B6B]'
+                  : 'text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              About KinderESL
+            </Link>
           </div>
 
           {/* Quick Subject Links in Mobile */}
