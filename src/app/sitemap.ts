@@ -17,7 +17,7 @@ import { guides } from '@/data/guides';
 import { TOOL_REGISTRY } from '@/data/tools';
 import { LISTEN_THEME_PACKS } from '@/lib/audio';
 import { isIndexableCollection, type Worksheet } from '@/types/worksheet';
-import { getSiteUrl } from '@/config/site';
+import { getSiteUrl, toAbsoluteAssetUrl } from '@/config/site';
 
 function toLastModDate(ws: Worksheet, fallback = new Date()): Date {
   const raw = ws.updatedAt || ws.dateModified;
@@ -204,16 +204,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: Number.isNaN(mod.getTime()) ? latestModDate : mod,
       changeFrequency: 'monthly',
       priority: 0.8,
+      images: [toAbsoluteAssetUrl(`/images/guides/${g.slug}.png`, baseUrl)],
     });
   }
 
-  // Individual published worksheet pages with real updatedAt lastmod
+  // Individual published worksheet pages with real updatedAt lastmod + preview images for Google Images
   for (const ws of allWorksheets) {
+    const rawImages = [
+      ...(ws.previewImages || []),
+      ...(ws.pinterestPinImage ? [ws.pinterestPinImage] : []),
+    ].filter(Boolean);
+    const uniqueImages = Array.from(
+      new Set(rawImages.map((img) => toAbsoluteAssetUrl(img, baseUrl)))
+    );
     routes.push({
       url: `${baseUrl}/worksheets/${ws.slug}`,
       lastModified: toLastModDate(ws, latestModDate),
       changeFrequency: 'weekly',
       priority: 0.9,
+      ...(uniqueImages.length > 0 ? { images: uniqueImages } : {}),
     });
   }
 

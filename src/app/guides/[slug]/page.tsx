@@ -2,6 +2,7 @@ import React from 'react';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import Image from 'next/image';
 import { guides, getGuideBySlug } from '@/data/guides';
 import { fetchAllWorksheets, fetchSiteSettings } from '@/lib/worksheets-store';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
@@ -35,6 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const pageUrl = `${siteUrl}/guides/${guide.slug}`;
   const seoTitle = buildSeoTitle(guide.seoTitle || guide.title);
   const seoDescription = buildSeoDescription(guide.description);
+  const heroImageUrl = toAbsoluteAssetUrl(`/images/guides/${guide.slug}.png`, siteUrl);
 
   return {
     title: seoTitle,
@@ -47,13 +49,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: 'article',
       publishedTime: `${guide.datePublished}T00:00:00.000Z`,
       modifiedTime: `${guide.dateModified}T00:00:00.000Z`,
-      images: [DEFAULT_OG_IMAGE],
+      images: [
+        {
+          url: heroImageUrl,
+          width: 1200,
+          height: 630,
+          alt: guide.title,
+        },
+      ],
     },
     twitter: {
       card: 'summary_large_image',
       title: guide.title,
       description: seoDescription,
-      images: [DEFAULT_OG_IMAGE.url],
+      images: [heroImageUrl],
     },
     robots: { index: true, follow: true },
   };
@@ -76,6 +85,8 @@ export default async function GuideDetailPage({ params }: Props) {
 
   const siteUrl = getSiteUrl();
   const pageUrl = `${siteUrl}/guides/${guide.slug}`;
+  const heroImagePath = `/images/guides/${guide.slug}.png`;
+  const heroImageUrl = toAbsoluteAssetUrl(heroImagePath, siteUrl);
   const articleSchema = {
     '@context': 'https://schema.org',
     '@type': 'Article',
@@ -95,7 +106,7 @@ export default async function GuideDetailPage({ params }: Props) {
         url: toAbsoluteAssetUrl(DEFAULT_OG_IMAGE.url, siteUrl),
       },
     },
-    image: toAbsoluteAssetUrl(DEFAULT_OG_IMAGE.url, siteUrl),
+    image: heroImageUrl,
     mainEntityOfPage: pageUrl,
     inLanguage: 'en-US',
   };
@@ -142,6 +153,18 @@ export default async function GuideDetailPage({ params }: Props) {
           <p className="text-base sm:text-lg text-slate-600 leading-relaxed border-l-4 border-[#2E6B6B] pl-4 py-1 bg-[#F0F7F7]/50 rounded-r-lg">
             {guide.intro}
           </p>
+
+          <figure className="overflow-hidden rounded-2xl border border-slate-200/80 bg-[#FAF8F3] shadow-xs">
+            <Image
+              src={heroImagePath}
+              alt={`${guide.title} — ${guide.category} Preschool ESL Guide`}
+              width={1200}
+              height={630}
+              priority
+              sizes="(max-width: 896px) 100vw, 896px"
+              className="w-full h-auto object-cover"
+            />
+          </figure>
         </header>
 
         {/* Guide Sections */}

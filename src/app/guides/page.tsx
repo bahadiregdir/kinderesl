@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import Image from 'next/image';
 import { guides } from '@/data/guides';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { NewsletterBox } from '@/components/NewsletterBox';
@@ -62,24 +63,35 @@ export default function GuidesIndexPage() {
             <Link
               key={guide.slug}
               href={`/guides/${guide.slug}`}
-              className="group p-6 rounded-2xl border border-slate-200/80 hover:border-[#2E6B6B] hover:shadow-md transition-all bg-white flex flex-col justify-between space-y-4"
+              className="group p-5 sm:p-6 rounded-2xl border border-slate-200/80 hover:border-[#2E6B6B] hover:shadow-md transition-all bg-white flex flex-col justify-between space-y-4"
             >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="font-bold uppercase tracking-wider text-[#2E6B6B] bg-[#F0F7F7] px-2.5 py-0.5 rounded-full border border-[#d0e3e3]">
-                    {guide.category}
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-slate-500 font-medium">
-                    <Clock className="w-3.5 h-3.5" />
-                    <span>{guide.readingTime}</span>
-                  </span>
+              <div className="space-y-4">
+                <div className="relative aspect-[1200/630] w-full overflow-hidden rounded-xl border border-slate-100 bg-[#FAF8F3]">
+                  <Image
+                    src={`/images/guides/${guide.slug}.png`}
+                    alt={`${guide.title} — ${guide.category}`}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 560px"
+                    className="object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                  />
                 </div>
-                <h2 className="text-lg sm:text-xl font-bold text-slate-900 group-hover:text-[#2E6B6B] transition-colors font-heading">
-                  {guide.title}
-                </h2>
-                <p className="text-sm text-slate-600 leading-relaxed">
-                  {guide.description}
-                </p>
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="font-bold uppercase tracking-wider text-[#2E6B6B] bg-[#F0F7F7] px-2.5 py-0.5 rounded-full border border-[#d0e3e3]">
+                      {guide.category}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-slate-500 font-medium">
+                      <Clock className="w-3.5 h-3.5" />
+                      <span>{guide.readingTime}</span>
+                    </span>
+                  </div>
+                  <h2 className="text-lg sm:text-xl font-bold text-slate-900 group-hover:text-[#2E6B6B] transition-colors font-heading">
+                    {guide.title}
+                  </h2>
+                  <p className="text-sm text-slate-600 leading-relaxed">
+                    {guide.description}
+                  </p>
+                </div>
               </div>
 
               <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-[#2E6B6B]">
