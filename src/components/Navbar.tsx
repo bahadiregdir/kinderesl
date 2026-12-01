@@ -13,43 +13,109 @@ import {
   Layers,
   Sparkle,
   FolderHeart,
+  PenTool,
+  Puzzle,
+  Volume2,
+  Calendar,
+  Compass,
+  Gamepad2,
 } from 'lucide-react';
 import { useLessonPack } from '@/context/LessonPackContext';
 
+type MegaMenuKey = 'worksheets' | 'tools' | 'topics';
+
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [megaMenuOpen, setMegaMenuOpen] = useState(false);
+  const [activeMenu, setActiveMenu] = useState<MegaMenuKey | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const pathname = usePathname();
-  const megaMenuRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { items: packItems, openDrawer } = useLessonPack();
+
+  const openMenu = (key: MegaMenuKey) => {
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    setActiveMenu(key);
+  };
+
+  const scheduleClose = () => {
+    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = setTimeout(() => {
+      setActiveMenu(null);
+    }, 150);
+  };
 
   // Close menus on outside click or route change
   useEffect(() => {
-    setMegaMenuOpen(false);
+    setActiveMenu(null);
     setMobileOpen(false);
     setSearchOpen(false);
   }, [pathname]);
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
-      if (megaMenuRef.current && !megaMenuRef.current.contains(e.target as Node)) {
-        setMegaMenuOpen(false);
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setActiveMenu(null);
       }
     }
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    };
   }, []);
 
-  const navItems = [
-    { title: 'Worksheets', href: '/worksheets', isMega: true },
-    { title: 'Teacher Tools', href: '/tools' },
+  const navItems: { title: string; href: string; megaKey?: MegaMenuKey }[] = [
+    { title: 'Worksheets', href: '/worksheets', megaKey: 'worksheets' },
+    { title: 'Teacher Tools', href: '/tools', megaKey: 'tools' },
+    { title: 'Topics', href: '/topics', megaKey: 'topics' },
     { title: 'Sound Library', href: '/listen' },
-    { title: 'Topics', href: '/topics' },
-    { title: 'Guides', href: '/guides' },
-    { title: 'Themes', href: '/preschool-themes' },
     { title: 'Games', href: '/games' },
+    { title: 'Guides', href: '/guides' },
+  ];
+
+  const tracingToolsList = [
+    { title: 'Name Tracing Generator', href: '/tools/name-tracing' },
+    { title: 'Letter Tracing Maker', href: '/tools/letter-tracing' },
+    { title: 'Number Tracing Maker', href: '/tools/number-tracing' },
+    { title: 'Handwriting Sheet Maker', href: '/tools/handwriting-maker' },
+    { title: 'Elkonin Sound Boxes', href: '/tools/sound-boxes-maker' },
+    { title: 'CVC Mini-Book Maker', href: '/tools/mini-book-maker' },
+  ];
+
+  const gameToolsList = [
+    { title: 'Picture Bingo Maker', href: '/tools/bingo-maker' },
+    { title: 'Flashcard Maker', href: '/tools/flashcard-maker' },
+    { title: 'Domino Maker', href: '/tools/domino-maker' },
+    { title: 'Clip Cards Maker', href: '/tools/clip-cards-maker' },
+    { title: 'I Spy Worksheet Maker', href: '/tools/i-spy-maker' },
+    { title: 'Matching Maker', href: '/tools/matching-maker' },
+    { title: 'Word Search Maker', href: '/tools/word-search-maker' },
+    { title: 'Pattern Maker', href: '/tools/pattern-maker' },
+  ];
+
+  const popularTopicsList = [
+    { title: 'Farm Animals', href: '/topics/farm-animals' },
+    { title: 'Winter & Snow', href: '/topics/winter' },
+    { title: 'Food & Drinks', href: '/topics/food' },
+    { title: 'Insects & Bugs', href: '/topics/insects' },
+    { title: 'Weather', href: '/topics/weather' },
+    { title: 'Clothes', href: '/topics/clothes' },
+    { title: 'Family', href: '/topics/family' },
+    { title: 'Body Parts', href: '/topics/body' },
+    { title: 'Transportation', href: '/topics/transportation' },
+    { title: 'Community Helpers', href: '/topics/community-helpers' },
+  ];
+
+  const seasonalTopicsList = [
+    { title: 'Spring', href: '/topics/spring' },
+    { title: 'Summer', href: '/topics/summer' },
+    { title: 'Fall & Autumn', href: '/topics/fall' },
+    { title: 'Holidays', href: '/topics/holidays' },
   ];
 
   const subjectsList = [
@@ -104,34 +170,40 @@ export function Navbar() {
             </div>
           </Link>
 
-          {/* Desktop 5-Item Nav */}
-          <nav className="hidden lg:flex items-center gap-1">
+          {/* Desktop 6-Item Nav with Hover + Click Mega Menus */}
+          <nav ref={navRef} className="hidden lg:flex items-center gap-1">
             {navItems.map((item) => {
-              if (item.isMega) {
-                const isActive = pathname === item.href;
+              if (item.megaKey) {
+                const isOpen = activeMenu === item.megaKey;
+                const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
                 return (
-                  <div key={item.href} className="relative" ref={megaMenuRef}>
+                  <div
+                    key={item.href}
+                    className="relative"
+                    onMouseEnter={() => openMenu(item.megaKey!)}
+                    onMouseLeave={scheduleClose}
+                  >
                     <button
                       type="button"
-                      onClick={() => setMegaMenuOpen(!megaMenuOpen)}
+                      onClick={() => setActiveMenu(isOpen ? null : item.megaKey!)}
                       className={`inline-flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                        isActive || megaMenuOpen
+                        isActive || isOpen
                           ? 'bg-[#F0F7F7] text-[#2E6B6B] font-semibold'
                           : 'text-slate-700 hover:text-[#2E6B6B] hover:bg-slate-50'
                       }`}
-                      aria-expanded={megaMenuOpen}
+                      aria-expanded={isOpen}
                     >
                       <span>{item.title}</span>
                       <ChevronDown
                         className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                          megaMenuOpen ? 'rotate-180 text-[#2E6B6B]' : 'text-slate-400'
+                          isOpen ? 'rotate-180 text-[#2E6B6B]' : 'text-slate-400'
                         }`}
                       />
                     </button>
 
-                    {/* Mega Menu Dropdown */}
-                    {megaMenuOpen && (
-                      <div className="absolute left-0 mt-2 w-[680px] bg-white rounded-2xl shadow-xl border border-slate-200/90 p-6 grid grid-cols-3 gap-6 animate-in fade-in slide-in-from-top-2 duration-150 z-50">
+                    {/* Worksheets Mega Menu */}
+                    {isOpen && item.megaKey === 'worksheets' && (
+                      <div className="absolute left-0 mt-1.5 w-[680px] bg-white rounded-2xl shadow-xl border border-slate-200/90 p-6 grid grid-cols-3 gap-6 animate-in fade-in slide-in-from-top-2 duration-150 z-50">
                         {/* By Subject */}
                         <div className="space-y-3">
                           <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 border-b border-slate-100 pb-1.5 flex items-center gap-1.5">
@@ -206,11 +278,178 @@ export function Navbar() {
                         </div>
                       </div>
                     )}
+
+                    {/* Teacher Tools Mega Menu */}
+                    {isOpen && item.megaKey === 'tools' && (
+                      <div className="absolute left-0 mt-1.5 w-[720px] bg-white rounded-2xl shadow-xl border border-slate-200/90 p-6 grid grid-cols-3 gap-6 animate-in fade-in slide-in-from-top-2 duration-150 z-50">
+                        {/* Tracing & Phonics */}
+                        <div className="space-y-3">
+                          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 border-b border-slate-100 pb-1.5 flex items-center gap-1.5">
+                            <PenTool className="w-3.5 h-3.5 text-[#2E6B6B]" />
+                            <span>Tracing &amp; Phonics</span>
+                          </h4>
+                          <ul className="space-y-1 text-xs">
+                            {tracingToolsList.map((tool) => (
+                              <li key={tool.href}>
+                                <Link
+                                  href={tool.href}
+                                  className="block py-1 px-2 rounded-md text-slate-600 hover:text-[#2E6B6B] hover:bg-[#F0F7F7] font-medium transition-colors"
+                                >
+                                  {tool.title}
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+
+                        {/* Games & Cards */}
+                        <div className="space-y-3">
+                          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 border-b border-slate-100 pb-1.5 flex items-center gap-1.5">
+                            <Puzzle className="w-3.5 h-3.5 text-[#F2B544]" />
+                            <span>Games &amp; Cards</span>
+                          </h4>
+                          <ul className="space-y-1 text-xs">
+                            {gameToolsList.map((tool) => (
+                              <li key={tool.href}>
+                                <Link
+                                  href={tool.href}
+                                  className="block py-1 px-2 rounded-md text-slate-600 hover:text-[#2E6B6B] hover:bg-[#F0F7F7] font-medium transition-colors"
+                                >
+                                  {tool.title}
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+
+                        {/* Audio & Interactive */}
+                        <div className="space-y-3">
+                          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 border-b border-slate-100 pb-1.5 flex items-center gap-1.5">
+                            <Volume2 className="w-3.5 h-3.5 text-[#2E6B6B]" />
+                            <span>Audio &amp; Interactive</span>
+                          </h4>
+                          <div className="space-y-2.5">
+                            <Link
+                              href="/listen"
+                              className="block p-3 rounded-xl bg-[#F0F7F7] hover:bg-[#e3f0f0] border border-[#d6e7e7] transition-colors group"
+                            >
+                              <div className="flex items-center justify-between mb-1">
+                                <span className="text-xs font-bold text-[#2E6B6B] group-hover:underline">
+                                  Picture Sound Library
+                                </span>
+                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-white text-[#2E6B6B]">
+                                  176 Words
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-slate-600 leading-snug">
+                                Tap-to-hear native audio cards &amp; QR-ready word sets.
+                              </p>
+                            </Link>
+                            <Link
+                              href="/games"
+                              className="block p-3 rounded-xl bg-amber-50/70 hover:bg-amber-50 border border-amber-200/70 transition-colors group"
+                            >
+                              <div className="flex items-center gap-1.5 mb-1">
+                                <Gamepad2 className="w-3.5 h-3.5 text-amber-600" />
+                                <span className="text-xs font-bold text-slate-800 group-hover:text-[#2E6B6B]">
+                                  Classroom Games
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-slate-600 leading-snug">
+                                Interactive circle-time &amp; smartboard ESL games.
+                              </p>
+                            </Link>
+                          </div>
+                        </div>
+
+                        {/* Mega Menu Footer */}
+                        <div className="col-span-3 pt-3 border-t border-slate-100 flex items-center justify-between">
+                          <span className="text-xs text-slate-500">
+                            14 free printable PDF makers — no sign-up required.
+                          </span>
+                          <Link
+                            href="/tools"
+                            className="text-xs font-bold text-[#2E6B6B] hover:underline"
+                          >
+                            View all 14 teacher tools →
+                          </Link>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Topics & Themes Mega Menu */}
+                    {isOpen && item.megaKey === 'topics' && (
+                      <div className="absolute left-0 mt-1.5 w-[560px] bg-white rounded-2xl shadow-xl border border-slate-200/90 p-6 grid grid-cols-5 gap-6 animate-in fade-in slide-in-from-top-2 duration-150 z-50">
+                        {/* Popular Topics */}
+                        <div className="col-span-3 space-y-3">
+                          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 border-b border-slate-100 pb-1.5 flex items-center gap-1.5">
+                            <Compass className="w-3.5 h-3.5 text-[#2E6B6B]" />
+                            <span>Popular ESL Topics</span>
+                          </h4>
+                          <ul className="grid grid-cols-2 gap-x-2 gap-y-1 text-xs">
+                            {popularTopicsList.map((topic) => (
+                              <li key={topic.href}>
+                                <Link
+                                  href={topic.href}
+                                  className="block py-1 px-2 rounded-md text-slate-600 hover:text-[#2E6B6B] hover:bg-[#F0F7F7] font-medium transition-colors"
+                                >
+                                  {topic.title}
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+
+                        {/* Monthly Themes & Seasons */}
+                        <div className="col-span-2 space-y-3">
+                          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 border-b border-slate-100 pb-1.5 flex items-center gap-1.5">
+                            <Calendar className="w-3.5 h-3.5 text-[#F2B544]" />
+                            <span>Themes &amp; Seasons</span>
+                          </h4>
+                          <Link
+                            href="/preschool-themes"
+                            className="block p-2.5 rounded-xl bg-[#F0F7F7] hover:bg-[#e3f0f0] border border-[#d6e7e7] transition-colors"
+                          >
+                            <div className="text-xs font-bold text-[#2E6B6B]">
+                              Monthly Themes
+                            </div>
+                            <div className="text-[11px] text-slate-600">
+                              12-month preschool calendar
+                            </div>
+                          </Link>
+                          <ul className="space-y-1 text-xs">
+                            {seasonalTopicsList.map((season) => (
+                              <li key={season.href}>
+                                <Link
+                                  href={season.href}
+                                  className="block py-1 px-2 rounded-md text-slate-600 hover:text-[#2E6B6B] hover:bg-[#F0F7F7] font-medium transition-colors"
+                                >
+                                  {season.title}
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+
+                        {/* Mega Menu Footer */}
+                        <div className="col-span-5 pt-3 border-t border-slate-100 flex items-center justify-between">
+                          <span className="text-xs text-slate-500">
+                            Themed packs with matching audio &amp; printables.
+                          </span>
+                          <Link
+                            href="/topics"
+                            className="text-xs font-bold text-[#2E6B6B] hover:underline"
+                          >
+                            Browse all 14 topics →
+                          </Link>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 );
               }
 
-              const isActive = pathname === item.href;
+              const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
 
               return (
                 <Link
@@ -327,6 +566,17 @@ export function Navbar() {
                 {item.title}
               </Link>
             ))}
+            <Link
+              href="/preschool-themes"
+              onClick={() => setMobileOpen(false)}
+              className={`block px-3 py-2 rounded-lg text-sm font-semibold transition-colors ${
+                pathname === '/preschool-themes'
+                  ? 'bg-[#F0F7F7] text-[#2E6B6B]'
+                  : 'text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              Monthly Themes
+            </Link>
             <Link
               href="/about"
               onClick={() => setMobileOpen(false)}
