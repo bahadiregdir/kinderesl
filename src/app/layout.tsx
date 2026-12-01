@@ -14,7 +14,8 @@ export const viewport: Viewport = {
 export async function generateMetadata(): Promise<Metadata> {
   const siteUrl = getSiteUrl();
   const settings = await fetchSiteSettings();
-  const pinterestToken = settings.pinterest?.verificationToken?.trim() || '';
+  const pinterestToken =
+    settings.pinterest?.verificationToken?.trim() || 'aa4c9de8951410f3a9fadfa2970f32d4';
   const googleVerification = settings.analytics?.googleSiteVerification?.trim() || '';
   const defaultTitle = `${siteConfig.name} – Free Printable Preschool & ESL Worksheets`;
 
