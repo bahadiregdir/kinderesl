@@ -26,8 +26,14 @@ import {
   Sparkles,
 } from 'lucide-react';
 
-export function LetterTracingGenerator() {
-  const [selectedLetters, setSelectedLetters] = useState<string[]>(['A']);
+export interface LetterTracingGeneratorProps {
+  initialLetters?: string[];
+}
+
+export function LetterTracingGenerator({ initialLetters }: LetterTracingGeneratorProps = {}) {
+  const [selectedLetters, setSelectedLetters] = useState<string[]>(
+    initialLetters && initialLetters.length > 0 ? initialLetters : ['A']
+  );
   const [caseStyle, setCaseStyle] = useState<LetterCaseStyle>('mixed');
   const [showStartingDots, setShowStartingDots] = useState(true);
   const [showPhonicsCue, setShowPhonicsCue] = useState(true);

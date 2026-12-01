@@ -31,8 +31,14 @@ import {
   ChevronRight,
 } from 'lucide-react';
 
-export function SoundBoxesGenerator() {
-  const defaultPreset = SOUND_BOX_PRESETS[0];
+export interface SoundBoxesGeneratorProps {
+  initialPresetId?: string;
+}
+
+export function SoundBoxesGenerator({ initialPresetId }: SoundBoxesGeneratorProps = {}) {
+  const defaultPreset =
+    (initialPresetId && SOUND_BOX_PRESETS.find((p) => p.id === initialPresetId)) ||
+    SOUND_BOX_PRESETS[0];
   const [title, setTitle] = useState(defaultPreset.title);
   const [selectedIds, setSelectedIds] = useState<string[]>(defaultPreset.clipartIds);
   const [layout, setLayout] = useState<SoundBoxLayout>('worksheet');

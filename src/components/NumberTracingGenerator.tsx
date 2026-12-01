@@ -25,10 +25,16 @@ import {
   Sparkles,
 } from 'lucide-react';
 
-export function NumberTracingGenerator() {
-  const [selectedNumbers, setSelectedNumbers] = useState<number[]>([
-    1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
-  ]);
+export interface NumberTracingGeneratorProps {
+  initialNumbers?: number[];
+}
+
+export function NumberTracingGenerator({ initialNumbers }: NumberTracingGeneratorProps = {}) {
+  const [selectedNumbers, setSelectedNumbers] = useState<number[]>(
+    initialNumbers && initialNumbers.length > 0
+      ? initialNumbers
+      : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+  );
   const [showTenFrame, setShowTenFrame] = useState(true);
   const [includeNumberWord, setIncludeNumberWord] = useState(true);
   const [showStartingDots, setShowStartingDots] = useState(true);

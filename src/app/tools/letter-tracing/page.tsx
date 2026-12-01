@@ -7,7 +7,8 @@ import { FAQAccordion } from '@/components/FAQAccordion';
 import { NewsletterBox } from '@/components/NewsletterBox';
 import { AdUnit } from '@/components/AdUnit';
 import { fetchWorksheetsBySubject } from '@/lib/worksheets-store';
-import { buildToolMetadata, buildToolWebAppSchema } from '@/data/tools';
+import { TOOL_REGISTRY, buildToolMetadata, buildToolWebAppSchema } from '@/data/tools';
+import { LETTER_PAGES } from '@/data/programmatic-tools';
 import type { FAQItem } from '@/types/worksheet';
 import { Sparkles, ArrowRight, CheckCircle2 } from 'lucide-react';
 
@@ -133,6 +134,26 @@ export default async function LetterTracingToolPage() {
             </div>
           </section>
         )}
+
+        <section className="p-6 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
+          <h2 className="text-base font-bold text-slate-900 font-heading">
+            Individual A–Z Letter Tracing Pages
+          </h2>
+          <p className="text-xs text-slate-600">
+            Jump directly to a single-letter tracing sheet with stroke order, phonics sound tips, and audio anchor words:
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {LETTER_PAGES.map((item) => (
+              <Link
+                key={item.slug}
+                href={`/tools/letter-tracing/${item.slug}`}
+                className="w-8 h-8 rounded-lg text-xs font-bold flex items-center justify-center bg-white text-slate-700 border border-slate-200 hover:border-[#2E6B6B] hover:text-[#2E6B6B] transition-colors"
+              >
+                {item.letter}
+              </Link>
+            ))}
+          </div>
+        </section>
 
         <div className="max-w-3xl">
           <FAQAccordion items={letterFaqs} title="Letter Tracing Generator FAQ" />

@@ -8,6 +8,7 @@ import { NewsletterBox } from '@/components/NewsletterBox';
 import { AdUnit } from '@/components/AdUnit';
 import { fetchWorksheetsBySubject } from '@/lib/worksheets-store';
 import { buildToolMetadata, buildToolWebAppSchema } from '@/data/tools';
+import { NUMBER_PAGES } from '@/data/programmatic-tools';
 import type { FAQItem } from '@/types/worksheet';
 import { Sparkles, ArrowRight, CheckCircle2 } from 'lucide-react';
 
@@ -135,6 +136,26 @@ export default async function NumberTracingToolPage() {
             </div>
           </section>
         )}
+
+        <section className="p-6 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
+          <h2 className="text-base font-bold text-slate-900 font-heading">
+            Individual Number Tracing Sheets (0–10)
+          </h2>
+          <p className="text-xs text-slate-600">
+            Open a dedicated single-number tracing worksheet with formation rhymes and ten-frame math tips:
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {NUMBER_PAGES.map((item) => (
+              <Link
+                key={item.slug}
+                href={`/tools/number-tracing/${item.slug}`}
+                className="px-3 h-8 rounded-lg text-xs font-bold flex items-center justify-center bg-white text-slate-700 border border-slate-200 hover:border-[#2E6B6B] hover:text-[#2E6B6B] transition-colors"
+              >
+                Number {item.num}
+              </Link>
+            ))}
+          </div>
+        </section>
 
         <div className="max-w-3xl">
           <FAQAccordion items={numberFaqs} title="Number Tracing Generator FAQ" />

@@ -15,6 +15,11 @@ import { ageBandsData } from '@/data/ages';
 import { activitiesData } from '@/data/activities';
 import { guides } from '@/data/guides';
 import { TOOL_REGISTRY } from '@/data/tools';
+import {
+  LETTER_PAGES,
+  NUMBER_PAGES,
+  SOUND_BOX_PACK_PAGES,
+} from '@/data/programmatic-tools';
 import { LISTEN_THEME_PACKS } from '@/lib/audio';
 import { isIndexableCollection, type Worksheet } from '@/types/worksheet';
 import { getSiteUrl, toAbsoluteAssetUrl } from '@/config/site';
@@ -86,6 +91,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: latestModDate,
       changeFrequency: 'monthly' as const,
       priority: 0.9,
+    })),
+    ...LETTER_PAGES.map((item) => ({
+      url: `${baseUrl}/tools/letter-tracing/${item.slug}`,
+      lastModified: latestModDate,
+      changeFrequency: 'monthly' as const,
+      priority: 0.8,
+    })),
+    ...NUMBER_PAGES.map((item) => ({
+      url: `${baseUrl}/tools/number-tracing/${item.slug}`,
+      lastModified: latestModDate,
+      changeFrequency: 'monthly' as const,
+      priority: 0.8,
+    })),
+    ...SOUND_BOX_PACK_PAGES.map((item) => ({
+      url: `${baseUrl}/tools/sound-boxes-maker/${item.slug}`,
+      lastModified: latestModDate,
+      changeFrequency: 'monthly' as const,
+      priority: 0.8,
     })),
     {
       url: `${baseUrl}/listen`,

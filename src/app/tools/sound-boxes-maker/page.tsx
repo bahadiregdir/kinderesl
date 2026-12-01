@@ -8,6 +8,7 @@ import { NewsletterBox } from '@/components/NewsletterBox';
 import { AdUnit } from '@/components/AdUnit';
 import { fetchWorksheetsBySubject } from '@/lib/worksheets-store';
 import { buildToolMetadata, buildToolWebAppSchema } from '@/data/tools';
+import { SOUND_BOX_PACK_PAGES } from '@/data/programmatic-tools';
 import type { FAQItem } from '@/types/worksheet';
 import { Sparkles, ArrowRight, CheckCircle2 } from 'lucide-react';
 
@@ -129,6 +130,26 @@ export default async function SoundBoxesMakerToolPage() {
         </div>
 
         <AdUnit slotType="in-content" />
+
+        <section className="p-6 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
+          <h2 className="text-base font-bold text-slate-900 font-heading">
+            Phonics-Specific Elkonin Box Packs
+          </h2>
+          <p className="text-xs text-slate-600">
+            Open a pre-loaded sound box worksheet set by vowel or phonics pattern:
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {SOUND_BOX_PACK_PAGES.map((item) => (
+              <Link
+                key={item.slug}
+                href={`/tools/sound-boxes-maker/${item.slug}`}
+                className="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:border-[#2E6B6B] hover:text-[#2E6B6B] transition-colors"
+              >
+                {item.title.replace(' Elkonin Sound Boxes', '').replace(' Sound Boxes', '')}
+              </Link>
+            ))}
+          </div>
+        </section>
 
         {phonicsWorksheets.length > 0 && (
           <section className="space-y-6">
