@@ -7,6 +7,7 @@ import { Worksheet, WorksheetCardItem } from '@/types/worksheet';
 import { AdUnit } from '@/components/AdUnit';
 import { triggerPdfFileDownload } from '@/lib/download-helper';
 import { trackEvent, trackPdfDownload, recordWorksheetDownloadInDb } from '@/lib/analytics';
+import { resolveListenWords } from '@/lib/audio';
 import { siteConfig } from '@/config/site';
 import { useLessonPack } from '@/context/LessonPackContext';
 import {
@@ -47,6 +48,8 @@ export function PreDownloadModal({
   const [downloadStarted, setDownloadStarted] = useState(false);
   const [internalPaperSize, setInternalPaperSize] = useState<'letter' | 'a4'>('letter');
   const hasColor = Boolean(worksheet.colorPdfPath);
+  const hasAudioQr = resolveListenWords(worksheet.vocabulary || []).length > 0;
+  const [includeAudioQr, setIncludeAudioQr] = useState(false);
   const [internalColorMode, setInternalColorMode] = useState<'color' | 'bw'>(
     hasColor ? 'color' : 'bw'
   );
@@ -71,8 +74,8 @@ export function PreDownloadModal({
 
   const effectiveColor = hasColor && colorMode === 'color';
   const activePdfUrl =
-    paperSize === 'a4'
-      ? `/api/pdf/a4?slug=${encodeURIComponent(worksheet.slug)}${effectiveColor ? '&variant=color' : ''}`
+    paperSize === 'a4' || includeAudioQr
+      ? `/api/pdf/a4?slug=${encodeURIComponent(worksheet.slug)}&paper=${paperSize}${effectiveColor ? '&variant=color' : ''}${includeAudioQr ? '&qr=1' : ''}`
       : effectiveColor && worksheet.colorPdfPath
       ? worksheet.colorPdfPath
       : worksheet.pdfPath;
@@ -262,6 +265,20 @@ export function PreDownloadModal({
               </button>
             </div>
           </div>
+
+          {hasAudioQr && (
+            <label className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#F0F7F7]/80 border border-[#d0e3e3] cursor-pointer text-[11px]">
+              <span className="font-semibold text-slate-800">
+                Include &ldquo;Scan &amp; Listen&rdquo; Audio QR Code (opens talking cards)
+              </span>
+              <input
+                type="checkbox"
+                checked={includeAudioQr}
+                onChange={(e) => setIncludeAudioQr(e.target.checked)}
+                className="w-4 h-4 accent-[#2E6B6B] rounded shrink-0"
+              />
+            </label>
+          )}
 
           {/* Worksheet Summary + Countdown / Status */}
           <div className="space-y-3">

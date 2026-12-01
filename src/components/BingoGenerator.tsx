@@ -56,6 +56,7 @@ export function BingoGenerator() {
   const [seed, setSeed] = useState(1);
   const [previewIdx, setPreviewIdx] = useState(0);
   const [previewMode, setPreviewMode] = useState<'card' | 'caller'>('card');
+  const [includeAudioQr, setIncludeAudioQr] = useState(false);
   const [generating, setGenerating] = useState(false);
 
   useEffect(() => {
@@ -178,6 +179,7 @@ export function BingoGenerator() {
       cardCount,
       cardsPerPage,
       includeCallerSheet,
+      includeAudioQr,
       paperSize,
       seed,
     },
@@ -590,6 +592,15 @@ export function BingoGenerator() {
               className="w-4 h-4 accent-[#2E6B6B] rounded"
             />
             <span>Add Teacher Caller Checklist page at the end</span>
+          </label>
+          <label className="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer text-xs font-semibold text-slate-800">
+            <input
+              type="checkbox"
+              checked={includeAudioQr}
+              onChange={(e) => setIncludeAudioQr(e.target.checked)}
+              className="w-4 h-4 accent-[#2E6B6B] rounded"
+            />
+            <span>Include &ldquo;Scan &amp; Listen&rdquo; Audio QR Code</span>
           </label>
         </div>
 

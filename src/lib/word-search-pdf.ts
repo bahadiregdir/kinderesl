@@ -13,6 +13,7 @@ import {
   toWinAnsiSafe,
   type PaperSizeOption,
 } from '@/lib/pdf-stroke-utils';
+import { stampAudioQrOnFirstPage } from '@/lib/qr-pdf';
 
 export type WordSearchGridSize = 6 | 8;
 export type WordSearchDirectionMode = 'across-down' | 'across-only';
@@ -33,6 +34,7 @@ export interface WordSearchConfig {
   caseMode: WordSearchCaseMode;
   paperSize: PaperSizeOption;
   includeAnswerKey: boolean;
+  includeAudioQr?: boolean;
   seed?: number;
 }
 
@@ -510,6 +512,13 @@ export async function generateWordSearchPdf(
   renderPage(false);
   if (config.includeAnswerKey) {
     renderPage(true);
+  }
+  if (config.includeAudioQr) {
+    stampAudioQrOnFirstPage(doc, {
+      wordIdsOrNames: config.clipartIds,
+      title: toWinAnsiSafe(config.title) || 'Picture Word Search',
+      fontBold,
+    });
   }
 
   return doc.save();

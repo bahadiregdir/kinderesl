@@ -8,6 +8,7 @@ import {
   type ClipartColorMode,
   type ClipartItem,
 } from '@/lib/clipart';
+import { stampAudioQrOnFirstPage } from '@/lib/qr-pdf';
 
 export type BingoCardMode = 'picture-word' | 'picture-only' | 'word-only';
 
@@ -253,6 +254,7 @@ export interface BingoConfig {
   cardCount: number;
   cardsPerPage: 1 | 2;
   includeCallerSheet: boolean;
+  includeAudioQr?: boolean;
   paperSize: 'letter' | 'a4';
   seed?: number;
 }
@@ -821,6 +823,14 @@ export async function generateBingoPdf(
       size: 8.5,
       font: fontRegular,
       color: inkMuted,
+    });
+  }
+
+  if (config.includeAudioQr) {
+    stampAudioQrOnFirstPage(doc, {
+      wordIdsOrNames: sourceItems.map((i) => i.clipartId || i.label),
+      title: safeTitle,
+      fontBold,
     });
   }
 

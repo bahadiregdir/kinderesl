@@ -16,6 +16,7 @@ import {
   toWinAnsiSafe,
   type PaperSizeOption,
 } from '@/lib/pdf-stroke-utils';
+import { stampAudioQrOnFirstPage } from '@/lib/qr-pdf';
 
 export type DominoGameMode =
   | 'dominoes'
@@ -38,6 +39,7 @@ export interface DominoConfig {
   paperSize: PaperSizeOption;
   showCutLines: boolean;
   includeAnswerKeyOrBacks: boolean;
+  includeAudioQr?: boolean;
   seed?: number;
 }
 
@@ -665,6 +667,14 @@ export async function generateDominoPdf(
         });
       }
     }
+  }
+
+  if (config.includeAudioQr) {
+    stampAudioQrOnFirstPage(doc, {
+      wordIdsOrNames: config.clipartIds,
+      title: safeTitle,
+      fontBold,
+    });
   }
 
   return doc.save();

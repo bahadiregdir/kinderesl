@@ -53,6 +53,7 @@ export function MiniBookGenerator() {
   const [searchQuery, setSearchQuery] = useState('');
   const [themeFilter, setThemeFilter] = useState('all');
   const [spreadIdx, setSpreadIdx] = useState(0);
+  const [includeAudioQr, setIncludeAudioQr] = useState(false);
   const [generating, setGenerating] = useState(false);
 
   const applyPreset = (preset: MiniBookPreset) => {
@@ -156,6 +157,7 @@ export function MiniBookGenerator() {
         captionMode,
         paperSize,
         showFoldGuides,
+        includeAudioQr,
         focusSkill,
         heartWords,
         customSentences,
@@ -429,19 +431,30 @@ export function MiniBookGenerator() {
 
         <ClipartColorToggle value={colorMode} onChange={setColorMode} />
 
-        <label className="flex items-center gap-2.5 p-2.5 rounded-xl bg-[#F0F7F7]/70 border border-[#d0e3e3] cursor-pointer text-xs font-semibold text-slate-800">
-          <input
-            type="checkbox"
-            checked={showFoldGuides}
-            onChange={(e) => setShowFoldGuides(e.target.checked)}
-            className="w-4 h-4 accent-[#2E6B6B] rounded"
-          />
-          <span>
-            {format === 'one-sheet-zine'
-              ? 'Show dashed fold lines & center slit cut guide'
-              : 'Show cut line & left staple marks'}
-          </span>
-        </label>
+        <div className="space-y-2">
+          <label className="flex items-center gap-2.5 p-2.5 rounded-xl bg-[#F0F7F7]/70 border border-[#d0e3e3] cursor-pointer text-xs font-semibold text-slate-800">
+            <input
+              type="checkbox"
+              checked={showFoldGuides}
+              onChange={(e) => setShowFoldGuides(e.target.checked)}
+              className="w-4 h-4 accent-[#2E6B6B] rounded"
+            />
+            <span>
+              {format === 'one-sheet-zine'
+                ? 'Show dashed fold lines & center slit cut guide'
+                : 'Show cut line & left staple marks'}
+            </span>
+          </label>
+          <label className="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer text-xs font-semibold text-slate-800">
+            <input
+              type="checkbox"
+              checked={includeAudioQr}
+              onChange={(e) => setIncludeAudioQr(e.target.checked)}
+              className="w-4 h-4 accent-[#2E6B6B] rounded"
+            />
+            <span>Include &ldquo;Scan &amp; Listen&rdquo; Audio QR Code</span>
+          </label>
+        </div>
 
         <div className="space-y-2.5 pt-1">
           <button

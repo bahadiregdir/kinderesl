@@ -16,6 +16,7 @@ import {
   toWinAnsiSafe,
   type PaperSizeOption,
 } from '@/lib/pdf-stroke-utils';
+import { stampAudioQrOnFirstPage } from '@/lib/qr-pdf';
 
 export type ClipCardGridSize = '2x2' | '2x3';
 export type ClipCardLetterCase = 'upper' | 'lower' | 'mixed';
@@ -35,6 +36,7 @@ export interface ClipCardsConfig {
   paperSize: PaperSizeOption;
   showCutLines: boolean;
   includeAnswerKey: boolean;
+  includeAudioQr?: boolean;
   seed?: number;
 }
 
@@ -527,6 +529,14 @@ export async function generateClipCardsPdf(
         font: fontBold,
         color: PDF_PALETTE.white,
       });
+    });
+  }
+
+  if (config.includeAudioQr) {
+    stampAudioQrOnFirstPage(doc, {
+      wordIdsOrNames: cards.map((c) => c.clipartId),
+      title: safeTitle,
+      fontBold,
     });
   }
 

@@ -47,6 +47,7 @@ export function ISpyGenerator() {
   const [searchQuery, setSearchQuery] = useState('');
   const [themeFilter, setThemeFilter] = useState('all');
   const [previewTab, setPreviewTab] = useState<'student' | 'answer'>('student');
+  const [includeAudioQr, setIncludeAudioQr] = useState(false);
   const [generating, setGenerating] = useState(false);
 
   useEffect(() => {
@@ -89,6 +90,7 @@ export function ISpyGenerator() {
       showWordLabels,
       allowRotation,
       includeAnswerKey,
+      includeAudioQr,
       seed,
     ]
   );
@@ -122,6 +124,7 @@ export function ISpyGenerator() {
       showWordLabels,
       allowRotation,
       includeAnswerKey,
+      includeAudioQr,
       seed,
     },
     { colorMode }
@@ -393,6 +396,15 @@ export function ISpyGenerator() {
               className="w-4 h-4 accent-[#2E6B6B] rounded"
             />
             <span>Playful tilted pictures inside search box</span>
+          </label>
+          <label className="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer text-xs font-semibold text-slate-800">
+            <input
+              type="checkbox"
+              checked={includeAudioQr}
+              onChange={(e) => setIncludeAudioQr(e.target.checked)}
+              className="w-4 h-4 accent-[#2E6B6B] rounded"
+            />
+            <span>Include &ldquo;Scan &amp; Listen&rdquo; Audio QR Code</span>
           </label>
         </div>
 

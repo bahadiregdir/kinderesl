@@ -15,6 +15,7 @@ import {
   toWinAnsiSafe,
   type PaperSizeOption,
 } from '@/lib/pdf-stroke-utils';
+import { stampAudioQrOnFirstPage } from '@/lib/qr-pdf';
 
 export type ISpyDifficulty = 'easy' | 'medium' | 'challenge';
 
@@ -33,6 +34,7 @@ export interface ISpyConfig {
   showWordLabels: boolean;
   allowRotation: boolean;
   includeAnswerKey: boolean;
+  includeAudioQr?: boolean;
   seed?: number;
 }
 
@@ -625,6 +627,14 @@ export async function generateISpyPdf(
         font: fontBold,
         color: PDF_PALETTE.white,
       });
+    });
+  }
+
+  if (config.includeAudioQr) {
+    stampAudioQrOnFirstPage(doc, {
+      wordIdsOrNames: layout.targets.map((t) => t.clipartId),
+      title: safeTitle,
+      fontBold,
     });
   }
 

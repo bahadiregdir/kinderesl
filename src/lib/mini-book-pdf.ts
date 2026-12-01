@@ -19,6 +19,7 @@ import {
   type PaperSizeOption,
 } from '@/lib/pdf-stroke-utils';
 import { layoutNameStrokes } from '@/lib/tracing-strokes';
+import { stampAudioQrOnFirstPage } from '@/lib/qr-pdf';
 
 export type MiniBookFormat = 'half-page' | 'one-sheet-zine';
 export type MiniBookCaptionMode =
@@ -47,6 +48,7 @@ export interface MiniBookConfig {
   captionMode: MiniBookCaptionMode;
   paperSize: PaperSizeOption;
   showFoldGuides: boolean;
+  includeAudioQr?: boolean;
   focusSkill?: string;
   heartWords?: string[];
   customSentences?: Record<string, string>;
@@ -1233,6 +1235,14 @@ export async function generateMiniBookPdf(
         color: PDF_PALETTE.teal,
       });
     }
+  }
+
+  if (config.includeAudioQr) {
+    stampAudioQrOnFirstPage(doc, {
+      wordIdsOrNames: effectiveIds,
+      title: bookTitle,
+      fontBold,
+    });
   }
 
   return doc.save();

@@ -1,6 +1,7 @@
 import QRCode from 'qrcode';
-import type { PDFPage, PDFFont } from 'pdf-lib';
+import type { PDFDocument, PDFPage, PDFFont } from 'pdf-lib';
 import { PDF_PALETTE, toWinAnsiSafe } from '@/lib/pdf-stroke-utils';
+import { buildListenSharePath, resolveListenWords } from '@/lib/audio';
 
 /**
  * Draws a crisp vector QR code badge on a pdf-lib PDFPage so printed worksheets
@@ -67,4 +68,33 @@ export function drawAudioQrBadgePdf(
       color: PDF_PALETTE.teal,
     });
   }
+}
+
+export function stampAudioQrOnFirstPage(
+  doc: PDFDocument,
+  options: {
+    wordIdsOrNames: string[];
+    title?: string;
+    fontBold: PDFFont;
+  }
+) {
+  const firstPage = doc.getPages()[0];
+  if (!firstPage) return;
+
+  const resolved = resolveListenWords(options.wordIdsOrNames);
+  if (resolved.length === 0) return;
+
+  const listenPath = buildListenSharePath(
+    resolved.map((r) => r.id),
+    options.title
+  );
+  const { width: pw, height: ph } = firstPage.getSize();
+  drawAudioQrBadgePdf(firstPage, ph, {
+    url: `https://kinderesl.com${listenPath}`,
+    x: pw - 52,
+    yTop: ph - 54,
+    qrSize: 30,
+    label: 'Scan & Listen',
+    fontBold: options.fontBold,
+  });
 }

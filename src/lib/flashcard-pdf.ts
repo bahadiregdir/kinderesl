@@ -18,6 +18,7 @@ import {
   toWinAnsiSafe,
   type PaperSizeOption,
 } from '@/lib/pdf-stroke-utils';
+import { stampAudioQrOnFirstPage } from '@/lib/qr-pdf';
 import { layoutNameStrokes } from '@/lib/tracing-strokes';
 
 export type FlashcardGridSize = '2x2' | '2x3' | '3x3';
@@ -40,6 +41,7 @@ export interface FlashcardConfig {
   paperSize: PaperSizeOption;
   showCutLines: boolean;
   includeWordDeck: boolean;
+  includeAudioQr?: boolean;
 }
 
 export interface FlashcardPreset {
@@ -582,6 +584,14 @@ export async function generateFlashcardPdf(
 
       drawCutGuides(page);
     }
+  }
+
+  if (config.includeAudioQr) {
+    stampAudioQrOnFirstPage(doc, {
+      wordIdsOrNames: entries.map((e) => e.clipartId || e.label),
+      title: safeTitle,
+      fontBold,
+    });
   }
 
   return doc.save();

@@ -1,8 +1,10 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { NextResponse } from 'next/server';
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { fetchWorksheetBySlug } from '@/lib/worksheets-store';
+import { drawAudioQrBadgePdf } from '@/lib/qr-pdf';
+import { getSiteUrl } from '@/config/site';
 
 const A4_WIDTH = 595.28;
 const A4_HEIGHT = 841.89;
@@ -13,6 +15,8 @@ export async function GET(request: Request) {
   const rawSlug = searchParams.get('slug') || '';
   const slug = rawSlug.trim().toLowerCase();
   const variant = searchParams.get('variant') === 'color' ? 'color' : 'bw';
+  const paper = searchParams.get('paper') === 'letter' ? 'letter' : 'a4';
+  const includeQr = searchParams.get('qr') === '1' || searchParams.get('qr') === 'true';
 
   if (!/^[a-z0-9-]+$/.test(slug)) {
     return NextResponse.json({ error: 'Invalid worksheet slug' }, { status: 400 });
@@ -43,33 +47,69 @@ export async function GET(request: Request) {
     }
 
     const srcDoc = await PDFDocument.load(sourceBytes);
-    const outDoc = await PDFDocument.create();
-    const srcPages = srcDoc.getPages();
+    let outBytes: Uint8Array;
 
-    const maxW = A4_WIDTH - SAFE_MARGIN * 2;
-    const maxH = A4_HEIGHT - SAFE_MARGIN * 2;
+    if (paper === 'letter' && includeQr) {
+      const firstPage = srcDoc.getPages()[0];
+      if (firstPage) {
+        const { width: pw, height: ph } = firstPage.getSize();
+        const fontBold = await srcDoc.embedFont(StandardFonts.HelveticaBold);
+        const siteUrl = getSiteUrl().replace(/\/+$/, '');
+        drawAudioQrBadgePdf(firstPage, ph, {
+          url: `${siteUrl}/listen/${slug}`,
+          x: pw - 56,
+          yTop: ph - 62,
+          qrSize: 34,
+          label: 'Scan & Listen',
+          fontBold,
+        });
+      }
+      outBytes = await srcDoc.save();
+    } else {
+      const outDoc = await PDFDocument.create();
+      const srcPages = srcDoc.getPages();
 
-    for (const srcPage of srcPages) {
-      const embedded = await outDoc.embedPage(srcPage);
-      const scale = Math.min(maxW / embedded.width, maxH / embedded.height);
-      const drawW = embedded.width * scale;
-      const drawH = embedded.height * scale;
+      const maxW = A4_WIDTH - SAFE_MARGIN * 2;
+      const maxH = A4_HEIGHT - SAFE_MARGIN * 2;
 
-      const outPage = outDoc.addPage([A4_WIDTH, A4_HEIGHT]);
-      outPage.drawPage(embedded, {
-        x: (A4_WIDTH - drawW) / 2,
-        y: (A4_HEIGHT - drawH) / 2,
-        width: drawW,
-        height: drawH,
-      });
+      for (let i = 0; i < srcPages.length; i++) {
+        const srcPage = srcPages[i];
+        const embedded = await outDoc.embedPage(srcPage);
+        const scale = Math.min(maxW / embedded.width, maxH / embedded.height);
+        const drawW = embedded.width * scale;
+        const drawH = embedded.height * scale;
+
+        const outPage = outDoc.addPage([A4_WIDTH, A4_HEIGHT]);
+        outPage.drawPage(embedded, {
+          x: (A4_WIDTH - drawW) / 2,
+          y: (A4_HEIGHT - drawH) / 2,
+          width: drawW,
+          height: drawH,
+        });
+
+        if (i === 0 && includeQr) {
+          const fontBold = await outDoc.embedFont(StandardFonts.HelveticaBold);
+          const siteUrl = getSiteUrl().replace(/\/+$/, '');
+          drawAudioQrBadgePdf(outPage, A4_HEIGHT, {
+            url: `${siteUrl}/listen/${slug}`,
+            x: A4_WIDTH - 56,
+            yTop: A4_HEIGHT - 62,
+            qrSize: 34,
+            label: 'Scan & Listen',
+            fontBold,
+          });
+        }
+      }
+
+      outBytes = await outDoc.save();
     }
 
-    const a4Bytes = await outDoc.save();
+    const fileSuffix = `${variant === 'color' ? '-color' : ''}${paper === 'a4' ? '-A4' : ''}${includeQr ? '-qr' : ''}`;
 
-    return new NextResponse(Buffer.from(a4Bytes), {
+    return new NextResponse(Buffer.from(outBytes), {
       headers: {
         'Content-Type': 'application/pdf',
-        'Content-Disposition': `attachment; filename="${slug}${variant === 'color' ? '-color' : ''}-A4.pdf"`,
+        'Content-Disposition': `attachment; filename="${slug}${fileSuffix}.pdf"`,
         'Cache-Control': 'public, max-age=86400, s-maxage=604800',
       },
     });

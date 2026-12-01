@@ -15,6 +15,7 @@ import {
   toWinAnsiSafe,
   type PaperSizeOption,
 } from '@/lib/pdf-stroke-utils';
+import { stampAudioQrOnFirstPage } from '@/lib/qr-pdf';
 
 export type MatchingMode = 'picture-word' | 'beginning-letter';
 export type MatchingCaseMode = 'title' | 'upper' | 'lower';
@@ -33,6 +34,7 @@ export interface MatchingConfig {
   caseMode: MatchingCaseMode;
   paperSize: PaperSizeOption;
   includeAnswerKey: boolean;
+  includeAudioQr?: boolean;
   seed?: number;
 }
 
@@ -507,6 +509,13 @@ export async function generateMatchingPdf(
   renderSheet(false);
   if (config.includeAnswerKey) {
     renderSheet(true);
+  }
+  if (config.includeAudioQr) {
+    stampAudioQrOnFirstPage(doc, {
+      wordIdsOrNames: config.clipartIds,
+      title: toWinAnsiSafe(config.title) || 'Picture Matching',
+      fontBold,
+    });
   }
 
   return doc.save();

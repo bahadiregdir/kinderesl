@@ -16,6 +16,7 @@ import {
   toWinAnsiSafe,
   type PaperSizeOption,
 } from '@/lib/pdf-stroke-utils';
+import { stampAudioQrOnFirstPage } from '@/lib/qr-pdf';
 
 export type PatternRule = 'AB' | 'AAB' | 'ABB' | 'ABC' | 'mixed';
 export type ConcretePatternRule = 'AB' | 'AAB' | 'ABB' | 'ABC';
@@ -35,6 +36,7 @@ export interface PatternConfig {
   showWordLabels: boolean;
   includeDistractors: boolean;
   includeAnswerKey: boolean;
+  includeAudioQr?: boolean;
   seed?: number;
 }
 
@@ -574,6 +576,13 @@ export async function generatePatternPdf(
   drawPatternPage(false);
   if (config.includeAnswerKey) {
     drawPatternPage(true);
+  }
+  if (config.includeAudioQr) {
+    stampAudioQrOnFirstPage(doc, {
+      wordIdsOrNames: config.clipartIds,
+      title: safeTitle,
+      fontBold,
+    });
   }
 
   return doc.save();

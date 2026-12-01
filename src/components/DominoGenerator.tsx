@@ -50,6 +50,7 @@ export function DominoGenerator() {
   const [searchQuery, setSearchQuery] = useState('');
   const [themeFilter, setThemeFilter] = useState('all');
   const [previewPage, setPreviewPage] = useState(0);
+  const [includeAudioQr, setIncludeAudioQr] = useState(false);
   const [generating, setGenerating] = useState(false);
 
   useEffect(() => {
@@ -142,6 +143,7 @@ export function DominoGenerator() {
       paperSize,
       showCutLines,
       includeAnswerKeyOrBacks,
+      includeAudioQr,
       seed,
     },
     { colorMode }
@@ -412,6 +414,15 @@ export function DominoGenerator() {
               className="w-4 h-4 accent-[#2E6B6B] rounded"
             />
             <span>Show dashed scissors cut guides</span>
+          </label>
+          <label className="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer text-xs font-semibold text-slate-800">
+            <input
+              type="checkbox"
+              checked={includeAudioQr}
+              onChange={(e) => setIncludeAudioQr(e.target.checked)}
+              className="w-4 h-4 accent-[#2E6B6B] rounded"
+            />
+            <span>Include &ldquo;Scan &amp; Listen&rdquo; Audio QR Code</span>
           </label>
         </div>
 
