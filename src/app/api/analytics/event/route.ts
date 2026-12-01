@@ -12,7 +12,7 @@ import {
 } from '@/lib/db';
 
 const BOT_UA_RE =
-  /bot|crawl|spider|slurp|bingpreview|lighthouse|headless|puppeteer|playwright|selenium|phantomjs|python-requests|curl\/|wget\/|ahrefs|semrush|mj12bot|dotbot|petalbot|bytespider|gptbot|claudebot|anthropic|facebookexternalhit|twitterbot|whatsapp|telegrambot|slackbot|discordbot|vercel-screenshot|pagespeed|gtmetrix|pingdom|uptimerobot/i;
+  /bot|crawl|spider|slurp|bingpreview|lighthouse|headless|puppeteer|playwright|selenium|phantomjs|python-requests|curl\/|wget\/|ahrefs|semrush|mj12bot|dotbot|petalbot|bytespider|gptbot|claudebot|anthropic|facebookexternalhit|twitterbot|whatsapp|telegrambot|slackbot|discordbot|vercel-screenshot|pagespeed|gtmetrix|pingdom|uptimerobot|googlebot|adsbot-google|mediapartners-google|google-inspectiontool|googleother|google-read-aloud|apis-google|storebot-google|duplexweb-google|applebot|bingbot|yandex|duckduckbot|baiduspider|oai-searchbot|chatgpt-user|perplexitybot|amazonbot|meta-externalagent|pinterest/i;
 
 function normalizePath(raw: unknown): string | null {
   if (typeof raw !== 'string') return null;

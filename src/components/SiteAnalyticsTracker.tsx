@@ -59,6 +59,7 @@ export function SiteAnalyticsTracker() {
   const sessionRef = useRef<string>('');
   const currentPathRef = useRef<string | null>(null);
   const enteredAtRef = useRef<number>(0);
+  const pageViewSentRef = useRef<boolean>(false);
   const exitSentForCurrentRef = useRef<boolean>(false);
   const lastInteractionAtRef = useRef<number>(0);
 
@@ -71,7 +72,7 @@ export function SiteAnalyticsTracker() {
     }
     const sessionId = sessionRef.current;
 
-    if (currentPathRef.current && currentPathRef.current !== pathname) {
+    if (currentPathRef.current && currentPathRef.current !== pathname && pageViewSentRef.current) {
       const durationMs = enteredAtRef.current > 0 ? Date.now() - enteredAtRef.current : 0;
       sendAnalyticsBeacon(
         {
@@ -87,32 +88,61 @@ export function SiteAnalyticsTracker() {
     currentPathRef.current = pathname;
     enteredAtRef.current = Date.now();
     lastInteractionAtRef.current = Date.now();
+    pageViewSentRef.current = false;
     exitSentForCurrentRef.current = false;
 
-    const deviceType = window.innerWidth < 768 ? 'mobile' : 'desktop';
-    const referrerHost = getExternalReferrerHost();
-    const searchParams = new URLSearchParams(window.location.search);
-    const rawUtmSource = searchParams.get('utm_source')?.trim().toLowerCase().slice(0, 60) || null;
-    const rawUtmMedium = searchParams.get('utm_medium')?.trim().toLowerCase().slice(0, 60) || null;
+    const sendPageViewNow = () => {
+      if (pageViewSentRef.current) return;
+      if (document.visibilityState === 'hidden') return;
+      pageViewSentRef.current = true;
 
-    sendAnalyticsBeacon(
-      {
-        type: 'pageview',
-        path: pathname,
-        referrerHost,
-        sessionId,
-        deviceType,
-        utmSource: rawUtmSource,
-        utmMedium: rawUtmMedium,
-      },
-      false
-    );
+      const deviceType = window.innerWidth < 768 ? 'mobile' : 'desktop';
+      const referrerHost = getExternalReferrerHost();
+      const searchParams = new URLSearchParams(window.location.search);
+      const rawUtmSource = searchParams.get('utm_source')?.trim().toLowerCase().slice(0, 60) || null;
+      const rawUtmMedium = searchParams.get('utm_medium')?.trim().toLowerCase().slice(0, 60) || null;
+
+      sendAnalyticsBeacon(
+        {
+          type: 'pageview',
+          path: pathname,
+          referrerHost,
+          sessionId,
+          deviceType,
+          utmSource: rawUtmSource,
+          utmMedium: rawUtmMedium,
+        },
+        false
+      );
+    };
+
+    // Wait 2.5s of visible dwell OR real human interaction before counting a pageview.
+    // This filters out headless web-rendering bots (e.g. Google WRS / The Dalles) that snapshot in <1.5s.
+    const dwellTimer = window.setTimeout(sendPageViewNow, 2500);
+    const onHumanSignal = () => {
+      lastInteractionAtRef.current = Date.now();
+      sendPageViewNow();
+    };
+
+    window.addEventListener('pointerdown', onHumanSignal, { passive: true, once: true });
+    window.addEventListener('keydown', onHumanSignal, { passive: true, once: true });
+    window.addEventListener('scroll', onHumanSignal, { passive: true, once: true });
+    window.addEventListener('touchstart', onHumanSignal, { passive: true, once: true });
+
+    return () => {
+      window.clearTimeout(dwellTimer);
+      window.removeEventListener('pointerdown', onHumanSignal);
+      window.removeEventListener('keydown', onHumanSignal);
+      window.removeEventListener('scroll', onHumanSignal);
+      window.removeEventListener('touchstart', onHumanSignal);
+    };
   }, [pathname]);
 
   useEffect(() => {
     if (typeof navigator !== 'undefined' && navigator.webdriver === true) return;
 
     const flushExit = () => {
+      if (!pageViewSentRef.current) return;
       if (exitSentForCurrentRef.current || !currentPathRef.current || !sessionRef.current) return;
       exitSentForCurrentRef.current = true;
       const durationMs = enteredAtRef.current > 0 ? Date.now() - enteredAtRef.current : 0;
@@ -128,6 +158,7 @@ export function SiteAnalyticsTracker() {
     };
 
     const sendHeartbeat = () => {
+      if (!pageViewSentRef.current) return;
       if (document.visibilityState !== 'visible') return;
       if (!currentPathRef.current || !sessionRef.current) return;
       if (currentPathRef.current.startsWith('/admin') || currentPathRef.current.startsWith('/api')) {
