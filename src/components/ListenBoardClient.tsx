@@ -19,6 +19,7 @@ import {
   CheckCircle2,
   Download,
   Gauge,
+  Search,
 } from 'lucide-react';
 
 interface ListenBoardClientProps {
@@ -26,6 +27,7 @@ interface ListenBoardClientProps {
   subtitle: string;
   items: ListenCardItem[];
   activePackSlug?: string;
+  enableSearchFilter?: boolean;
 }
 
 export function ListenBoardClient({
@@ -33,19 +35,32 @@ export function ListenBoardClient({
   subtitle,
   items,
   activePackSlug,
+  enableSearchFilter = false,
 }: ListenBoardClientProps) {
   const [speed, setSpeed] = useState<1 | 0.75>(1);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [playingAll, setPlayingAll] = useState(false);
   const [quizTarget, setQuizTarget] = useState<ListenCardItem | null>(null);
   const [quizStatus, setQuizStatus] = useState<'idle' | 'correct' | 'try-again'>('idle');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [themeFilter, setThemeFilter] = useState('all');
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [shareUrl, setShareUrl] = useState<string>('');
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const playAllStopRef = useRef(false);
 
-  const wordIds = useMemo(() => items.map((it) => it.id), [items]);
+  const visibleItems = useMemo(() => {
+    if (!enableSearchFilter) return items;
+    const q = searchQuery.trim().toLowerCase();
+    return items.filter((it) => {
+      if (themeFilter !== 'all' && it.theme !== themeFilter) return false;
+      if (!q) return true;
+      return it.word.toLowerCase().includes(q) || it.theme.toLowerCase().includes(q);
+    });
+  }, [items, enableSearchFilter, searchQuery, themeFilter]);
+
+  const wordIds = useMemo(() => visibleItems.map((it) => it.id), [visibleItems]);
 
   useEffect(() => {
     const origin =
@@ -104,9 +119,9 @@ export function ListenBoardClient({
         });
         await playOne(item);
         setTimeout(() => {
-          const nextPool = items.filter((x) => x.id !== item.id);
+          const nextPool = visibleItems.filter((x) => x.id !== item.id);
           const next =
-            nextPool[Math.floor(Math.random() * nextPool.length)] ?? items[0];
+            nextPool[Math.floor(Math.random() * nextPool.length)] ?? visibleItems[0];
           setQuizTarget(next);
           setQuizStatus('idle');
           playOne(next);
@@ -138,11 +153,11 @@ export function ListenBoardClient({
     playAllStopRef.current = false;
     setPlayingAll(true);
     trackInteraction('listen', 'play_all', activePackSlug || 'custom', {
-      count: items.length,
+      count: visibleItems.length,
       speed,
     });
 
-    for (const item of items) {
+    for (const item of visibleItems) {
       if (playAllStopRef.current) break;
       await playOne(item);
       if (playAllStopRef.current) break;
@@ -162,12 +177,12 @@ export function ListenBoardClient({
       setQuizStatus('idle');
       return;
     }
-    if (items.length === 0) return;
-    const pick = items[Math.floor(Math.random() * items.length)];
+    if (visibleItems.length === 0) return;
+    const pick = visibleItems[Math.floor(Math.random() * visibleItems.length)];
     setQuizTarget(pick);
     setQuizStatus('idle');
     trackInteraction('listen', 'quiz_start', activePackSlug || 'custom', {
-      count: items.length,
+      count: visibleItems.length,
     });
     await playOne(pick);
   };
@@ -230,7 +245,7 @@ export function ListenBoardClient({
             ) : (
               <>
                 <Play className="w-3.5 h-3.5" />
-                <span>Play All ({items.length})</span>
+                <span>Play All ({visibleItems.length})</span>
               </>
             )}
           </button>
@@ -284,9 +299,40 @@ export function ListenBoardClient({
         </div>
       )}
 
+      {/* Search & Theme Filter in full Sound Library mode */}
+      {enableSearchFilter && (
+        <div className="flex flex-col sm:flex-row gap-3">
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={`Search ${items.length} talking picture words (e.g. cat, umbrella, bus)...`}
+              className="w-full pl-10 pr-4 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#2E6B6B]"
+            />
+          </div>
+          <select
+            value={themeFilter}
+            onChange={(e) => setThemeFilter(e.target.value)}
+            aria-label="Filter sound library by theme"
+            className="px-3.5 py-2.5 text-sm font-semibold bg-white border border-slate-300 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#2E6B6B]"
+          >
+            <option value="all">All Themes ({items.length})</option>
+            {Array.from(new Set(items.map((i) => i.theme)))
+              .sort()
+              .map((th) => (
+                <option key={th} value={th}>
+                  {th.charAt(0).toUpperCase() + th.slice(1)}
+                </option>
+              ))}
+          </select>
+        </div>
+      )}
+
       {/* Picture + Audio Cards Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-        {items.map((item) => {
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+        {visibleItems.map((item) => {
           const isSpeaking = activeId === item.id;
           return (
             <button

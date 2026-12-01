@@ -388,6 +388,12 @@ export default async function HomePage() {
               <span>All {TOOL_COUNT} Tools</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
+            <Link
+              href="/listen"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs font-bold transition-colors"
+            >
+              <span>Sound Library (176)</span>
+            </Link>
           </div>
         </div>
 

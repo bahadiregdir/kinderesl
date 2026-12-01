@@ -101,6 +101,10 @@ export function resolveListenWords(tokens: string[]): ListenCardItem[] {
   return result;
 }
 
+export function listAllListenCards(): ListenCardItem[] {
+  return allNonVariantClipart.map(toListenCardItem);
+}
+
 export const LISTEN_THEME_PACKS: Array<{
   slug: string;
   title: string;
@@ -167,6 +171,78 @@ export const LISTEN_THEME_PACKS: Array<{
     title: 'Transportation',
     subtitle: 'Bus, car, train, truck, boat, and airplane.',
     themeKey: 'transport',
+  },
+  {
+    slug: 'household',
+    title: 'Home & Household',
+    subtitle: 'Bed, mat, mop, hat, bin, and everyday home words.',
+    themeKey: 'household',
+  },
+  {
+    slug: 'feelings',
+    title: 'Feelings & Emotions',
+    subtitle: 'Happy, sad, angry, calm, sleepy, and surprised.',
+    themeKey: 'feelings',
+  },
+  {
+    slug: 'helpers',
+    title: 'Community Helpers',
+    subtitle: 'Teacher, doctor, firefighter, police, chef, and driver.',
+    themeKey: 'helpers',
+  },
+  {
+    slug: 'routines',
+    title: 'Daily Routines',
+    subtitle: 'Circle time, clap, jump, sit, stand, wash, and story.',
+    themeKey: 'routines',
+  },
+  {
+    slug: 'nature',
+    title: 'Nature & Outdoors',
+    subtitle: 'Tree, mountain, rock, grass, cactus, and sunflower.',
+    themeKey: 'nature',
+  },
+  {
+    slug: 'shapes',
+    title: 'Shapes',
+    subtitle: 'Circle, square, triangle, and rectangle.',
+    themeKey: 'shapes',
+  },
+  {
+    slug: 'spring',
+    title: 'Spring & Garden',
+    subtitle: 'Flower, butterfly, rainbow, bunny, chick, and raindrop.',
+    themeKey: 'spring',
+  },
+  {
+    slug: 'summer',
+    title: 'Summer & Beach',
+    subtitle: 'Beach ball, kite, sunglasses, ice cream, and sandcastle.',
+    themeKey: 'summer',
+  },
+  {
+    slug: 'fall',
+    title: 'Fall & Autumn',
+    subtitle: 'Pumpkin, leaf, acorn, owl, squirrel, and scarecrow.',
+    themeKey: 'fall',
+  },
+  {
+    slug: 'halloween',
+    title: 'Halloween',
+    subtitle: 'Ghost, bat, spider, witch hat, cauldron, and candy.',
+    themeKey: 'halloween',
+  },
+  {
+    slug: 'christmas',
+    title: 'Christmas',
+    subtitle: 'Christmas tree, bell, gift, star, stocking, and ornament.',
+    themeKey: 'christmas',
+  },
+  {
+    slug: 'valentines',
+    title: "Valentine's Day",
+    subtitle: 'Heart, love letter, bouquet, cupcake, and teddy bear.',
+    themeKey: 'valentines',
   },
 ];
 

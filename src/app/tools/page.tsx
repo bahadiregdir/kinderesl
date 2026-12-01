@@ -277,11 +277,20 @@ export default function ToolsHubPage() {
           })}
         </div>
 
-        <div className="p-5 rounded-2xl bg-[#F0F7F7]/70 border border-[#d0e3e3] flex items-center gap-3 text-xs sm:text-sm text-slate-700">
-          <ShieldCheck className="w-5 h-5 text-[#2E6B6B] shrink-0" />
-          <span>
-            <strong>COPPA &amp; Classroom Privacy First:</strong> All PDF files are generated on your device—no student names or custom lists are ever sent to or stored on our servers.
-          </span>
+        <div className="p-5 rounded-2xl bg-[#F0F7F7]/70 border border-[#d0e3e3] flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs sm:text-sm text-slate-700">
+          <div className="flex items-center gap-3">
+            <ShieldCheck className="w-5 h-5 text-[#2E6B6B] shrink-0" />
+            <span>
+              <strong>COPPA &amp; Classroom Privacy First:</strong> All PDF files are generated on your device—no student names or custom lists are ever sent to or stored on our servers.
+            </span>
+          </div>
+          <Link
+            href="/listen"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-[#d0e3e3] hover:border-[#2E6B6B] text-xs font-bold text-[#2E6B6B] shrink-0 transition-colors"
+          >
+            <span>Open Sound Library (176 Words)</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
         </div>
 
         <AdUnit slotType="in-content" />

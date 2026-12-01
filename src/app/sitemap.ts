@@ -15,6 +15,7 @@ import { ageBandsData } from '@/data/ages';
 import { activitiesData } from '@/data/activities';
 import { guides } from '@/data/guides';
 import { TOOL_REGISTRY } from '@/data/tools';
+import { LISTEN_THEME_PACKS } from '@/lib/audio';
 import { isIndexableCollection, type Worksheet } from '@/types/worksheet';
 import { getSiteUrl } from '@/config/site';
 
@@ -85,6 +86,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: latestModDate,
       changeFrequency: 'monthly' as const,
       priority: 0.9,
+    })),
+    {
+      url: `${baseUrl}/listen`,
+      lastModified: latestModDate,
+      changeFrequency: 'weekly',
+      priority: 0.9,
+    },
+    ...LISTEN_THEME_PACKS.map((pack) => ({
+      url: `${baseUrl}/listen/${pack.slug}`,
+      lastModified: latestModDate,
+      changeFrequency: 'monthly' as const,
+      priority: 0.8,
     })),
     {
       url: `${baseUrl}/about`,
