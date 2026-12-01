@@ -12,8 +12,8 @@ import {
   resolveListenWords,
 } from '@/lib/audio';
 import { fetchWorksheetBySlug } from '@/lib/worksheets-store';
-import { getSiteUrl } from '@/config/site';
-import { DEFAULT_OG_IMAGE, buildSeoDescription, buildSeoTitle } from '@/lib/seo-meta';
+import { getSiteUrl, toAbsoluteAssetUrl } from '@/config/site';
+import { buildSeoDescription, buildSeoTitle } from '@/lib/seo-meta';
 import { Volume2, Wrench, ArrowRight } from 'lucide-react';
 
 export function generateStaticParams() {
@@ -28,9 +28,14 @@ export async function generateMetadata({
   const { slug } = await params;
   const siteUrl = getSiteUrl();
   const pageUrl = `${siteUrl}/listen/${slug}`;
+  const listenOgUrl = toAbsoluteAssetUrl('/listen/opengraph-image', siteUrl);
   const pack = getListenPackBySlug(slug);
   if (pack) {
-    const title = buildSeoTitle(`${pack.title} — Talking Picture Audio Cards`);
+    const rawTitle =
+      `${pack.title} Audio Cards`.length <= 48
+        ? `${pack.title} Audio Cards`
+        : pack.title;
+    const title = buildSeoTitle(rawTitle);
     const desc = buildSeoDescription(
       `${pack.subtitle} Free preschool & ESL audio flashcards with 0.75x slow pronunciation and Listen & Find game.`
     );
@@ -43,20 +48,27 @@ export async function generateMetadata({
         description: desc,
         url: pageUrl,
         type: 'website',
-        images: [DEFAULT_OG_IMAGE],
+        images: [
+          {
+            url: listenOgUrl,
+            width: 1200,
+            height: 630,
+            alt: `${pack.title} — KinderESL Audio Cards`,
+          },
+        ],
       },
       twitter: {
         card: 'summary_large_image',
         title,
         description: desc,
-        images: [DEFAULT_OG_IMAGE.url],
+        images: [listenOgUrl],
       },
       robots: { index: true, follow: true },
     };
   }
   const ws = await fetchWorksheetBySlug(slug);
   if (ws) {
-    const title = buildSeoTitle(`${ws.title} — Audio Companion`);
+    const title = buildSeoTitle(`${ws.title} Audio`);
     const desc = buildSeoDescription(
       `Tap and listen to English vocabulary words from ${ws.title}.`
     );
@@ -64,6 +76,19 @@ export async function generateMetadata({
       title,
       description: desc,
       alternates: { canonical: pageUrl },
+      openGraph: {
+        title,
+        description: desc,
+        url: pageUrl,
+        type: 'website',
+        images: [listenOgUrl],
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title,
+        description: desc,
+        images: [listenOgUrl],
+      },
       robots: { index: true, follow: true },
     };
   }

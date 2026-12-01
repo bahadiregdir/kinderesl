@@ -12,16 +12,17 @@ import {
   listAllListenCards,
   resolveListenWords,
 } from '@/lib/audio';
-import { getSiteUrl } from '@/config/site';
-import { DEFAULT_OG_IMAGE, buildSeoDescription, buildSeoTitle } from '@/lib/seo-meta';
+import { getSiteUrl, toAbsoluteAssetUrl } from '@/config/site';
+import { buildSeoDescription, buildSeoTitle } from '@/lib/seo-meta';
 import type { FAQItem } from '@/types/worksheet';
 import { Volume2, ArrowRight } from 'lucide-react';
 
 const siteUrl = getSiteUrl();
 const pageUrl = `${siteUrl}/listen`;
-const pageTitle = buildSeoTitle('Free ESL Picture Sound Library (176 Talking Words)');
+const ogImageUrl = toAbsoluteAssetUrl('/listen/opengraph-image', siteUrl);
+const pageTitle = buildSeoTitle('ESL Picture Sound Library (176 Words)');
 const pageDescription = buildSeoDescription(
-  'Browse 176 free talking picture flashcards with clear English pronunciation, 0.75x slow ESL mode, and Listen & Find games across 21 preschool themes.'
+  `Browse 176 free talking picture flashcards with clear English pronunciation, 0.75x slow ESL mode, and Listen & Find games across ${LISTEN_THEME_PACKS.length} preschool themes.`
 );
 
 export const metadata: Metadata = {
@@ -33,13 +34,20 @@ export const metadata: Metadata = {
     description: pageDescription,
     url: pageUrl,
     type: 'website',
-    images: [DEFAULT_OG_IMAGE],
+    images: [
+      {
+        url: ogImageUrl,
+        width: 1200,
+        height: 630,
+        alt: 'KinderESL Picture Sound Library — 176 Talking ESL Words',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: pageTitle,
     description: pageDescription,
-    images: [DEFAULT_OG_IMAGE.url],
+    images: [ogImageUrl],
   },
   robots: { index: true, follow: true },
 };
