@@ -14,6 +14,7 @@ import { subjects, getSubjectBySlug } from '@/data/subjects';
 import { isIndexableCollection } from '@/types/worksheet';
 import { getHubLongIntro, rankRelatedWorksheets } from '@/data/hub-long-intros';
 import { HubLongIntroSection } from '@/components/HubLongIntroSection';
+import { buildWorksheetInsights } from '@/lib/worksheet-enrichment';
 import { WorksheetDetailView } from '@/components/WorksheetDetailView';
 import { WorksheetCard } from '@/components/WorksheetCard';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
@@ -369,6 +370,7 @@ export default async function WorksheetOrSubjectPage({ params }: PageProps) {
               : null
           }
           author={settings.author}
+          insights={buildWorksheetInsights(worksheet)}
         />
       </>
     );
