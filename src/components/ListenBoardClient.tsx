@@ -59,16 +59,18 @@ export function ListenBoardClient({
     const sp = new URLSearchParams(window.location.search);
     const raw = (sp.get('w') || sp.get('words') || '').trim();
     const themeParam = (sp.get('theme') || '').trim().toLowerCase();
-    if (raw) {
-      setUrlWordFilter(
-        raw
-          .split(/[,|]+/)
-          .map((s) => s.trim().toLowerCase())
-          .filter(Boolean)
-      );
-    } else if (themeParam) {
-      setThemeFilter(themeParam);
-    }
+    Promise.resolve().then(() => {
+      if (raw) {
+        setUrlWordFilter(
+          raw
+            .split(/[,|]+/)
+            .map((s) => s.trim().toLowerCase())
+            .filter(Boolean)
+        );
+      } else if (themeParam) {
+        setThemeFilter(themeParam);
+      }
+    });
   }, [enableSearchFilter]);
 
   const visibleItems = useMemo(() => {
