@@ -8,7 +8,7 @@ import { ShieldCheck, Lock } from 'lucide-react';
 const siteUrl = getSiteUrl();
 const pageUrl = `${siteUrl}/privacy-policy`;
 const pageDescription = buildSeoDescription(
-  `Privacy Policy for ${siteConfig.name}. Explains our data collection practices, adult teacher/parent target audience, COPPA compliance, and AdSense disclosures.`
+  `Privacy Policy for ${siteConfig.name}. Explains our data collection practices, service providers, adult teacher/parent audience, COPPA compliance, and AdSense disclosures.`
 );
 
 export const metadata: Metadata = {
@@ -54,7 +54,7 @@ export default async function PrivacyPolicyPage() {
             Privacy Policy
           </h1>
           <p className="text-xs text-slate-600">
-            Last Updated: November 2026 · Effective Date: November 18, 2026
+            Last Updated: December 2, 2026 · Effective Date: November 18, 2026
           </p>
         </header>
 
@@ -62,67 +62,116 @@ export default async function PrivacyPolicyPage() {
           <section className="bg-[#F0F7F7] border border-[#d0e3e3] p-5 rounded-xl text-slate-800 font-medium">
             <h2 className="text-base font-bold text-[#2E6B6B] mt-0 mb-2 flex items-center gap-2">
               <Lock className="w-4 h-4" />
-              <span>Crucial Notice: Site Audience &amp; COPPA Compliance</span>
+              <span>Site Audience &amp; Children’s Privacy (COPPA)</span>
             </h2>
             <p className="text-xs sm:text-sm mb-0">
-              KinderESL.com is an educational publishing resource intended strictly for adult educators, school teachers, curriculum coordinators, and parents. <strong>This website is NOT directed to children under the age of 13</strong> in compliance with the Children’s Online Privacy Protection Act (COPPA), GDPR, and international privacy standards. All PDF downloads and instructional materials are designed for adults to print and administer in classroom or home learning environments. We do not knowingly collect personal information from children under 13.
+              KinderESL.com is an educational publishing resource intended strictly for adult educators, school teachers, curriculum coordinators, and parents. <strong>This website is NOT directed to children under the age of 13</strong> in compliance with the Children’s Online Privacy Protection Act (COPPA), GDPR, and international privacy laws. All PDF downloads, audio boards, and printable makers are designed for adults to print and use with young learners. We do not offer child accounts and we do not knowingly collect personal information from children under 13.
             </p>
           </section>
 
           <section>
             <h2 className="text-xl font-bold text-slate-900">1. Information We Collect</h2>
             <p>
-              When you browse KinderESL.com, we may collect standard non-personally identifiable log information:
+              When you browse KinderESL.com, we process only the minimal technical and voluntary data required to operate the site and deliver printables:
             </p>
             <ul className="list-disc pl-5 space-y-1">
-              <li>Browser type, device specifications, operating system, and screen resolution.</li>
-              <li>Referral URLs, pages visited, time spent on pages, and PDF download interactions.</li>
-              <li>Internet Protocol (IP) addresses anonymized for general diagnostic and geographical analytics.</li>
-              <li>Information you voluntarily submit if you email us (such as your name and message).</li>
+              <li>
+                <strong>Technical &amp; Usage Events:</strong> Page views, referral paths, device/browser type, coarse country/region metadata, PDF download counts, and interactive tool/audio usage events recorded without user accounts.
+              </li>
+              <li>
+                <strong>Newsletter Subscriptions:</strong> If an adult visitor submits the newsletter form, we store their email address, selected role (teacher, parent, or homeschooler), and signup source.
+              </li>
+              <li>
+                <strong>Printable Requests &amp; Direct Emails:</strong> If you submit a worksheet request form or email us, we process the email address and message you provide in order to reply.
+              </li>
             </ul>
           </section>
 
           <section>
-            <h2 className="text-xl font-bold text-slate-900">2. Cookies and Third-Party Advertising (Google AdSense)</h2>
+            <h2 className="text-xl font-bold text-slate-900">2. Service Providers &amp; Data Processors</h2>
             <p>
-              KinderESL.com uses cookies to improve website functionality, remember educator preferences, and serve non-intrusive advertisements that fund our free educational printables.
-            </p>
-            <p>
-              <strong>Google AdSense &amp; Third-Party Vendors:</strong> Google, as a third-party vendor, uses cookies to serve ads on our site. Google’s use of advertising cookies enables it and its partners to serve ads to our adult users based on their visit to our site and/or other sites on the Internet.
-            </p>
-            <p>
-              When advertising is enabled, consent will be collected through a Google-certified Consent Management Platform in accordance with GDPR and Google publisher policies before serving personalized ads. You may manage your ad preferences via Google Ad Settings (<a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" className="text-[#2E6B6B] underline">adssettings.google.com</a>).
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-xl font-bold text-slate-900">3. Analytics and Performance</h2>
-            <p>
-              We may utilize privacy-conscious web analytics tools to analyze aggregate website traffic and optimize Core Web Vitals. These tools do not profile individual children or link analytical data to personal identities.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-xl font-bold text-slate-900">4. Your Data Protection Rights (GDPR / CCPA)</h2>
-            <p>
-              Depending on your location, you hold legal rights regarding your personal data:
+              KinderESL.com relies on the following technical providers to host pages, store aggregate counts, and measure site performance:
             </p>
             <ul className="list-disc pl-5 space-y-1">
-              <li><strong>Right to Access:</strong> Request copies of any personal data we hold about you.</li>
-              <li><strong>Right to Rectification:</strong> Request correction of inaccurate information.</li>
-              <li><strong>Right to Erasure:</strong> Request deletion of your messages or stored records.</li>
+              <li>
+                <strong>Vercel:</strong> Hosts and serves the web application and edge responses.
+              </li>
+              <li>
+                <strong>Neon PostgreSQL:</strong> Stores worksheet catalog metadata, aggregate anonymous analytics events, newsletter subscriptions, and worksheet request submissions.
+              </li>
+              <li>
+                <strong>Google Tag Manager (GTM-WWVHMXSK) &amp; Google Analytics 4 (when enabled):</strong> Collects aggregate traffic and performance insights on public pages (disabled on administrative routes).
+              </li>
+              <li>
+                <strong>Pinterest Domain Verification &amp; Rich Pins:</strong> Uses site verification metadata and OpenGraph tags so educators can save printable previews to Pinterest boards.
+              </li>
             </ul>
+          </section>
+
+          <section>
+            <h2 className="text-xl font-bold text-slate-900">3. Cookies &amp; Advertising (Google AdSense)</h2>
+            <p>
+              KinderESL.com uses essential browser storage/cookies for site functionality and, when advertising is enabled, uses Google AdSense to help fund free educational resources.
+            </p>
+            <p>
+              Google and its partners may use cookies or similar identifiers to serve ads based on your visits to this site or other sites on the Internet. For more details, review{' '}
+              <a
+                href="https://policies.google.com/technologies/partner-sites"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#2E6B6B] underline"
+              >
+                How Google uses data when you use our partners&apos; sites or apps
+              </a>
+              .
+            </p>
+            <p>
+              When advertising is active for visitors in the EEA, UK, or Switzerland, consent is managed via a Google-certified Consent Management Platform (Google Funding Choices) prior to serving personalized ads. You can opt out of personalized advertising at any time through{' '}
+              <a
+                href="https://adssettings.google.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#2E6B6B] underline"
+              >
+                Google Ad Settings
+              </a>
+              ,{' '}
+              <a
+                href="https://www.aboutads.info/choices/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#2E6B6B] underline"
+              >
+                aboutads.info
+              </a>
+              , or{' '}
+              <a
+                href="https://www.youronlinechoices.eu/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#2E6B6B] underline"
+              >
+                youronlinechoices.eu
+              </a>
+              .
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-xl font-bold text-slate-900">4. Data Retention &amp; Your Rights</h2>
+            <p>
+              We retain aggregate analytics events solely for site improvement and keep newsletter or request emails only until you unsubscribe or ask us to delete them. Under GDPR, UK GDPR, and CCPA, you may request access to, correction of, or deletion of any personal information you have submitted to us.
+            </p>
           </section>
 
           <section>
             <h2 className="text-xl font-bold text-slate-900">5. Contact Information</h2>
             <p>
-              If you have any questions or privacy inquiries regarding our educational resource platform, please contact us at:
-            </p>
-            <p className="font-semibold text-slate-900">
-              KinderESL Educational Resources<br />
-              Email: {contactEmail}<br />
-              Website: <a href={`${siteUrl}/contact`} className="text-[#2E6B6B] underline">{siteConfig.domain}/contact</a>
+              If you have privacy questions or would like your email removed from our newsletter or request logs, please write to:{' '}
+              <a href={`mailto:${contactEmail}`} className="text-[#2E6B6B] font-bold underline">
+                {contactEmail}
+              </a>
+              .
             </p>
           </section>
         </div>
