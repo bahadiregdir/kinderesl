@@ -9,6 +9,8 @@ import {
 } from '@/lib/worksheets-store';
 import { toWorksheetCardItem } from '@/lib/worksheet-slim';
 import { isIndexableCollection } from '@/types/worksheet';
+import { getHubLongIntro, rankRelatedWorksheets } from '@/data/hub-long-intros';
+import { HubLongIntroSection } from '@/components/HubLongIntroSection';
 import { WorksheetCard } from '@/components/WorksheetCard';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { FAQAccordion } from '@/components/FAQAccordion';
@@ -99,9 +101,8 @@ export default async function TopicDetailPage({ params }: Props) {
 
   const worksheets = await fetchWorksheetsByTopic(t.slug);
   const allWorksheets = await fetchAllWorksheets();
-  const otherWorksheets = allWorksheets
-    .filter((w) => !w.topics.includes(t.slug))
-    .slice(0, 4);
+  const otherWorksheets = rankRelatedWorksheets(worksheets, allWorksheets, 4);
+  const longIntro = getHubLongIntro('topic', t.slug);
 
   const presetTheme = TOPIC_TO_TOOL_THEME[t.slug];
   const themeQuery = presetTheme ? `?theme=${presetTheme}` : '';
@@ -206,6 +207,8 @@ export default async function TopicDetailPage({ params }: Props) {
         )}
 
         {/* Contextual Teacher Tools Strip */}
+        {longIntro && <HubLongIntroSection title={t.title} intro={longIntro} />}
+
         <div className="p-6 rounded-2xl bg-[#F0F7F7] border border-[#d0e3e3] space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>

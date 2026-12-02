@@ -8,12 +8,16 @@ import { WorksheetCard } from '@/components/WorksheetCard';
 import { FAQAccordion } from '@/components/FAQAccordion';
 import { NewsletterBox } from '@/components/NewsletterBox';
 import { AdUnit } from '@/components/AdUnit';
-import { NUMBER_PAGES, getNumberPage } from '@/data/programmatic-tools';
+import {
+  NUMBER_PAGES,
+  getNumberPage,
+  hasEnoughNumberContent,
+} from '@/data/programmatic-tools';
 import { fetchWorksheetsBySubject } from '@/lib/worksheets-store';
 import { getSiteUrl, siteConfig } from '@/config/site';
 import { buildSeoDescription, buildSeoTitle, DEFAULT_OG_IMAGE } from '@/lib/seo-meta';
 import type { FAQItem } from '@/types/worksheet';
-import { Sparkles, ArrowLeft, ArrowRight, Hash, Lightbulb, Grid } from 'lucide-react';
+import { Sparkles, ArrowLeft, ArrowRight, Hash, Lightbulb, Grid, PenTool } from 'lucide-react';
 
 interface Props {
   params: Promise<{ number: string }>;
@@ -36,6 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = buildSeoDescription(
     `Free printable Number ${data.num} (${data.word}) tracing worksheet maker with ten-frame counting boxes, number word practice, formation rhyme, and US Letter & A4 PDF.`
   );
+  const indexable = hasEnoughNumberContent(data);
 
   return {
     title,
@@ -54,7 +59,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
       images: [DEFAULT_OG_IMAGE.url],
     },
-    robots: { index: true, follow: true },
+    robots: { index: indexable, follow: true },
   };
 }
 
@@ -79,6 +84,10 @@ export default async function SingleNumberTracingPage({ params }: Props) {
     {
       question: `Why does the Number ${data.num} worksheet include a ten-frame?`,
       answer: data.mathTip,
+    },
+    {
+      question: `How can I help students avoid reversing the number ${data.num}?`,
+      answer: data.reversalTip,
     },
     {
       question: `Can I combine Number ${data.num} with numbers 1–10 in one PDF?`,
@@ -133,29 +142,84 @@ export default async function SingleNumberTracingPage({ params }: Props) {
 
         <NumberTracingGenerator initialNumbers={[data.num]} />
 
-        <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="p-6 rounded-2xl bg-[#FAF8F3] border border-[#e5dec9] space-y-2.5">
-            <h2 className="text-base font-bold text-slate-900 font-heading flex items-center gap-2">
-              <Hash className="w-4 h-4 text-[#2E6B6B]" />
-              <span>Number {data.num} Formation Rhyme</span>
+        {/* Server-rendered Teaching Number X Section (>= 300 unique words) */}
+        <section className="space-y-8">
+          <div className="border-b border-slate-200 pb-3">
+            <h2 className="text-2xl font-bold text-slate-900 font-heading">
+              Teaching Number {data.num} ({data.word}) in Preschool &amp; Kindergarten
             </h2>
-            <p className="text-xs text-slate-700 leading-relaxed italic">“{data.rhyme}”</p>
+            <p className="text-sm text-slate-600 mt-1">
+              Step-by-step formation cues, ten-frame quantity building, reversal checks, and three classroom counting games for {data.word.toLowerCase()}.
+            </p>
           </div>
 
-          <div className="p-6 rounded-2xl bg-[#F0F7F7] border border-[#d0e3e3] space-y-2.5">
-            <h2 className="text-base font-bold text-slate-900 font-heading flex items-center gap-2">
-              <Grid className="w-4 h-4 text-[#2E6B6B]" />
-              <span>Ten-Frame Math Sense</span>
-            </h2>
-            <p className="text-xs text-slate-700 leading-relaxed">{data.mathTip}</p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="p-6 rounded-2xl bg-[#FAF8F3] border border-[#e5dec9] space-y-2.5">
+              <h3 className="text-base font-bold text-slate-900 font-heading flex items-center gap-2">
+                <Hash className="w-4 h-4 text-[#2E6B6B]" />
+                <span>Number {data.num} Formation Rhyme</span>
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed italic">“{data.rhyme}”</p>
+              <p className="text-xs text-slate-700 leading-relaxed pt-2 border-t border-[#e5dec9]">
+                <strong>Finger &amp; pencil cue:</strong> {data.fingerPencilCue}
+              </p>
+            </div>
+
+            <div className="p-6 rounded-2xl bg-[#F0F7F7] border border-[#d0e3e3] space-y-2.5">
+              <h3 className="text-base font-bold text-slate-900 font-heading flex items-center gap-2">
+                <Grid className="w-4 h-4 text-[#2E6B6B]" />
+                <span>Ten-Frame Math Sense</span>
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">{data.mathTip}</p>
+              <p className="text-xs text-slate-700 leading-relaxed pt-2 border-t border-[#d0e3e3]">
+                <strong>Ten-frame center idea:</strong> {data.tenFrameIdea}
+              </p>
+            </div>
+
+            <div className="p-6 rounded-2xl bg-white border border-slate-200/80 space-y-2.5">
+              <h3 className="text-base font-bold text-slate-900 font-heading flex items-center gap-2">
+                <Lightbulb className="w-4 h-4 text-[#F2B544]" />
+                <span>Hands-On Counting &amp; Reversals</span>
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">{data.countingPrompt}</p>
+              <p className="text-xs text-slate-700 leading-relaxed pt-2 border-t border-slate-100">
+                <strong>Reversal tip:</strong> {data.reversalTip}
+              </p>
+            </div>
           </div>
 
-          <div className="p-6 rounded-2xl bg-white border border-slate-200/80 space-y-2.5">
-            <h2 className="text-base font-bold text-slate-900 font-heading flex items-center gap-2">
-              <Lightbulb className="w-4 h-4 text-[#F2B544]" />
-              <span>Hands-On Counting Prompt</span>
-            </h2>
-            <p className="text-xs text-slate-700 leading-relaxed">{data.countingPrompt}</p>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="p-6 rounded-2xl bg-white border border-slate-200/80 space-y-3">
+              <h3 className="text-lg font-bold text-slate-900 font-heading flex items-center gap-2">
+                <PenTool className="w-4 h-4 text-[#2E6B6B]" />
+                <span>Step-by-Step Number {data.num} Formation</span>
+              </h3>
+              <ol className="space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed list-decimal pl-5">
+                {data.formationSteps.map((step, i) => (
+                  <li key={i}>{step}</li>
+                ))}
+              </ol>
+              <p className="text-xs text-slate-600 pt-2">
+                Pair this sheet with our{' '}
+                <Link href="/guides/ten-frame-counting-activities-preschool-kindergarten" className="font-bold text-[#2E6B6B] hover:underline">
+                  Ten-Frame Counting Guide
+                </Link>{' '}
+                for small-group math stations.
+              </p>
+            </div>
+
+            <div className="p-6 rounded-2xl bg-white border border-slate-200/80 space-y-3">
+              <h3 className="text-lg font-bold text-slate-900 font-heading">
+                3 Classroom Counting Games for Number {data.num}
+              </h3>
+              <ul className="space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                {data.countingGames.map((game, i) => (
+                  <li key={i} className="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    {game}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </section>
 

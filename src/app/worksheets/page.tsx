@@ -4,6 +4,7 @@ import { fetchAllWorksheets } from '@/lib/worksheets-store';
 import { toWorksheetCatalogItem } from '@/lib/worksheet-slim';
 import { subjects } from '@/data/subjects';
 import { WorksheetsCatalog } from '@/components/WorksheetsCatalog';
+import { WorksheetCard } from '@/components/WorksheetCard';
 import { NewsletterBox } from '@/components/NewsletterBox';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { AdUnit } from '@/components/AdUnit';
@@ -72,7 +73,11 @@ async function WorksheetsCatalogSection({
   );
 }
 
-export default function WorksheetsPage({ searchParams }: WorksheetsPageProps) {
+export default async function WorksheetsPage({ searchParams }: WorksheetsPageProps) {
+  const initialPreviewList = (await fetchAllWorksheets())
+    .slice(0, 12)
+    .map(toWorksheetCatalogItem);
+
   return (
     <div>
       {/* Breadcrumbs */}
@@ -93,11 +98,13 @@ export default function WorksheetsPage({ searchParams }: WorksheetsPageProps) {
           </p>
         </div>
 
-        {/* Server-Filtered Interactive Catalog */}
+        {/* Server-Filtered Interactive Catalog (first 12 cards rendered synchronously as fallback) */}
         <Suspense
           fallback={
-            <div className="py-12 text-center text-sm text-slate-500">
-              Loading printable worksheets...
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {initialPreviewList.map((ws) => (
+                <WorksheetCard key={ws.slug} worksheet={ws} />
+              ))}
             </div>
           }
         >

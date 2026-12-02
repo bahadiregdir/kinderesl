@@ -9,13 +9,17 @@ import { WorksheetCard } from '@/components/WorksheetCard';
 import { FAQAccordion } from '@/components/FAQAccordion';
 import { NewsletterBox } from '@/components/NewsletterBox';
 import { AdUnit } from '@/components/AdUnit';
-import { LETTER_PAGES, getLetterPage } from '@/data/programmatic-tools';
-import { fetchWorksheetsBySubject } from '@/lib/worksheets-store';
+import {
+  LETTER_PAGES,
+  getLetterPage,
+  hasEnoughLetterContent,
+} from '@/data/programmatic-tools';
+import { fetchAllWorksheets } from '@/lib/worksheets-store';
 import { getWordAudioUrl } from '@/lib/audio';
 import { getSiteUrl, siteConfig } from '@/config/site';
 import { buildSeoDescription, buildSeoTitle, DEFAULT_OG_IMAGE } from '@/lib/seo-meta';
 import type { FAQItem } from '@/types/worksheet';
-import { Sparkles, ArrowLeft, ArrowRight, Volume2, PenTool, Lightbulb } from 'lucide-react';
+import { Sparkles, ArrowLeft, ArrowRight, Volume2, PenTool, Lightbulb, Layers } from 'lucide-react';
 
 interface Props {
   params: Promise<{ letter: string }>;
@@ -38,6 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = buildSeoDescription(
     `Free printable Letter ${data.letter} (${data.letter}${data.lower}) tracing worksheet generator with starting dots, stroke order guide, ${data.soundLabel} phonics words, and US Letter & A4 PDF download.`
   );
+  const indexable = hasEnoughLetterContent(data);
 
   return {
     title,
@@ -56,7 +61,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
       images: [DEFAULT_OG_IMAGE.url],
     },
-    robots: { index: true, follow: true },
+    robots: { index: indexable, follow: true },
   };
 }
 
@@ -69,7 +74,32 @@ export default async function SingleLetterTracingPage({ params }: Props) {
   const prevLetter = idx > 0 ? LETTER_PAGES[idx - 1] : null;
   const nextLetter = idx < LETTER_PAGES.length - 1 ? LETTER_PAGES[idx + 1] : null;
 
-  const alphabetWorksheets = (await fetchWorksheetsBySubject('alphabet')).slice(0, 4);
+  const allWorksheets = await fetchAllWorksheets();
+  const anchorSet = new Set(data.anchorWords.map((w) => w.toLowerCase()));
+  const letterToken = `letter ${data.lower}`;
+  const matchedWorksheets = allWorksheets.filter((ws) => {
+    const titleLower = ws.title.toLowerCase();
+    const slugLower = ws.slug.toLowerCase();
+    const hasVocab = (ws.vocabulary || []).some((v) => anchorSet.has(v.toLowerCase()));
+    return (
+      titleLower.includes(letterToken) ||
+      slugLower.includes(`letter-${data.lower}`) ||
+      hasVocab
+    );
+  });
+  const relatedWorksheets = (
+    matchedWorksheets.length >= 2
+      ? matchedWorksheets
+      : [
+          ...matchedWorksheets,
+          ...allWorksheets.filter(
+            (w) =>
+              w.subject === 'alphabet' &&
+              !matchedWorksheets.some((m) => m.slug === w.slug)
+          ),
+        ]
+  ).slice(0, 4);
+
   const siteUrl = getSiteUrl();
   const pageUrl = `${siteUrl}/tools/letter-tracing/${data.slug}`;
 
@@ -81,6 +111,10 @@ export default async function SingleLetterTracingPage({ params }: Props) {
     {
       question: `What sound does the letter ${data.letter} make in beginner phonics?`,
       answer: `The letter ${data.letter} commonly represents ${data.soundLabel}. ${data.phonicsTip}`,
+    },
+    {
+      question: `How can I stop students from confusing ${data.confusablePair.letters}?`,
+      answer: data.confusablePair.tip,
     },
     {
       question: `Can I print Letter ${data.letter} in both US Letter and A4?`,
@@ -135,47 +169,112 @@ export default async function SingleLetterTracingPage({ params }: Props) {
 
         <LetterTracingGenerator initialLetters={[data.letter]} />
 
-        {/* Letter-Specific Teaching & Stroke Guide */}
-        <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="p-6 rounded-2xl bg-[#FAF8F3] border border-[#e5dec9] space-y-3">
-            <h2 className="text-base font-bold text-slate-900 font-heading flex items-center gap-2">
-              <PenTool className="w-4 h-4 text-[#2E6B6B]" />
-              <span>Letter {data.letter}{data.lower} Stroke Order</span>
+        {/* Server-rendered Teaching Letter X Section (>= 300 unique words) */}
+        <section className="space-y-8">
+          <div className="border-b border-slate-200 pb-3">
+            <h2 className="text-2xl font-bold text-slate-900 font-heading">
+              Teaching Letter {data.letter} ({data.letter}{data.lower}) in Preschool &amp; ESL
             </h2>
-            <p className="text-xs text-slate-700 leading-relaxed">
-              <strong>Uppercase {data.letter}:</strong> {data.upperStrokeCue}
-            </p>
-            <p className="text-xs text-slate-700 leading-relaxed">
-              <strong>Lowercase {data.lower}:</strong> {data.lowerStrokeCue}
+            <p className="text-sm text-slate-600 mt-1">
+              Practical stroke-order cues, reversal prevention ({data.confusablePair.letters}), spoken word models, and age-band adaptations for {data.soundLabel}.
             </p>
           </div>
 
-          <div className="p-6 rounded-2xl bg-[#F0F7F7] border border-[#d0e3e3] space-y-3">
-            <h2 className="text-base font-bold text-slate-900 font-heading flex items-center gap-2">
-              <Volume2 className="w-4 h-4 text-[#2E6B6B]" />
-              <span>Phonics Sound &amp; Audio Words</span>
-            </h2>
-            <p className="text-xs text-slate-700 leading-relaxed">{data.phonicsTip}</p>
-            <div className="flex flex-wrap gap-2 pt-1">
-              {data.anchorWords.map((w) => (
-                <InlineWordAudioPill key={w} word={w} audioUrl={getWordAudioUrl(w)} />
-              ))}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="p-6 rounded-2xl bg-[#FAF8F3] border border-[#e5dec9] space-y-3">
+              <h3 className="text-base font-bold text-slate-900 font-heading flex items-center gap-2">
+                <PenTool className="w-4 h-4 text-[#2E6B6B]" />
+                <span>Letter {data.letter}{data.lower} Stroke Order</span>
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                <strong>Uppercase {data.letter}:</strong> {data.upperStrokeCue}
+              </p>
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                <strong>Lowercase {data.lower}:</strong> {data.lowerStrokeCue}
+              </p>
+              <p className="text-xs text-slate-700 leading-relaxed pt-2 border-t border-[#e5dec9]">
+                <strong>Avoiding {data.confusablePair.letters} confusion:</strong> {data.confusablePair.tip}
+              </p>
+            </div>
+
+            <div className="p-6 rounded-2xl bg-[#F0F7F7] border border-[#d0e3e3] space-y-3">
+              <h3 className="text-base font-bold text-slate-900 font-heading flex items-center gap-2">
+                <Volume2 className="w-4 h-4 text-[#2E6B6B]" />
+                <span>Phonics Sound &amp; Audio Words</span>
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">{data.phonicsTip}</p>
+              <div className="flex flex-wrap gap-2 pt-1">
+                {data.anchorWords.map((w) => (
+                  <InlineWordAudioPill key={w} word={w} audioUrl={getWordAudioUrl(w)} />
+                ))}
+              </div>
+            </div>
+
+            <div className="p-6 rounded-2xl bg-white border border-slate-200/80 space-y-3">
+              <h3 className="text-base font-bold text-slate-900 font-heading flex items-center gap-2">
+                <Lightbulb className="w-4 h-4 text-[#F2B544]" />
+                <span>Classroom Routine Tip</span>
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">{data.classroomActivity}</p>
+              <Link
+                href="/listen"
+                className="inline-flex items-center gap-1 text-xs font-bold text-[#2E6B6B] hover:underline pt-1"
+              >
+                <span>Open Picture Sound Library</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
             </div>
           </div>
 
-          <div className="p-6 rounded-2xl bg-white border border-slate-200/80 space-y-3">
-            <h2 className="text-base font-bold text-slate-900 font-heading flex items-center gap-2">
-              <Lightbulb className="w-4 h-4 text-[#F2B544]" />
-              <span>Classroom Routine Tip</span>
-            </h2>
-            <p className="text-xs text-slate-700 leading-relaxed">{data.classroomActivity}</p>
-            <Link
-              href="/listen"
-              className="inline-flex items-center gap-1 text-xs font-bold text-[#2E6B6B] hover:underline pt-1"
-            >
-              <span>Explore Picture Sound Library</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
+          {/* 4-Step Mini Lesson + Example Words */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="p-6 rounded-2xl bg-white border border-slate-200/80 space-y-4">
+              <h3 className="text-lg font-bold text-slate-900 font-heading">
+                4-Step Letter {data.letter} Mini Lesson
+              </h3>
+              <ol className="space-y-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                <li><strong>1. See:</strong> {data.miniLesson.see}</li>
+                <li><strong>2. Say:</strong> {data.miniLesson.say}</li>
+                <li><strong>3. Air-Trace:</strong> {data.miniLesson.airTrace}</li>
+                <li><strong>4. Trace on Paper:</strong> {data.miniLesson.trace}</li>
+              </ol>
+            </div>
+
+            <div className="p-6 rounded-2xl bg-white border border-slate-200/80 space-y-4">
+              <h3 className="text-lg font-bold text-slate-900 font-heading">
+                {data.exampleWords.length} Letter {data.letter} Vocabulary Words &amp; Sentence Frames
+              </h3>
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700">
+                {data.exampleWords.map((item) => (
+                  <li key={item.word} className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                    <span className="font-bold text-[#2E6B6B] capitalize">{item.word}:</span>{' '}
+                    <span>{item.frame}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          {/* Age-Differentiated Extensions */}
+          <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-4">
+            <h3 className="text-lg font-bold text-slate-900 font-heading flex items-center gap-2">
+              <Layers className="w-4 h-4 text-[#2E6B6B]" />
+              <span>Differentiating Letter {data.letter} by Age Band</span>
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
+              <div className="p-4 rounded-xl bg-white border border-slate-200/70">
+                <p className="font-bold text-slate-900 mb-1">Ages 3–4 (Preschool)</p>
+                <p>{data.ageExtensions.age3to4}</p>
+              </div>
+              <div className="p-4 rounded-xl bg-white border border-slate-200/70">
+                <p className="font-bold text-slate-900 mb-1">Ages 4–5 (Pre-K)</p>
+                <p>{data.ageExtensions.age4to5}</p>
+              </div>
+              <div className="p-4 rounded-xl bg-white border border-slate-200/70">
+                <p className="font-bold text-slate-900 mb-1">Ages 5–6 (Kindergarten)</p>
+                <p>{data.ageExtensions.age5to6}</p>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -230,13 +329,13 @@ export default async function SingleLetterTracingPage({ params }: Props) {
 
         <AdUnit slotType="in-content" />
 
-        {alphabetWorksheets.length > 0 && (
+        {relatedWorksheets.length > 0 && (
           <section className="space-y-4">
             <h2 className="text-xl font-bold text-slate-900 font-heading">
-              Related Alphabet Worksheets
+              Related Alphabet &amp; Letter {data.letter} Worksheets
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {alphabetWorksheets.map((ws) => (
+              {relatedWorksheets.map((ws) => (
                 <WorksheetCard key={ws.slug} worksheet={ws} />
               ))}
             </div>

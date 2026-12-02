@@ -9,14 +9,18 @@ import { WorksheetCard } from '@/components/WorksheetCard';
 import { FAQAccordion } from '@/components/FAQAccordion';
 import { NewsletterBox } from '@/components/NewsletterBox';
 import { AdUnit } from '@/components/AdUnit';
-import { SOUND_BOX_PACK_PAGES, getSoundBoxPackPage } from '@/data/programmatic-tools';
+import {
+  SOUND_BOX_PACK_PAGES,
+  getSoundBoxPackPage,
+  hasEnoughSoundBoxContent,
+} from '@/data/programmatic-tools';
 import { SOUND_BOX_PRESETS } from '@/lib/sound-boxes-pdf';
 import { fetchWorksheetsBySubject } from '@/lib/worksheets-store';
 import { getWordAudioUrl } from '@/lib/audio';
 import { getSiteUrl, siteConfig } from '@/config/site';
 import { buildSeoDescription, buildSeoTitle, DEFAULT_OG_IMAGE } from '@/lib/seo-meta';
 import type { FAQItem } from '@/types/worksheet';
-import { Sparkles, Volume2, Layers, Lightbulb, ArrowRight } from 'lucide-react';
+import { Sparkles, Volume2, Layers, Lightbulb, ArrowRight, AlertCircle } from 'lucide-react';
 
 interface Props {
   params: Promise<{ pack: string }>;
@@ -37,6 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const pageUrl = `${siteUrl}/tools/sound-boxes-maker/${data.slug}`;
   const title = buildSeoTitle(data.seoTitle);
   const description = buildSeoDescription(data.description);
+  const indexable = hasEnoughSoundBoxContent(data);
 
   return {
     title,
@@ -55,7 +60,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
       images: [DEFAULT_OG_IMAGE.url],
     },
-    robots: { index: true, follow: true },
+    robots: { index: indexable, follow: true },
   };
 }
 
@@ -131,44 +136,103 @@ export default async function SoundBoxesPackPage({ params }: Props) {
 
         <SoundBoxesGenerator initialPresetId={data.presetId} />
 
-        <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="p-6 rounded-2xl bg-[#FAF8F3] border border-[#e5dec9] space-y-2.5">
-            <h2 className="text-base font-bold text-slate-900 font-heading flex items-center gap-2">
-              <Layers className="w-4 h-4 text-[#2E6B6B]" />
-              <span>Included Word Families</span>
+        {/* Server-rendered Phonics Teaching Guide (>= 300 unique words) */}
+        <section className="space-y-8">
+          <div className="border-b border-slate-200 pb-3">
+            <h2 className="text-2xl font-bold text-slate-900 font-heading">
+              How {data.title} Work in Phonics Centers
             </h2>
-            <ul className="space-y-1 text-xs text-slate-700">
-              {data.wordFamilies.map((wf) => (
-                <li key={wf}>• {wf}</li>
-              ))}
-            </ul>
+            <p className="text-sm text-slate-600 mt-1">{data.howItWorks}</p>
           </div>
 
-          <div className="p-6 rounded-2xl bg-[#F0F7F7] border border-[#d0e3e3] space-y-3">
-            <h2 className="text-base font-bold text-slate-900 font-heading flex items-center gap-2">
-              <Volume2 className="w-4 h-4 text-[#2E6B6B]" />
-              <span>Tap &amp; Hear Pack Audio</span>
-            </h2>
-            <div className="flex flex-wrap gap-2">
-              {presetWords.map((w) => (
-                <InlineWordAudioPill key={w} word={w} audioUrl={getWordAudioUrl(w)} />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="p-6 rounded-2xl bg-[#FAF8F3] border border-[#e5dec9] space-y-2.5">
+              <h3 className="text-base font-bold text-slate-900 font-heading flex items-center gap-2">
+                <Layers className="w-4 h-4 text-[#2E6B6B]" />
+                <span>Included Word Families</span>
+              </h3>
+              <ul className="space-y-1.5 text-xs sm:text-sm text-slate-700">
+                {data.wordFamilies.map((wf) => (
+                  <li key={wf}>• {wf}</li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="p-6 rounded-2xl bg-[#F0F7F7] border border-[#d0e3e3] space-y-3">
+              <h3 className="text-base font-bold text-slate-900 font-heading flex items-center gap-2">
+                <Volume2 className="w-4 h-4 text-[#2E6B6B]" />
+                <span>Tap &amp; Hear Pack Audio</span>
+              </h3>
+              <div className="flex flex-wrap gap-2">
+                {presetWords.map((w) => (
+                  <InlineWordAudioPill key={w} word={w} audioUrl={getWordAudioUrl(w)} />
+                ))}
+              </div>
+              <Link
+                href="/listen/cvc"
+                className="inline-flex items-center gap-1 text-xs font-bold text-[#2E6B6B] hover:underline"
+              >
+                <span>Open CVC Sound Library</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+
+            <div className="p-6 rounded-2xl bg-white border border-slate-200/80 space-y-2.5">
+              <h3 className="text-base font-bold text-slate-900 font-heading flex items-center gap-2">
+                <Lightbulb className="w-4 h-4 text-[#F2B544]" />
+                <span>Small-Group Teaching Tip</span>
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">{data.teachingTip}</p>
+            </div>
+          </div>
+
+          {/* 12-Word Segmentation Table */}
+          <div className="p-6 rounded-2xl bg-white border border-slate-200/80 space-y-4">
+            <h3 className="text-lg font-bold text-slate-900 font-heading">
+              {data.wordSegmentations.length} Word Segmentations for {data.title}
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 text-xs">
+              {data.wordSegmentations.map((entry) => (
+                <div
+                  key={entry.word}
+                  className="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2"
+                >
+                  <div>
+                    <p className="font-bold text-slate-900 capitalize">{entry.word}</p>
+                    <p className="text-[#2E6B6B] font-medium">{entry.sounds.join(' · ')}</p>
+                  </div>
+                  <span className="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[11px] font-bold text-slate-600 shrink-0">
+                    {entry.boxes} boxes
+                  </span>
+                </div>
               ))}
             </div>
-            <Link
-              href="/listen/cvc"
-              className="inline-flex items-center gap-1 text-xs font-bold text-[#2E6B6B] hover:underline"
-            >
-              <span>Open CVC Sound Library</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
           </div>
 
-          <div className="p-6 rounded-2xl bg-white border border-slate-200/80 space-y-2.5">
-            <h2 className="text-base font-bold text-slate-900 font-heading flex items-center gap-2">
-              <Lightbulb className="w-4 h-4 text-[#F2B544]" />
-              <span>Science of Reading Tip</span>
-            </h2>
-            <p className="text-xs text-slate-700 leading-relaxed">{data.teachingTip}</p>
+          {/* 3-Step Routine & Common Mistakes */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="p-6 rounded-2xl bg-white border border-slate-200/80 space-y-3">
+              <h3 className="text-lg font-bold text-slate-900 font-heading">
+                3-Step Classroom Sound-Mapping Routine
+              </h3>
+              <ol className="space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed list-decimal pl-5">
+                {data.routineSteps.map((step, idx) => (
+                  <li key={idx}>{step}</li>
+                ))}
+              </ol>
+            </div>
+
+            <div className="p-6 rounded-2xl bg-amber-50/50 border border-amber-200/70 space-y-3">
+              <h3 className="text-lg font-bold text-slate-900 font-heading flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 text-amber-600" />
+                <span>Common Mistakes to Watch For</span>
+              </h3>
+              <ul className="space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed list-disc pl-5">
+                {data.commonMistakes.map((mistake, idx) => (
+                  <li key={idx}>{mistake}</li>
+                ))}
+              </ul>
+            </div>
           </div>
         </section>
 

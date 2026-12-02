@@ -23,7 +23,6 @@ export function Footer() {
     { title: 'Picture Sound Library', href: '/listen' },
     { title: 'Elkonin Sound Boxes', href: '/tools/sound-boxes-maker' },
     { title: 'CVC Mini-Book Maker', href: '/tools/mini-book-maker' },
-    { title: 'Classroom Games', href: '/games' },
     { title: 'Farm Animals', href: '/topics/farm-animals' },
     { title: 'Monthly Themes', href: '/preschool-themes' },
     { title: 'Teaching Guides', href: '/guides' },

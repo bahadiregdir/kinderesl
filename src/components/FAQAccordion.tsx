@@ -1,8 +1,6 @@
-'use client';
-
-import React, { useState } from 'react';
+import React from 'react';
 import { ChevronDown, HelpCircle } from 'lucide-react';
-import { FAQItem } from '@/types/worksheet';
+import type { FAQItem } from '@/types/worksheet';
 
 export function FAQAccordion({
   items,
@@ -11,8 +9,6 @@ export function FAQAccordion({
   items: FAQItem[];
   title?: string;
 }) {
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
-
   if (!items || items.length === 0) return null;
 
   const faqSchema = {
@@ -40,35 +36,22 @@ export function FAQAccordion({
       </div>
 
       <div className="space-y-3">
-        {items.map((item, idx) => {
-          const isOpen = openIndex === idx;
-          return (
-            <div
-              key={idx}
-              className="border border-slate-200 rounded-lg overflow-hidden bg-white shadow-xs"
-            >
-              <button
-                type="button"
-                onClick={() => setOpenIndex(isOpen ? null : idx)}
-                className="w-full flex items-center justify-between p-4 text-left font-semibold text-sm text-slate-800 hover:text-[#2E6B6B] transition-colors"
-                aria-expanded={isOpen}
-              >
-                <span>{item.question}</span>
-                <ChevronDown
-                  className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${
-                    isOpen ? 'rotate-180 text-[#2E6B6B]' : ''
-                  }`}
-                />
-              </button>
+        {items.map((item, idx) => (
+          <details
+            key={idx}
+            open={idx === 0}
+            className="group border border-slate-200 rounded-lg overflow-hidden bg-white shadow-xs"
+          >
+            <summary className="w-full flex items-center justify-between p-4 text-left font-semibold text-sm text-slate-800 hover:text-[#2E6B6B] transition-colors cursor-pointer list-none">
+              <span>{item.question}</span>
+              <ChevronDown className="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 group-open:rotate-180 group-open:text-[#2E6B6B]" />
+            </summary>
 
-              {isOpen && (
-                <div className="px-4 pb-4 pt-1 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 bg-slate-50/50">
-                  {item.answer}
-                </div>
-              )}
+            <div className="px-4 pb-4 pt-1 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 bg-slate-50/50">
+              {item.answer}
             </div>
-          );
-        })}
+          </details>
+        ))}
       </div>
     </section>
   );

@@ -19,8 +19,12 @@ import {
   LETTER_PAGES,
   NUMBER_PAGES,
   SOUND_BOX_PACK_PAGES,
+  hasEnoughLetterContent,
+  hasEnoughNumberContent,
+  hasEnoughSoundBoxContent,
 } from '@/data/programmatic-tools';
-import { LISTEN_THEME_PACKS } from '@/lib/audio';
+import { LISTEN_THEME_PACKS, getListenPackBySlug } from '@/lib/audio';
+import { isListenThemeIndexable } from '@/data/listen-enrichment';
 import { isIndexableCollection, type Worksheet } from '@/types/worksheet';
 import { getSiteUrl, toAbsoluteAssetUrl } from '@/config/site';
 
@@ -92,19 +96,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'monthly' as const,
       priority: 0.9,
     })),
-    ...LETTER_PAGES.map((item) => ({
+    ...LETTER_PAGES.filter(hasEnoughLetterContent).map((item) => ({
       url: `${baseUrl}/tools/letter-tracing/${item.slug}`,
       lastModified: latestModDate,
       changeFrequency: 'monthly' as const,
       priority: 0.8,
     })),
-    ...NUMBER_PAGES.map((item) => ({
+    ...NUMBER_PAGES.filter(hasEnoughNumberContent).map((item) => ({
       url: `${baseUrl}/tools/number-tracing/${item.slug}`,
       lastModified: latestModDate,
       changeFrequency: 'monthly' as const,
       priority: 0.8,
     })),
-    ...SOUND_BOX_PACK_PAGES.map((item) => ({
+    ...SOUND_BOX_PACK_PAGES.filter(hasEnoughSoundBoxContent).map((item) => ({
       url: `${baseUrl}/tools/sound-boxes-maker/${item.slug}`,
       lastModified: latestModDate,
       changeFrequency: 'monthly' as const,
@@ -116,7 +120,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'weekly',
       priority: 0.9,
     },
-    ...LISTEN_THEME_PACKS.map((pack) => ({
+    ...LISTEN_THEME_PACKS.filter((pack) => {
+      const full = getListenPackBySlug(pack.slug);
+      return isListenThemeIndexable(pack.slug, full?.items.length ?? 0);
+    }).map((pack) => ({
       url: `${baseUrl}/listen/${pack.slug}`,
       lastModified: latestModDate,
       changeFrequency: 'monthly' as const,

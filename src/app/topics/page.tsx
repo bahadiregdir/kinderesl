@@ -64,36 +64,7 @@ export default async function TopicsIndexPage() {
           {topics.map((topic) => {
             const count = allWorksheets.filter((w) => w.topics.includes(topic.slug)).length;
             if (count === 0) {
-              return (
-                <div
-                  key={topic.slug}
-                  className="p-6 rounded-2xl border border-slate-200/70 bg-slate-50/60 flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="flex items-center justify-between mb-3">
-                      <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                        {topic.curriculumMonths.length > 0 ? 'Seasonal Unit' : 'General Topic'}
-                      </span>
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200/80">
-                        Coming soon
-                      </span>
-                    </div>
-                    <h3 className="text-lg font-bold text-slate-800 mb-2 font-heading">
-                      {topic.title}
-                    </h3>
-                    <p className="text-xs text-slate-600 leading-relaxed mb-4">
-                      {topic.description}
-                    </p>
-                  </div>
-
-                  <div className="pt-3 border-t border-slate-200/70 flex items-center justify-between text-xs text-[#2E6B6B] font-bold">
-                    <Link href="/tools" className="hover:underline inline-flex items-center gap-1">
-                      <span>Create custom PDFs</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
-                  </div>
-                </div>
-              );
+              return null;
             }
 
             return (
@@ -127,6 +98,30 @@ export default async function TopicsIndexPage() {
             );
           })}
         </div>
+
+        <section className="p-6 sm:p-8 rounded-2xl bg-[#FAF8F3] border border-[#e5dec9] space-y-4">
+          <h2 className="text-xl font-bold text-slate-900 font-heading">
+            How to Plan Preschool ESL Units by Topic
+          </h2>
+          <p className="text-sm text-slate-700 leading-relaxed">
+            Organizing weekly lessons around concrete themes—such as farm animals, winter weather, or everyday food—helps three- to six-year-old English learners connect new words to real objects, songs, and classroom routines. Instead of teaching isolated vocabulary lists, pair one printable matching or tracing sheet with five minutes of oral repetition in circle time.
+          </p>
+          <p className="text-sm text-slate-700 leading-relaxed">
+            Each active topic above links to free US Letter and A4 PDFs, and you can extend any unit with our{' '}
+            <Link href="/listen" className="font-bold text-[#2E6B6B] hover:underline">
+              Picture Sound Library
+            </Link>
+            ,{' '}
+            <Link href="/preschool-themes" className="font-bold text-[#2E6B6B] hover:underline">
+              Monthly Preschool Themes
+            </Link>
+            , or{' '}
+            <Link href="/tools" className="font-bold text-[#2E6B6B] hover:underline">
+              14 custom PDF makers
+            </Link>
+            .
+          </p>
+        </section>
       </div>
     </div>
   );

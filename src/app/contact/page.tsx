@@ -92,21 +92,23 @@ export default async function ContactPage() {
             <div className="space-y-2 p-4 rounded-lg bg-slate-50 border border-slate-100">
               <div className="flex items-center gap-1.5 font-bold text-slate-900 text-sm">
                 <Clock className="w-4 h-4 text-[#2E6B6B]" />
-                <span>Response Time</span>
+                <span>Response Time &amp; Language</span>
               </div>
               <p className="leading-relaxed">
-                We review emails regularly and strive to respond to educator questions within 24 to 48 business hours.
+                The KinderESL Teaching Team reviews messages regularly and aims to reply in <strong>English</strong> within <strong>24 to 48 business hours</strong>.
               </p>
             </div>
 
             <div className="space-y-2 p-4 rounded-lg bg-slate-50 border border-slate-100">
               <div className="flex items-center gap-1.5 font-bold text-slate-900 text-sm">
                 <MessageSquare className="w-4 h-4 text-[#2E6B6B]" />
-                <span>Custom Printable Requests</span>
+                <span>What to Email Us About</span>
               </div>
-              <p className="leading-relaxed">
-                Need a specific letter tracing sheet, seasonal theme, or ESL vocabulary unit? Tell us what grade and theme you teach!
-              </p>
+              <ul className="leading-relaxed list-disc pl-4 space-y-1">
+                <li>Requests for new preschool ESL topics or letter/number packs</li>
+                <li>Typo, margin, or audio pronunciation corrections</li>
+                <li>Classroom licensing, copyright, or privacy removal questions</li>
+              </ul>
             </div>
           </div>
 

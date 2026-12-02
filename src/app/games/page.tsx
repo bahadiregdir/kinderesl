@@ -40,9 +40,6 @@ function ComingSoonView() {
 
       <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight font-heading">
         Classroom Smartboard Games
-        <span className="block text-xl sm:text-2xl text-[#2E6B6B] mt-2">
-          Coming Soon!
-        </span>
       </h1>
 
       <p className="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">

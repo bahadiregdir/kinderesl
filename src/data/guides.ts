@@ -1,5 +1,6 @@
 import type { FAQItem } from '@/types/worksheet';
 import type { RelatedToolLink } from '@/lib/related-tools';
+import { extraGuides } from './guides-extra';
 
 export interface GuideSection {
   heading: string;
@@ -25,7 +26,7 @@ export interface EducatorGuide {
   faqs: FAQItem[];
 }
 
-export const guides: EducatorGuide[] = [
+export const baseGuides: EducatorGuide[] = [
   {
     slug: 'how-to-teach-alphabet-tracing-preschool',
     title: 'How to Teach Alphabet Tracing & Beginning Sounds to ESL Preschoolers',
@@ -1226,6 +1227,8 @@ export const guides: EducatorGuide[] = [
     ],
   },
 ];
+
+export const guides: EducatorGuide[] = [...baseGuides, ...extraGuides];
 
 export function getGuideBySlug(slug: string): EducatorGuide | undefined {
   return guides.find((g) => g.slug === slug);

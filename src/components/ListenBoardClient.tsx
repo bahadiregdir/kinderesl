@@ -28,6 +28,7 @@ interface ListenBoardClientProps {
   items: ListenCardItem[];
   activePackSlug?: string;
   enableSearchFilter?: boolean;
+  hideThemeTabs?: boolean;
 }
 
 export function ListenBoardClient({
@@ -36,6 +37,7 @@ export function ListenBoardClient({
   items,
   activePackSlug,
   enableSearchFilter = false,
+  hideThemeTabs = false,
 }: ListenBoardClientProps) {
   const [speed, setSpeed] = useState<1 | 0.75>(1);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -50,15 +52,41 @@ export function ListenBoardClient({
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const playAllStopRef = useRef(false);
 
+  const [urlWordFilter, setUrlWordFilter] = useState<string[] | null>(null);
+
+  useEffect(() => {
+    if (!enableSearchFilter || typeof window === 'undefined') return;
+    const sp = new URLSearchParams(window.location.search);
+    const raw = (sp.get('w') || sp.get('words') || '').trim();
+    const themeParam = (sp.get('theme') || '').trim().toLowerCase();
+    if (raw) {
+      setUrlWordFilter(
+        raw
+          .split(/[,|]+/)
+          .map((s) => s.trim().toLowerCase())
+          .filter(Boolean)
+      );
+    } else if (themeParam) {
+      setThemeFilter(themeParam);
+    }
+  }, [enableSearchFilter]);
+
   const visibleItems = useMemo(() => {
     if (!enableSearchFilter) return items;
+    if (urlWordFilter && urlWordFilter.length > 0) {
+      const set = new Set(urlWordFilter);
+      const matched = items.filter(
+        (it) => set.has(it.id.toLowerCase()) || set.has(it.word.toLowerCase())
+      );
+      if (matched.length > 0) return matched;
+    }
     const q = searchQuery.trim().toLowerCase();
     return items.filter((it) => {
       if (themeFilter !== 'all' && it.theme !== themeFilter) return false;
       if (!q) return true;
       return it.word.toLowerCase().includes(q) || it.theme.toLowerCase().includes(q);
     });
-  }, [items, enableSearchFilter, searchQuery, themeFilter]);
+  }, [items, enableSearchFilter, searchQuery, themeFilter, urlWordFilter]);
 
   const wordIds = useMemo(() => visibleItems.map((it) => it.id), [visibleItems]);
 
@@ -190,24 +218,26 @@ export function ListenBoardClient({
   return (
     <div className="space-y-8">
       {/* Quick Theme Switcher */}
-      <div className="flex flex-wrap items-center gap-1.5">
-        {LISTEN_THEME_PACKS.map((pack) => {
-          const isCurrent = activePackSlug === pack.slug;
-          return (
-            <Link
-              key={pack.slug}
-              href={`/listen/${pack.slug}`}
-              className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-colors ${
-                isCurrent
-                  ? 'bg-[#2E6B6B] text-white border-[#2E6B6B]'
-                  : 'bg-white text-slate-700 border-slate-200 hover:border-[#2E6B6B] hover:text-[#2E6B6B]'
-              }`}
-            >
-              {pack.title}
-            </Link>
-          );
-        })}
-      </div>
+      {!hideThemeTabs && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          {LISTEN_THEME_PACKS.map((pack) => {
+            const isCurrent = activePackSlug === pack.slug;
+            return (
+              <Link
+                key={pack.slug}
+                href={`/listen/${pack.slug}`}
+                className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-colors ${
+                  isCurrent
+                    ? 'bg-[#2E6B6B] text-white border-[#2E6B6B]'
+                    : 'bg-white text-slate-700 border-slate-200 hover:border-[#2E6B6B] hover:text-[#2E6B6B]'
+                }`}
+              >
+                {pack.title}
+              </Link>
+            );
+          })}
+        </div>
+      )}
 
       {/* Controls Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">

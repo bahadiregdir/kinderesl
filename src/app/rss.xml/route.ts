@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getSiteUrl, siteConfig, toAbsoluteAssetUrl } from '@/config/site';
 import { subjects } from '@/data/subjects';
+import { guides } from '@/data/guides';
 import { fetchAllWorksheets } from '@/lib/worksheets-store';
 
 function escapeXml(raw: string): string {
@@ -81,6 +82,26 @@ export async function GET(request: Request) {
     })
     .join('\n');
 
+  const guideItemsXml = !subjectFilter
+    ? guides
+        .map((g) => {
+          const pageUrl = `${baseUrl}/guides/${g.slug}`;
+          const imgUrl = toAbsoluteAssetUrl(`/images/guides/${g.slug}.png`, baseUrl);
+          return [
+            '    <item>',
+            `      <title>${escapeXml(g.title)}</title>`,
+            `      <link>${escapeXml(pageUrl)}</link>`,
+            `      <guid isPermaLink="true">${escapeXml(pageUrl)}</guid>`,
+            `      <pubDate>${escapeXml(toRfc2822(g.datePublished))}</pubDate>`,
+            `      <category>${escapeXml(g.category)}</category>`,
+            `      <description>${escapeXml(g.description)}</description>`,
+            `      <enclosure url="${escapeXml(imgUrl)}" type="image/png" length="0" />`,
+            '    </item>',
+          ].join('\n');
+        })
+        .join('\n')
+    : '';
+
   const xml = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
@@ -92,6 +113,7 @@ export async function GET(request: Request) {
     '    <language>en-us</language>',
     `    <lastBuildDate>${escapeXml(lastBuildDate)}</lastBuildDate>`,
     itemsXml,
+    guideItemsXml,
     '  </channel>',
     '</rss>',
     '',

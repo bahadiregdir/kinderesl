@@ -14,6 +14,7 @@ import { NewsletterBox } from '@/components/NewsletterBox';
 import { useLessonPack } from '@/context/LessonPackContext';
 import { recordWorksheetDownloadInDb, trackEvent } from '@/lib/analytics';
 import { getRelatedToolsForWorksheet } from '@/lib/related-tools';
+import type { WorksheetInsights } from '@/lib/worksheet-enrichment';
 import { TOOL_COUNT } from '@/data/tools';
 import { getSiteUrl, toAbsoluteAssetUrl } from '@/config/site';
 import {
@@ -43,6 +44,7 @@ interface WorksheetDetailViewProps {
   relatedWorksheets: Array<Worksheet | WorksheetCardItem>;
   nextInSeriesWorksheet?: { slug: string; title: string } | null;
   author?: SiteSettings['author'];
+  insights?: WorksheetInsights;
 }
 
 export function WorksheetDetailView({
@@ -50,6 +52,7 @@ export function WorksheetDetailView({
   relatedWorksheets,
   nextInSeriesWorksheet: providedNextInSeries = null,
   author,
+  insights,
 }: WorksheetDetailViewProps) {
   const [selectedImage, setSelectedImage] = useState(0);
   const [showStickyBar, setShowStickyBar] = useState(false);
@@ -687,6 +690,93 @@ export function WorksheetDetailView({
             </div>
           </section>
 
+          {insights && (
+            <div className="space-y-8">
+              {/* Skills This Worksheet Builds */}
+              <section className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xs space-y-4">
+                <h2 className="text-lg sm:text-xl font-bold text-slate-900 font-heading">
+                  Skills This Worksheet Builds
+                </h2>
+                <ul className="space-y-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  {insights.skillsBuilt.map((skill, idx) => (
+                    <li key={idx} className="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                      <strong className="text-slate-900">{skill.label}:</strong>{' '}
+                      <span>{skill.detail}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+
+              {/* Before You Print */}
+              <section className="bg-[#FAF8F3] border border-[#e5dec9] rounded-2xl p-6 sm:p-8 space-y-4">
+                <h2 className="text-lg sm:text-xl font-bold text-slate-900 font-heading">
+                  Before You Print
+                </h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  <div className="space-y-2">
+                    <p><strong>Paper &amp; Pages:</strong> {insights.beforeYouPrint.paperSummary}</p>
+                    <p><strong>Color Options:</strong> {insights.beforeYouPrint.colorSummary}</p>
+                    <p><strong>Prep Time:</strong> {insights.beforeYouPrint.prepTime}</p>
+                    <p><strong>Classroom Copies:</strong> {insights.beforeYouPrint.copiesTip}</p>
+                  </div>
+                  <div className="p-4 rounded-xl bg-white border border-[#e5dec9] space-y-2">
+                    <p className="font-bold text-slate-900">Materials Checklist</p>
+                    <ul className="list-disc pl-4 space-y-1 text-xs text-slate-700">
+                      {insights.beforeYouPrint.materials.map((mat, i) => (
+                        <li key={i}>{mat}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </section>
+
+              {/* Differentiation by Age Band */}
+              <section className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xs space-y-4">
+                <h2 className="text-lg sm:text-xl font-bold text-slate-900 font-heading">
+                  Differentiation by Age Band ({worksheet.eslLevel})
+                </h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  {insights.differentiationByAge.map((item) => (
+                    <div key={item.ageLabel} className="p-4 rounded-xl bg-[#F0F7F7]/60 border border-[#d0e3e3]">
+                      <p className="font-bold text-[#2E6B6B] mb-1">{item.ageLabel}</p>
+                      <p>{item.note}</p>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              {/* Use It in Your Week */}
+              <section className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xs space-y-4">
+                <h2 className="text-lg sm:text-xl font-bold text-slate-900 font-heading">
+                  Use It in Your Week
+                </h2>
+                <ol className="space-y-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed list-decimal pl-5">
+                  {insights.useInYourWeek.ideas.map((idea, idx) => (
+                    <li key={idx}>{idea}</li>
+                  ))}
+                </ol>
+                <div className="flex flex-wrap gap-3 pt-2">
+                  {insights.useInYourWeek.matchingGuide && (
+                    <Link
+                      href={`/guides/${insights.useInYourWeek.matchingGuide.slug}`}
+                      className="text-xs font-bold text-[#2E6B6B] hover:underline"
+                    >
+                      Guide: {insights.useInYourWeek.matchingGuide.title} →
+                    </Link>
+                  )}
+                  {insights.useInYourWeek.matchingListen && (
+                    <Link
+                      href={`/listen/${insights.useInYourWeek.matchingListen.slug}`}
+                      className="text-xs font-bold text-[#2E6B6B] hover:underline"
+                    >
+                      Audio Board: {insights.useInYourWeek.matchingListen.title} ({insights.useInYourWeek.matchingListen.wordCount} matching words) →
+                    </Link>
+                  )}
+                </div>
+              </section>
+            </div>
+          )}
+
           {/* Ad Slot 1 (Item 6: AdUnit handles self-contained rendering; no empty wrapper) */}
           <AdUnit slotType="in-content" />
 
@@ -804,43 +894,22 @@ export function WorksheetDetailView({
           )}
 
           {/* Frequently Asked Questions */}
-          {faqs && faqs.length > 0 && (
+          {(insights?.enrichedFaqs || faqs) && (insights?.enrichedFaqs || faqs).length > 0 && (
             <section className="space-y-4">
               <FAQAccordion
-                items={faqs}
+                items={insights?.enrichedFaqs || faqs}
                 title="Frequently Asked Questions"
               />
             </section>
           )}
 
-          {/* Author Box */}
-          <AuthorBox isCompact={false} author={author} />
-
-          {/* Save to Pinterest Section */}
-          <section className="p-6 rounded-2xl bg-[#FFF5F5] border border-red-100 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="space-y-1 text-center sm:text-left">
-              <h4 className="text-base font-bold text-slate-900">
-                Save this printable for later
-              </h4>
-              <p className="text-xs text-slate-600">
-                Pin this worksheet to your classroom or homeschooling boards on Pinterest.
-              </p>
-            </div>
-            <a
-              href={pinUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#E60023] hover:bg-[#b8001c] text-white text-xs font-bold rounded-xl shadow-xs transition-colors shrink-0"
-            >
-              <Share2 className="w-4 h-4" />
-              <span>Save to Pinterest</span>
-            </a>
-          </section>
+          {/* Compact Author Box */}
+          <AuthorBox isCompact={true} author={author} />
 
           {/* Weekly Theme Pack Lead Magnet */}
           <NewsletterBox source="worksheet-detail" compact />
 
-          {/* Related Worksheets Section */}
+          {/* Related Worksheets Section (capped at 4 items) */}
           {relatedWorksheets && relatedWorksheets.length > 0 && (
             <section className="space-y-6 pt-6 border-t border-slate-200">
               <div className="flex items-center justify-between">
@@ -861,7 +930,7 @@ export function WorksheetDetailView({
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                {relatedWorksheets.slice(0, 2).map((rel) => (
+                {relatedWorksheets.slice(0, 4).map((rel) => (
                   <WorksheetCard key={rel.slug} worksheet={rel} />
                 ))}
               </div>

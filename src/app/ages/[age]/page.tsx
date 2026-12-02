@@ -9,6 +9,7 @@ import {
 import { toWorksheetCardItem } from '@/lib/worksheet-slim';
 import { isIndexableCollection } from '@/types/worksheet';
 import { getRelatedToolsForAgeBand } from '@/lib/related-tools';
+import { getHubLongIntro, rankRelatedWorksheets } from '@/data/hub-long-intros';
 import { CollectionLandingView } from '@/components/CollectionLandingView';
 import { getSiteUrl } from '@/config/site';
 import { DEFAULT_OG_IMAGE, buildSeoDescription, buildSeoTitle } from '@/lib/seo-meta';
@@ -77,7 +78,8 @@ export default async function AgeBandPage({ params }: Props) {
       skillsFocus={meta.skillsFocus}
       classroomTip={meta.classroomTip}
       worksheets={worksheets.map(toWorksheetCardItem)}
-      relatedFallback={allWorksheets.slice(0, 4).map(toWorksheetCardItem)}
+      relatedFallback={rankRelatedWorksheets(worksheets, allWorksheets, 4).map(toWorksheetCardItem)}
+      longIntro={getHubLongIntro('age', meta.slug)}
       relatedTools={getRelatedToolsForAgeBand(meta.slug)}
       relatedToolsHeading={`Best Custom PDF Makers for ${meta.shortTitle}`}
       relatedToolsSubtitle={`Build developmentally matched classroom PDFs for ${meta.shortTitle.toLowerCase()} in US Letter or A4.`}
