@@ -98,6 +98,30 @@ export default async function TopicsIndexPage() {
             );
           })}
         </div>
+
+        <section className="p-6 sm:p-8 rounded-2xl bg-[#FAF8F3] border border-[#e5dec9] space-y-4">
+          <h2 className="text-xl font-bold text-slate-900 font-heading">
+            How to Plan Preschool ESL Units by Topic
+          </h2>
+          <p className="text-sm text-slate-700 leading-relaxed">
+            Organizing weekly lessons around concrete themes—such as farm animals, winter weather, or everyday food—helps three- to six-year-old English learners connect new words to real objects, songs, and classroom routines. Instead of teaching isolated vocabulary lists, pair one printable matching or tracing sheet with five minutes of oral repetition in circle time.
+          </p>
+          <p className="text-sm text-slate-700 leading-relaxed">
+            Each active topic above links to free US Letter and A4 PDFs, and you can extend any unit with our{' '}
+            <Link href="/listen" className="font-bold text-[#2E6B6B] hover:underline">
+              Picture Sound Library
+            </Link>
+            ,{' '}
+            <Link href="/preschool-themes" className="font-bold text-[#2E6B6B] hover:underline">
+              Monthly Preschool Themes
+            </Link>
+            , or{' '}
+            <Link href="/tools" className="font-bold text-[#2E6B6B] hover:underline">
+              14 custom PDF makers
+            </Link>
+            .
+          </p>
+        </section>
       </div>
     </div>
   );
