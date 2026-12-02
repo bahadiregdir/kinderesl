@@ -122,15 +122,7 @@ export default async function MonthDetailPage({ params }: Props) {
             {activeTopics.map((t) => {
               const hasItems = allWorksheets.some((w) => w.topics.includes(t.slug));
               if (!hasItems) {
-                return (
-                  <span
-                    key={t.slug}
-                    className="px-2.5 py-1 rounded-lg bg-slate-100/70 text-xs font-medium text-slate-500"
-                    title="Worksheets coming soon"
-                  >
-                    {t.title}
-                  </span>
-                );
+                return null;
               }
               return (
                 <Link

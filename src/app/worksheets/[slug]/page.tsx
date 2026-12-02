@@ -226,9 +226,6 @@ export default async function WorksheetOrSubjectPage({ params }: PageProps) {
                       {item.letter}
                     </Link>
                   ))}
-                  <span className="text-xs text-slate-500 font-medium italic">
-                    Individual letter packs coming soon
-                  </span>
                 </div>
               </div>
             </div>

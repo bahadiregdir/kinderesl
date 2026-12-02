@@ -74,7 +74,6 @@ export function Navbar() {
     { title: 'Teacher Tools', href: '/tools', megaKey: 'tools' },
     { title: 'Topics', href: '/topics', megaKey: 'topics' },
     { title: 'Sound Library', href: '/listen' },
-    { title: 'Games', href: '/games' },
     { title: 'Guides', href: '/guides' },
   ];
 

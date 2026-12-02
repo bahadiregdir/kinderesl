@@ -64,36 +64,7 @@ export default async function TopicsIndexPage() {
           {topics.map((topic) => {
             const count = allWorksheets.filter((w) => w.topics.includes(topic.slug)).length;
             if (count === 0) {
-              return (
-                <div
-                  key={topic.slug}
-                  className="p-6 rounded-2xl border border-slate-200/70 bg-slate-50/60 flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="flex items-center justify-between mb-3">
-                      <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                        {topic.curriculumMonths.length > 0 ? 'Seasonal Unit' : 'General Topic'}
-                      </span>
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200/80">
-                        Coming soon
-                      </span>
-                    </div>
-                    <h3 className="text-lg font-bold text-slate-800 mb-2 font-heading">
-                      {topic.title}
-                    </h3>
-                    <p className="text-xs text-slate-600 leading-relaxed mb-4">
-                      {topic.description}
-                    </p>
-                  </div>
-
-                  <div className="pt-3 border-t border-slate-200/70 flex items-center justify-between text-xs text-[#2E6B6B] font-bold">
-                    <Link href="/tools" className="hover:underline inline-flex items-center gap-1">
-                      <span>Create custom PDFs</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
-                  </div>
-                </div>
-              );
+              return null;
             }
 
             return (
