@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { ADMIN_COOKIE_NAME, verifySessionToken } from '@/lib/admin-auth';
 
 export function proxy(request: NextRequest) {
   const host = request.headers.get('host') || '';
@@ -14,15 +15,33 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(destination, { status: 301 });
   }
 
+  // 2. Admin-only protection for /games/* subpaths & standalone game files
+  // (/games itself renders a "Coming Soon" page to non-admins via page.tsx)
+  if (pathname.startsWith('/games/')) {
+    const token = request.cookies.get(ADMIN_COOKIE_NAME)?.value;
+    const isAdmin = verifySessionToken(token);
+    if (!isAdmin) {
+      if (/\.(html|js|css|png|jpg|jpeg|svg|m4a|mp3|wav|json)$/i.test(pathname)) {
+        return new NextResponse('Forbidden — Admin login required', { status: 403 });
+      }
+      const gamesUrl = new URL('/games', request.url);
+      return NextResponse.redirect(gamesUrl);
+    }
+  }
+
   const response = NextResponse.next();
 
-  // 2. Set X-Robots-Tag: noindex, nofollow on all hosts other than canonical production domain,
-  // and ALWAYS on /admin and /api routes regardless of host.
+  // 3. Set X-Robots-Tag: noindex, nofollow on all hosts other than canonical production domain,
+  // and ALWAYS on /admin, /api, and /games routes regardless of host.
   const isProductionDomain = host === 'kinderesl.com' || host === 'www.kinderesl.com';
   const isLocalhost = host.startsWith('localhost') || host.startsWith('127.0.0.1');
-  const isAdminOrApi = pathname.startsWith('/admin') || pathname.startsWith('/api/');
+  const isAdminOrApiOrGames =
+    pathname.startsWith('/admin') ||
+    pathname.startsWith('/api/') ||
+    pathname === '/games' ||
+    pathname.startsWith('/games/');
 
-  if (isAdminOrApi || (!isProductionDomain && !isLocalhost)) {
+  if (isAdminOrApiOrGames || (!isProductionDomain && !isLocalhost)) {
     response.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
   }
 

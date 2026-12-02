@@ -17,7 +17,12 @@ import {
   Hash,
   Tractor,
   Snowflake,
+  Play,
+  ExternalLink,
+  Music,
+  Users,
 } from 'lucide-react';
+import { AnimalIllustration } from './good-morning-farm/FarmGraphics';
 
 type GameId = 'phonics' | 'counting' | 'farm' | 'winter';
 
@@ -499,6 +504,392 @@ export function GamesInteractive() {
               <span>{smartboardMode ? 'Exit Fullscreen' : 'Smartboard Fullscreen'}</span>
             </button>
           </div>
+        </div>
+
+        {/* FEATURED STANDALONE EMBEDDABLE HTML5 SPLIT-SCREEN SMARTBOARD RACE */}
+        <div
+          className={`rounded-3xl border-4 p-4 sm:p-6 shadow-xl space-y-4 ${
+            smartboardMode
+              ? 'bg-slate-900 border-teal-400 text-white'
+              : 'bg-gradient-to-br from-teal-50 via-white to-sky-50 border-teal-500 text-slate-900'
+          }`}
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-600 text-white text-xs font-black uppercase tracking-wider">
+                  <Users className="w-3.5 h-3.5" />
+                  <span>New • 2-Team Split-Screen Battle</span>
+                </span>
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-black">
+                  <span>Gemini AI Voice &amp; Art</span>
+                </span>
+              </div>
+              <h2 className="text-xl sm:text-2xl font-black tracking-tight">
+                Smartboard Team Race (Tug of War, Rocket Race &amp; Sprint) 🏆
+              </h2>
+              <p
+                className={`text-xs sm:text-sm mt-0.5 ${
+                  smartboardMode ? 'text-slate-300' : 'text-slate-600'
+                }`}
+              >
+                Standalone embeddable HTML5 classroom game. Two students race side-by-side on the
+                Smartboard across 6 KinderESL worksheet topics with customizable teacher settings.
+              </p>
+            </div>
+
+            <a
+              href="/games/split-screen-race/index.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs sm:text-sm font-black shrink-0 shadow-sm"
+            >
+              <ExternalLink className="w-4 h-4" />
+              <span>Open Fullscreen Tab</span>
+            </a>
+          </div>
+
+          <div className="w-full aspect-video rounded-2xl overflow-hidden border-4 border-slate-900 shadow-2xl bg-slate-950">
+            <iframe
+              src="/games/split-screen-race/index.html"
+              title="KinderESL Smartboard Team Race — Split-Screen HTML5 Game"
+              className="w-full h-full border-0"
+              allow="autoplay; fullscreen"
+              allowFullScreen
+            />
+          </div>
+        </div>
+
+        {/* GAME 2: TREASURE CHEST QUIZ (MYSTERY GRID) */}
+        <div
+          className={`rounded-3xl border-4 p-4 sm:p-6 shadow-xl space-y-4 ${
+            smartboardMode
+              ? 'bg-slate-900 border-amber-400 text-white'
+              : 'bg-gradient-to-br from-amber-50 via-white to-orange-50 border-amber-500 text-slate-900'
+          }`}
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500 text-slate-950 text-xs font-black uppercase tracking-wider">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Game 2 • 2–4 Team Mystery Grid</span>
+                </span>
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-700 text-white text-xs font-black">
+                  <span>Auto-Team Class Roster</span>
+                </span>
+              </div>
+              <h2 className="text-xl sm:text-2xl font-black tracking-tight">
+                Treasure Chest Quiz (Baamboozle-Style Classroom Game)
+              </h2>
+              <p
+                className={`text-xs sm:text-sm mt-0.5 ${
+                  smartboardMode ? 'text-slate-300' : 'text-slate-600'
+                }`}
+              >
+                Paste your class list to auto-split into 2–4 teams! Students pick numbered treasure
+                chests revealing KinderESL vocabulary cards or surprise power-ups (Steal, Swap,
+                Bonus, Whole-Class Action).
+              </p>
+            </div>
+
+            <a
+              href="/games/mystery-grid"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-black shrink-0 shadow-sm"
+            >
+              <ExternalLink className="w-4 h-4" />
+              <span>Open Fullscreen Tab</span>
+            </a>
+          </div>
+
+          <div className="w-full aspect-video rounded-2xl overflow-hidden border-4 border-slate-900 shadow-2xl bg-slate-950">
+            <iframe
+              src="/games/mystery-grid/index.html"
+              title="KinderESL Treasure Chest Quiz — Mystery Grid Smartboard Game"
+              className="w-full h-full border-0"
+              allow="autoplay; fullscreen"
+              allowFullScreen
+            />
+          </div>
+        </div>
+
+        {/* GAME 3: MAGIC SPOTLIGHT REVEAL */}
+        <div
+          className={`rounded-3xl border-4 p-4 sm:p-6 shadow-xl space-y-4 ${
+            smartboardMode
+              ? 'bg-slate-900 border-violet-400 text-white'
+              : 'bg-gradient-to-br from-violet-50 via-white to-indigo-50 border-violet-500 text-slate-900'
+          }`}
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-600 text-white text-xs font-black uppercase tracking-wider">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Game 3 • Speaking &amp; Guessing</span>
+                </span>
+              </div>
+              <h2 className="text-xl sm:text-2xl font-black tracking-tight">
+                Magic Spotlight &amp; Mystery Tiles Reveal
+              </h2>
+              <p
+                className={`text-xs sm:text-sm mt-0.5 ${
+                  smartboardMode ? 'text-slate-300' : 'text-slate-600'
+                }`}
+              >
+                Drag a glowing flashlight beam across the dark theater stage or peel away 9 mystery
+                tiles as students guess the hidden KinderESL picture aloud!
+              </p>
+            </div>
+
+            <a
+              href="/games/magic-spotlight"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs sm:text-sm font-black shrink-0 shadow-sm"
+            >
+              <ExternalLink className="w-4 h-4" />
+              <span>Open Fullscreen Tab</span>
+            </a>
+          </div>
+
+          <div className="w-full aspect-video rounded-2xl overflow-hidden border-4 border-slate-900 shadow-2xl bg-slate-950">
+            <iframe
+              src="/games/magic-spotlight/index.html"
+              title="KinderESL Magic Spotlight Reveal"
+              className="w-full h-full border-0"
+              allow="autoplay; fullscreen"
+              allowFullScreen
+            />
+          </div>
+        </div>
+
+        {/* GAME 4: CIRCLE TIME MORNING BOARD & ACTION WHEEL */}
+        <div
+          className={`rounded-3xl border-4 p-4 sm:p-6 shadow-xl space-y-4 ${
+            smartboardMode
+              ? 'bg-slate-900 border-emerald-400 text-white'
+              : 'bg-gradient-to-br from-emerald-50 via-white to-teal-50 border-emerald-500 text-slate-900'
+          }`}
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-black uppercase tracking-wider">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Game 4 • Daily Morning Routine</span>
+                </span>
+              </div>
+              <h2 className="text-xl sm:text-2xl font-black tracking-tight">
+                Circle Time Morning Board &amp; Action Wheel
+              </h2>
+              <p
+                className={`text-xs sm:text-sm mt-0.5 ${
+                  smartboardMode ? 'text-slate-300' : 'text-slate-600'
+                }`}
+              >
+                Check today&apos;s day, weather, and feelings together, then spin the giant wheel for
+                TPR class actions, farm animals, or picking the next student from your class roster!
+              </p>
+            </div>
+
+            <a
+              href="/games/circle-time-wheel"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-black shrink-0 shadow-sm"
+            >
+              <ExternalLink className="w-4 h-4" />
+              <span>Open Fullscreen Tab</span>
+            </a>
+          </div>
+
+          <div className="w-full aspect-video rounded-2xl overflow-hidden border-4 border-slate-900 shadow-2xl bg-slate-950">
+            <iframe
+              src="/games/circle-time-wheel/index.html"
+              title="KinderESL Circle Time Morning Board & Wheel"
+              className="w-full h-full border-0"
+              allow="autoplay; fullscreen"
+              allowFullScreen
+            />
+          </div>
+        </div>
+
+        {/* FEATURED STANDALONE HTML5 SMARTBOARD LESSON GAME */}
+        <div
+          className={`rounded-3xl border-4 p-6 sm:p-8 shadow-xl relative overflow-hidden ${
+            smartboardMode
+              ? 'bg-gradient-to-br from-slate-800 via-slate-900 to-emerald-950 border-amber-400 text-white'
+              : 'bg-gradient-to-br from-sky-100 via-emerald-50 to-amber-50 border-amber-400 text-slate-900'
+          }`}
+        >
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div className="lg:col-span-7 space-y-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-black uppercase tracking-wider shadow-xs">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Full HTML5 Smartboard Lesson Game</span>
+                </span>
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-700 text-white text-xs font-bold">
+                  <Music className="w-3.5 h-3.5" />
+                  <span>Music, SFX &amp; Voice Coach</span>
+                </span>
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-indigo-700 text-white text-xs font-bold">
+                  <Users className="w-3.5 h-3.5" />
+                  <span>2-Team Smartboard Mode</span>
+                </span>
+              </div>
+
+              <div>
+                <h2 className="text-2xl sm:text-3xl font-black tracking-tight">
+                  Barnyard Phonics, Slingshot &amp; Tracing Arcade (60fps Canvas) 🚂🎯
+                </h2>
+                <p
+                  className={`text-sm sm:text-base font-medium mt-1.5 ${
+                    smartboardMode ? 'text-slate-200' : 'text-slate-700'
+                  }`}
+                >
+                  A true 1280×720 HD 60fps HTML5 2D Canvas game engine built for classroom
+                  Smartboards: physics slingshot trajectories, animated steam train cargo loading,
+                  live rainbow finger-tracing easel, and a spinning carnival wheel + 3D flipping
+                  memory card board.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs font-bold">
+                <div
+                  className={`p-3 rounded-xl border ${
+                    smartboardMode
+                      ? 'bg-slate-800/90 border-slate-700 text-slate-100'
+                      : 'bg-white/90 border-red-200 text-slate-800'
+                  }`}
+                >
+                  <span className="text-red-600 font-black block">
+                    🚂 Mode 1 • Phonics Express Steam Train
+                  </span>
+                  Drag swinging parachute crates into the moving locomotive wagons!
+                </div>
+                <div
+                  className={`p-3 rounded-xl border ${
+                    smartboardMode
+                      ? 'bg-slate-800/90 border-slate-700 text-slate-100'
+                      : 'bg-white/90 border-amber-200 text-slate-800'
+                  }`}
+                >
+                  <span className="text-amber-700 font-black block">
+                    🎯 Mode 2 • Orchard Apple Slingshot (1–5)
+                  </span>
+                  Pull back the physics slingshot with parabolic aim to bounce apples into the cart!
+                </div>
+                <div
+                  className={`p-3 rounded-xl border ${
+                    smartboardMode
+                      ? 'bg-slate-800/90 border-slate-700 text-slate-100'
+                      : 'bg-white/90 border-emerald-200 text-slate-800'
+                  }`}
+                >
+                  <span className="text-emerald-700 font-black block">
+                    ✍️ Mode 3 • Magic Rainbow Finger-Tracing
+                  </span>
+                  Trace uppercase letters &amp; numbers on the blackboard easel with a neon brush!
+                </div>
+                <div
+                  className={`p-3 rounded-xl border ${
+                    smartboardMode
+                      ? 'bg-slate-800/90 border-slate-700 text-slate-100'
+                      : 'bg-white/90 border-sky-200 text-slate-800'
+                  }`}
+                >
+                  <span className="text-sky-700 font-black block">
+                    🎡 Mode 4 • Carnival Wheel &amp; 3D Memory Flip
+                  </span>
+                  Flick the physics prize wheel and match 3D perspective-flipping cards!
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <Link
+                  href="/games/good-morning-farm"
+                  className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm sm:text-base font-black shadow-lg hover:scale-[1.02] transition-all border-b-4 border-emerald-900"
+                >
+                  <Play className="w-5 h-5 fill-white" />
+                  <span>Launch HTML5 Smartboard Game</span>
+                </Link>
+
+                <a
+                  href="/games/good-morning-farm"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`inline-flex items-center gap-1.5 px-4 py-3.5 rounded-2xl border-2 text-xs sm:text-sm font-extrabold transition-all ${
+                    smartboardMode
+                      ? 'bg-slate-800 border-slate-600 text-slate-100 hover:bg-slate-700'
+                      : 'bg-white border-slate-300 text-slate-800 hover:border-[#2E6B6B]'
+                  }`}
+                >
+                  <ExternalLink className="w-4 h-4" />
+                  <span>Open in New Tab</span>
+                </a>
+              </div>
+            </div>
+
+            {/* Right: Illustrated Preview Scene Card */}
+            <div className="lg:col-span-5">
+              <Link
+                href="/games/good-morning-farm"
+                className="group block rounded-2xl bg-gradient-to-b from-sky-300 via-sky-100 to-emerald-300 border-4 border-white shadow-xl p-5 text-center relative overflow-hidden hover:scale-[1.02] transition-transform"
+              >
+                <span className="inline-block px-3 py-1 rounded-full bg-slate-900/80 text-amber-300 text-[11px] font-black uppercase tracking-wider mb-3">
+                  Click to Open Fullscreen Game Engine
+                </span>
+                <div className="grid grid-cols-3 gap-2 items-center justify-items-center py-2">
+                  <AnimalIllustration
+                    animal="cow"
+                    className="w-20 h-20 group-hover:scale-110 transition-transform"
+                  />
+                  <AnimalIllustration
+                    animal="pig"
+                    className="w-20 h-20 group-hover:bounce transition-transform"
+                  />
+                  <AnimalIllustration
+                    animal="duck"
+                    className="w-20 h-20 group-hover:scale-110 transition-transform"
+                  />
+                  <AnimalIllustration
+                    animal="sheep"
+                    className="w-20 h-20 group-hover:scale-110 transition-transform"
+                  />
+                  <AnimalIllustration
+                    animal="horse"
+                    className="w-20 h-20 group-hover:scale-110 transition-transform"
+                  />
+                  <AnimalIllustration
+                    animal="chicken"
+                    className="w-20 h-20 group-hover:scale-110 transition-transform"
+                  />
+                </div>
+                <div className="mt-3 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-black text-xs shadow">
+                  <Play className="w-3.5 h-3.5 fill-slate-950" />
+                  <span>Play Good Morning, Farm! →</span>
+                </div>
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        {/* Quick Warm-Up Deck Section Heading */}
+        <div className="pt-2">
+          <h2
+            className={`text-lg sm:text-xl font-extrabold ${
+              smartboardMode ? 'text-white' : 'text-slate-900'
+            }`}
+          >
+            Quick 2-Minute Circle-Time Warm-Up Flash Decks
+          </h2>
+          <p className={`text-xs sm:text-sm ${smartboardMode ? 'text-slate-300' : 'text-slate-600'}`}>
+            Need a quick 2-minute flashcard check before launching a full game? Pick a warm-up deck below:
+          </p>
         </div>
 
         {/* 4-Game Selector Tabs */}

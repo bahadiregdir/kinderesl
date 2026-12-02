@@ -345,20 +345,6 @@ export function Navbar() {
                                 Tap-to-hear native audio cards &amp; QR-ready word sets.
                               </p>
                             </Link>
-                            <Link
-                              href="/games"
-                              className="block p-3 rounded-xl bg-amber-50/70 hover:bg-amber-50 border border-amber-200/70 transition-colors group"
-                            >
-                              <div className="flex items-center gap-1.5 mb-1">
-                                <Gamepad2 className="w-3.5 h-3.5 text-amber-600" />
-                                <span className="text-xs font-bold text-slate-800 group-hover:text-[#2E6B6B]">
-                                  Classroom Games
-                                </span>
-                              </div>
-                              <p className="text-[11px] text-slate-600 leading-snug">
-                                Interactive circle-time &amp; smartboard ESL games.
-                              </p>
-                            </Link>
                           </div>
                         </div>
 

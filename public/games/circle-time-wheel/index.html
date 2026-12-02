@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KinderESL Circle Time Morning Board &amp; Action Wheel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="topbar">
+      <div class="title-plaque">
+        <img src="/games/circle-time-wheel/assets/spinner-hub.png" alt="Wheel" />
+        <h1>Circle Time Morning Board &amp; Wheel</h1>
+      </div>
+
+      <div class="top-btns">
+        <button id="btn-voice" class="arcade-btn is-on" type="button">Voice: ON</button>
+        <button id="btn-fullscreen" class="arcade-btn is-gold" type="button">Fullscreen</button>
+      </div>
+    </div>
+
+    <div class="main-stage">
+      <!-- LEFT: GIANT SPINNING WHEEL -->
+      <div class="wheel-panel">
+        <div class="wheel-modes" id="wheel-modes">
+          <button class="mode-btn selected" data-mode="tpr" type="button">TPR Actions</button>
+          <button class="mode-btn" data-mode="farm" type="button">Farm Animals</button>
+          <button class="mode-btn" data-mode="students" type="button">Pick Student</button>
+        </div>
+
+        <div class="wheel-box">
+          <img class="wheel-pointer" src="/games/circle-time-wheel/assets/wheel-pointer.png" alt="" />
+          <canvas id="wheel-canvas" width="520" height="520"></canvas>
+          <img class="wheel-hub" src="/games/circle-time-wheel/assets/spinner-hub.png" alt="" />
+        </div>
+
+        <button id="btn-spin" class="spin-btn" type="button">SPIN THE WHEEL!</button>
+      </div>
+
+      <!-- RIGHT: MORNING CHECK-IN + RESULT DISPLAY -->
+      <div class="right-col">
+        <div class="wood-card">
+          <div class="ribbon">
+            <span>Morning Check-In: Day &amp; Weather</span>
+            <span id="today-summary">Monday • Sunny</span>
+          </div>
+          <div class="days-row" id="days-row"></div>
+          <div class="mini-cards-row" id="weather-row"></div>
+          <div class="mini-cards-row" id="feelings-row"></div>
+        </div>
+
+        <div class="result-card" id="result-card">
+          <img id="result-img" src="/clipart-color/routines/clap.png" alt="Action" />
+          <h2 id="result-title">Spin the Wheel!</h2>
+          <p id="result-sub">Tap SPIN to pick an action, animal, or student helper!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../split-screen-race/audio.js"></script>
+  <script src="./game.js"></script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KinderESL Magic Spotlight — Smartboard Guessing Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- LOBBY -->
+    <section id="menu-screen" class="screen active">
+      <div class="lobby-topbar">
+        <div class="title-plaque">
+          <img src="/games/magic-spotlight/assets/flashlight.png" alt="Flashlight" />
+          <h1>Magic Spotlight Reveal</h1>
+        </div>
+        <div class="top-hud-btns">
+          <button id="btn-menu-voice" class="arcade-btn is-on" type="button">Voice: ON</button>
+          <button id="btn-fullscreen" class="arcade-btn is-gold" type="button">Fullscreen</button>
+        </div>
+      </div>
+
+      <div class="lobby-stage">
+        <div class="wood-board">
+          <div class="board-ribbon">
+            <span>1. Choose Classroom Topic</span>
+            <span class="badge">Speaking &amp; Guessing</span>
+          </div>
+          <div id="topic-grid" class="topic-grid"></div>
+        </div>
+
+        <div class="wood-board">
+          <div class="board-ribbon">
+            <span>2. Reveal Mode &amp; Teams</span>
+            <span class="badge">Smartboard</span>
+          </div>
+
+          <div class="seg-group" id="mode-group">
+            <button class="seg-btn selected" data-val="flashlight" type="button">Flashlight Beam</button>
+            <button class="seg-btn" data-val="tiles" type="button">9 Mystery Tiles</button>
+          </div>
+
+          <div class="seg-group" id="beam-group">
+            <button class="seg-btn" data-val="65" type="button">Small Beam</button>
+            <button class="seg-btn selected" data-val="105" type="button">Medium Beam</button>
+            <button class="seg-btn" data-val="150" type="button">Big Beam</button>
+          </div>
+
+          <div class="seg-group" id="team-count-group">
+            <button class="seg-btn selected" data-val="2" type="button">2 Teams</button>
+            <button class="seg-btn" data-val="3" type="button">3 Teams</button>
+            <button class="seg-btn" data-val="4" type="button">4 Teams</button>
+          </div>
+
+          <textarea
+            id="input-class-roster"
+            class="roster-textarea"
+            placeholder="Paste student names (optional): Ali, Ayse, Mehmet, Zeynep..."
+          ></textarea>
+
+          <button id="btn-start-game" class="play-arcade-btn" type="button">
+            START SPOTLIGHT SHOW!
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAMEPLAY STAGE -->
+    <section id="game-screen" class="screen">
+      <div class="board-topbar">
+        <div id="teams-bar" class="teams-bar"></div>
+        <div class="top-hud-btns">
+          <button id="btn-game-voice" class="arcade-btn is-on" type="button">Voice</button>
+          <button id="btn-game-fs" class="arcade-btn is-gold" type="button">Fullscreen</button>
+          <button id="btn-game-menu" class="arcade-btn" type="button">Menu</button>
+        </div>
+      </div>
+
+      <div class="stage-arena">
+        <div id="reveal-frame" class="reveal-frame">
+          <img id="secret-img" class="secret-img" src="/clipart-color/farm/cow.png" alt="Secret Picture" />
+          <div id="secret-word-banner" class="secret-word-banner">Cow</div>
+          <canvas id="darkness-canvas"></canvas>
+          <div id="tiles-overlay" class="tiles-overlay" style="display:none;"></div>
+        </div>
+      </div>
+
+      <div class="stage-controls-bar">
+        <button id="btn-hear-clue" class="ctrl-pill ctrl-blue" type="button">Hear Word Clue</button>
+        <button id="btn-reveal-all" class="ctrl-pill ctrl-gold" type="button">Reveal Picture!</button>
+        <button id="btn-next-pic" class="ctrl-pill ctrl-green" type="button">Next Picture</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="../split-screen-race/data.js"></script>
+  <script src="../split-screen-race/audio.js"></script>
+  <script src="./game.js"></script>
+</body>
+</html>

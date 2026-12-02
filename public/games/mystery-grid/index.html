@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KinderESL Treasure Chest Quiz — Mystery Grid Smartboard Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- ===================================================
+         SCREEN 1: TREASURE ISLAND LOBBY & CLASS SETUP
+         =================================================== -->
+    <section id="menu-screen" class="screen active">
+      <div class="lobby-topbar">
+        <div class="title-plaque">
+          <img src="/games/mystery-grid/assets/trophy.png" alt="Trophy" />
+          <h1>Treasure Chest Quiz</h1>
+        </div>
+
+        <div class="top-hud-btns">
+          <button id="btn-menu-voice" class="arcade-btn is-on" type="button">Voice: ON</button>
+          <button id="btn-menu-music" class="arcade-btn" type="button">Music: OFF</button>
+          <button id="btn-fullscreen" class="arcade-btn is-gold" type="button">Fullscreen</button>
+        </div>
+      </div>
+
+      <div class="lobby-stage">
+        <!-- LEFT: TOPIC SELECTOR -->
+        <div class="wood-board">
+          <div class="board-ribbon">
+            <span>1. Choose Classroom Topic</span>
+            <span class="badge">KinderESL Pack</span>
+          </div>
+          <div id="topic-grid" class="topic-grid"></div>
+        </div>
+
+        <!-- RIGHT: TEAM GENERATOR & GRID SETTINGS -->
+        <div class="wood-board">
+          <div class="board-ribbon">
+            <span>2. Class Roster &amp; Teams</span>
+            <span class="badge" id="roster-count-badge">Auto-Teams</span>
+          </div>
+
+          <div class="seg-group" id="team-count-group">
+            <button class="seg-btn selected" data-val="2" type="button">2 Teams</button>
+            <button class="seg-btn" data-val="3" type="button">3 Teams</button>
+            <button class="seg-btn" data-val="4" type="button">4 Teams</button>
+          </div>
+
+          <div class="seg-group" id="grid-size-group">
+            <button class="seg-btn selected" data-val="12" type="button">12 Chests (3x4)</button>
+            <button class="seg-btn" data-val="16" type="button">16 Chests (4x4)</button>
+          </div>
+
+          <textarea
+            id="input-class-roster"
+            class="roster-textarea"
+            placeholder="Paste student names (comma or new line): Ali, Ayse, Mehmet, Zeynep, Can, Elif..."
+          ></textarea>
+
+          <div class="seg-group">
+            <button id="btn-shuffle-teams" class="seg-btn" type="button">Shuffle &amp; Split Class</button>
+          </div>
+
+          <div id="roster-preview" class="roster-preview"></div>
+
+          <button id="btn-start-game" class="play-arcade-btn" type="button">
+            OPEN TREASURE BOARD!
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         SCREEN 2: MYSTERY TREASURE CHEST BOARD
+         =================================================== -->
+    <section id="game-screen" class="screen">
+      <div class="board-topbar">
+        <div id="teams-bar" class="teams-bar"></div>
+        <div class="top-hud-btns">
+          <button id="btn-game-voice" class="arcade-btn is-on" type="button">Voice</button>
+          <button id="btn-game-music" class="arcade-btn" type="button">Music</button>
+          <button id="btn-game-fs" class="arcade-btn is-gold" type="button">Fullscreen</button>
+          <button id="btn-game-menu" class="arcade-btn" type="button">Menu</button>
+        </div>
+      </div>
+
+      <div id="turn-banner" class="turn-banner">Red Team's Turn: Pick a Chest!</div>
+
+      <div id="chest-grid" class="chest-grid grid-12"></div>
+    </section>
+
+    <!-- ===================================================
+         REVEAL MODAL (QUESTION OR SURPRISE POWER-UP)
+         =================================================== -->
+    <div id="reveal-modal" class="modal-backdrop">
+      <div class="reveal-card">
+        <span id="reveal-badge" class="reveal-badge">Box 1</span>
+        <img id="reveal-art" class="reveal-art" src="/games/mystery-grid/assets/chest-open.png" alt="" />
+        <h2 id="reveal-title" class="reveal-title">What is this?</h2>
+        <p id="reveal-sub" class="reveal-sub">Say the English word aloud!</p>
+        <div id="reveal-actions" class="reveal-actions"></div>
+      </div>
+    </div>
+
+    <!-- ===================================================
+         SCREEN 3: VICTORY CELEBRATION
+         =================================================== -->
+    <section id="victory-screen" class="screen">
+      <div class="victory-card">
+        <img class="trophy-img" src="/games/mystery-grid/assets/trophy.png" alt="Trophy" />
+        <h2 id="victory-title" class="reveal-title">Red Team Wins!</h2>
+        <p id="victory-scores" class="reveal-sub"></p>
+
+        <div class="ws-companion-box">
+          <span id="ws-companion-text">Continue this lesson on paper:</span>
+          <a id="ws-companion-link" class="ws-link-btn" href="/worksheets" target="_top">
+            Open Worksheet
+          </a>
+        </div>
+
+        <div class="reveal-actions">
+          <button id="btn-play-again" class="play-arcade-btn" style="padding:10px 26px; font-size:20px;" type="button">
+            Play Again
+          </button>
+          <button id="btn-back-menu" class="arcade-btn is-gold" style="padding:10px 20px; font-size:16px;" type="button">
+            Change Topic / Teams
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="../split-screen-race/data.js"></script>
+  <script src="../split-screen-race/audio.js"></script>
+  <script src="./game.js"></script>
+</body>
+</html>

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KinderESL Smartboard Team Race</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- ===================================================
+         SCREEN 1: ARCADE LOBBY / TITLE SCREEN
+         =================================================== -->
+    <section id="menu-screen" class="screen active">
+      <div class="lobby-topbar">
+        <div class="title-plaque">
+          <div class="plaque-trophy" id="plaque-trophy-slot"></div>
+          <h1>Smartboard Team Race</h1>
+        </div>
+
+        <div class="top-hud-btns">
+          <button id="btn-menu-voice" class="arcade-icon-btn is-on" type="button">Voice: ON</button>
+          <button id="btn-menu-music" class="arcade-icon-btn" type="button">Music: OFF</button>
+          <button id="btn-fullscreen" class="arcade-icon-btn is-gold" type="button">Fullscreen</button>
+        </div>
+      </div>
+
+      <div class="lobby-stage">
+        <!-- LEFT BOARD: VISUAL TOPIC SELECTOR -->
+        <div class="wood-board">
+          <div class="board-ribbon">
+            <span>1. Choose Classroom Topic</span>
+            <span class="badge">KinderESL Pack</span>
+          </div>
+          <div id="topic-grid" class="topic-grid"></div>
+        </div>
+
+        <!-- RIGHT COLUMN: ARENA MODE + TEAM MATCHUP + PLAY -->
+        <div class="lobby-right">
+          <div class="wood-board" style="flex:0 0 auto;">
+            <div class="board-ribbon">
+              <span>2. Choose Race Arena</span>
+              <span class="badge">3 Levels</span>
+            </div>
+            <div id="arena-grid" class="arena-grid"></div>
+          </div>
+
+          <div class="matchup-box">
+            <div class="team-preview">
+              <div class="mascot-wrap" id="lobby-left-mascot"></div>
+              <span class="team-label" id="lobby-left-name">Red Team</span>
+            </div>
+            <div class="vs-pill">VS</div>
+            <div class="team-preview">
+              <div class="mascot-wrap" id="lobby-right-mascot"></div>
+              <span class="team-label" id="lobby-right-name">Blue Team</span>
+            </div>
+          </div>
+
+          <div class="lobby-actions">
+            <button id="btn-open-settings" class="settings-open-btn" type="button">
+              <span id="ico-settings-slot"></span>
+              <span>Settings</span>
+            </button>
+            <button id="btn-start-game" class="play-arcade-btn" type="button">
+              <span id="ico-play-slot"></span>
+              <span>PLAY RACE!</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         TEACHER SETTINGS MODAL
+         =================================================== -->
+    <div id="settings-modal" class="modal-backdrop">
+      <div class="settings-modal-card">
+        <div class="modal-head">
+          <h2>Teacher Game Settings</h2>
+          <button id="btn-close-settings" class="arcade-icon-btn is-gold" type="button">Done</button>
+        </div>
+
+        <div class="setting-row">
+          <span class="setting-label">Team Names &amp; Colors</span>
+          <div class="seg-group" id="preset-group"></div>
+          <div class="team-inputs">
+            <div class="team-input-box">
+              <span class="swatch" id="swatch-left" style="background:#ef4444"></span>
+              <input id="input-left-name" type="text" value="Red Team" maxlength="16" aria-label="Left Team Name" />
+            </div>
+            <div class="team-input-box">
+              <span class="swatch" id="swatch-right" style="background:#3b82f6"></span>
+              <input id="input-right-name" type="text" value="Blue Team" maxlength="16" aria-label="Right Team Name" />
+            </div>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <span class="setting-label">Points to Win (Race Length)</span>
+          <div class="seg-group" id="goal-group">
+            <button class="seg-btn" data-val="5" type="button">5 Points (Quick)</button>
+            <button class="seg-btn selected" data-val="7" type="button">7 Points (Standard)</button>
+            <button class="seg-btn" data-val="10" type="button">10 Points (Long)</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <span class="setting-label">Cards per Side (Difficulty)</span>
+          <div class="seg-group" id="cards-group">
+            <button class="seg-btn" data-val="2" type="button">2 Cards (Ages 3-4)</button>
+            <button class="seg-btn" data-val="3" type="button">3 Cards (Ages 4-5)</button>
+            <button class="seg-btn selected" data-val="4" type="button">4 Cards (Ages 5-6)</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <span class="setting-label">Question Prompt Mode</span>
+          <div class="seg-group" id="prompt-group">
+            <button class="seg-btn selected" data-val="word-audio" type="button">Word + Voice</button>
+            <button class="seg-btn" data-val="audio-only" type="button">Listening Only</button>
+            <button class="seg-btn" data-val="word-only" type="button">Reading Only</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <span class="setting-label">Class Roster (Auto-Split Teams &amp; Rotate Players)</span>
+          <textarea
+            id="input-class-roster"
+            class="roster-textarea"
+            rows="2"
+            placeholder="Paste student names (comma or new line): Ali, Ayse, Mehmet, Zeynep, Can, Elif..."
+          ></textarea>
+          <div class="roster-bar">
+            <button id="btn-split-roster" class="seg-btn" type="button">Shuffle &amp; Auto-Split Teams</button>
+            <span id="roster-status" class="roster-status">No roster (Free Play)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================
+         SCREEN 2: SPLIT-SCREEN GAMEPLAY ARENA
+         =================================================== -->
+    <section id="game-screen" class="screen">
+      <div id="race-header" class="race-header">
+        <div class="hud-row">
+          <div class="score-shield left">
+            <div class="shield-mascot" id="hud-left-mascot"></div>
+            <span id="hud-left-name">Red Team</span>:
+            <span id="hud-left-score">0</span>/<span class="hud-goal">7</span>
+          </div>
+
+          <div class="hud-controls">
+            <button id="btn-game-voice" class="hud-mini-btn" type="button">Voice</button>
+            <button id="btn-game-music" class="hud-mini-btn" type="button">Music</button>
+            <button id="btn-game-fs" class="hud-mini-btn" type="button">Fullscreen</button>
+            <button id="btn-game-menu" class="hud-mini-btn" type="button">Menu</button>
+          </div>
+
+          <div class="score-shield right">
+            <div class="shield-mascot" id="hud-right-mascot"></div>
+            <span id="hud-right-name">Blue Team</span>:
+            <span id="hud-right-score">0</span>/<span class="hud-goal">7</span>
+          </div>
+        </div>
+
+        <div class="track-stage">
+          <div class="track-lane-bg" id="track-lane-bg"></div>
+        </div>
+      </div>
+
+      <div class="prompt-bar">
+        <span id="turn-left-badge" class="turn-player-badge left" style="display:none;"></span>
+        <span id="prompt-word" class="prompt-word">Tap: Cow</span>
+        <button id="btn-replay-word" class="replay-btn" type="button">
+          <span id="ico-replay-slot"></span>
+          <span>Hear Word</span>
+        </button>
+        <span id="turn-right-badge" class="turn-player-badge right" style="display:none;"></span>
+      </div>
+
+      <div class="split-arena">
+        <div class="team-zone left" id="zone-left">
+          <div class="cards-grid count-4" id="grid-left"></div>
+        </div>
+
+        <div class="vs-badge">VS</div>
+
+        <div class="team-zone right" id="zone-right">
+          <div class="cards-grid count-4" id="grid-right"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         SCREEN 3: VICTORY CELEBRATION
+         =================================================== -->
+    <section id="victory-screen" class="screen">
+      <div class="victory-card">
+        <div class="trophy-wrap" id="victory-trophy-slot"></div>
+        <h2 id="victory-title" class="victory-title">Red Team Wins!</h2>
+        <div class="victory-scores" id="victory-scores"></div>
+
+        <div class="ws-companion-box">
+          <span id="ws-companion-text">
+            Great warm-up! Continue with the matching printable PDF worksheet:
+          </span>
+          <a id="ws-companion-link" class="ws-link-btn" href="/worksheets" target="_top">
+            Open Worksheet
+          </a>
+        </div>
+
+        <div class="victory-actions">
+          <button id="btn-play-again" class="play-arcade-btn" style="padding:10px 28px; font-size:20px;" type="button">
+            Play Again
+          </button>
+          <button id="btn-back-menu" class="settings-open-btn" style="padding:10px 22px; font-size:17px;" type="button">
+            Change Topic
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- COUNTDOWN OVERLAY -->
+    <div id="countdown-overlay" class="overlay-modal">
+      <div id="countdown-num" class="countdown-num">3</div>
+    </div>
+  </div>
+
+  <script src="./data.js"></script>
+  <script src="./sprites.js"></script>
+  <script src="./audio.js"></script>
+  <script src="./game.js"></script>
+</body>
+</html>
