@@ -12,7 +12,7 @@ import { SiteAnalyticsTracker } from '@/components/SiteAnalyticsTracker';
 export function SiteChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || '/';
   const isAdmin = pathname.startsWith('/admin');
-  const isStandaloneGame = pathname.startsWith('/games/') && pathname !== '/games';
+  const isStandaloneGame = pathname === '/games/good-morning-farm';
 
   return (
     <LessonPackProvider>

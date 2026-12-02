@@ -506,215 +506,85 @@ export function GamesInteractive() {
           </div>
         </div>
 
-        {/* FEATURED STANDALONE EMBEDDABLE HTML5 SPLIT-SCREEN SMARTBOARD RACE */}
-        <div
-          className={`rounded-3xl border-4 p-4 sm:p-6 shadow-xl space-y-4 ${
-            smartboardMode
-              ? 'bg-slate-900 border-teal-400 text-white'
-              : 'bg-gradient-to-br from-teal-50 via-white to-sky-50 border-teal-500 text-slate-900'
-          }`}
-        >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-600 text-white text-xs font-black uppercase tracking-wider">
-                  <Users className="w-3.5 h-3.5" />
-                  <span>New • 2-Team Split-Screen Battle</span>
+        {/* SMARTBOARD GAME PORTAL GRID (CLICK TO OPEN SINGLE-GAME PLAYER) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {[
+            {
+              href: '/games/split-screen-race',
+              badge: '2-Team Split-Screen Battle',
+              title: 'Smartboard Team Race',
+              subtitle: 'Tug of War, Rocket Race & Barnyard Sprint',
+              desc: 'Two students race side-by-side across 6 KinderESL topics with auto-team roster rotation.',
+              thumb: '/games/split-screen-race/assets/bg-menu.png',
+              accent: 'border-teal-500 bg-teal-600 hover:bg-teal-500',
+            },
+            {
+              href: '/games/mystery-grid',
+              badge: '2–4 Team Mystery Grid',
+              title: 'Treasure Chest Quiz',
+              subtitle: 'Baamboozle-Style Classroom Game',
+              desc: 'Pick numbered chests to reveal vocabulary cards or surprise power-ups (Steal, Swap, Bonus, TPR).',
+              thumb: '/games/mystery-grid/assets/bg-lobby.png',
+              accent: 'border-amber-500 bg-amber-500 hover:bg-amber-400 text-slate-950',
+            },
+            {
+              href: '/games/magic-spotlight',
+              badge: 'Speaking & Guessing',
+              title: 'Magic Spotlight Reveal',
+              subtitle: 'Flashlight Beam & 9 Mystery Tiles',
+              desc: 'Sweep a glowing flashlight across the stage or peel away tiles while the class guesses aloud.',
+              thumb: '/games/magic-spotlight/assets/bg-stage.png',
+              accent: 'border-violet-500 bg-violet-600 hover:bg-violet-500',
+            },
+            {
+              href: '/games/circle-time-wheel',
+              badge: 'Daily Morning Routine',
+              title: 'Circle Time Morning Board & Wheel',
+              subtitle: 'Day, Weather, Feelings & TPR Wheel',
+              desc: 'Start morning circle time with weather & feelings, then spin the giant wheel for actions or students.',
+              thumb: '/games/circle-time-wheel/assets/bg-classroom.png',
+              accent: 'border-emerald-500 bg-emerald-600 hover:bg-emerald-500',
+            },
+          ].map((game) => (
+            <Link
+              key={game.href}
+              href={game.href}
+              className={`group rounded-3xl border-2 overflow-hidden shadow-md hover:shadow-xl transition-all flex flex-col ${
+                smartboardMode
+                  ? 'bg-slate-800 border-slate-700 text-white hover:border-teal-400'
+                  : 'bg-white border-slate-200 text-slate-900 hover:border-[#2E6B6B]'
+              }`}
+            >
+              <div className="relative aspect-video w-full overflow-hidden bg-slate-900">
+                <img
+                  src={game.thumb}
+                  alt={game.title}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent" />
+                <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-slate-950/85 text-amber-300 text-[11px] font-black uppercase tracking-wider border border-white/20">
+                  {game.badge}
                 </span>
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-black">
-                  <span>Gemini AI Voice &amp; Art</span>
+                <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-500 group-hover:bg-emerald-400 text-slate-950 text-xs font-black shadow-lg">
+                  <Play className="w-3.5 h-3.5 fill-slate-950" />
+                  <span>Play Game</span>
                 </span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-black tracking-tight">
-                Smartboard Team Race (Tug of War, Rocket Race &amp; Sprint) 🏆
-              </h2>
-              <p
-                className={`text-xs sm:text-sm mt-0.5 ${
-                  smartboardMode ? 'text-slate-300' : 'text-slate-600'
-                }`}
-              >
-                Standalone embeddable HTML5 classroom game. Two students race side-by-side on the
-                Smartboard across 6 KinderESL worksheet topics with customizable teacher settings.
-              </p>
-            </div>
-
-            <a
-              href="/games/split-screen-race/index.html"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs sm:text-sm font-black shrink-0 shadow-sm"
-            >
-              <ExternalLink className="w-4 h-4" />
-              <span>Open Fullscreen Tab</span>
-            </a>
-          </div>
-
-          <div className="w-full aspect-video rounded-2xl overflow-hidden border-4 border-slate-900 shadow-2xl bg-slate-950">
-            <iframe
-              src="/games/split-screen-race/index.html"
-              title="KinderESL Smartboard Team Race — Split-Screen HTML5 Game"
-              className="w-full h-full border-0"
-              allow="autoplay; fullscreen"
-              allowFullScreen
-            />
-          </div>
-        </div>
-
-        {/* GAME 2: TREASURE CHEST QUIZ (MYSTERY GRID) */}
-        <div
-          className={`rounded-3xl border-4 p-4 sm:p-6 shadow-xl space-y-4 ${
-            smartboardMode
-              ? 'bg-slate-900 border-amber-400 text-white'
-              : 'bg-gradient-to-br from-amber-50 via-white to-orange-50 border-amber-500 text-slate-900'
-          }`}
-        >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500 text-slate-950 text-xs font-black uppercase tracking-wider">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>Game 2 • 2–4 Team Mystery Grid</span>
-                </span>
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-700 text-white text-xs font-black">
-                  <span>Auto-Team Class Roster</span>
-                </span>
+              <div className="p-5 space-y-1.5 flex-1">
+                <h2 className="text-lg sm:text-xl font-black tracking-tight group-hover:text-[#2E6B6B]">
+                  {game.title}
+                </h2>
+                <p className="text-xs font-bold text-[#2E6B6B]">{game.subtitle}</p>
+                <p
+                  className={`text-xs sm:text-sm leading-relaxed ${
+                    smartboardMode ? 'text-slate-300' : 'text-slate-600'
+                  }`}
+                >
+                  {game.desc}
+                </p>
               </div>
-              <h2 className="text-xl sm:text-2xl font-black tracking-tight">
-                Treasure Chest Quiz (Baamboozle-Style Classroom Game)
-              </h2>
-              <p
-                className={`text-xs sm:text-sm mt-0.5 ${
-                  smartboardMode ? 'text-slate-300' : 'text-slate-600'
-                }`}
-              >
-                Paste your class list to auto-split into 2–4 teams! Students pick numbered treasure
-                chests revealing KinderESL vocabulary cards or surprise power-ups (Steal, Swap,
-                Bonus, Whole-Class Action).
-              </p>
-            </div>
-
-            <a
-              href="/games/mystery-grid"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-black shrink-0 shadow-sm"
-            >
-              <ExternalLink className="w-4 h-4" />
-              <span>Open Fullscreen Tab</span>
-            </a>
-          </div>
-
-          <div className="w-full aspect-video rounded-2xl overflow-hidden border-4 border-slate-900 shadow-2xl bg-slate-950">
-            <iframe
-              src="/games/mystery-grid/index.html"
-              title="KinderESL Treasure Chest Quiz — Mystery Grid Smartboard Game"
-              className="w-full h-full border-0"
-              allow="autoplay; fullscreen"
-              allowFullScreen
-            />
-          </div>
-        </div>
-
-        {/* GAME 3: MAGIC SPOTLIGHT REVEAL */}
-        <div
-          className={`rounded-3xl border-4 p-4 sm:p-6 shadow-xl space-y-4 ${
-            smartboardMode
-              ? 'bg-slate-900 border-violet-400 text-white'
-              : 'bg-gradient-to-br from-violet-50 via-white to-indigo-50 border-violet-500 text-slate-900'
-          }`}
-        >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-600 text-white text-xs font-black uppercase tracking-wider">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>Game 3 • Speaking &amp; Guessing</span>
-                </span>
-              </div>
-              <h2 className="text-xl sm:text-2xl font-black tracking-tight">
-                Magic Spotlight &amp; Mystery Tiles Reveal
-              </h2>
-              <p
-                className={`text-xs sm:text-sm mt-0.5 ${
-                  smartboardMode ? 'text-slate-300' : 'text-slate-600'
-                }`}
-              >
-                Drag a glowing flashlight beam across the dark theater stage or peel away 9 mystery
-                tiles as students guess the hidden KinderESL picture aloud!
-              </p>
-            </div>
-
-            <a
-              href="/games/magic-spotlight"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs sm:text-sm font-black shrink-0 shadow-sm"
-            >
-              <ExternalLink className="w-4 h-4" />
-              <span>Open Fullscreen Tab</span>
-            </a>
-          </div>
-
-          <div className="w-full aspect-video rounded-2xl overflow-hidden border-4 border-slate-900 shadow-2xl bg-slate-950">
-            <iframe
-              src="/games/magic-spotlight/index.html"
-              title="KinderESL Magic Spotlight Reveal"
-              className="w-full h-full border-0"
-              allow="autoplay; fullscreen"
-              allowFullScreen
-            />
-          </div>
-        </div>
-
-        {/* GAME 4: CIRCLE TIME MORNING BOARD & ACTION WHEEL */}
-        <div
-          className={`rounded-3xl border-4 p-4 sm:p-6 shadow-xl space-y-4 ${
-            smartboardMode
-              ? 'bg-slate-900 border-emerald-400 text-white'
-              : 'bg-gradient-to-br from-emerald-50 via-white to-teal-50 border-emerald-500 text-slate-900'
-          }`}
-        >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-black uppercase tracking-wider">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>Game 4 • Daily Morning Routine</span>
-                </span>
-              </div>
-              <h2 className="text-xl sm:text-2xl font-black tracking-tight">
-                Circle Time Morning Board &amp; Action Wheel
-              </h2>
-              <p
-                className={`text-xs sm:text-sm mt-0.5 ${
-                  smartboardMode ? 'text-slate-300' : 'text-slate-600'
-                }`}
-              >
-                Check today&apos;s day, weather, and feelings together, then spin the giant wheel for
-                TPR class actions, farm animals, or picking the next student from your class roster!
-              </p>
-            </div>
-
-            <a
-              href="/games/circle-time-wheel"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-black shrink-0 shadow-sm"
-            >
-              <ExternalLink className="w-4 h-4" />
-              <span>Open Fullscreen Tab</span>
-            </a>
-          </div>
-
-          <div className="w-full aspect-video rounded-2xl overflow-hidden border-4 border-slate-900 shadow-2xl bg-slate-950">
-            <iframe
-              src="/games/circle-time-wheel/index.html"
-              title="KinderESL Circle Time Morning Board & Wheel"
-              className="w-full h-full border-0"
-              allow="autoplay; fullscreen"
-              allowFullScreen
-            />
-          </div>
+            </Link>
+          ))}
         </div>
 
         {/* FEATURED STANDALONE HTML5 SMARTBOARD LESSON GAME */}

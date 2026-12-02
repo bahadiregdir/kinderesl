@@ -1,0 +1,173 @@
+'use client';
+
+import React, { useRef } from 'react';
+import Link from 'next/link';
+import {
+  ArrowLeft,
+  ExternalLink,
+  FileDown,
+  Maximize2,
+  Monitor,
+  ShieldCheck,
+  Sparkles,
+} from 'lucide-react';
+import { Breadcrumbs } from '@/components/Breadcrumbs';
+
+export interface CompanionWorksheetLink {
+  title: string;
+  href: string;
+  pdfHref: string;
+}
+
+export interface SingleGamePlayerProps {
+  title: string;
+  badge: string;
+  description: string;
+  iframeSrc: string;
+  tips: string[];
+  worksheets: CompanionWorksheetLink[];
+}
+
+export function SingleGamePlayer({
+  title,
+  badge,
+  description,
+  iframeSrc,
+  tips,
+  worksheets,
+}: SingleGamePlayerProps) {
+  const frameWrapRef = useRef<HTMLDivElement>(null);
+
+  const handleFullscreen = () => {
+    const el = frameWrapRef.current;
+    if (!el) return;
+    if (!document.fullscreenElement) {
+      el.requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  };
+
+  return (
+    <div className="bg-slate-50 min-h-screen pb-14">
+      <div className="bg-white border-b border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <Breadcrumbs
+            items={[
+              { label: 'Classroom Games', href: '/games' },
+              { label: title },
+            ]}
+          />
+        </div>
+      </div>
+
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+        {/* Header Bar */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#2E6B6B] bg-[#F0F7F7] px-2.5 py-1 rounded">
+                <Monitor className="w-3.5 h-3.5" />
+                <span>{badge}</span>
+              </span>
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                <span>100% Ad-Free Classroom Player</span>
+              </span>
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight font-heading">
+              {title}
+            </h1>
+            <p className="text-sm text-slate-600 max-w-2xl">{description}</p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <Link
+              href="/games"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 hover:border-[#2E6B6B] text-slate-700 text-xs font-bold transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>All Games</span>
+            </Link>
+            <button
+              type="button"
+              onClick={handleFullscreen}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#2E6B6B] hover:bg-[#225151] text-white text-xs font-bold shadow-sm transition-colors"
+            >
+              <Maximize2 className="w-4 h-4" />
+              <span>Fullscreen</span>
+            </button>
+            <a
+              href={iframeSrc}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow-sm transition-colors"
+            >
+              <ExternalLink className="w-4 h-4" />
+              <span>New Tab</span>
+            </a>
+          </div>
+        </div>
+
+        {/* Fixed 16:9 Game Player Container */}
+        <div
+          ref={frameWrapRef}
+          className="w-full aspect-video rounded-2xl overflow-hidden border-4 border-slate-900 shadow-2xl bg-slate-950"
+        >
+          <iframe
+            src={iframeSrc}
+            title={title}
+            className="w-full h-full border-0"
+            allow="autoplay; fullscreen"
+            allowFullScreen
+          />
+        </div>
+
+        {/* Classroom Usage & Companion Worksheets */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-2">
+          <div className="lg:col-span-6 bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-3">
+            <h2 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-[#2E6B6B]" />
+              <span>How to Play on Your Classroom Smartboard</span>
+            </h2>
+            <ul className="space-y-2 text-xs sm:text-sm text-slate-600 list-disc list-inside">
+              {tips.map((tip) => (
+                <li key={tip}>{tip}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="lg:col-span-6 bg-[#F0F7F7] border border-[#d0e3e3] rounded-2xl p-5 sm:p-6 space-y-3">
+            <h2 className="text-base font-extrabold text-slate-900">
+              Companion Printable PDF Worksheets
+            </h2>
+            <div className="space-y-2.5">
+              {worksheets.map((ws) => (
+                <div
+                  key={ws.href}
+                  className="bg-white border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-3"
+                >
+                  <Link
+                    href={ws.href}
+                    className="text-xs sm:text-sm font-bold text-slate-800 hover:text-[#2E6B6B] line-clamp-1"
+                  >
+                    {ws.title}
+                  </Link>
+                  <a
+                    href={ws.pdfHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#2E6B6B] hover:bg-[#225151] text-white text-xs font-bold shrink-0"
+                  >
+                    <FileDown className="w-3.5 h-3.5" />
+                    <span>PDF</span>
+                  </a>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
