@@ -1,4 +1,4 @@
-import React, { Suspense } from 'react';
+import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
@@ -8,9 +8,7 @@ import { NewsletterBox } from '@/components/NewsletterBox';
 import { AdUnit } from '@/components/AdUnit';
 import {
   LISTEN_THEME_PACKS,
-  getListenPackBySlug,
   listAllListenCards,
-  resolveListenWords,
 } from '@/lib/audio';
 import { getSiteUrl, toAbsoluteAssetUrl } from '@/config/site';
 import { buildSeoDescription, buildSeoTitle } from '@/lib/seo-meta';
@@ -75,53 +73,8 @@ const listenFaqs: FAQItem[] = [
   },
 ];
 
-async function ListenDynamicContent({
-  searchParams,
-}: {
-  searchParams: Promise<{ w?: string; words?: string; title?: string; theme?: string }>;
-}) {
-  const sp = await searchParams;
-  const rawList = (sp.w || sp.words || '').trim();
-  const themeParam = (sp.theme || '').trim().toLowerCase();
-
-  let title = (sp.title || '').trim() || 'Full ESL Picture Sound Library';
-  let subtitle =
-    'Search or filter all 176 talking picture words, or pick a theme pack below.';
-  let activePackSlug: string | undefined = undefined;
-  let enableSearchFilter = false;
-  let items = rawList ? resolveListenWords(rawList.split(/[,|]+/)) : [];
-
-  if (items.length === 0 && themeParam) {
-    const pack = getListenPackBySlug(themeParam);
-    if (pack) {
-      title = (sp.title || '').trim() || pack.title;
-      subtitle = pack.subtitle;
-      items = pack.items;
-      activePackSlug = themeParam;
-    }
-  }
-
-  if (items.length === 0) {
-    items = listAllListenCards();
-    enableSearchFilter = true;
-  }
-
-  return (
-    <ListenBoardClient
-      title={title}
-      subtitle={subtitle}
-      items={items}
-      activePackSlug={activePackSlug}
-      enableSearchFilter={enableSearchFilter}
-    />
-  );
-}
-
-export default function ListenPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ w?: string; words?: string; title?: string; theme?: string }>;
-}) {
+export default function ListenPage() {
+  const allCards = listAllListenCards();
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'LearningResource',
@@ -164,15 +117,13 @@ export default function ListenPage({
           </p>
         </header>
 
-        <Suspense
-          fallback={
-            <div className="p-8 rounded-2xl bg-slate-50 border border-slate-200 text-sm text-slate-500">
-              Loading 176 talking picture cards...
-            </div>
-          }
-        >
-          <ListenDynamicContent searchParams={searchParams} />
-        </Suspense>
+        <ListenBoardClient
+          title="Full ESL Picture Sound Library"
+          subtitle="Search or filter all 176 talking picture words, or pick a theme pack below."
+          items={allCards}
+          enableSearchFilter={true}
+          hideThemeTabs={true}
+        />
 
         <AdUnit slotType="in-content" />
 
