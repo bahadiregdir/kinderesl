@@ -2,6 +2,8 @@ import React from 'react';
 import Link from 'next/link';
 import type { FAQItem, Worksheet, WorksheetCardItem } from '@/types/worksheet';
 import type { RelatedToolLink } from '@/lib/related-tools';
+import type { HubLongIntro } from '@/data/hub-long-intros';
+import { HubLongIntroSection } from '@/components/HubLongIntroSection';
 import { TOOL_COUNT } from '@/data/tools';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { WorksheetCard } from '@/components/WorksheetCard';
@@ -34,6 +36,7 @@ interface CollectionLandingViewProps {
   faqs: FAQItem[];
   faqTitle: string;
   newsletterSource: string;
+  longIntro?: HubLongIntro;
 }
 
 export function CollectionLandingView({
@@ -54,6 +57,7 @@ export function CollectionLandingView({
   faqs,
   faqTitle,
   newsletterSource,
+  longIntro,
 }: CollectionLandingViewProps) {
   return (
     <div>
@@ -115,7 +119,7 @@ export function CollectionLandingView({
           ) : (
             <div className="p-6 rounded-2xl bg-[#F0F7F7]/60 border border-[#d0e3e3] space-y-4">
               <p className="text-sm text-slate-700 font-medium">
-                New worksheets for this category are being added soon. Meanwhile, explore these popular printables:
+                Explore these related printables for your classroom:
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 {relatedFallback.slice(0, 4).map((ws) => (
@@ -127,6 +131,8 @@ export function CollectionLandingView({
         </div>
 
         {/* Classroom Teaching Tip */}
+        {longIntro && <HubLongIntroSection title={breadcrumbLabel} intro={longIntro} />}
+
         <div className="p-6 rounded-2xl bg-[#F0F7F7]/70 border border-[#d0e3e3] flex items-start gap-3.5">
           <Lightbulb className="w-5 h-5 text-[#2E6B6B] shrink-0 mt-0.5" />
           <div className="space-y-1">

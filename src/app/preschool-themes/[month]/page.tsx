@@ -10,6 +10,8 @@ import {
 } from '@/lib/worksheets-store';
 import { toWorksheetCardItem } from '@/lib/worksheet-slim';
 import { isIndexableCollection } from '@/types/worksheet';
+import { getHubLongIntro, rankRelatedWorksheets } from '@/data/hub-long-intros';
+import { HubLongIntroSection } from '@/components/HubLongIntroSection';
 import { WorksheetCard } from '@/components/WorksheetCard';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { FAQAccordion } from '@/components/FAQAccordion';
@@ -82,9 +84,8 @@ export default async function MonthDetailPage({ params }: Props) {
 
   const worksheets = await fetchWorksheetsByMonth(m.monthNumber);
   const allWorksheets = await fetchAllWorksheets();
-  const otherWorksheets = allWorksheets
-    .filter((w) => !worksheets.some((mw) => mw.id === w.id))
-    .slice(0, 4);
+  const otherWorksheets = rankRelatedWorksheets(worksheets, allWorksheets, 4);
+  const longIntro = getHubLongIntro('month', m.slug);
 
   const activeTopics = topics.filter((t) => m.topicSlugs.includes(t.slug));
   const monthTools = getRelatedToolsForMonth(m.slug);
@@ -209,6 +210,8 @@ export default async function MonthDetailPage({ params }: Props) {
         )}
 
         {/* Seasonal PDF Maker Tools */}
+        {longIntro && <HubLongIntroSection title={`${m.name} Preschool Themes`} intro={longIntro} />}
+
         <section className="p-6 rounded-2xl bg-[#F0F7F7] border border-[#d0e3e3] space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div className="space-y-0.5">

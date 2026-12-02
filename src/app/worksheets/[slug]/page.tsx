@@ -12,6 +12,8 @@ import {
 import { toWorksheetCardItem } from '@/lib/worksheet-slim';
 import { subjects, getSubjectBySlug } from '@/data/subjects';
 import { isIndexableCollection } from '@/types/worksheet';
+import { getHubLongIntro, rankRelatedWorksheets } from '@/data/hub-long-intros';
+import { HubLongIntroSection } from '@/components/HubLongIntroSection';
 import { WorksheetDetailView } from '@/components/WorksheetDetailView';
 import { WorksheetCard } from '@/components/WorksheetCard';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
@@ -146,9 +148,8 @@ export default async function WorksheetOrSubjectPage({ params }: PageProps) {
   if (subject) {
     const subjectWorksheets = await fetchWorksheetsBySubject(subject.slug);
     const allWorksheets = await fetchAllWorksheets();
-    const otherWorksheets = allWorksheets
-      .filter((w) => w.subject !== subject.slug)
-      .slice(0, 4);
+    const otherWorksheets = rankRelatedWorksheets(subjectWorksheets, allWorksheets, 4);
+    const longIntro = getHubLongIntro('subject', subject.slug);
 
     const availableLettersMap = new Map<string, { letter: string; slug: string; title: string }>();
     for (const ws of subjectWorksheets) {
@@ -301,6 +302,8 @@ export default async function WorksheetOrSubjectPage({ params }: PageProps) {
           )}
 
           {/* Ad Slot above Subject FAQs */}
+          {longIntro && <HubLongIntroSection title={subject.title} intro={longIntro} />}
+
           <AdUnit slotType="in-content" />
 
           {/* Subject FAQs */}
