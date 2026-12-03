@@ -19,8 +19,10 @@ import {
   Calendar,
   Compass,
   Gamepad2,
+  Users,
 } from 'lucide-react';
 import { useLessonPack } from '@/context/LessonPackContext';
+import { useMyClasses } from '@/context/MyClassesContext';
 
 type MegaMenuKey = 'worksheets' | 'tools' | 'topics';
 
@@ -33,6 +35,7 @@ export function Navbar() {
   const navRef = useRef<HTMLElement>(null);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { items: packItems, openDrawer } = useLessonPack();
+  const { classes: savedClasses, openDrawer: openClassesDrawer } = useMyClasses();
 
   const openMenu = (key: MegaMenuKey) => {
     if (closeTimerRef.current) {
@@ -452,8 +455,25 @@ export function Navbar() {
             })}
           </nav>
 
-          {/* Right Action Icons: Lesson Pack, Search & Mobile Menu Button */}
+          {/* Right Action Icons: My Classes, Lesson Pack, Search & Mobile Menu Button */}
           <div className="flex items-center gap-2">
+            {/* My Classes Button */}
+            <button
+              type="button"
+              onClick={openClassesDrawer}
+              className="relative inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-700 bg-slate-100/90 hover:bg-[#F0F7F7] hover:text-[#2E6B6B] border border-slate-200/90 transition-colors"
+              aria-label="Open My Classes"
+              title="My Classes"
+            >
+              <Users className="w-4 h-4 text-[#2E6B6B]" />
+              <span className="hidden sm:inline">Classes</span>
+              {savedClasses.length > 0 && (
+                <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-[#2E6B6B] text-white text-[10px] font-bold">
+                  {savedClasses.length}
+                </span>
+              )}
+            </button>
+
             {/* My Lesson Pack Button */}
             <button
               type="button"

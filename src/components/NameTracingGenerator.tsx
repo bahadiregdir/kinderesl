@@ -14,6 +14,7 @@ import {
   strokeCommandsToSvgPath,
 } from '@/lib/tracing-strokes';
 import { trackEvent } from '@/lib/analytics';
+import { useMyClasses } from '@/context/MyClassesContext';
 import {
   FileDown,
   Printer,
@@ -26,6 +27,7 @@ import {
 } from 'lucide-react';
 
 export function NameTracingGenerator() {
+  const { classes: savedClasses, openDrawer: openClassesDrawer } = useMyClasses();
   const [mode, setMode] = useState<'single' | 'batch'>('single');
   const [singleName, setSingleName] = useState('Emma');
   const [batchText, setBatchText] = useState('Emma\nNoah\nSofia\nLiam');
@@ -198,7 +200,41 @@ export function NameTracingGenerator() {
             />
           </div>
         ) : (
-          <div className="space-y-1.5">
+          <div className="space-y-2">
+            {/* Quick Load from My Classes */}
+            <div className="p-2.5 rounded-xl bg-[#F0F7F7]/80 border border-[#d0e3e3] flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[11px] font-bold text-[#2E6B6B] flex items-center gap-1">
+                  <Users className="w-3.5 h-3.5" />
+                  <span>My Classes:</span>
+                </span>
+                {savedClasses.length > 0 ? (
+                  savedClasses.map((cls) => (
+                    <button
+                      key={cls.id}
+                      type="button"
+                      onClick={() => {
+                        setBatchText(cls.students.join('\n'));
+                        setPreviewIdx(0);
+                      }}
+                      className="px-2.5 py-1 rounded-lg bg-white hover:bg-[#2E6B6B] hover:text-white text-slate-700 border border-[#d0e3e3] text-[11px] font-bold transition-colors"
+                    >
+                      {cls.name} ({cls.students.length})
+                    </button>
+                  ))
+                ) : (
+                  <span className="text-[11px] text-slate-600">No saved classes yet</span>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={openClassesDrawer}
+                className="text-[11px] font-bold text-[#2E6B6B] hover:underline"
+              >
+                {savedClasses.length > 0 ? 'Manage Classes' : '+ Save a Class'}
+              </button>
+            </div>
+
             <div className="flex items-center justify-between">
               <label
                 htmlFor="batch-names-input"

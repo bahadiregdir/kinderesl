@@ -1,0 +1,189 @@
+'use client';
+
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import {
+  buildClassesBackupJson,
+  createClassRecord,
+  decodeImportedClasses,
+  encodeClassesTransferCode,
+  loadClassesFromStorage,
+  parseStudentNames,
+  saveClassesToStorage,
+  type SavedClass,
+} from '@/lib/my-classes-storage';
+
+interface MyClassesContextValue {
+  classes: SavedClass[];
+  activeClassId: string | null;
+  activeClass: SavedClass | null;
+  isOpen: boolean;
+  openDrawer: () => void;
+  closeDrawer: () => void;
+  saveClass: (input: { id?: string; name: string; studentsRaw: string }) => SavedClass;
+  deleteClass: (id: string) => void;
+  setActiveClass: (id: string) => void;
+  importClassesData: (rawInput: string, mode: 'merge' | 'replace') => number;
+  getShareCode: () => string;
+  downloadBackupFile: () => void;
+}
+
+const MyClassesContext = createContext<MyClassesContextValue | null>(null);
+
+export function MyClassesProvider({ children }: { children: React.ReactNode }) {
+  const [classes, setClasses] = useState<SavedClass[]>([]);
+  const [activeClassId, setActiveClassId] = useState<string | null>(null);
+  const [isOpen, setIsOpen] = useState(false);
+
+  useEffect(() => {
+    const loaded = loadClassesFromStorage();
+    setClasses(loaded.classes);
+    setActiveClassId(loaded.activeClassId);
+
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === 'kinderesl_classes_v1' || e.key === 'kinderesl_active_class_id') {
+        const refreshed = loadClassesFromStorage();
+        setClasses(refreshed.classes);
+        setActiveClassId(refreshed.activeClassId);
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
+  const persist = useCallback((nextClasses: SavedClass[], nextActiveId: string | null) => {
+    setClasses(nextClasses);
+    setActiveClassId(nextActiveId);
+    saveClassesToStorage(nextClasses, nextActiveId);
+  }, []);
+
+  const openDrawer = useCallback(() => setIsOpen(true), []);
+  const closeDrawer = useCallback(() => setIsOpen(false), []);
+
+  const saveClass = useCallback(
+    ({ id, name, studentsRaw }: { id?: string; name: string; studentsRaw: string }): SavedClass => {
+      const students = parseStudentNames(studentsRaw);
+      const cleanName = name.trim() || 'My Class';
+      let savedRecord: SavedClass;
+      let nextClasses: SavedClass[];
+
+      if (id && classes.some((c) => c.id === id)) {
+        savedRecord = {
+          id,
+          name: cleanName,
+          students,
+          updatedAt: new Date().toISOString(),
+        };
+        nextClasses = classes.map((c) => (c.id === id ? savedRecord : c));
+      } else {
+        savedRecord = createClassRecord(cleanName, students);
+        nextClasses = [...classes, savedRecord];
+      }
+
+      const nextActive = savedRecord.id;
+      persist(nextClasses, nextActive);
+      return savedRecord;
+    },
+    [classes, persist]
+  );
+
+  const deleteClass = useCallback(
+    (id: string) => {
+      const nextClasses = classes.filter((c) => c.id !== id);
+      const nextActive =
+        activeClassId === id ? (nextClasses[0]?.id ?? null) : activeClassId;
+      persist(nextClasses, nextActive);
+    },
+    [classes, activeClassId, persist]
+  );
+
+  const setActiveClass = useCallback(
+    (id: string) => {
+      if (!classes.some((c) => c.id === id)) return;
+      persist(classes, id);
+    },
+    [classes, persist]
+  );
+
+  const importClassesData = useCallback(
+    (rawInput: string, mode: 'merge' | 'replace'): number => {
+      const imported = decodeImportedClasses(rawInput);
+      if (imported.length === 0) {
+        throw new Error('No classes found in the imported data.');
+      }
+
+      if (mode === 'replace') {
+        persist(imported, imported[0].id);
+        return imported.length;
+      }
+
+      const merged = [...classes];
+      for (const incoming of imported) {
+        const existingIdx = merged.findIndex(
+          (c) => c.name.toLowerCase() === incoming.name.toLowerCase()
+        );
+        if (existingIdx >= 0) {
+          merged[existingIdx] = {
+            ...merged[existingIdx],
+            students: incoming.students,
+            updatedAt: new Date().toISOString(),
+          };
+        } else {
+          merged.push(incoming);
+        }
+      }
+
+      const nextActive = activeClassId || merged[0]?.id || null;
+      persist(merged, nextActive);
+      return imported.length;
+    },
+    [classes, activeClassId, persist]
+  );
+
+  const getShareCode = useCallback(() => {
+    return encodeClassesTransferCode(classes);
+  }, [classes]);
+
+  const downloadBackupFile = useCallback(() => {
+    const json = buildClassesBackupJson(classes);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `kinderesl-classes-${new Date().toISOString().slice(0, 10)}.kinderesl.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }, [classes]);
+
+  const activeClass = classes.find((c) => c.id === activeClassId) || classes[0] || null;
+
+  return (
+    <MyClassesContext.Provider
+      value={{
+        classes,
+        activeClassId: activeClass?.id ?? null,
+        activeClass,
+        isOpen,
+        openDrawer,
+        closeDrawer,
+        saveClass,
+        deleteClass,
+        setActiveClass,
+        importClassesData,
+        getShareCode,
+        downloadBackupFile,
+      }}
+    >
+      {children}
+    </MyClassesContext.Provider>
+  );
+}
+
+export function useMyClasses() {
+  const ctx = useContext(MyClassesContext);
+  if (!ctx) {
+    throw new Error('useMyClasses must be used within a MyClassesProvider');
+  }
+  return ctx;
+}
