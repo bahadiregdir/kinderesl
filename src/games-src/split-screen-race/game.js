@@ -275,13 +275,13 @@
 
   function preloadAnnouncerAudio() {
     [
-      '/games/split-screen-race/assets/welcome.m4a',
-      '/games/split-screen-race/assets/countdown.m4a',
-      '/games/split-screen-race/assets/great-job.m4a',
-      '/games/split-screen-race/assets/super-fast.m4a',
-      '/games/split-screen-race/assets/way-to-go.m4a',
-      '/games/split-screen-race/assets/team-left-wins.m4a',
-      '/games/split-screen-race/assets/team-right-wins.m4a',
+      'https://cdn.kinderesl.com/games/split-screen-race/assets/welcome.m4a',
+      'https://cdn.kinderesl.com/games/split-screen-race/assets/countdown.m4a',
+      'https://cdn.kinderesl.com/games/split-screen-race/assets/great-job.m4a',
+      'https://cdn.kinderesl.com/games/split-screen-race/assets/super-fast.m4a',
+      'https://cdn.kinderesl.com/games/split-screen-race/assets/way-to-go.m4a',
+      'https://cdn.kinderesl.com/games/split-screen-race/assets/team-left-wins.m4a',
+      'https://cdn.kinderesl.com/games/split-screen-race/assets/team-right-wins.m4a',
     ].forEach((u) => AUDIO.preload(u));
   }
 
@@ -423,7 +423,7 @@
     const steps = ['3', '2', '1', 'GO!'];
     let idx = 0;
 
-    AUDIO.playVoice('/games/split-screen-race/assets/countdown.m4a');
+    AUDIO.playVoice('https://cdn.kinderesl.com/games/split-screen-race/assets/countdown.m4a');
 
     function showStep() {
       if (idx >= steps.length) {
@@ -548,9 +548,9 @@
       }
 
       const praises = [
-        '/games/split-screen-race/assets/great-job.m4a',
-        '/games/split-screen-race/assets/super-fast.m4a',
-        '/games/split-screen-race/assets/way-to-go.m4a',
+        'https://cdn.kinderesl.com/games/split-screen-race/assets/great-job.m4a',
+        'https://cdn.kinderesl.com/games/split-screen-race/assets/super-fast.m4a',
+        'https://cdn.kinderesl.com/games/split-screen-race/assets/way-to-go.m4a',
       ];
       if ((state.leftScore + state.rightScore) % 2 === 1) {
         setTimeout(() => {
@@ -587,9 +587,9 @@
     $('ws-companion-link').href = topic.worksheetUrl;
 
     if (winnerSide === 'left') {
-      AUDIO.playVoice('/games/split-screen-race/assets/team-left-wins.m4a');
+      AUDIO.playVoice('https://cdn.kinderesl.com/games/split-screen-race/assets/team-left-wins.m4a');
     } else {
-      AUDIO.playVoice('/games/split-screen-race/assets/team-right-wins.m4a');
+      AUDIO.playVoice('https://cdn.kinderesl.com/games/split-screen-race/assets/team-right-wins.m4a');
     }
 
     showScreen('victory-screen');

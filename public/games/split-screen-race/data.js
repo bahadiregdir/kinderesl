@@ -123,19 +123,19 @@ window.KINDER_RACE_DATA = {
       id: 'tug',
       title: 'Tug of War',
       desc: 'Pull the rope to win!',
-      bg: '/games/split-screen-race/assets/bg-meadow.png'
+      bg: 'https://cdn.kinderesl.com/games/split-screen-race/assets/bg-meadow.png'
     },
     rocket: {
       id: 'rocket',
       title: 'Rocket Race',
       desc: 'Blast off to the Moon!',
-      bg: '/games/split-screen-race/assets/bg-space.png'
+      bg: 'https://cdn.kinderesl.com/games/split-screen-race/assets/bg-space.png'
     },
     sprint: {
       id: 'sprint',
       title: 'Barnyard Sprint',
       desc: 'Race to the finish line!',
-      bg: '/games/split-screen-race/assets/bg-track.png'
+      bg: 'https://cdn.kinderesl.com/games/split-screen-race/assets/bg-track.png'
     }
   },
 

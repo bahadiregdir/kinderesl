@@ -181,13 +181,13 @@
 
     // Preload Mystery Grid audio
     [
-      '/games/mystery-grid/assets/pick-box.m4a',
-      '/games/mystery-grid/assets/bonus-points.m4a',
-      '/games/mystery-grid/assets/steal-points.m4a',
-      '/games/mystery-grid/assets/swap-scores.m4a',
-      '/games/mystery-grid/assets/tpr-time.m4a',
-      '/games/mystery-grid/assets/oops-trap.m4a',
-      '/games/mystery-grid/assets/winner.m4a',
+      'https://cdn.kinderesl.com/games/mystery-grid/assets/pick-box.m4a',
+      'https://cdn.kinderesl.com/games/mystery-grid/assets/bonus-points.m4a',
+      'https://cdn.kinderesl.com/games/mystery-grid/assets/steal-points.m4a',
+      'https://cdn.kinderesl.com/games/mystery-grid/assets/swap-scores.m4a',
+      'https://cdn.kinderesl.com/games/mystery-grid/assets/tpr-time.m4a',
+      'https://cdn.kinderesl.com/games/mystery-grid/assets/oops-trap.m4a',
+      'https://cdn.kinderesl.com/games/mystery-grid/assets/winner.m4a',
     ].forEach((u) => AUDIO.preload(u));
   }
 
@@ -284,7 +284,7 @@
     renderScoreboard();
     renderChestGrid();
     showScreen('game-screen');
-    AUDIO.playVoice('/games/mystery-grid/assets/pick-box.m4a');
+    AUDIO.playVoice('https://cdn.kinderesl.com/games/mystery-grid/assets/pick-box.m4a');
   }
 
   function renderScoreboard() {
@@ -330,8 +330,8 @@
         <span class="chest-num">${box.num}</span>
         <img src="${
           box.opened
-            ? '/games/mystery-grid/assets/chest-open.png'
-            : '/games/mystery-grid/assets/chest-closed.png'
+            ? 'https://cdn.kinderesl.com/games/mystery-grid/assets/chest-open.png'
+            : 'https://cdn.kinderesl.com/games/mystery-grid/assets/chest-closed.png'
         }" alt="Chest ${box.num}" />
       `;
       if (!box.opened) {
@@ -410,10 +410,10 @@
       actions.appendChild(okBtn);
       actions.appendChild(passBtn);
     } else if (box.type === 'bonus') {
-      art.src = '/games/mystery-grid/assets/power-bonus.png';
+      art.src = 'https://cdn.kinderesl.com/games/mystery-grid/assets/power-bonus.png';
       title.textContent = '+20 Bonus Treasure!';
       sub.textContent = `Lucky find! ${curTeam.name} gets 20 free points!`;
-      AUDIO.playVoice('/games/mystery-grid/assets/bonus-points.m4a');
+      AUDIO.playVoice('https://cdn.kinderesl.com/games/mystery-grid/assets/bonus-points.m4a');
       spawnConfetti(window.innerWidth / 2, window.innerHeight / 2, 55);
 
       const claimBtn = document.createElement('button');
@@ -427,10 +427,10 @@
       });
       actions.appendChild(claimBtn);
     } else if (box.type === 'steal') {
-      art.src = '/games/mystery-grid/assets/power-steal.png';
+      art.src = 'https://cdn.kinderesl.com/games/mystery-grid/assets/power-steal.png';
       title.textContent = 'Pirate Steal! (+10 pts)';
       sub.textContent = `Choose a team to steal 10 points from for ${curTeam.name}!`;
-      AUDIO.playVoice('/games/mystery-grid/assets/steal-points.m4a');
+      AUDIO.playVoice('https://cdn.kinderesl.com/games/mystery-grid/assets/steal-points.m4a');
 
       state.teams.forEach((other, oIdx) => {
         if (oIdx === state.activeTeamIdx) return;
@@ -449,10 +449,10 @@
         actions.appendChild(stealBtn);
       });
     } else if (box.type === 'swap') {
-      art.src = '/games/mystery-grid/assets/power-swap.png';
+      art.src = 'https://cdn.kinderesl.com/games/mystery-grid/assets/power-swap.png';
       title.textContent = 'Magic Score Swap!';
       sub.textContent = `Pick a team to swap total scores with ${curTeam.name}!`;
-      AUDIO.playVoice('/games/mystery-grid/assets/swap-scores.m4a');
+      AUDIO.playVoice('https://cdn.kinderesl.com/games/mystery-grid/assets/swap-scores.m4a');
 
       state.teams.forEach((other, oIdx) => {
         if (oIdx === state.activeTeamIdx) return;
@@ -471,10 +471,10 @@
         actions.appendChild(swapBtn);
       });
     } else if (box.type === 'tpr') {
-      art.src = '/games/mystery-grid/assets/power-tpr.png';
+      art.src = 'https://cdn.kinderesl.com/games/mystery-grid/assets/power-tpr.png';
       title.textContent = 'Whole Class Action Time!';
       sub.textContent = box.tprText;
-      AUDIO.playVoice('/games/mystery-grid/assets/tpr-time.m4a');
+      AUDIO.playVoice('https://cdn.kinderesl.com/games/mystery-grid/assets/tpr-time.m4a');
 
       const doneBtn = document.createElement('button');
       doneBtn.type = 'button';
@@ -494,7 +494,7 @@
 
   function showVictory() {
     AUDIO.playSfx('win');
-    AUDIO.playVoice('/games/mystery-grid/assets/winner.m4a');
+    AUDIO.playVoice('https://cdn.kinderesl.com/games/mystery-grid/assets/winner.m4a');
     spawnConfetti(window.innerWidth * 0.3, window.innerHeight * 0.4, 70);
     spawnConfetti(window.innerWidth * 0.7, window.innerHeight * 0.4, 70);
 

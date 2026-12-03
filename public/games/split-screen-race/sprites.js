@@ -1,13 +1,13 @@
 window.KINDER_SPRITES = {
-  trophy: '<img src="/games/split-screen-race/assets/trophy.png" class="sprite-img" alt="Trophy" draggable="false" />',
-  mascotLeft: '<img src="/games/split-screen-race/assets/mascot-red.png" class="sprite-img" alt="Left Team Mascot" draggable="false" />',
-  mascotRight: '<img src="/games/split-screen-race/assets/mascot-blue.png" class="sprite-img" alt="Right Team Mascot" draggable="false" />',
-  rocketLeft: '<img src="/games/split-screen-race/assets/rocket-red.png" class="sprite-img" alt="Left Rocket" draggable="false" />',
-  rocketRight: '<img src="/games/split-screen-race/assets/rocket-blue.png" class="sprite-img" alt="Right Rocket" draggable="false" />',
-  carLeft: '<img src="/games/split-screen-race/assets/car-red.png" class="sprite-img" alt="Left Race Car" draggable="false" />',
-  carRight: '<img src="/games/split-screen-race/assets/car-blue.png" class="sprite-img" alt="Right Race Car" draggable="false" />',
-  finishFlag: '<img src="/games/split-screen-race/assets/finish-flag.png" class="sprite-img" alt="Finish Flag" draggable="false" />',
-  moon: '<img src="/games/split-screen-race/assets/moon.png" class="sprite-img" alt="Moon" draggable="false" />',
+  trophy: '<img src="https://cdn.kinderesl.com/games/split-screen-race/assets/trophy.png" class="sprite-img" alt="Trophy" draggable="false" />',
+  mascotLeft: '<img src="https://cdn.kinderesl.com/games/split-screen-race/assets/mascot-red.png" class="sprite-img" alt="Left Team Mascot" draggable="false" />',
+  mascotRight: '<img src="https://cdn.kinderesl.com/games/split-screen-race/assets/mascot-blue.png" class="sprite-img" alt="Right Team Mascot" draggable="false" />',
+  rocketLeft: '<img src="https://cdn.kinderesl.com/games/split-screen-race/assets/rocket-red.png" class="sprite-img" alt="Left Rocket" draggable="false" />',
+  rocketRight: '<img src="https://cdn.kinderesl.com/games/split-screen-race/assets/rocket-blue.png" class="sprite-img" alt="Right Rocket" draggable="false" />',
+  carLeft: '<img src="https://cdn.kinderesl.com/games/split-screen-race/assets/car-red.png" class="sprite-img" alt="Left Race Car" draggable="false" />',
+  carRight: '<img src="https://cdn.kinderesl.com/games/split-screen-race/assets/car-blue.png" class="sprite-img" alt="Right Race Car" draggable="false" />',
+  finishFlag: '<img src="https://cdn.kinderesl.com/games/split-screen-race/assets/finish-flag.png" class="sprite-img" alt="Finish Flag" draggable="false" />',
+  moon: '<img src="https://cdn.kinderesl.com/games/split-screen-race/assets/moon.png" class="sprite-img" alt="Moon" draggable="false" />',
 
   icons: {
     sound: '<svg viewBox="0 0 24 24" class="ui-ico" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',

@@ -171,8 +171,8 @@
       localStorage.setItem('kinderesl_class_roster', e.target.value);
     });
 
-    AUDIO.preload('/games/magic-spotlight/assets/guess-what.m4a');
-    AUDIO.preload('/games/magic-spotlight/assets/reveal-it.m4a');
+    AUDIO.preload('https://cdn.kinderesl.com/games/magic-spotlight/assets/guess-what.m4a');
+    AUDIO.preload('https://cdn.kinderesl.com/games/magic-spotlight/assets/reveal-it.m4a');
   }
 
   function bindSeg(groupId, onSelect) {
@@ -286,7 +286,7 @@
       }
     }
 
-    AUDIO.playVoice('/games/magic-spotlight/assets/guess-what.m4a');
+    AUDIO.playVoice('https://cdn.kinderesl.com/games/magic-spotlight/assets/guess-what.m4a');
   }
 
   $('btn-hear-clue').addEventListener('click', () => {
@@ -301,7 +301,7 @@
     AUDIO.playSfx('win');
     spawnConfetti(window.innerWidth / 2, window.innerHeight * 0.45, 55);
     const item = state.queue[state.currentIdx % state.queue.length];
-    AUDIO.playVoice('/games/magic-spotlight/assets/reveal-it.m4a');
+    AUDIO.playVoice('https://cdn.kinderesl.com/games/magic-spotlight/assets/reveal-it.m4a');
     setTimeout(() => AUDIO.playVoice(item.audio), 1100);
   });
 

@@ -79,7 +79,7 @@ html, body {
 #menu-screen {
   background:
     linear-gradient(180deg, rgba(15, 23, 42, 0.16) 0%, rgba(15, 23, 42, 0.32) 100%),
-    url('/games/split-screen-race/assets/bg-menu.png') center / cover no-repeat;
+    url('https://cdn.kinderesl.com/games/split-screen-race/assets/bg-menu.png') center / cover no-repeat;
   padding: clamp(10px, 1.8vh, 20px) clamp(14px, 2.4vw, 32px);
   gap: clamp(8px, 1.4vh, 14px);
 }
@@ -992,7 +992,7 @@ html, body {
 #victory-screen {
   background:
     linear-gradient(180deg, rgba(15, 23, 42, 0.52) 0%, rgba(15, 23, 42, 0.72) 100%),
-    url('/games/split-screen-race/assets/bg-menu.png') center / cover no-repeat;
+    url('https://cdn.kinderesl.com/games/split-screen-race/assets/bg-menu.png') center / cover no-repeat;
   align-items: center;
   justify-content: center;
   padding: 20px;

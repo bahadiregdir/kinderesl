@@ -31,7 +31,7 @@ html, body {
   flex-direction: column;
   background:
     linear-gradient(180deg, rgba(15, 23, 42, 0.16) 0%, rgba(15, 23, 42, 0.28) 100%),
-    url('/games/circle-time-wheel/assets/bg-classroom.png') center / cover no-repeat;
+    url('https://cdn.kinderesl.com/games/circle-time-wheel/assets/bg-classroom.png') center / cover no-repeat;
   padding: clamp(8px, 1.5vh, 16px) clamp(12px, 2vw, 28px);
   gap: clamp(8px, 1.3vh, 14px);
 }

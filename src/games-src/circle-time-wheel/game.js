@@ -22,20 +22,20 @@
 
   const WHEEL_SETS = {
     tpr: [
-      { label: 'Stand Up!', img: 'https://cdn.kinderesl.com/clipart-color/routines/stand.png', audio: '/games/circle-time-wheel/assets/tpr-stand.m4a', color: '#ef4444' },
-      { label: 'Clap Hands!', img: 'https://cdn.kinderesl.com/clipart-color/routines/clap.png', audio: '/games/circle-time-wheel/assets/tpr-clap.m4a', color: '#f59e0b' },
-      { label: 'Jump!', img: 'https://cdn.kinderesl.com/clipart-color/routines/jump.png', audio: '/games/circle-time-wheel/assets/tpr-jump.m4a', color: '#10b981' },
-      { label: 'Listen!', img: 'https://cdn.kinderesl.com/clipart-color/routines/listen.png', audio: '/games/circle-time-wheel/assets/tpr-listen.m4a', color: '#3b82f6' },
-      { label: 'Raise Hand!', img: 'https://cdn.kinderesl.com/clipart-color/routines/raise-hand.png', audio: '/games/circle-time-wheel/assets/tpr-raise-hand.m4a', color: '#8b5cf6' },
-      { label: 'Sit Down!', img: 'https://cdn.kinderesl.com/clipart-color/routines/sit.png', audio: '/games/circle-time-wheel/assets/tpr-sit.m4a', color: '#ec4899' },
+      { label: 'Stand Up!', img: 'https://cdn.kinderesl.com/clipart-color/routines/stand.png', audio: 'https://cdn.kinderesl.com/games/circle-time-wheel/assets/tpr-stand.m4a', color: '#ef4444' },
+      { label: 'Clap Hands!', img: 'https://cdn.kinderesl.com/clipart-color/routines/clap.png', audio: 'https://cdn.kinderesl.com/games/circle-time-wheel/assets/tpr-clap.m4a', color: '#f59e0b' },
+      { label: 'Jump!', img: 'https://cdn.kinderesl.com/clipart-color/routines/jump.png', audio: 'https://cdn.kinderesl.com/games/circle-time-wheel/assets/tpr-jump.m4a', color: '#10b981' },
+      { label: 'Listen!', img: 'https://cdn.kinderesl.com/clipart-color/routines/listen.png', audio: 'https://cdn.kinderesl.com/games/circle-time-wheel/assets/tpr-listen.m4a', color: '#3b82f6' },
+      { label: 'Raise Hand!', img: 'https://cdn.kinderesl.com/clipart-color/routines/raise-hand.png', audio: 'https://cdn.kinderesl.com/games/circle-time-wheel/assets/tpr-raise-hand.m4a', color: '#8b5cf6' },
+      { label: 'Sit Down!', img: 'https://cdn.kinderesl.com/clipart-color/routines/sit.png', audio: 'https://cdn.kinderesl.com/games/circle-time-wheel/assets/tpr-sit.m4a', color: '#ec4899' },
     ],
     farm: [
-      { label: 'Cow', img: 'https://cdn.kinderesl.com/clipart-color/farm/cow.png', audio: '/games/circle-time-wheel/assets/farm-cow.m4a', color: '#ef4444' },
-      { label: 'Pig', img: 'https://cdn.kinderesl.com/clipart-color/farm/pig.png', audio: '/games/circle-time-wheel/assets/farm-pig.m4a', color: '#ec4899' },
-      { label: 'Sheep', img: 'https://cdn.kinderesl.com/clipart-color/farm/sheep.png', audio: '/games/circle-time-wheel/assets/farm-sheep.m4a', color: '#3b82f6' },
-      { label: 'Duck', img: 'https://cdn.kinderesl.com/clipart-color/farm/duck.png', audio: '/games/circle-time-wheel/assets/farm-duck.m4a', color: '#f59e0b' },
-      { label: 'Horse', img: 'https://cdn.kinderesl.com/clipart-color/farm/horse.png', audio: '/games/circle-time-wheel/assets/farm-horse.m4a', color: '#10b981' },
-      { label: 'Chicken', img: 'https://cdn.kinderesl.com/clipart-color/farm/chicken.png', audio: '/games/circle-time-wheel/assets/farm-chicken.m4a', color: '#8b5cf6' },
+      { label: 'Cow', img: 'https://cdn.kinderesl.com/clipart-color/farm/cow.png', audio: 'https://cdn.kinderesl.com/games/circle-time-wheel/assets/farm-cow.m4a', color: '#ef4444' },
+      { label: 'Pig', img: 'https://cdn.kinderesl.com/clipart-color/farm/pig.png', audio: 'https://cdn.kinderesl.com/games/circle-time-wheel/assets/farm-pig.m4a', color: '#ec4899' },
+      { label: 'Sheep', img: 'https://cdn.kinderesl.com/clipart-color/farm/sheep.png', audio: 'https://cdn.kinderesl.com/games/circle-time-wheel/assets/farm-sheep.m4a', color: '#3b82f6' },
+      { label: 'Duck', img: 'https://cdn.kinderesl.com/clipart-color/farm/duck.png', audio: 'https://cdn.kinderesl.com/games/circle-time-wheel/assets/farm-duck.m4a', color: '#f59e0b' },
+      { label: 'Horse', img: 'https://cdn.kinderesl.com/clipart-color/farm/horse.png', audio: 'https://cdn.kinderesl.com/games/circle-time-wheel/assets/farm-horse.m4a', color: '#10b981' },
+      { label: 'Chicken', img: 'https://cdn.kinderesl.com/clipart-color/farm/chicken.png', audio: 'https://cdn.kinderesl.com/games/circle-time-wheel/assets/farm-chicken.m4a', color: '#8b5cf6' },
     ],
   };
 
@@ -288,7 +288,7 @@
   function spinWheel() {
     if (state.omega > 0.2) return;
     state.omega = 12 + Math.random() * 6;
-    AUDIO.playVoice('/games/circle-time-wheel/assets/spin-wheel.m4a');
+    AUDIO.playVoice('https://cdn.kinderesl.com/games/circle-time-wheel/assets/spin-wheel.m4a');
   }
 
   $('btn-spin').addEventListener('click', spinWheel);
@@ -319,7 +319,7 @@
     }
   });
 
-  AUDIO.preload('/games/circle-time-wheel/assets/spin-wheel.m4a');
+  AUDIO.preload('https://cdn.kinderesl.com/games/circle-time-wheel/assets/spin-wheel.m4a');
   WHEEL_SETS.tpr.forEach((s) => AUDIO.preload(s.audio));
   WHEEL_SETS.farm.forEach((s) => AUDIO.preload(s.audio));
   initMorningBoard();

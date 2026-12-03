@@ -67,7 +67,7 @@ html, body {
 #menu-screen {
   background:
     linear-gradient(180deg, rgba(15, 23, 42, 0.14) 0%, rgba(15, 23, 42, 0.34) 100%),
-    url('/games/mystery-grid/assets/bg-lobby.png') center / cover no-repeat;
+    url('https://cdn.kinderesl.com/games/mystery-grid/assets/bg-lobby.png') center / cover no-repeat;
   padding: clamp(10px, 1.8vh, 20px) clamp(14px, 2.4vw, 32px);
   gap: clamp(8px, 1.4vh, 14px);
 }
@@ -316,7 +316,7 @@ html, body {
 #game-screen {
   background:
     linear-gradient(180deg, rgba(15, 23, 42, 0.28) 0%, rgba(15, 23, 42, 0.42) 100%),
-    url('/games/mystery-grid/assets/bg-board.png') center / cover no-repeat;
+    url('https://cdn.kinderesl.com/games/mystery-grid/assets/bg-board.png') center / cover no-repeat;
   padding: clamp(8px, 1.5vh, 16px) clamp(12px, 2vw, 28px);
   gap: clamp(8px, 1.4vh, 14px);
 }
@@ -590,7 +590,7 @@ html, body {
 #victory-screen {
   background:
     linear-gradient(180deg, rgba(15, 23, 42, 0.5) 0%, rgba(15, 23, 42, 0.72) 100%),
-    url('/games/mystery-grid/assets/bg-lobby.png') center / cover no-repeat;
+    url('https://cdn.kinderesl.com/games/mystery-grid/assets/bg-lobby.png') center / cover no-repeat;
   align-items: center;
   justify-content: center;
   padding: 20px;

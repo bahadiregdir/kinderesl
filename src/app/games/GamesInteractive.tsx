@@ -17,7 +17,7 @@ const PORTAL_GAMES = [
     title: 'Smartboard Team Race',
     subtitle: 'Tug of War, Rocket Race & Barnyard Sprint',
     desc: 'Two students race side-by-side across 6 KinderESL topics with auto-team roster rotation.',
-    thumb: '/games/split-screen-race/assets/cover.png',
+    thumb: 'https://cdn.kinderesl.com/games/split-screen-race/assets/cover.png',
   },
   {
     href: '/games/mystery-grid',
@@ -25,7 +25,7 @@ const PORTAL_GAMES = [
     title: 'Treasure Chest Quiz',
     subtitle: 'Baamboozle-Style Classroom Game',
     desc: 'Pick numbered chests to reveal vocabulary cards or surprise power-ups (Steal, Swap, Bonus, TPR).',
-    thumb: '/games/mystery-grid/assets/cover.png',
+    thumb: 'https://cdn.kinderesl.com/games/mystery-grid/assets/cover.png',
   },
   {
     href: '/games/magic-spotlight',
@@ -33,7 +33,7 @@ const PORTAL_GAMES = [
     title: 'Magic Spotlight Reveal',
     subtitle: 'Flashlight Beam & 9 Mystery Tiles',
     desc: 'Sweep a glowing flashlight across the stage or peel away tiles while the class guesses aloud.',
-    thumb: '/games/magic-spotlight/assets/cover.png',
+    thumb: 'https://cdn.kinderesl.com/games/magic-spotlight/assets/cover.png',
   },
   {
     href: '/games/circle-time-wheel',
@@ -41,7 +41,7 @@ const PORTAL_GAMES = [
     title: 'Circle Time Morning Board & Wheel',
     subtitle: 'Day, Weather, Feelings & TPR Wheel',
     desc: 'Start morning circle time with weather & feelings, then spin the giant wheel for actions or students.',
-    thumb: '/games/circle-time-wheel/assets/cover.png',
+    thumb: 'https://cdn.kinderesl.com/games/circle-time-wheel/assets/cover.png',
   },
 ];
 
