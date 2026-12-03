@@ -220,8 +220,8 @@ export default async function HomePage() {
                 {/* Sheet 1 (back left, rotated -6deg) */}
                 <div className="absolute top-4 left-0 w-[210px] sm:w-[250px] aspect-[1224/1584] rounded-xl overflow-hidden shadow-lg border border-slate-200/90 -rotate-6 transition-transform hover:rotate-0 duration-300 bg-white">
                   <Image
-                    src="/worksheets/counting-1-to-5-ladybug-party/preview-page-1.png"
-                    alt="Counting 1 to 5 Lily Ladybug worksheet preview"
+                    src="https://cdn.kinderesl.com/worksheets/ten-frame-ladybugs-cut-and-paste-1-5/preview-page-3.png"
+                    alt="Ten-Frame Ladybugs Cut & Paste Counting 1–5 colorful worksheet preview"
                     fill
                     sizes="(max-width: 640px) 210px, 250px"
                     className="object-contain p-2"
@@ -232,8 +232,8 @@ export default async function HomePage() {
                 {/* Sheet 2 (back right, rotated +5deg) */}
                 <div className="absolute top-6 right-0 w-[210px] sm:w-[250px] aspect-[1224/1584] rounded-xl overflow-hidden shadow-lg border border-slate-200/90 rotate-6 transition-transform hover:rotate-0 duration-300 bg-white">
                   <Image
-                    src="/worksheets/farm-animals-esl-vocabulary-and-tracing/preview-page-1.png"
-                    alt="Farm animals match and cut-paste worksheet preview"
+                    src="https://cdn.kinderesl.com/worksheets/farm-animals-strip-puzzle-1-5/preview-page-3.png"
+                    alt="Farm Animals Cut & Paste Strip Puzzle colorful worksheet preview"
                     fill
                     sizes="(max-width: 640px) 210px, 250px"
                     className="object-contain p-2"
@@ -244,8 +244,8 @@ export default async function HomePage() {
                 {/* Sheet 3 (front center, subtle shadow-2xl, centered) */}
                 <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[220px] sm:w-[260px] aspect-[1224/1584] rounded-xl overflow-hidden shadow-2xl border-2 border-slate-300/80 bg-white z-10 transition-transform hover:scale-105 duration-300">
                   <Image
-                    src="/worksheets/letter-a-tracing-and-phonics/preview-page-1.png"
-                    alt="Letter A Andy the Ant tracing worksheet preview"
+                    src="https://cdn.kinderesl.com/worksheets/short-a-at-an-word-family-sort/preview-page-3.png"
+                    alt="Short A (-at / -an) Word Family Sort colorful worksheet preview"
                     fill
                     sizes="(max-width: 640px) 220px, 260px"
                     className="object-contain p-2"
