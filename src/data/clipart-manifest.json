@@ -2579,5 +2579,132 @@
     "height": 1024,
     "style": "lineart",
     "variantOf": "owl"
+  },
+  {
+    "id": "fan",
+    "name": "fan",
+    "theme": "household",
+    "tags": [
+      "cvc",
+      "short-a",
+      "an-family",
+      "classroom"
+    ],
+    "cvc": {
+      "word": "fan"
+    },
+    "file": "household/fan.png",
+    "hasColor": true,
+    "width": 735,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "man",
+    "name": "man",
+    "theme": "family",
+    "tags": [
+      "cvc",
+      "short-a",
+      "an-family",
+      "people"
+    ],
+    "cvc": {
+      "word": "man"
+    },
+    "file": "family/man.png",
+    "hasColor": true,
+    "width": 431,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "seal",
+    "name": "seal",
+    "theme": "animals",
+    "tags": [
+      "polar",
+      "winter",
+      "arctic"
+    ],
+    "cvc": false,
+    "file": "animals/seal.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 760,
+    "style": "lineart"
+  },
+  {
+    "id": "polar-bear",
+    "name": "polar bear",
+    "theme": "animals",
+    "tags": [
+      "polar",
+      "winter",
+      "arctic"
+    ],
+    "cvc": false,
+    "file": "animals/polar-bear.png",
+    "hasColor": true,
+    "width": 768,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "jet",
+    "name": "jet",
+    "theme": "transport",
+    "tags": [
+      "cvc",
+      "short-e",
+      "et-family",
+      "transport"
+    ],
+    "cvc": {
+      "word": "jet"
+    },
+    "file": "transport/jet.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 560,
+    "style": "lineart"
+  },
+  {
+    "id": "vet",
+    "name": "vet",
+    "theme": "helpers",
+    "tags": [
+      "cvc",
+      "short-e",
+      "et-family",
+      "people"
+    ],
+    "cvc": {
+      "word": "vet"
+    },
+    "file": "helpers/vet.png",
+    "hasColor": true,
+    "width": 568,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "ten",
+    "name": "ten",
+    "theme": "numbers",
+    "tags": [
+      "cvc",
+      "short-e",
+      "en-family",
+      "numbers"
+    ],
+    "cvc": {
+      "word": "ten"
+    },
+    "file": "numbers/ten.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 606,
+    "style": "lineart"
   }
 ]

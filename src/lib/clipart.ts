@@ -15,6 +15,7 @@ export type ClipartTheme =
   | 'classroom'
   | 'clothes'
   | 'fall'
+  | 'family'
   | 'farm'
   | 'feelings'
   | 'food'
@@ -22,6 +23,7 @@ export type ClipartTheme =
   | 'helpers'
   | 'household'
   | 'nature'
+  | 'numbers'
   | 'routines'
   | 'shapes'
   | 'spring'
@@ -56,8 +58,8 @@ export interface ClipartItem {
 
 export type ClipartColorMode = 'bw' | 'color';
 
-export const CLIPART_BASE_PATH = '/clipart';
-export const CLIPART_COLOR_BASE_PATH = '/clipart-color';
+export const CLIPART_BASE_PATH = 'https://cdn.kinderesl.com/clipart';
+export const CLIPART_COLOR_BASE_PATH = 'https://cdn.kinderesl.com/clipart-color';
 
 const items = manifestJson as ClipartItem[];
 const byId = new Map(items.map((item) => [item.id, item]));
@@ -127,7 +129,9 @@ export async function fetchClipartBytes(
   baseUrl = '',
   colorMode: ClipartColorMode = 'bw',
 ): Promise<Uint8Array> {
-  const res = await fetch(`${baseUrl}${clipartUrl(item, { colorMode })}`);
+  const url = clipartUrl(item, { colorMode });
+  const target = url.startsWith('http://') || url.startsWith('https://') ? url : `${baseUrl}${url}`;
+  const res = await fetch(target);
   if (!res.ok) {
     throw new Error(`Failed to load clipart "${item.id}" (${res.status})`);
   }

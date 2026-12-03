@@ -5,37 +5,37 @@
   const FULL_DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
   const WEATHER = [
-    { id: 'sun', label: 'Sunny', img: '/clipart-color/weather/sun.png', audio: '/audio/words/sun.m4a' },
-    { id: 'rain', label: 'Rainy', img: '/clipart-color/weather/rain.png', audio: '/audio/words/rain.m4a' },
-    { id: 'cloud', label: 'Cloudy', img: '/clipart-color/weather/cloud.png', audio: '/audio/words/cloud.m4a' },
-    { id: 'wind', label: 'Windy', img: '/clipart-color/weather/wind.png', audio: '/audio/words/wind.m4a' },
-    { id: 'storm', label: 'Stormy', img: '/clipart-color/weather/storm.png', audio: '/audio/words/storm.m4a' },
+    { id: 'sun', label: 'Sunny', img: 'https://cdn.kinderesl.com/clipart-color/weather/sun.png', audio: 'https://cdn.kinderesl.com/audio/words/sun.m4a' },
+    { id: 'rain', label: 'Rainy', img: 'https://cdn.kinderesl.com/clipart-color/weather/rain.png', audio: 'https://cdn.kinderesl.com/audio/words/rain.m4a' },
+    { id: 'cloud', label: 'Cloudy', img: 'https://cdn.kinderesl.com/clipart-color/weather/cloud.png', audio: 'https://cdn.kinderesl.com/audio/words/cloud.m4a' },
+    { id: 'wind', label: 'Windy', img: 'https://cdn.kinderesl.com/clipart-color/weather/wind.png', audio: 'https://cdn.kinderesl.com/audio/words/wind.m4a' },
+    { id: 'storm', label: 'Stormy', img: 'https://cdn.kinderesl.com/clipart-color/weather/storm.png', audio: 'https://cdn.kinderesl.com/audio/words/storm.m4a' },
   ];
 
   const FEELINGS = [
-    { id: 'happy', label: 'Happy', img: '/clipart-color/feelings/happy.png', audio: '/audio/words/happy.m4a' },
-    { id: 'sad', label: 'Sad', img: '/clipart-color/feelings/sad.png', audio: '/audio/words/sad.m4a' },
-    { id: 'sleepy', label: 'Sleepy', img: '/clipart-color/feelings/sleepy.png', audio: '/audio/words/sleepy.m4a' },
-    { id: 'surprised', label: 'Surprised', img: '/clipart-color/feelings/surprised.png', audio: '/audio/words/surprised.m4a' },
-    { id: 'calm', label: 'Calm', img: '/clipart-color/feelings/calm.png', audio: '/audio/words/calm.m4a' },
+    { id: 'happy', label: 'Happy', img: 'https://cdn.kinderesl.com/clipart-color/feelings/happy.png', audio: 'https://cdn.kinderesl.com/audio/words/happy.m4a' },
+    { id: 'sad', label: 'Sad', img: 'https://cdn.kinderesl.com/clipart-color/feelings/sad.png', audio: 'https://cdn.kinderesl.com/audio/words/sad.m4a' },
+    { id: 'sleepy', label: 'Sleepy', img: 'https://cdn.kinderesl.com/clipart-color/feelings/sleepy.png', audio: 'https://cdn.kinderesl.com/audio/words/sleepy.m4a' },
+    { id: 'surprised', label: 'Surprised', img: 'https://cdn.kinderesl.com/clipart-color/feelings/surprised.png', audio: 'https://cdn.kinderesl.com/audio/words/surprised.m4a' },
+    { id: 'calm', label: 'Calm', img: 'https://cdn.kinderesl.com/clipart-color/feelings/calm.png', audio: 'https://cdn.kinderesl.com/audio/words/calm.m4a' },
   ];
 
   const WHEEL_SETS = {
     tpr: [
-      { label: 'Stand Up!', img: '/clipart-color/routines/stand.png', audio: '/games/circle-time-wheel/assets/tpr-stand.m4a', color: '#ef4444' },
-      { label: 'Clap Hands!', img: '/clipart-color/routines/clap.png', audio: '/games/circle-time-wheel/assets/tpr-clap.m4a', color: '#f59e0b' },
-      { label: 'Jump!', img: '/clipart-color/routines/jump.png', audio: '/games/circle-time-wheel/assets/tpr-jump.m4a', color: '#10b981' },
-      { label: 'Listen!', img: '/clipart-color/routines/listen.png', audio: '/games/circle-time-wheel/assets/tpr-listen.m4a', color: '#3b82f6' },
-      { label: 'Raise Hand!', img: '/clipart-color/routines/raise-hand.png', audio: '/games/circle-time-wheel/assets/tpr-raise-hand.m4a', color: '#8b5cf6' },
-      { label: 'Sit Down!', img: '/clipart-color/routines/sit.png', audio: '/games/circle-time-wheel/assets/tpr-sit.m4a', color: '#ec4899' },
+      { label: 'Stand Up!', img: 'https://cdn.kinderesl.com/clipart-color/routines/stand.png', audio: '/games/circle-time-wheel/assets/tpr-stand.m4a', color: '#ef4444' },
+      { label: 'Clap Hands!', img: 'https://cdn.kinderesl.com/clipart-color/routines/clap.png', audio: '/games/circle-time-wheel/assets/tpr-clap.m4a', color: '#f59e0b' },
+      { label: 'Jump!', img: 'https://cdn.kinderesl.com/clipart-color/routines/jump.png', audio: '/games/circle-time-wheel/assets/tpr-jump.m4a', color: '#10b981' },
+      { label: 'Listen!', img: 'https://cdn.kinderesl.com/clipart-color/routines/listen.png', audio: '/games/circle-time-wheel/assets/tpr-listen.m4a', color: '#3b82f6' },
+      { label: 'Raise Hand!', img: 'https://cdn.kinderesl.com/clipart-color/routines/raise-hand.png', audio: '/games/circle-time-wheel/assets/tpr-raise-hand.m4a', color: '#8b5cf6' },
+      { label: 'Sit Down!', img: 'https://cdn.kinderesl.com/clipart-color/routines/sit.png', audio: '/games/circle-time-wheel/assets/tpr-sit.m4a', color: '#ec4899' },
     ],
     farm: [
-      { label: 'Cow', img: '/clipart-color/farm/cow.png', audio: '/games/circle-time-wheel/assets/farm-cow.m4a', color: '#ef4444' },
-      { label: 'Pig', img: '/clipart-color/farm/pig.png', audio: '/games/circle-time-wheel/assets/farm-pig.m4a', color: '#ec4899' },
-      { label: 'Sheep', img: '/clipart-color/farm/sheep.png', audio: '/games/circle-time-wheel/assets/farm-sheep.m4a', color: '#3b82f6' },
-      { label: 'Duck', img: '/clipart-color/farm/duck.png', audio: '/games/circle-time-wheel/assets/farm-duck.m4a', color: '#f59e0b' },
-      { label: 'Horse', img: '/clipart-color/farm/horse.png', audio: '/games/circle-time-wheel/assets/farm-horse.m4a', color: '#10b981' },
-      { label: 'Chicken', img: '/clipart-color/farm/chicken.png', audio: '/games/circle-time-wheel/assets/farm-chicken.m4a', color: '#8b5cf6' },
+      { label: 'Cow', img: 'https://cdn.kinderesl.com/clipart-color/farm/cow.png', audio: '/games/circle-time-wheel/assets/farm-cow.m4a', color: '#ef4444' },
+      { label: 'Pig', img: 'https://cdn.kinderesl.com/clipart-color/farm/pig.png', audio: '/games/circle-time-wheel/assets/farm-pig.m4a', color: '#ec4899' },
+      { label: 'Sheep', img: 'https://cdn.kinderesl.com/clipart-color/farm/sheep.png', audio: '/games/circle-time-wheel/assets/farm-sheep.m4a', color: '#3b82f6' },
+      { label: 'Duck', img: 'https://cdn.kinderesl.com/clipart-color/farm/duck.png', audio: '/games/circle-time-wheel/assets/farm-duck.m4a', color: '#f59e0b' },
+      { label: 'Horse', img: 'https://cdn.kinderesl.com/clipart-color/farm/horse.png', audio: '/games/circle-time-wheel/assets/farm-horse.m4a', color: '#10b981' },
+      { label: 'Chicken', img: 'https://cdn.kinderesl.com/clipart-color/farm/chicken.png', audio: '/games/circle-time-wheel/assets/farm-chicken.m4a', color: '#8b5cf6' },
     ],
   };
 
@@ -183,7 +183,7 @@
       const list = names.length >= 2 ? names.slice(0, 10) : ['Student 1', 'Student 2', 'Student 3', 'Student 4', 'Student 5', 'Student 6'];
       state.slices = list.map((name, idx) => ({
         label: name,
-        img: '/clipart-color/routines/raise-hand.png',
+        img: 'https://cdn.kinderesl.com/clipart-color/routines/raise-hand.png',
         audio: null,
         color: SLICE_COLORS[idx % SLICE_COLORS.length],
       }));
