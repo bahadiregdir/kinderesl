@@ -53,7 +53,10 @@ async function main() {
     const needsMigration =
       ws.pdfPath.startsWith('/worksheets/') ||
       ws.pinterestPinImage.startsWith('/worksheets/') ||
-      ws.previewImages.some((p) => p.startsWith('/worksheets/'));
+      ws.previewImages.some((p) => p.startsWith('/worksheets/')) ||
+      (typeof ws.colorPdfPath === 'string' && ws.colorPdfPath.startsWith('/worksheets/')) ||
+      (Array.isArray(ws.colorPreviewImages) &&
+        ws.colorPreviewImages.some((p) => p.startsWith('/worksheets/')));
 
     if (!needsMigration) continue;
 
@@ -71,11 +74,29 @@ async function main() {
     const nextPin = await uploadLocalAsset(ws.pinterestPinImage);
     if (nextPin !== ws.pinterestPinImage) uploadedFiles++;
 
+    let nextColorPdf = ws.colorPdfPath;
+    if (typeof ws.colorPdfPath === 'string' && ws.colorPdfPath.startsWith('/worksheets/')) {
+      nextColorPdf = await uploadLocalAsset(ws.colorPdfPath);
+      if (nextColorPdf !== ws.colorPdfPath) uploadedFiles++;
+    }
+
+    let nextColorPreviews = ws.colorPreviewImages;
+    if (Array.isArray(ws.colorPreviewImages)) {
+      nextColorPreviews = [];
+      for (const img of ws.colorPreviewImages) {
+        const nextImg = await uploadLocalAsset(img);
+        if (nextImg !== img) uploadedFiles++;
+        nextColorPreviews.push(nextImg);
+      }
+    }
+
     const updated: Worksheet = {
       ...ws,
       pdfPath: nextPdf,
       previewImages: nextPreviews,
       pinterestPinImage: nextPin,
+      ...(nextColorPdf !== undefined ? { colorPdfPath: nextColorPdf } : {}),
+      ...(nextColorPreviews !== undefined ? { colorPreviewImages: nextColorPreviews } : {}),
     };
 
     await dbUpsertWorksheet(updated, false);
