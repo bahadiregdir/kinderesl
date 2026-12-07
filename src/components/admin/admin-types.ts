@@ -219,6 +219,21 @@ export interface DetailedAnalyticsPayload {
     gameStarts: number;
     gameCompletes: number;
     topGames: Array<{ slug: string; views: number; starts: number; completes: number }>;
+    classes: {
+      created: number;
+      updated: number;
+      deleted: number;
+      imported: number;
+      exported: number;
+      avgStudents: number;
+      recentEvents: Array<{
+        action: string;
+        target: string;
+        studentCount: number | null;
+        totalClasses: number | null;
+        createdAt: string;
+      }>;
+    };
   };
 }
 

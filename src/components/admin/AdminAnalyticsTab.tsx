@@ -435,6 +435,84 @@ export function AdminAnalyticsTab({
                   )}
                 </section>
               </div>
+
+              {/* My Classes (Sınıf Listeleri) Analitiği */}
+              <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                  <div className="flex items-center gap-2">
+                    <Users className="w-4 h-4 text-[#2E6B6B]" />
+                    <h3 className="text-sm font-bold text-slate-900 font-heading">
+                      My Classes (Sınıf Oluşturma &amp; Kullanım)
+                    </h3>
+                  </div>
+                  <span className="text-[11px] text-slate-400">
+                    COPPA uyumlu · Öğrenci isimleri kaydedilmez, yalnızca sınıf/öğrenci sayıları tutulur
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-1">
+                    <span className="text-[11px] font-bold text-slate-500 uppercase">Oluşturulan Sınıf</span>
+                    <p className="text-2xl font-extrabold text-[#2E6B6B] tabular-nums">
+                      {data.engagement.classes.created}
+                    </p>
+                  </div>
+                  <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-1">
+                    <span className="text-[11px] font-bold text-slate-500 uppercase">Güncelle / Sil</span>
+                    <p className="text-2xl font-extrabold text-slate-900 tabular-nums">
+                      {data.engagement.classes.updated} / {data.engagement.classes.deleted}
+                    </p>
+                  </div>
+                  <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-1">
+                    <span className="text-[11px] font-bold text-slate-500 uppercase">Ort. Öğrenci</span>
+                    <p className="text-2xl font-extrabold text-indigo-700 tabular-nums">
+                      {data.engagement.classes.avgStudents}
+                    </p>
+                  </div>
+                  <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-1">
+                    <span className="text-[11px] font-bold text-slate-500 uppercase">Dışa / İçe Aktar</span>
+                    <p className="text-2xl font-extrabold text-amber-700 tabular-nums">
+                      {data.engagement.classes.exported} / {data.engagement.classes.imported}
+                    </p>
+                  </div>
+                </div>
+
+                {data.engagement.classes.recentEvents.length > 0 ? (
+                  <div className="space-y-1.5 max-h-60 overflow-y-auto pt-1">
+                    {data.engagement.classes.recentEvents.map((ev, idx) => {
+                      const label =
+                        ev.action === 'class_create'
+                          ? 'Yeni sınıf oluşturuldu'
+                          : ev.action === 'class_update'
+                            ? 'Sınıf güncellendi'
+                            : ev.action === 'class_delete'
+                              ? 'Sınıf silindi'
+                              : ev.action === 'class_import'
+                                ? 'Sınıf içe aktarıldı'
+                                : ev.action === 'class_export'
+                                  ? `Yedek alındı (${ev.target})`
+                                  : ev.action;
+                      return (
+                        <div
+                          key={`${ev.createdAt}-${idx}`}
+                          className="flex items-center justify-between text-xs py-1.5 border-b border-slate-50"
+                        >
+                          <span className="font-semibold text-slate-800">{label}</span>
+                          <span className="text-slate-500 tabular-nums">
+                            {ev.studentCount !== null ? `${ev.studentCount} öğrenci · ` : ''}
+                            {ev.totalClasses !== null ? `${ev.totalClasses} sınıf · ` : ''}
+                            {formatShortTime(ev.createdAt)}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="text-xs text-slate-500 py-4 text-center">
+                    Seçili aralıkta henüz sınıf oluşturma/düzenleme kaydı yok.
+                  </p>
+                )}
+              </section>
             </>
           ) : null}
         </div>

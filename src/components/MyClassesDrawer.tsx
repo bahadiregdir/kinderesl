@@ -343,7 +343,17 @@ export function MyClassesDrawer() {
                         </button>
                         <button
                           type="button"
-                          onClick={() => deleteClass(cls.id)}
+                          onClick={() => {
+                            deleteClass(cls.id);
+                            if (editingId === cls.id) {
+                              setFormOpen(false);
+                              setEditingId(null);
+                            }
+                            setStatusMsg({
+                              type: 'ok',
+                              text: `Deleted "${cls.name}".`,
+                            });
+                          }}
                           className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
                           aria-label={`Delete ${cls.name}`}
                           title="Delete class"

@@ -8,6 +8,7 @@ export interface SavedClass {
 export const CLASSES_STORAGE_KEY = 'kinderesl_classes_v1';
 export const ACTIVE_CLASS_STORAGE_KEY = 'kinderesl_active_class_id';
 export const LEGACY_ROSTER_KEY = 'kinderesl_class_roster';
+const LEGACY_MIGRATED_KEY = 'kinderesl_legacy_migrated_v1';
 export const MAX_STUDENTS_PER_CLASS = 30;
 const TRANSFER_PREFIX = 'KESL1:';
 
@@ -55,9 +56,11 @@ export function loadClassesFromStorage(): {
 
   let classes: SavedClass[] = [];
   let activeClassId: string | null = null;
+  let hasSavedClassesKey = false;
 
   try {
     const raw = window.localStorage.getItem(CLASSES_STORAGE_KEY);
+    hasSavedClassesKey = raw !== null;
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) {
@@ -82,16 +85,20 @@ export function loadClassesFromStorage(): {
     classes = [];
   }
 
-  // Migrate legacy single roster from games if no saved classes exist yet
-  if (classes.length === 0) {
+  // Migrate legacy single roster from games only once when classes storage has never been initialized
+  if (!hasSavedClassesKey && classes.length === 0) {
     try {
-      const legacy = window.localStorage.getItem(LEGACY_ROSTER_KEY) || '';
-      const students = parseStudentNames(legacy);
-      if (students.length > 0) {
-        const migrated = createClassRecord('My Class', students);
-        classes = [migrated];
-        activeClassId = migrated.id;
-        saveClassesToStorage(classes, activeClassId);
+      const alreadyMigrated = window.localStorage.getItem(LEGACY_MIGRATED_KEY) === '1';
+      if (!alreadyMigrated) {
+        const legacy = window.localStorage.getItem(LEGACY_ROSTER_KEY) || '';
+        const students = parseStudentNames(legacy);
+        window.localStorage.setItem(LEGACY_MIGRATED_KEY, '1');
+        if (students.length > 0) {
+          const migrated = createClassRecord('My Class', students);
+          classes = [migrated];
+          activeClassId = migrated.id;
+          saveClassesToStorage(classes, activeClassId);
+        }
       }
     } catch {
       // Ignore storage errors
@@ -109,6 +116,7 @@ export function saveClassesToStorage(classes: SavedClass[], activeClassId: strin
   if (typeof window === 'undefined') return;
   try {
     window.localStorage.setItem(CLASSES_STORAGE_KEY, JSON.stringify(classes));
+    window.localStorage.setItem(LEGACY_MIGRATED_KEY, '1');
     if (activeClassId) {
       window.localStorage.setItem(ACTIVE_CLASS_STORAGE_KEY, activeClassId);
     } else {
@@ -117,6 +125,8 @@ export function saveClassesToStorage(classes: SavedClass[], activeClassId: strin
     const active = classes.find((c) => c.id === activeClassId) || classes[0];
     if (active) {
       window.localStorage.setItem(LEGACY_ROSTER_KEY, active.students.join(', '));
+    } else {
+      window.localStorage.removeItem(LEGACY_ROSTER_KEY);
     }
   } catch {
     // Ignore storage quota errors

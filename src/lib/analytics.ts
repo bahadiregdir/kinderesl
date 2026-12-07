@@ -147,7 +147,7 @@ export function trackEvent(
 }
 
 export function trackInteraction(
-  category: 'listen' | 'game',
+  category: 'listen' | 'game' | 'classes',
   action: string,
   target: string,
   meta?: Record<string, string | number | boolean>

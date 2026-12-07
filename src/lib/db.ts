@@ -773,7 +773,7 @@ const SECTION_LABELS: Record<string, string> = {
 };
 
 export async function dbRecordInteraction(input: {
-  category: 'listen' | 'game' | 'download_cta';
+  category: 'listen' | 'game' | 'download_cta' | 'classes';
   action: string;
   target: string;
   meta?: Record<string, unknown> | null;
@@ -835,6 +835,8 @@ export async function dbGetDetailedAnalytics(
     funnelDlSourceRows,
     funnelDlVariantRows,
     funnelRecentDlRows,
+    classSummaryRows,
+    classRecentRows,
   ] = await Promise.all([
     sql`
       WITH range_pv AS (
@@ -1168,6 +1170,37 @@ export async function dbGetDetailedAnalytics(
       ORDER BY created_at DESC
       LIMIT 15
     `,
+    sql`
+      SELECT
+        COUNT(*) FILTER (WHERE action = 'class_create')::int AS created,
+        COUNT(*) FILTER (WHERE action = 'class_update')::int AS updated,
+        COUNT(*) FILTER (WHERE action = 'class_delete')::int AS deleted,
+        COUNT(*) FILTER (WHERE action = 'class_import')::int AS imported,
+        COUNT(*) FILTER (WHERE action = 'class_export')::int AS exported,
+        COALESCE(
+          ROUND(
+            AVG((meta_json->>'studentCount')::numeric)
+              FILTER (WHERE action IN ('class_create', 'class_update') AND meta_json->>'studentCount' ~ '^[0-9]+$'),
+            1
+          ),
+          0
+        )::float8 AS avg_students
+      FROM interaction_events
+      WHERE category = 'classes'
+        AND created_at >= ${sinceIso}::timestamptz
+        AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
+        AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
+    `,
+    sql`
+      SELECT action, target, meta_json, created_at
+      FROM interaction_events
+      WHERE category = 'classes'
+        AND created_at >= ${sinceIso}::timestamptz
+        AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
+        AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
+      ORDER BY created_at DESC
+      LIMIT 15
+    `,
   ]);
 
   const ov = overviewRows[0] || {};
@@ -1414,6 +1447,27 @@ export async function dbGetDetailedAnalytics(
             completes: ev?.completes ?? 0,
           };
         }),
+        classes: (() => {
+          const cSum = classSummaryRows[0] || {};
+          return {
+            created: Number(cSum.created ?? 0),
+            updated: Number(cSum.updated ?? 0),
+            deleted: Number(cSum.deleted ?? 0),
+            imported: Number(cSum.imported ?? 0),
+            exported: Number(cSum.exported ?? 0),
+            avgStudents: Number(cSum.avg_students ?? 0),
+            recentEvents: classRecentRows.map((r) => {
+              const meta = (r.meta_json && typeof r.meta_json === 'object' ? r.meta_json : {}) as Record<string, unknown>;
+              return {
+                action: String(r.action),
+                target: String(r.target),
+                studentCount: typeof meta.studentCount === 'number' ? meta.studentCount : null,
+                totalClasses: typeof meta.totalClasses === 'number' ? meta.totalClasses : null,
+                createdAt: new Date(r.created_at as string | Date).toISOString(),
+              };
+            }),
+          };
+        })(),
       };
     })(),
   };

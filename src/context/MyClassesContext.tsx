@@ -11,6 +11,7 @@ import {
   saveClassesToStorage,
   type SavedClass,
 } from '@/lib/my-classes-storage';
+import { trackInteraction } from '@/lib/analytics';
 
 interface MyClassesContextValue {
   classes: SavedClass[];
@@ -66,7 +67,8 @@ export function MyClassesProvider({ children }: { children: React.ReactNode }) {
       let savedRecord: SavedClass;
       let nextClasses: SavedClass[];
 
-      if (id && classes.some((c) => c.id === id)) {
+      const isUpdate = Boolean(id && classes.some((c) => c.id === id));
+      if (isUpdate && id) {
         savedRecord = {
           id,
           name: cleanName,
@@ -81,6 +83,10 @@ export function MyClassesProvider({ children }: { children: React.ReactNode }) {
 
       const nextActive = savedRecord.id;
       persist(nextClasses, nextActive);
+      trackInteraction('classes', isUpdate ? 'class_update' : 'class_create', 'drawer', {
+        studentCount: savedRecord.students.length,
+        totalClasses: nextClasses.length,
+      });
       return savedRecord;
     },
     [classes, persist]
@@ -92,6 +98,9 @@ export function MyClassesProvider({ children }: { children: React.ReactNode }) {
       const nextActive =
         activeClassId === id ? (nextClasses[0]?.id ?? null) : activeClassId;
       persist(nextClasses, nextActive);
+      trackInteraction('classes', 'class_delete', 'drawer', {
+        totalClasses: nextClasses.length,
+      });
     },
     [classes, activeClassId, persist]
   );
@@ -113,6 +122,11 @@ export function MyClassesProvider({ children }: { children: React.ReactNode }) {
 
       if (mode === 'replace') {
         persist(imported, imported[0].id);
+        trackInteraction('classes', 'class_import', 'drawer', {
+          importedCount: imported.length,
+          totalClasses: imported.length,
+          mode,
+        });
         return imported.length;
       }
 
@@ -134,16 +148,27 @@ export function MyClassesProvider({ children }: { children: React.ReactNode }) {
 
       const nextActive = activeClassId || merged[0]?.id || null;
       persist(merged, nextActive);
+      trackInteraction('classes', 'class_import', 'drawer', {
+        importedCount: imported.length,
+        totalClasses: merged.length,
+        mode,
+      });
       return imported.length;
     },
     [classes, activeClassId, persist]
   );
 
   const getShareCode = useCallback(() => {
+    trackInteraction('classes', 'class_export', 'code', {
+      totalClasses: classes.length,
+    });
     return encodeClassesTransferCode(classes);
   }, [classes]);
 
   const downloadBackupFile = useCallback(() => {
+    trackInteraction('classes', 'class_export', 'file', {
+      totalClasses: classes.length,
+    });
     const json = buildClassesBackupJson(classes);
     const blob = new Blob([json], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
