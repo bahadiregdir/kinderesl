@@ -15,6 +15,7 @@ import {
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { getSiteUrl } from '@/config/site';
 import { useMyClasses } from '@/context/MyClassesContext';
+import { RotateLandscapePrompt } from '@/components/games/RotateLandscapePrompt';
 
 export interface CompanionWorksheetLink {
   title: string;
@@ -190,6 +191,7 @@ export function SingleGamePlayer({
           ref={frameWrapRef}
           className="relative w-full aspect-video rounded-2xl overflow-hidden border-4 border-slate-900 shadow-2xl bg-slate-950"
         >
+          <RotateLandscapePrompt />
           <iframe
             ref={iframeRef}
             src={iframeSrc}

@@ -27,6 +27,7 @@ import {
 } from './canvasDrawers';
 import { farmAudio, speakEnglish } from './farmAudio';
 import type { FarmAnimalId } from './FarmGraphics';
+import { RotateLandscapePrompt } from '@/components/games/RotateLandscapePrompt';
 
 type ArcadeMode = 'train' | 'slingshot' | 'tracing' | 'wheel';
 
@@ -1809,7 +1810,8 @@ export function GoodMorningFarmGame() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-slate-950 text-white flex flex-col justify-between select-none overflow-x-hidden">
+    <div className="relative min-h-screen w-full bg-slate-950 text-white flex flex-col justify-between select-none overflow-x-hidden">
+      <RotateLandscapePrompt className="fixed z-50" />
       {/* TOP SMARTBOARD TEACHER HUD BAR */}
       <header className="bg-slate-900 border-b border-slate-800 px-3 sm:px-6 py-2.5 z-30 shadow-lg">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
