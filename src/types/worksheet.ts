@@ -198,9 +198,9 @@ export interface WorksheetRequest {
 
 /**
  * Central indexation rule:
- * Any subject, topic, age band, activity, or monthly theme collection with at least 5 worksheets
+ * Any subject, topic, age band, activity, or monthly theme collection with at least 1 published worksheet
  * is indexable and included in sitemap.xml.
  */
 export function isIndexableCollection(count: number): boolean {
-  return count >= 5;
+  return count >= 1;
 }

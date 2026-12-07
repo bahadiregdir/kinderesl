@@ -1,6 +1,9 @@
 import { revalidatePath, revalidateTag } from 'next/cache';
 
-export function revalidateCatalog(slug?: string): void {
+export function revalidateCatalog(
+  slug?: string,
+  extra?: { subject?: string; topics?: string[] }
+): void {
   try {
     revalidateTag('worksheets', { expire: 0 });
     revalidatePath('/');
@@ -19,6 +22,14 @@ export function revalidateCatalog(slug?: string): void {
     revalidatePath('/llms.txt');
     if (slug) {
       revalidatePath(`/worksheets/${slug}`);
+    }
+    if (extra?.subject) {
+      revalidatePath(`/worksheets/${extra.subject}`);
+    }
+    if (extra?.topics) {
+      for (const topic of extra.topics) {
+        if (topic) revalidatePath(`/topics/${topic}`);
+      }
     }
   } catch (err) {
     console.warn('Revalidation skipped or partial:', err);

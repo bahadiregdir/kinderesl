@@ -323,7 +323,10 @@ export async function upsertWorksheetFromRequest(
       await removeOldAssetUrls(replacedUrls);
     }
     const audioResult = await ensureAudioForWorksheetVocabulary(finalWorksheet.vocabulary || []);
-    revalidateCatalog(finalWorksheet.slug);
+    revalidateCatalog(finalWorksheet.slug, {
+      subject: finalWorksheet.subject,
+      topics: finalWorksheet.topics,
+    });
 
     const nextList = current
       ? existingWorksheets.map((w) =>
