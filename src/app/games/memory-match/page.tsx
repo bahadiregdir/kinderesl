@@ -23,12 +23,12 @@ export default function MemoryMatchPage() {
         {
           title: 'ESL Color Flashcards for Preschool',
           href: '/worksheets/colors-esl-flashcards-preschool',
-          pdfHref: '/worksheets/colors-esl-flashcards-preschool/esl-color-flashcards-preschool.pdf',
+          pdfHref: 'https://cdn.kinderesl.com/worksheets/colors-esl-flashcards-preschool/esl-color-flashcards-preschool.pdf',
         },
         {
           title: 'Classroom Objects ESL Flashcards',
           href: '/worksheets/classroom-objects-esl-flashcards',
-          pdfHref: '/worksheets/classroom-objects-esl-flashcards/classroom-objects-esl-flashcards.pdf',
+          pdfHref: 'https://cdn.kinderesl.com/worksheets/classroom-objects-esl-flashcards/classroom-objects-esl-flashcards.pdf',
         },
       ]}
     />

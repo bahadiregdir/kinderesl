@@ -113,3 +113,11 @@ html, body {
 .mini-tile.is-latest { box-shadow: 0 0 0 4px #facc15; background: #fef9c3; }
 .mini-tile img { max-width: 68%; max-height: 62%; object-fit: contain; }
 .mini-tile span { font-size: clamp(10px, 1.4vh, 13px); font-weight: 900; color: var(--ink); }
+
+@media (max-width: 768px) {
+  #menu-screen, #game-screen { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .topbar { flex-wrap: wrap; gap: 6px; }
+  .lobby-stage, .bingo-stage { grid-template-columns: 1fr; flex: none; }
+  .topic-grid { grid-template-columns: repeat(2, 1fr); }
+  .called-grid { grid-template-columns: repeat(3, 1fr); }
+}

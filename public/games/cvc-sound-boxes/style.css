@@ -141,3 +141,9 @@ html, body {
   text-decoration: none; background: #0d9488; color: #fff; font-weight: 900; font-size: 13px;
   padding: 8px 14px; border-radius: 12px; border: 2px solid var(--ink); white-space: nowrap;
 }
+
+@media (max-width: 768px) {
+  #menu-screen, #game-screen, #victory-screen { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .topbar { flex-wrap: wrap; gap: 6px; }
+  .lobby-stage, .cvc-stage { grid-template-columns: 1fr; flex: none; }
+}

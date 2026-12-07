@@ -23,12 +23,12 @@ export default function OddOneOutPage() {
         {
           title: 'Penny Packs for a Snowy Day: Winter Odd One Out',
           href: '/worksheets/winter-odd-one-out-visual-discrimination',
-          pdfHref: '/worksheets/winter-odd-one-out-visual-discrimination/penny-snowy-day-winter-worksheet.pdf',
+          pdfHref: 'https://cdn.kinderesl.com/worksheets/winter-odd-one-out-visual-discrimination/penny-snowy-day-winter-worksheet.pdf',
         },
         {
           title: 'Winter Clothes ESL Word Cards',
           href: '/worksheets/winter-clothes-esl-word-cards',
-          pdfHref: '/worksheets/winter-clothes-esl-word-cards/winter-clothes-esl-word-cards.pdf',
+          pdfHref: 'https://cdn.kinderesl.com/worksheets/winter-clothes-esl-word-cards/winter-clothes-esl-word-cards.pdf',
         },
       ]}
     />

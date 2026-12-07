@@ -37,8 +37,8 @@
       mainTheme: 'food',
       oddTheme: 'clothes',
       icon: 'https://cdn.kinderesl.com/clipart-color/food/apple.png',
-      wsTitle: 'Letter A Tracing & Phonics',
-      wsUrl: '/worksheets/letter-a-tracing-and-phonics',
+      wsTitle: 'Odd One Out: Food & Snacks',
+      wsUrl: '/worksheets/odd-one-out-food-and-snacks-worksheet',
     },
     {
       id: 'animals-classroom',

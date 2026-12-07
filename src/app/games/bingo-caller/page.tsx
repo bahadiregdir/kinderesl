@@ -23,12 +23,12 @@ export default function BingoCallerPage() {
         {
           title: 'Farm Animal Bingo for Preschool',
           href: '/worksheets/farm-animal-bingo-preschool',
-          pdfHref: '/worksheets/farm-animal-bingo-preschool/farm-animal-bingo-preschool.pdf',
+          pdfHref: 'https://cdn.kinderesl.com/worksheets/farm-animal-bingo-preschool/farm-animal-bingo-preschool.pdf',
         },
         {
           title: 'Farm Animals ESL Lesson Plan',
           href: '/worksheets/farm-animals-esl-lesson-plan',
-          pdfHref: '/worksheets/farm-animals-esl-lesson-plan/farm-animals-esl-lesson-plan.pdf',
+          pdfHref: 'https://cdn.kinderesl.com/worksheets/farm-animals-esl-lesson-plan/farm-animals-esl-lesson-plan.pdf',
         },
       ]}
     />

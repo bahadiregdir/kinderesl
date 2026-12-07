@@ -20,7 +20,7 @@ import { RotateLandscapePrompt } from '@/components/games/RotateLandscapePrompt'
 export interface CompanionWorksheetLink {
   title: string;
   href: string;
-  pdfHref: string;
+  pdfHref?: string;
 }
 
 export interface SingleGamePlayerProps {
@@ -208,7 +208,6 @@ export function SingleGamePlayer({
             }
             className={mobileScale !== null ? 'border-0 block' : 'w-full h-full border-0'}
             allow="autoplay; fullscreen"
-            allowFullScreen
           />
         </div>
 
@@ -242,15 +241,24 @@ export function SingleGamePlayer({
                   >
                     {ws.title}
                   </Link>
-                  <a
-                    href={ws.pdfHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#2E6B6B] hover:bg-[#225151] text-white text-xs font-bold shrink-0"
-                  >
-                    <FileDown className="w-3.5 h-3.5" />
-                    <span>PDF</span>
-                  </a>
+                  {ws.pdfHref ? (
+                    <a
+                      href={ws.pdfHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#2E6B6B] hover:bg-[#225151] text-white text-xs font-bold shrink-0"
+                    >
+                      <FileDown className="w-3.5 h-3.5" />
+                      <span>PDF</span>
+                    </a>
+                  ) : (
+                    <Link
+                      href={ws.href}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#2E6B6B] hover:bg-[#225151] text-white text-xs font-bold shrink-0"
+                    >
+                      <span>Open Tool</span>
+                    </Link>
+                  )}
                 </div>
               ))}
             </div>

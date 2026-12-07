@@ -23,12 +23,11 @@ export default function CvcSoundBoxesPage() {
         {
           title: 'Elkonin Sound Boxes Maker',
           href: '/tools/sound-boxes-maker',
-          pdfHref: '/worksheets/beginning-sounds-clip-cards/beginning-sounds-clip-cards.pdf',
         },
         {
           title: 'Beginning Sounds Clip Cards A–Z',
           href: '/worksheets/beginning-sounds-clip-cards',
-          pdfHref: '/worksheets/beginning-sounds-clip-cards/beginning-sounds-clip-cards.pdf',
+          pdfHref: 'https://cdn.kinderesl.com/worksheets/beginning-sounds-clip-cards/beginning-sounds-clip-cards.pdf',
         },
       ]}
     />

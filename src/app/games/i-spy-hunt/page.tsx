@@ -21,14 +21,13 @@ export default function ISpyHuntPage() {
       ]}
       worksheets={[
         {
-          title: 'Letter A Tracing & Phonics: Apple Hunt',
-          href: '/worksheets/letter-a-tracing-and-phonics',
-          pdfHref: '/worksheets/letter-a-tracing-and-phonics/andy-the-ant-letter-a.pdf',
+          title: 'I Spy & Count Worksheet Maker',
+          href: '/tools/i-spy-maker',
         },
         {
-          title: 'Farm Animals Match & Cut-and-Paste',
-          href: '/worksheets/farm-animals-esl-vocabulary-and-tracing',
-          pdfHref: '/worksheets/farm-animals-esl-vocabulary-and-tracing/farm-animals-match-and-cut-paste.pdf',
+          title: 'Summer I Spy: Count & Write 1–10',
+          href: '/worksheets/summer-i-spy-count-and-write-1-10',
+          pdfHref: 'https://cdn.kinderesl.com/worksheets/summer-i-spy-count-and-write-1-10/summer-i-spy-count-and-write-1-10.pdf',
         },
       ]}
     />
