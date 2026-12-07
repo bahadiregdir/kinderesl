@@ -62,6 +62,24 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async rewrites() {
+    return {
+      afterFiles: [
+        {
+          source: '/clipart-color/:path*',
+          destination: 'https://cdn.kinderesl.com/clipart-color/:path*',
+        },
+        {
+          source: '/games/:slug/assets/:path*',
+          destination: 'https://cdn.kinderesl.com/games/:slug/assets/:path*',
+        },
+        {
+          source: '/audio/:path*',
+          destination: 'https://cdn.kinderesl.com/audio/:path*',
+        },
+      ],
+    };
+  },
   async headers() {
     return [
       {

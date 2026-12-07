@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
@@ -41,7 +41,29 @@ export function SingleGamePlayer({
 }: SingleGamePlayerProps) {
   const frameWrapRef = useRef<HTMLDivElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const [mobileScale, setMobileScale] = useState<number | null>(null);
   const { classes, activeClass, activeClassId, openDrawer } = useMyClasses();
+
+  useEffect(() => {
+    const el = frameWrapRef.current;
+    if (!el) return;
+    const updateScale = () => {
+      const w = el.clientWidth;
+      if (w > 0 && w < 768 && !document.fullscreenElement) {
+        setMobileScale(w / 1024);
+      } else {
+        setMobileScale(null);
+      }
+    };
+    updateScale();
+    const ro = new ResizeObserver(updateScale);
+    ro.observe(el);
+    document.addEventListener('fullscreenchange', updateScale);
+    return () => {
+      ro.disconnect();
+      document.removeEventListener('fullscreenchange', updateScale);
+    };
+  }, []);
 
   useEffect(() => {
     try {
@@ -163,16 +185,26 @@ export function SingleGamePlayer({
           </div>
         </div>
 
-        {/* Fixed 16:9 Game Player Container */}
+        {/* Fixed 16:9 Game Player Container (scales 1024x576 stage to fit <768px mobile viewports) */}
         <div
           ref={frameWrapRef}
-          className="w-full aspect-video rounded-2xl overflow-hidden border-4 border-slate-900 shadow-2xl bg-slate-950"
+          className="relative w-full aspect-video rounded-2xl overflow-hidden border-4 border-slate-900 shadow-2xl bg-slate-950"
         >
           <iframe
             ref={iframeRef}
             src={iframeSrc}
             title={title}
-            className="w-full h-full border-0"
+            style={
+              mobileScale !== null
+                ? {
+                    width: '1024px',
+                    height: '576px',
+                    transform: `scale(${mobileScale})`,
+                    transformOrigin: 'top left',
+                  }
+                : undefined
+            }
+            className={mobileScale !== null ? 'border-0 block' : 'w-full h-full border-0'}
             allow="autoplay; fullscreen"
             allowFullScreen
           />

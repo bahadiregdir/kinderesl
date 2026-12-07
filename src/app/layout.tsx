@@ -157,12 +157,12 @@ export default async function RootLayout({
             }}
           />
         )}
-        {/* Google AdSense CMP Script - only loaded when real AdSense client ID is active */}
+        {/* Google AdSense CMP Script - disabled on /games* (100% ad-free classroom games) and /admin */}
         {isRealAdSense && (
           <script
-            async
-            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${settings.adsense.client}`}
-            crossOrigin="anonymous"
+            dangerouslySetInnerHTML={{
+              __html: `(function(){var p=window.location.pathname||'';if(p==='/games'||p.indexOf('/games/')===0||p.indexOf('/admin')===0)return;var s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src=${JSON.stringify(`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${settings.adsense.client}`)};document.head.appendChild(s);})();`,
+            }}
           />
         )}
       </head>

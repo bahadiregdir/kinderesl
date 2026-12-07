@@ -35,9 +35,9 @@ export default function MagicSpotlightPage() {
       ]}
       worksheets={[
         {
-          title: 'Penny Packs for a Snowy Day: Winter Odd One Out',
-          href: '/worksheets/winter-odd-one-out-visual-discrimination',
-          pdfHref: 'https://cdn.kinderesl.com/worksheets/winter-odd-one-out-visual-discrimination/penny-snowy-day-winter-worksheet.pdf',
+          title: 'Farm Animals Match & Cut-and-Paste: Good Morning, Farm!',
+          href: '/worksheets/farm-animals-esl-vocabulary-and-tracing',
+          pdfHref: 'https://cdn.kinderesl.com/worksheets/farm-animals-esl-vocabulary-and-tracing/farm-animals-match-and-cut-paste.pdf',
         },
         {
           title: 'Preschool Weather Chart and Cards',

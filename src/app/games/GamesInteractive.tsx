@@ -86,6 +86,15 @@ const PORTAL_GAMES = [
     desc: 'Draw cards on the Smartboard with native audio and a live tracker while students mark paper sheets.',
     thumb: '/games/bingo-caller/assets/cover.png',
   },
+  {
+    href: '/games/good-morning-farm',
+    badge: 'Pre-K Phonics & Math',
+    title: 'Good Morning, Farm! Arcade',
+    subtitle: 'Phonics Train, 1–5 Slingshot & Tracing',
+    desc: 'Four-in-one interactive barnyard smartboard lesson with animal sounds, counting, letter tracing, and memory.',
+    thumb: 'https://cdn.kinderesl.com/clipart-color/farm/cow.png',
+    thumbContain: true,
+  },
 ];
 
 export function GamesInteractive() {
@@ -195,11 +204,11 @@ export function GamesInteractive() {
                   : 'bg-white border-slate-200 text-slate-900 hover:border-[#2E6B6B]'
               }`}
             >
-              <div className="relative aspect-video w-full overflow-hidden bg-slate-900">
+              <div className={`relative aspect-video w-full overflow-hidden ${'thumbContain' in game && game.thumbContain ? 'bg-gradient-to-br from-emerald-800 via-teal-900 to-slate-900' : 'bg-slate-900'}`}>
                 <img
                   src={game.thumb}
                   alt={game.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  className={`w-full h-full group-hover:scale-105 transition-transform duration-300 ${'thumbContain' in game && game.thumbContain ? 'object-contain p-6' : 'object-cover'}`}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent" />
                 <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-slate-950/85 text-amber-300 text-[11px] font-black uppercase tracking-wider border border-white/20">

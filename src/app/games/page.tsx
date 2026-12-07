@@ -12,7 +12,7 @@ const pageUrl = `${siteUrl}/games`;
 export const metadata: Metadata = {
   title: 'Free Classroom Smartboard Games for Preschool & Kindergarten ESL',
   description:
-    'Play 5 ad-free, no-login HTML5 smartboard games for preschool, kindergarten, and ESL circle time: team race, mystery treasure grid, magic spotlight, and action wheel.',
+    'Play 10 ad-free, no-login HTML5 smartboard games for preschool, kindergarten, and ESL: team race, mystery treasure grid, magic spotlight, circle time wheel, Good Morning Farm, odd one out, CVC sound boxes, memory match, I Spy hunt, and bingo caller.',
   alternates: {
     canonical: pageUrl,
   },
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
 const SMARTBOARD_FAQS = [
   {
     q: 'What are the best free smartboard games for preschool and kindergarten ESL?',
-    a: 'KinderESL offers 5 ad-free HTML5 smartboard games built specifically for interactive whiteboards (SMART Board, Promethean, ViewSonic, iPad, or projector): Smartboard Team Race (2-player split-screen), Treasure Chest Quiz (2–4 team mystery grid), Magic Spotlight Reveal (flashlight guessing), Circle Time Morning Board & Action Wheel, and Good Morning Farm.',
+    a: 'KinderESL offers 10 ad-free HTML5 smartboard games built specifically for interactive whiteboards (SMART Board, Promethean, ViewSonic, iPad, or projector): Smartboard Team Race, Treasure Chest Quiz, Magic Spotlight Reveal, Circle Time Morning Board & Action Wheel, Good Morning Farm, Odd One Out, CVC Sound Boxes, Classroom Memory Match, Smartboard I Spy Hunt, and Smartboard Bingo Caller.',
   },
   {
     q: 'Do students or teachers need an account or login to play?',

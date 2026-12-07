@@ -1168,6 +1168,23 @@
     "url": "https://cdn.kinderesl.com/audio/words/heart.m4a"
   },
   {
+    "id": "hen",
+    "word": "hen",
+    "theme": "farm",
+    "tags": [
+      "animals",
+      "birds"
+    ],
+    "cvc": {
+      "word": "hen"
+    },
+    "voice": "Zephyr",
+    "durationMs": 695,
+    "sizeBytes": 10573,
+    "localPath": "/audio/words/hen.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/hen.m4a"
+  },
+  {
     "id": "home",
     "word": "home",
     "theme": "household",
