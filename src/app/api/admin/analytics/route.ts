@@ -11,6 +11,8 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const rawDays = Number(searchParams.get('days') ?? '30');
   const days = Number.isFinite(rawDays) && ALLOWED_DAYS.has(rawDays) ? rawDays : 30;
+  const hideSuspect = searchParams.get('hideSuspect') !== '0';
+  const showInternal = searchParams.get('showInternal') === '1';
 
   if (!isDatabaseConfigured()) {
     return NextResponse.json(
@@ -20,7 +22,7 @@ export async function GET(request: Request) {
   }
 
   try {
-    const analytics = await dbGetDetailedAnalytics(days);
+    const analytics = await dbGetDetailedAnalytics(days, { hideSuspect, showInternal });
     return NextResponse.json(
       {
         analytics,

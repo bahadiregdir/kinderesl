@@ -1,5 +1,10 @@
 import { NextResponse } from 'next/server';
 import {
+  extractBrowserOsFamily,
+  INTERNAL_COOKIE_NAME,
+  isBotRequest,
+} from '@/lib/analytics-server';
+import {
   dbIncrementDownload,
   dbIncrementToolDownload,
   dbMarkSessionOffline,
@@ -11,8 +16,13 @@ import {
   isDatabaseConfigured,
 } from '@/lib/db';
 
-const BOT_UA_RE =
-  /bot|crawl|spider|slurp|bingpreview|lighthouse|headless|puppeteer|playwright|selenium|phantomjs|python-requests|curl\/|wget\/|ahrefs|semrush|mj12bot|dotbot|petalbot|bytespider|gptbot|claudebot|anthropic|facebookexternalhit|twitterbot|whatsapp|telegrambot|slackbot|discordbot|vercel-screenshot|pagespeed|gtmetrix|pingdom|uptimerobot|googlebot|adsbot-google|mediapartners-google|google-inspectiontool|googleother|google-read-aloud|apis-google|storebot-google|duplexweb-google|applebot|bingbot|yandex|duckduckbot|baiduspider|oai-searchbot|chatgpt-user|perplexitybot|amazonbot|meta-externalagent|pinterest/i;
+function hasInternalCookie(request: Request): boolean {
+  const cookieHeader = request.headers.get('cookie') || '';
+  if (!cookieHeader) return false;
+  return cookieHeader
+    .split(';')
+    .some((part) => part.trim() === `${INTERNAL_COOKIE_NAME}=1`);
+}
 
 function normalizePath(raw: unknown): string | null {
   if (typeof raw !== 'string') return null;
@@ -23,6 +33,10 @@ function normalizePath(raw: unknown): string | null {
 
 export async function POST(request: Request) {
   if (!isDatabaseConfigured()) {
+    return NextResponse.json({ ok: true, persisted: false });
+  }
+
+  if (isBotRequest(request)) {
     return NextResponse.json({ ok: true, persisted: false });
   }
 
@@ -56,10 +70,6 @@ export async function POST(request: Request) {
       typeof body.action === 'string' &&
       typeof body.target === 'string'
     ) {
-      const ua = request.headers.get('user-agent') || '';
-      if (BOT_UA_RE.test(ua)) {
-        return NextResponse.json({ ok: true, persisted: false });
-      }
       await dbRecordInteraction({
         category: body.category,
         action: body.action,
@@ -94,11 +104,6 @@ export async function POST(request: Request) {
     }
 
     if (body.type === 'pageview' || body.type === 'exit' || body.type === 'ping') {
-      const ua = request.headers.get('user-agent') || '';
-      if (BOT_UA_RE.test(ua)) {
-        return NextResponse.json({ ok: true, persisted: false });
-      }
-
       const path = normalizePath(body.path);
       const sessionId =
         typeof body.sessionId === 'string' ? body.sessionId.trim().slice(0, 64) : '';
@@ -121,6 +126,9 @@ export async function POST(request: Request) {
         }
       }
 
+      const isInternal = hasInternalCookie(request);
+      const { browserFamily, osFamily } = extractBrowserOsFamily(request);
+
       if (body.type === 'pageview') {
         const deviceType = body.deviceType === 'mobile' ? 'mobile' : 'desktop';
         const referrerHost =
@@ -135,6 +143,7 @@ export async function POST(request: Request) {
           typeof body.utmMedium === 'string' && body.utmMedium.trim()
             ? body.utmMedium.trim().toLowerCase().slice(0, 60)
             : null;
+        const isSuspect = !referrerHost && !utmSource && !country;
         await Promise.all([
           dbRecordPageView({
             path,
@@ -144,6 +153,10 @@ export async function POST(request: Request) {
             utmSource,
             utmMedium,
             country,
+            browserFamily,
+            osFamily,
+            isSuspect,
+            isInternal,
           }),
           dbUpsertActiveSession({
             sessionId,
@@ -152,6 +165,10 @@ export async function POST(request: Request) {
             source: utmSource || referrerHost || 'Direct',
             country,
             city,
+            browserFamily,
+            osFamily,
+            isSuspect,
+            isInternal,
             incrementPage: true,
           }),
         ]);
@@ -166,6 +183,10 @@ export async function POST(request: Request) {
           deviceType,
           country,
           city,
+          browserFamily,
+          osFamily,
+          isSuspect: false,
+          isInternal,
           incrementPage: false,
         });
         return NextResponse.json({ ok: true, persisted: true });

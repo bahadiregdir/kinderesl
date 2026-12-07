@@ -3,8 +3,14 @@ import type { NextRequest } from 'next/server';
 import { ADMIN_COOKIE_NAME, verifySessionToken } from '@/lib/admin-auth';
 
 export function proxy(request: NextRequest) {
-  const host = request.headers.get('host') || '';
+  const host = (request.headers.get('host') || '').toLowerCase();
   const { pathname, search } = request.nextUrl;
+
+  // 0. 301 Permanent Redirect from www.kinderesl.com to apex https://kinderesl.com
+  if (host === 'www.kinderesl.com') {
+    const destination = new URL(`https://kinderesl.com${pathname}${search}`);
+    return NextResponse.redirect(destination, { status: 301 });
+  }
 
   // 1. 301 Permanent Redirect from kinderesl.vercel.app to kinderesl.com
   // ONLY active when custom domain is registered and connected (ENABLE_DOMAIN_REDIRECT=true)
@@ -43,6 +49,15 @@ export function proxy(request: NextRequest) {
 
   if (isAdminOrApiOrGames || (!isProductionDomain && !isLocalhost)) {
     response.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+  }
+
+  // 4. Add rel="canonical" Link header for any worksheet PDF served directly by Next.js
+  const pdfMatch = /^\/worksheets\/([^/]+)\/[^/]+\.pdf$/i.exec(pathname);
+  if (pdfMatch) {
+    response.headers.set(
+      'Link',
+      `<https://kinderesl.com/worksheets/${pdfMatch[1]}>; rel="canonical"`
+    );
   }
 
   return response;

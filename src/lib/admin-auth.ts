@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import { cookies } from 'next/headers';
+import { INTERNAL_COOKIE_MAX_AGE, INTERNAL_COOKIE_NAME } from '@/lib/analytics-server';
 
 export const ADMIN_COOKIE_NAME = 'kinderesl_admin_session';
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
@@ -146,6 +147,33 @@ export async function authenticateAdminRequest(request: Request): Promise<{
     : { ok: false, method: null };
 }
 
+export async function setInternalTrafficCookie(): Promise<void> {
+  const cookieStore = await cookies();
+  cookieStore.set(INTERNAL_COOKIE_NAME, '1', {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    path: '/',
+    maxAge: INTERNAL_COOKIE_MAX_AGE,
+  });
+}
+
+export async function clearInternalTrafficCookie(): Promise<void> {
+  const cookieStore = await cookies();
+  cookieStore.set(INTERNAL_COOKIE_NAME, '', {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    path: '/',
+    maxAge: 0,
+  });
+}
+
+export async function hasInternalTrafficCookie(): Promise<boolean> {
+  const cookieStore = await cookies();
+  return cookieStore.get(INTERNAL_COOKIE_NAME)?.value === '1';
+}
+
 export async function setAdminSessionCookie(): Promise<void> {
   const cookieStore = await cookies();
   const token = createSessionToken();
@@ -156,6 +184,7 @@ export async function setAdminSessionCookie(): Promise<void> {
     path: '/',
     maxAge: SESSION_TTL_SECONDS,
   });
+  await setInternalTrafficCookie();
 }
 
 export async function clearAdminSessionCookie(): Promise<void> {

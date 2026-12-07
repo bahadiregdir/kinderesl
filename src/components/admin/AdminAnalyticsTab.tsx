@@ -89,6 +89,11 @@ export function AdminAnalyticsTab({
 }: AdminAnalyticsTabProps) {
   const [subTab, setSubTab] = useState<'overview' | 'engagement' | 'live'>('overview');
   const [days, setDays] = useState<DayRange>(30);
+  const [hideSuspect, setHideSuspect] = useState<boolean>(true);
+  const [showInternal, setShowInternal] = useState<boolean>(false);
+  const [aiExpanded, setAiExpanded] = useState<boolean>(false);
+  const [deviceMarkedInternal, setDeviceMarkedInternal] = useState<boolean | null>(null);
+  const [markingInternal, setMarkingInternal] = useState<boolean>(false);
   const [data, setData] = useState<DetailedAnalyticsPayload | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -102,36 +107,74 @@ export function AdminAnalyticsTab({
     return map;
   }, []);
 
-  const loadAnalytics = useCallback(async (selectedDays: DayRange, signal?: AbortSignal) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetch(`/api/admin/analytics?days=${selectedDays}`, {
-        cache: 'no-store',
-        signal,
-      });
-      if (!res.ok) {
-        const body = (await res.json().catch(() => ({}))) as { error?: string };
-        throw new Error(body.error || `Sunucu hatası (${res.status})`);
+  const loadAnalytics = useCallback(
+    async (
+      selectedDays: DayRange,
+      signal?: AbortSignal,
+      opts: { hideSuspect?: boolean; showInternal?: boolean } = {}
+    ) => {
+      const nextHideSuspect = opts.hideSuspect ?? hideSuspect;
+      const nextShowInternal = opts.showInternal ?? showInternal;
+      setLoading(true);
+      setError(null);
+      try {
+        const params = new URLSearchParams({
+          days: String(selectedDays),
+          hideSuspect: nextHideSuspect ? '1' : '0',
+          showInternal: nextShowInternal ? '1' : '0',
+        });
+        const res = await fetch(`/api/admin/analytics?${params.toString()}`, {
+          cache: 'no-store',
+          signal,
+        });
+        if (!res.ok) {
+          const body = (await res.json().catch(() => ({}))) as { error?: string };
+          throw new Error(body.error || `Sunucu hatası (${res.status})`);
+        }
+        const json = (await res.json()) as { analytics: DetailedAnalyticsPayload };
+        setData(json.analytics);
+      } catch (err) {
+        if ((err as Error).name === 'AbortError') return;
+        setError((err as Error).message || 'Analitik verileri yüklenemedi.');
+      } finally {
+        if (!signal?.aborted) {
+          setLoading(false);
+        }
       }
-      const json = (await res.json()) as { analytics: DetailedAnalyticsPayload };
-      setData(json.analytics);
-    } catch (err) {
-      if ((err as Error).name === 'AbortError') return;
-      setError((err as Error).message || 'Analitik verileri yüklenemedi.');
-    } finally {
-      if (!signal?.aborted) {
-        setLoading(false);
-      }
-    }
+    },
+    [hideSuspect, showInternal]
+  );
+
+  useEffect(() => {
+    fetch('/api/admin/internal', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json: { isInternal?: boolean } | null) => {
+        if (json && typeof json.isInternal === 'boolean') {
+          setDeviceMarkedInternal(json.isInternal);
+        }
+      })
+      .catch(() => {});
   }, []);
+
+  const handleMarkDeviceInternal = async () => {
+    if (markingInternal) return;
+    setMarkingInternal(true);
+    try {
+      const res = await fetch('/api/admin/internal', { method: 'POST' });
+      if (res.ok) {
+        setDeviceMarkedInternal(true);
+      }
+    } finally {
+      setMarkingInternal(false);
+    }
+  };
 
   useEffect(() => {
     if (subTab === 'live') return;
     const controller = new AbortController();
-    void loadAnalytics(days, controller.signal);
+    void loadAnalytics(days, controller.signal, { hideSuspect, showInternal });
     return () => controller.abort();
-  }, [days, subTab, loadAnalytics]);
+  }, [days, subTab, hideSuspect, showInternal, loadAnalytics]);
 
   const ctrInsights = useMemo(() => {
     const list = (data?.topWorksheets ?? [])
@@ -444,6 +487,60 @@ export function AdminAnalyticsTab({
             Yenile
           </button>
         </div>
+
+        {/* Bot / Internal Filtre Barı */}
+        <div className="w-full pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={hideSuspect}
+                onChange={(e) => setHideSuspect(e.target.checked)}
+                className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+              />
+              <span>Hide suspected bots</span>
+              {(data?.overview.suspectViewsCount ?? 0) > 0 && (
+                <span className="px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold tabular-nums">
+                  {data?.overview.suspectViewsCount}
+                </span>
+              )}
+            </label>
+
+            <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={showInternal}
+                onChange={(e) => setShowInternal(e.target.checked)}
+                className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+              />
+              <span>Show internal traffic</span>
+              {(data?.overview.internalViewsCount ?? 0) > 0 && (
+                <span className="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-bold tabular-nums">
+                  {data?.overview.internalViewsCount}
+                </span>
+              )}
+            </label>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => void handleMarkDeviceInternal()}
+            disabled={markingInternal}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+              deviceMarkedInternal
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
+            }`}
+          >
+            <span>
+              {markingInternal
+                ? 'Saving...'
+                : deviceMarkedInternal
+                ? 'Device marked as internal (ke_internal=1)'
+                : 'Mark this device as internal'}
+            </span>
+          </button>
+        </div>
       </div>
 
       {error && (
@@ -651,22 +748,55 @@ export function AdminAnalyticsTab({
 
               {data.sources.length > 0 ? (
                 <div className="max-h-72 overflow-y-auto divide-y divide-slate-100">
-                  {data.sources.map((src) => (
-                    <div
-                      key={`${src.source}-${src.medium}`}
-                      className="py-2 flex items-center justify-between gap-3 text-xs"
-                    >
-                      <div className="min-w-0 flex items-center gap-2">
-                        <span className="font-semibold text-slate-800 truncate">{src.source}</span>
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 shrink-0">
-                          {src.medium}
-                        </span>
+                  {data.sources.map((src) => {
+                    const isAiGroup =
+                      src.source === 'AI' &&
+                      Array.isArray(data.aiBreakdown) &&
+                      data.aiBreakdown.length > 0;
+                    return (
+                      <div key={`${src.source}-${src.medium}`}>
+                        <div
+                          onClick={isAiGroup ? () => setAiExpanded((v) => !v) : undefined}
+                          className={`py-2 flex items-center justify-between gap-3 text-xs ${
+                            isAiGroup ? 'cursor-pointer hover:bg-slate-50 rounded-lg px-1 -mx-1' : ''
+                          }`}
+                        >
+                          <div className="min-w-0 flex items-center gap-2">
+                            <span className="font-semibold text-slate-800 truncate">
+                              {src.source}
+                            </span>
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 shrink-0">
+                              {src.medium}
+                            </span>
+                            {isAiGroup && (
+                              <span className="text-[10px] font-bold text-indigo-600 shrink-0">
+                                {aiExpanded ? '▾ Gizle' : `▸ Detay (${data.aiBreakdown!.length})`}
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-[11px] text-slate-600 font-bold tabular-nums shrink-0">
+                            {src.views} giriş · {src.sessions} oturum · {src.avgDurationSec} sn
+                          </div>
+                        </div>
+
+                        {isAiGroup && aiExpanded && (
+                          <div className="pl-4 pb-2 space-y-1 bg-slate-50/70 rounded-lg px-3 py-2 mb-1">
+                            {data.aiBreakdown!.map((ai) => (
+                              <div
+                                key={ai.source}
+                                className="flex items-center justify-between gap-3 text-[11px]"
+                              >
+                                <span className="font-medium text-slate-700">{ai.source}</span>
+                                <span className="text-slate-500 font-semibold tabular-nums">
+                                  {ai.views} giriş · {ai.sessions} oturum · {ai.avgDurationSec} sn
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
                       </div>
-                      <div className="text-[11px] text-slate-600 font-bold tabular-nums shrink-0">
-                        {src.views} giriş · {src.sessions} oturum · {src.avgDurationSec} sn
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               ) : (
                 <p className="text-xs text-slate-500 py-6 text-center">Kaynak kaydı yok.</p>

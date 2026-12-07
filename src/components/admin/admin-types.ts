@@ -109,6 +109,8 @@ export interface DetailedAnalyticsPayload {
     worksheetDownloadsTotal: number;
     toolDownloadsTotal: number;
     subscribersTotal: number;
+    suspectViewsCount?: number;
+    internalViewsCount?: number;
   };
   dailyTrend: Array<{
     date: string;
@@ -118,6 +120,12 @@ export interface DetailedAnalyticsPayload {
   sources: Array<{
     source: string;
     medium: string;
+    views: number;
+    sessions: number;
+    avgDurationSec: number;
+  }>;
+  aiBreakdown?: Array<{
+    source: string;
     views: number;
     sessions: number;
     avgDurationSec: number;
