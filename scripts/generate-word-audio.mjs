@@ -58,8 +58,11 @@ const SAMPLE_IDS = ['cat', 'cow', 'sun', 'snowman', 'fish'];
 
 function parseArgs() {
   const args = process.argv.slice(2);
+  const idsArg = args.find((a) => a.startsWith('--ids='));
   return {
     all: args.includes('--all'),
+    missing: args.includes('--missing'),
+    ids: idsArg ? idsArg.slice('--ids='.length).split(',').map((s) => s.trim()).filter(Boolean) : null,
     skipUpload: args.includes('--no-upload'),
     force: args.includes('--force'),
   };
@@ -218,16 +221,9 @@ async function uploadToR2(objectKey, filePath) {
 }
 
 async function main() {
-  const { all, skipUpload, force } = parseArgs();
+  const { all, missing, ids, skipUpload, force } = parseArgs();
   const manifestPath = path.join(process.cwd(), 'src/data/clipart-manifest.json');
   const clipart = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-
-  const targets = all
-    ? clipart.filter((item) => !item.variantOf)
-    : SAMPLE_IDS.map((id) => clipart.find((item) => item.id === id)).filter(Boolean);
-
-  const outDir = path.join(process.cwd(), 'public/audio/words');
-  fs.mkdirSync(outDir, { recursive: true });
 
   const audioManifestPath = path.join(process.cwd(), 'src/data/audio-manifest.json');
   let existingMap = new Map();
@@ -236,6 +232,22 @@ async function main() {
     for (const entry of prev) existingMap.set(entry.id, entry);
   }
 
+  let targets;
+  if (ids && ids.length > 0) {
+    targets = ids.map((id) => clipart.find((item) => item.id === id)).filter(Boolean);
+  } else if (missing) {
+    targets = clipart.filter((item) => !item.variantOf && !existingMap.has(item.id));
+  } else if (all) {
+    targets = clipart.filter((item) => !item.variantOf);
+  } else {
+    targets = SAMPLE_IDS.map((id) => clipart.find((item) => item.id === id)).filter(Boolean);
+  }
+
+  const outDir = !skipUpload && hasR2
+    ? path.join(process.cwd(), '.tmp-word-audio')
+    : path.join(process.cwd(), 'public/audio/words');
+  fs.mkdirSync(outDir, { recursive: true });
+
   console.log(`Generating ${targets.length} word audio files using voice "${VOICE_NAME}" (R2 upload: ${!skipUpload && hasR2})...`);
 
   for (let i = 0; i < targets.length; i++) {
@@ -243,7 +255,7 @@ async function main() {
     const m4aPath = path.join(outDir, `${item.id}.m4a`);
     const objectKey = `audio/words/${item.id}.m4a`;
 
-    if (!force && existingMap.has(item.id) && fs.existsSync(m4aPath)) {
+    if (!force && existingMap.has(item.id) && (fs.existsSync(m4aPath) || (!skipUpload && hasR2))) {
       console.log(`[${i + 1}/${targets.length}] Skip existing: ${item.id}`);
       continue;
     }
@@ -255,6 +267,7 @@ async function main() {
     let cdnUrl = `/audio/words/${item.id}.m4a`;
     if (!skipUpload && hasR2) {
       cdnUrl = await uploadToR2(objectKey, m4aPath);
+      fs.unlinkSync(m4aPath);
     }
 
     const entry = {
@@ -275,7 +288,13 @@ async function main() {
     console.log(`[${i + 1}/${targets.length}] OK ${item.id} ("${item.name}") -> ${durationMs}ms, ${sizeBytes}B -> ${cdnUrl}`);
 
     // Respect Gemini TTS RPM limits smoothly
-    await new Promise((r) => setTimeout(r, 4200));
+    if (i < targets.length - 1) {
+      await new Promise((r) => setTimeout(r, 4200));
+    }
+  }
+
+  if (!skipUpload && hasR2 && fs.existsSync(outDir)) {
+    fs.rmSync(outDir, { recursive: true, force: true });
   }
 
   const sorted = Array.from(existingMap.values()).sort((a, b) => a.id.localeCompare(b.id));

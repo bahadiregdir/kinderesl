@@ -12,6 +12,7 @@ import {
   isDatabaseConfigured,
 } from './db';
 import { getR2Info } from './r2-storage';
+import { ensureAudioForWorksheetVocabulary } from './audio-generator';
 import { revalidateCatalog } from './revalidation';
 import {
   WorksheetValidationError,
@@ -321,6 +322,7 @@ export async function upsertWorksheetFromRequest(
     if (replacedUrls.length > 0) {
       await removeOldAssetUrls(replacedUrls);
     }
+    const audioResult = await ensureAudioForWorksheetVocabulary(finalWorksheet.vocabulary || []);
     revalidateCatalog(finalWorksheet.slug);
 
     const nextList = current
@@ -336,6 +338,7 @@ export async function upsertWorksheetFromRequest(
         mode: 'neon',
         assetStorage: uploaded?.assetBackend || (presignedPdfUrl ? 'r2' : 'unchanged'),
       },
+      audio: audioResult,
       stats: computeCollectionStats(nextList),
     };
   }

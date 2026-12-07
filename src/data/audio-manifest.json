@@ -915,6 +915,25 @@
     "url": "https://cdn.kinderesl.com/audio/words/eye.m4a"
   },
   {
+    "id": "fan",
+    "word": "fan",
+    "theme": "household",
+    "tags": [
+      "cvc",
+      "short-a",
+      "an-family",
+      "classroom"
+    ],
+    "cvc": {
+      "word": "fan"
+    },
+    "voice": "Zephyr",
+    "durationMs": 1026,
+    "sizeBytes": 13572,
+    "localPath": "/audio/words/fan.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/fan.m4a"
+  },
+  {
     "id": "fire-truck",
     "word": "fire truck",
     "theme": "transport",
@@ -1229,6 +1248,25 @@
     "url": "https://cdn.kinderesl.com/audio/words/jack-o-lantern.m4a"
   },
   {
+    "id": "jet",
+    "word": "jet",
+    "theme": "transport",
+    "tags": [
+      "cvc",
+      "short-e",
+      "et-family",
+      "transport"
+    ],
+    "cvc": {
+      "word": "jet"
+    },
+    "voice": "Zephyr",
+    "durationMs": 943,
+    "sizeBytes": 12427,
+    "localPath": "/audio/words/jet.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/jet.m4a"
+  },
+  {
     "id": "jug",
     "word": "jug",
     "theme": "food",
@@ -1375,6 +1413,25 @@
     "sizeBytes": 15137,
     "localPath": "/audio/words/love-letter.m4a",
     "url": "https://cdn.kinderesl.com/audio/words/love-letter.m4a"
+  },
+  {
+    "id": "man",
+    "word": "man",
+    "theme": "family",
+    "tags": [
+      "cvc",
+      "short-a",
+      "an-family",
+      "people"
+    ],
+    "cvc": {
+      "word": "man"
+    },
+    "voice": "Zephyr",
+    "durationMs": 862,
+    "sizeBytes": 12271,
+    "localPath": "/audio/words/man.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/man.m4a"
   },
   {
     "id": "mat",
@@ -1603,6 +1660,22 @@
     "sizeBytes": 10287,
     "localPath": "/audio/words/pig.m4a",
     "url": "https://cdn.kinderesl.com/audio/words/pig.m4a"
+  },
+  {
+    "id": "polar-bear",
+    "word": "polar bear",
+    "theme": "animals",
+    "tags": [
+      "polar",
+      "winter",
+      "arctic"
+    ],
+    "cvc": false,
+    "voice": "Zephyr",
+    "durationMs": 1181,
+    "sizeBytes": 14577,
+    "localPath": "/audio/words/polar-bear.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/polar-bear.m4a"
   },
   {
     "id": "police",
@@ -1844,6 +1917,22 @@
     "sizeBytes": 15745,
     "localPath": "/audio/words/scissors.m4a",
     "url": "https://cdn.kinderesl.com/audio/words/scissors.m4a"
+  },
+  {
+    "id": "seal",
+    "word": "seal",
+    "theme": "animals",
+    "tags": [
+      "polar",
+      "winter",
+      "arctic"
+    ],
+    "cvc": false,
+    "voice": "Zephyr",
+    "durationMs": 1088,
+    "sizeBytes": 13934,
+    "localPath": "/audio/words/seal.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/seal.m4a"
   },
   {
     "id": "seashell",
@@ -2232,6 +2321,25 @@
     "url": "https://cdn.kinderesl.com/audio/words/teddy-bear.m4a"
   },
   {
+    "id": "ten",
+    "word": "ten",
+    "theme": "numbers",
+    "tags": [
+      "cvc",
+      "short-e",
+      "en-family",
+      "numbers"
+    ],
+    "cvc": {
+      "word": "ten"
+    },
+    "voice": "Zephyr",
+    "durationMs": 784,
+    "sizeBytes": 11255,
+    "localPath": "/audio/words/ten.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/ten.m4a"
+  },
+  {
     "id": "thermometer",
     "word": "thermometer",
     "theme": "weather",
@@ -2346,6 +2454,25 @@
     "sizeBytes": 11755,
     "localPath": "/audio/words/van.m4a",
     "url": "https://cdn.kinderesl.com/audio/words/van.m4a"
+  },
+  {
+    "id": "vet",
+    "word": "vet",
+    "theme": "helpers",
+    "tags": [
+      "cvc",
+      "short-e",
+      "et-family",
+      "people"
+    ],
+    "cvc": {
+      "word": "vet"
+    },
+    "voice": "Zephyr",
+    "durationMs": 826,
+    "sizeBytes": 12049,
+    "localPath": "/audio/words/vet.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/vet.m4a"
   },
   {
     "id": "wash",
