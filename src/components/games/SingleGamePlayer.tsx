@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
@@ -10,9 +10,11 @@ import {
   Monitor,
   ShieldCheck,
   Sparkles,
+  Users,
 } from 'lucide-react';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { getSiteUrl } from '@/config/site';
+import { useMyClasses } from '@/context/MyClassesContext';
 
 export interface CompanionWorksheetLink {
   title: string;
@@ -38,6 +40,19 @@ export function SingleGamePlayer({
   worksheets,
 }: SingleGamePlayerProps) {
   const frameWrapRef = useRef<HTMLDivElement>(null);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const { classes, activeClass, activeClassId, openDrawer } = useMyClasses();
+
+  useEffect(() => {
+    try {
+      iframeRef.current?.contentWindow?.postMessage(
+        { type: 'kinderesl-classes-updated' },
+        window.location.origin
+      );
+    } catch {
+      // Ignore cross-frame timing errors before iframe loads
+    }
+  }, [classes, activeClassId]);
 
   const handleFullscreen = () => {
     const el = frameWrapRef.current;
@@ -114,6 +129,22 @@ export function SingleGamePlayer({
             </Link>
             <button
               type="button"
+              onClick={openDrawer}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold border transition-colors ${
+                activeClass
+                  ? 'bg-[#F0F7F7] hover:bg-[#e1efef] border-[#2E6B6B]/40 text-[#2E6B6B]'
+                  : 'bg-emerald-600 hover:bg-emerald-700 border-emerald-600 text-white shadow-sm'
+              }`}
+            >
+              <Users className="w-4 h-4" />
+              <span>
+                {activeClass
+                  ? `${activeClass.name} (${activeClass.students.length}) · Switch`
+                  : 'Add Class Roster'}
+              </span>
+            </button>
+            <button
+              type="button"
               onClick={handleFullscreen}
               className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#2E6B6B] hover:bg-[#225151] text-white text-xs font-bold shadow-sm transition-colors"
             >
@@ -138,6 +169,7 @@ export function SingleGamePlayer({
           className="w-full aspect-video rounded-2xl overflow-hidden border-4 border-slate-900 shadow-2xl bg-slate-950"
         >
           <iframe
+            ref={iframeRef}
             src={iframeSrc}
             title={title}
             className="w-full h-full border-0"

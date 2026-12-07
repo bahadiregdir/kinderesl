@@ -8,7 +8,10 @@ import {
   Sparkles,
   ShieldCheck,
   Play,
+  Users,
+  Plus,
 } from 'lucide-react';
+import { useMyClasses } from '@/context/MyClassesContext';
 
 const PORTAL_GAMES = [
   {
@@ -47,6 +50,7 @@ const PORTAL_GAMES = [
 
 export function GamesInteractive() {
   const [smartboardMode, setSmartboardMode] = useState(false);
+  const { classes, activeClass, openDrawer } = useMyClasses();
 
   return (
     <div
@@ -89,6 +93,53 @@ export function GamesInteractive() {
           >
             <Maximize2 className="w-4 h-4" />
             <span>{smartboardMode ? 'Exit Fullscreen' : 'Smartboard Fullscreen'}</span>
+          </button>
+        </div>
+
+        {/* MY CLASSES QUICK BAR */}
+        <div
+          className={`rounded-2xl border p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+            smartboardMode
+              ? 'bg-slate-800/90 border-slate-700 text-white'
+              : 'bg-[#F0F7F7] border-[#cde0e0] text-slate-900'
+          }`}
+        >
+          <div className="flex items-start sm:items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#2E6B6B] text-white flex items-center justify-center shrink-0">
+              <Users className="w-5 h-5" />
+            </div>
+            <div className="space-y-0.5">
+              {activeClass ? (
+                <>
+                  <p className="text-sm font-extrabold">
+                    Active Class: {activeClass.name}{' '}
+                    <span className="font-semibold text-[#2E6B6B]">
+                      ({activeClass.students.length} students)
+                    </span>
+                  </p>
+                  <p className={`text-xs ${smartboardMode ? 'text-slate-300' : 'text-slate-600'}`}>
+                    {classes.length} saved {classes.length === 1 ? 'class' : 'classes'} ready for 1-click auto-teams &amp; student wheel rotation.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="text-sm font-extrabold">
+                    Save Your Class Roster Once for All Smartboard Games
+                  </p>
+                  <p className={`text-xs ${smartboardMode ? 'text-slate-300' : 'text-slate-600'}`}>
+                    Auto-split students into teams and spin the student wheel in 1 click (100% browser-only &amp; COPPA-safe).
+                  </p>
+                </>
+              )}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={openDrawer}
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#2E6B6B] hover:bg-[#225151] text-white text-xs font-extrabold shadow-xs transition-colors shrink-0"
+          >
+            {activeClass ? <Users className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+            <span>{activeClass ? 'Manage / Switch Class' : 'Create My Class'}</span>
           </button>
         </div>
 

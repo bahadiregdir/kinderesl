@@ -54,6 +54,19 @@ export function MyClassesDrawer() {
 
   const parsedCount = parseStudentNames(studentsText).length;
 
+  const handleCreateDemoClass = () => {
+    const saved = saveClass({
+      name: 'Pre-K Demo',
+      studentsRaw: 'Emma\nNoah\nSofia\nLiam\nMia\nLeo\nAva\nLucas',
+    });
+    setFormOpen(false);
+    setEditingId(null);
+    setStatusMsg({
+      type: 'ok',
+      text: `Added sample "${saved.name}" (${saved.students.length} students). Edit or delete anytime!`,
+    });
+  };
+
   const startNewClass = () => {
     setEditingId(null);
     setClassName('');
@@ -279,13 +292,23 @@ export function MyClassesDrawer() {
 
           {/* Saved Classes List */}
           {classes.length === 0 && !formOpen ? (
-            <div className="text-center py-8 px-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+            <div className="text-center py-8 px-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
               <Users className="w-8 h-8 text-slate-400 mx-auto" />
-              <p className="text-sm font-bold text-slate-800">No saved classes yet</p>
-              <p className="text-xs text-slate-500 leading-relaxed">
-                Save your class roster once, then load it with one click in{' '}
-                <strong>Name Tracing</strong> and all <strong>Classroom Games</strong>.
-              </p>
+              <div className="space-y-1">
+                <p className="text-sm font-bold text-slate-800">No saved classes yet</p>
+                <p className="text-xs text-slate-500 leading-relaxed">
+                  Save your class roster once, then load it with one click in{' '}
+                  <strong>Name Tracing</strong> and all <strong>Classroom Games</strong>.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleCreateDemoClass}
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-[#F0F7F7] border border-[#2E6B6B]/40 text-xs font-bold text-[#2E6B6B] transition-colors"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Try 1-Click Demo Class (8 students)</span>
+              </button>
             </div>
           ) : (
             <ul className="space-y-2.5">

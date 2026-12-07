@@ -60,6 +60,17 @@ export function MyClassesProvider({ children }: { children: React.ReactNode }) {
   const openDrawer = useCallback(() => setIsOpen(true), []);
   const closeDrawer = useCallback(() => setIsOpen(false), []);
 
+  useEffect(() => {
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin !== window.location.origin) return;
+      if (e.data && typeof e.data === 'object' && e.data.type === 'kinderesl-open-classes') {
+        setIsOpen(true);
+      }
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, []);
+
   const saveClass = useCallback(
     ({ id, name, studentsRaw }: { id?: string; name: string; studentsRaw: string }): SavedClass => {
       const students = parseStudentNames(studentsRaw);
