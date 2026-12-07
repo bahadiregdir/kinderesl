@@ -13,6 +13,7 @@ import {
 } from './db';
 import { getR2Info } from './r2-storage';
 import { ensureAudioForWorksheetVocabulary } from './audio-generator';
+import { submitIndexNowUrls } from './indexnow';
 import { revalidateCatalog } from './revalidation';
 import {
   WorksheetValidationError,
@@ -327,6 +328,15 @@ export async function upsertWorksheetFromRequest(
       subject: finalWorksheet.subject,
       topics: finalWorksheet.topics,
     });
+    if (finalWorksheet.published !== false) {
+      const indexUrls = [
+        `${siteUrl}/worksheets/${finalWorksheet.slug}`,
+        `${siteUrl}/worksheets`,
+        `${siteUrl}/worksheets/${finalWorksheet.subject}`,
+        ...(finalWorksheet.topics || []).map((t) => `${siteUrl}/topics/${t}`),
+      ];
+      void submitIndexNowUrls(indexUrls);
+    }
 
     const nextList = current
       ? existingWorksheets.map((w) =>
