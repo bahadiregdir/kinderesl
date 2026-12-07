@@ -43,7 +43,13 @@ export function PreDownloadModal({
   colorMode: controlledColorMode,
   onColorModeChange,
 }: PreDownloadModalProps) {
-  const initialSeconds = siteConfig.adsense.rewardedAdEnabled !== false ? 3 : 0;
+  const hasRealAdSense = Boolean(
+    siteConfig.adsense.enabled &&
+      siteConfig.adsense.client &&
+      !siteConfig.adsense.client.startsWith('ca-pub-XXX') &&
+      siteConfig.adsense.rewardedAdEnabled !== false
+  );
+  const initialSeconds = hasRealAdSense ? 3 : 0;
   const [countdown, setCountdown] = useState(initialSeconds);
   const [downloadStarted, setDownloadStarted] = useState(false);
   const [internalPaperSize, setInternalPaperSize] = useState<'letter' | 'a4'>('letter');
