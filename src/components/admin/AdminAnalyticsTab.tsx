@@ -693,6 +693,104 @@ export function AdminAnalyticsTab({
             )}
           </section>
 
+          {/* Worksheet İndirme Hunisi & Kaynak Kırılımı */}
+          {data.downloadFunnel && (
+            <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                <div className="flex items-center gap-2">
+                  <Download className="w-4 h-4 text-[#2E6B6B]" />
+                  <h3 className="text-sm font-bold text-slate-900 font-heading">
+                    Worksheet İndirme Hunisi (Seçili Dönem)
+                  </h3>
+                </div>
+                <span className="text-[11px] font-semibold text-slate-500">
+                  Direct / CDN PDF Hits:{' '}
+                  <strong className="text-slate-900 tabular-nums">
+                    {data.downloadFunnel.directCdnPdfHits}
+                  </strong>
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <p className="text-[11px] font-semibold text-slate-500">Detay Görüntüleme</p>
+                  <p className="text-xl font-extrabold text-slate-900 tabular-nums mt-0.5">
+                    {data.downloadFunnel.detailViews}
+                  </p>
+                </div>
+                <div className="p-3.5 rounded-xl bg-[#F0F7F7] border border-[#d0e3e3]">
+                  <p className="text-[11px] font-semibold text-[#2E6B6B]">CTA Tıklama</p>
+                  <p className="text-xl font-extrabold text-[#2E6B6B] tabular-nums mt-0.5">
+                    {data.downloadFunnel.ctaClicks}
+                  </p>
+                </div>
+                <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200/80">
+                  <p className="text-[11px] font-semibold text-emerald-700">Site İçi İndirme</p>
+                  <p className="text-xl font-extrabold text-emerald-800 tabular-nums mt-0.5">
+                    {data.downloadFunnel.onsiteDownloads}
+                    {data.downloadFunnel.detailViews > 0 && (
+                      <span className="text-xs font-bold ml-1.5 opacity-80">
+                        (%{Math.round((data.downloadFunnel.onsiteDownloads / data.downloadFunnel.detailViews) * 100)})
+                      </span>
+                    )}
+                  </p>
+                </div>
+                <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200/80">
+                  <p className="text-[11px] font-semibold text-amber-800">Direct / CDN PDF Hits</p>
+                  <p className="text-xl font-extrabold text-amber-900 tabular-nums mt-0.5">
+                    {data.downloadFunnel.directCdnPdfHits}
+                  </p>
+                </div>
+              </div>
+
+              {(data.downloadFunnel.bySource.length > 0 ||
+                data.downloadFunnel.recentDownloads.length > 0) && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                  <div className="space-y-2">
+                    <p className="text-xs font-bold text-slate-700">Kaynak &amp; Format Kırılımı</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {data.downloadFunnel.bySource.map((s) => (
+                        <span
+                          key={s.source}
+                          className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold tabular-nums"
+                        >
+                          {s.source}: {s.count}
+                        </span>
+                      ))}
+                      {data.downloadFunnel.byVariantPaper.map((vp) => (
+                        <span
+                          key={vp.label}
+                          className="px-2.5 py-1 rounded-lg bg-[#F0F7F7] text-[#2E6B6B] text-[11px] font-bold tabular-nums"
+                        >
+                          {vp.label}: {vp.count}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  {data.downloadFunnel.recentDownloads.length > 0 && (
+                    <div className="space-y-1.5">
+                      <p className="text-xs font-bold text-slate-700">Son İndirmeler</p>
+                      <div className="max-h-32 overflow-y-auto divide-y divide-slate-100 text-[11px]">
+                        {data.downloadFunnel.recentDownloads.map((dl, idx) => (
+                          <div
+                            key={`${dl.slug}-${dl.createdAt}-${idx}`}
+                            className="py-1 flex items-center justify-between gap-2"
+                          >
+                            <span className="font-semibold text-slate-800 truncate">{dl.slug}</span>
+                            <span className="text-slate-500 font-mono shrink-0">
+                              {dl.paper}/{dl.variant} · {dl.source}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </section>
+          )}
+
           {/* Bölümler, Kaynaklar, Ülke ve Cihaz */}
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
             {/* Site Bölümleri */}

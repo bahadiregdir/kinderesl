@@ -8,6 +8,7 @@ import {
   dbIncrementDownload,
   dbIncrementToolDownload,
   dbMarkSessionOffline,
+  dbRecordDownloadEvent,
   dbRecordInteraction,
   dbRecordPageExit,
   dbRecordPageView,
@@ -58,11 +59,24 @@ export async function POST(request: Request) {
       durationMs?: number;
       utmSource?: string | null;
       utmMedium?: string | null;
+      paper?: string;
+      color?: string;
+      source?: string;
+      isBot?: boolean;
       category?: string;
       action?: string;
       target?: string;
       meta?: Record<string, unknown> | null;
     };
+
+    const rawCountryHeader = request.headers.get('x-vercel-ip-country');
+    const requestCountry =
+      rawCountryHeader && /^[a-zA-Z]{2}$/.test(rawCountryHeader.trim())
+        ? rawCountryHeader.trim().toUpperCase()
+        : null;
+    const isTestTraffic =
+      typeof body.utmSource === 'string' && body.utmSource.trim().toLowerCase() === 'test';
+    const isInternalRequest = hasInternalCookie(request) || isTestTraffic;
 
     if (
       body.type === 'interaction' &&
@@ -75,14 +89,78 @@ export async function POST(request: Request) {
         action: body.action,
         target: body.target,
         meta: body.meta ?? null,
+        isInternal: isInternalRequest,
       });
+      return NextResponse.json({ ok: true, persisted: true });
+    }
+
+    if (body.type === 'download_cta_click' && typeof body.slug === 'string') {
+      const cleanSlug = body.slug.trim().toLowerCase().slice(0, 120);
+      if (/^[a-z0-9-]+$/.test(cleanSlug)) {
+        const cleanPaper = body.paper === 'a4' ? 'a4' : 'letter';
+        const cleanColor = body.color === 'color' ? 'color' : 'bw';
+        const cleanSource =
+          typeof body.source === 'string' && body.source.trim()
+            ? body.source.trim().toLowerCase().slice(0, 32)
+            : 'page';
+        await dbRecordInteraction({
+          category: 'download_cta',
+          action: cleanSource,
+          target: cleanSlug,
+          meta: { paper: cleanPaper, color: cleanColor },
+          isInternal: isInternalRequest,
+        });
+      }
       return NextResponse.json({ ok: true, persisted: true });
     }
 
     if (body.type === 'download' && typeof body.slug === 'string') {
       const cleanSlug = body.slug.trim().toLowerCase().slice(0, 120);
       if (/^[a-z0-9-]+$/.test(cleanSlug)) {
-        await dbIncrementDownload(cleanSlug);
+        const cleanPaper = body.paper === 'a4' ? 'a4' : 'letter';
+        const cleanColor = body.color === 'color' ? 'color' : 'bw';
+        const cleanSource =
+          typeof body.source === 'string' && body.source.trim()
+            ? body.source.trim().toLowerCase().slice(0, 32)
+            : 'page';
+        await Promise.all([
+          dbIncrementDownload(cleanSlug),
+          dbRecordDownloadEvent({
+            slug: cleanSlug,
+            paper: cleanPaper,
+            variant: cleanColor,
+            source: cleanSource,
+            country: requestCountry,
+            isDirectCdn: false,
+            isInternal: isInternalRequest,
+          }),
+        ]);
+      }
+      return NextResponse.json({ ok: true, persisted: true });
+    }
+
+    if (body.type === 'cdn_pdf_hit' && typeof body.slug === 'string') {
+      if (body.isBot) {
+        return NextResponse.json({ ok: true, persisted: false });
+      }
+      const cleanSlug = body.slug.trim().toLowerCase().slice(0, 120);
+      if (/^[a-z0-9-]+$/.test(cleanSlug)) {
+        const cleanVariant = body.color === 'color' ? 'color' : 'bw';
+        const rawCfCountry =
+          typeof body.meta?.country === 'string' ? body.meta.country : requestCountry;
+        const cleanCountry =
+          rawCfCountry && /^[a-zA-Z]{2}$/.test(rawCfCountry.trim())
+            ? rawCfCountry.trim().toUpperCase()
+            : null;
+        await dbRecordDownloadEvent({
+          slug: cleanSlug,
+          paper: 'letter',
+          variant: cleanVariant,
+          source: 'direct_cdn',
+          country: cleanCountry,
+          isDirectCdn: true,
+          isInternal: isInternalRequest,
+        });
       }
       return NextResponse.json({ ok: true, persisted: true });
     }
@@ -126,7 +204,7 @@ export async function POST(request: Request) {
         }
       }
 
-      const isInternal = hasInternalCookie(request);
+      const isInternal = isInternalRequest;
       const { browserFamily, osFamily } = extractBrowserOsFamily(request);
 
       if (body.type === 'pageview') {

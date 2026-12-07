@@ -1,3 +1,11 @@
+function isIosOrIpadOs(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  if (/iPad|iPhone|iPod/i.test(ua)) return true;
+  // iPadOS 13+ reports MacIntel with multi-touch points
+  return navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1;
+}
+
 export function triggerPdfFileDownload(pdfUrl: string, title?: string): void {
   if (typeof window === 'undefined' || !pdfUrl) return;
 
@@ -16,22 +24,25 @@ export function triggerPdfFileDownload(pdfUrl: string, title?: string): void {
     document.body.removeChild(link);
   };
 
-  let isCrossOrigin = false;
+  let isSameOrigin = false;
   try {
     const parsed = new URL(pdfUrl, window.location.origin);
-    isCrossOrigin = parsed.origin !== window.location.origin;
+    isSameOrigin = parsed.origin === window.location.origin;
   } catch {
-    isCrossOrigin = false;
+    isSameOrigin = false;
   }
 
-  if (!isCrossOrigin) {
-    clickDownloadLink(pdfUrl);
+  // On iOS/iPadOS Safari, blob + a[download] is unreliable. Navigating to a same-origin
+  // Content-Disposition: attachment route triggers Safari's native download prompt
+  // without navigating the current tab away.
+  if (isIosOrIpadOs() && isSameOrigin) {
+    window.location.assign(pdfUrl);
     return;
   }
 
-  // Cross-origin CDN PDFs ignore `a[download]` in browsers and navigate the tab away;
-  // fetch as a Blob over CORS (R2 allows kinderesl.com) so the user stays on the page.
-  fetch(pdfUrl, { mode: 'cors' })
+  // On desktop/Android, fetch as a Blob as an enhancement so filename is always preserved
+  // and cross-origin CDN links never navigate the tab away.
+  fetch(pdfUrl, { mode: isSameOrigin ? 'same-origin' : 'cors' })
     .then((res) => {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return res.blob();
@@ -42,9 +53,11 @@ export function triggerPdfFileDownload(pdfUrl: string, title?: string): void {
       setTimeout(() => URL.revokeObjectURL(blobUrl), 30000);
     })
     .catch(() => {
-      const win = window.open(pdfUrl, '_blank', 'noopener,noreferrer');
-      if (!win) {
-        clickDownloadLink(pdfUrl);
+      if (isSameOrigin) {
+        window.location.assign(pdfUrl);
+      } else {
+        const win = window.open(pdfUrl, '_blank', 'noopener,noreferrer');
+        if (!win) clickDownloadLink(pdfUrl);
       }
     });
 }

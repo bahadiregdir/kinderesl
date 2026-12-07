@@ -159,6 +159,31 @@ export async function ensureDatabaseSchema(): Promise<void> {
       await sql`
         CREATE INDEX IF NOT EXISTS idx_interaction_events_cat_created ON interaction_events (category, created_at DESC)
       `;
+      await sql`
+        ALTER TABLE interaction_events
+          ADD COLUMN IF NOT EXISTS is_suspect BOOLEAN NOT NULL DEFAULT FALSE,
+          ADD COLUMN IF NOT EXISTS is_internal BOOLEAN NOT NULL DEFAULT FALSE
+      `;
+      await sql`
+        CREATE TABLE IF NOT EXISTS download_events (
+          id BIGSERIAL PRIMARY KEY,
+          slug TEXT NOT NULL,
+          paper TEXT NOT NULL DEFAULT 'letter',
+          variant TEXT NOT NULL DEFAULT 'bw',
+          source TEXT NOT NULL DEFAULT 'page',
+          country TEXT,
+          is_direct_cdn BOOLEAN NOT NULL DEFAULT FALSE,
+          is_suspect BOOLEAN NOT NULL DEFAULT FALSE,
+          is_internal BOOLEAN NOT NULL DEFAULT FALSE,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `;
+      await sql`
+        CREATE INDEX IF NOT EXISTS idx_download_events_created ON download_events (created_at DESC)
+      `;
+      await sql`
+        CREATE INDEX IF NOT EXISTS idx_download_events_slug ON download_events (slug)
+      `;
     })().catch((err) => {
       schemaReadyPromise = null;
       throw err;
@@ -367,6 +392,39 @@ export async function dbIncrementDownload(slug: string): Promise<void> {
     UPDATE worksheets
     SET download_count = download_count + 1
     WHERE slug = ${slug}
+  `;
+}
+
+export async function dbRecordDownloadEvent(input: {
+  slug: string;
+  paper?: string | null;
+  variant?: string | null;
+  source?: string | null;
+  country?: string | null;
+  isDirectCdn?: boolean;
+  isSuspect?: boolean;
+  isInternal?: boolean;
+}): Promise<void> {
+  const cleanSlug = input.slug.trim().toLowerCase().slice(0, 120);
+  if (!cleanSlug) return;
+  const cleanPaper = input.paper === 'a4' ? 'a4' : 'letter';
+  const cleanVariant = input.variant === 'color' ? 'color' : 'bw';
+  const cleanSource = (input.source || 'page').trim().toLowerCase().slice(0, 32) || 'page';
+  const cleanCountry = input.country ? input.country.trim().toUpperCase().slice(0, 8) || null : null;
+  const isDirectCdn = Boolean(input.isDirectCdn);
+  const isSuspect = Boolean(input.isSuspect);
+  const isInternal = Boolean(input.isInternal);
+
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  await sql`
+    INSERT INTO download_events (
+      slug, paper, variant, source, country, is_direct_cdn, is_suspect, is_internal, created_at
+    )
+    VALUES (
+      ${cleanSlug}, ${cleanPaper}, ${cleanVariant}, ${cleanSource}, ${cleanCountry},
+      ${isDirectCdn}, ${isSuspect}, ${isInternal}, NOW()
+    )
   `;
 }
 
@@ -715,19 +773,23 @@ const SECTION_LABELS: Record<string, string> = {
 };
 
 export async function dbRecordInteraction(input: {
-  category: 'listen' | 'game';
+  category: 'listen' | 'game' | 'download_cta';
   action: string;
   target: string;
   meta?: Record<string, unknown> | null;
+  isSuspect?: boolean;
+  isInternal?: boolean;
 }): Promise<void> {
   await ensureDatabaseSchema();
   const sql = getSql();
   const cleanAction = input.action.trim().toLowerCase().slice(0, 48);
   const cleanTarget = input.target.trim().slice(0, 140) || '_unknown';
   const metaJson = input.meta ? JSON.stringify(input.meta) : null;
+  const isSuspect = Boolean(input.isSuspect);
+  const isInternal = Boolean(input.isInternal);
   await sql`
-    INSERT INTO interaction_events (category, action, target, meta_json, created_at)
-    VALUES (${input.category}, ${cleanAction}, ${cleanTarget}, ${metaJson}::jsonb, NOW())
+    INSERT INTO interaction_events (category, action, target, meta_json, is_suspect, is_internal, created_at)
+    VALUES (${input.category}, ${cleanAction}, ${cleanTarget}, ${metaJson}::jsonb, ${isSuspect}, ${isInternal}, NOW())
   `;
 }
 
@@ -767,6 +829,12 @@ export async function dbGetDetailedAnalytics(
     topWordRows,
     gamePageRows,
     gameEventRows,
+    funnelViewRows,
+    funnelCtaRows,
+    funnelDlSummaryRows,
+    funnelDlSourceRows,
+    funnelDlVariantRows,
+    funnelRecentDlRows,
   ] = await Promise.all([
     sql`
       WITH range_pv AS (
@@ -1046,6 +1114,60 @@ export async function dbGetDetailedAnalytics(
         AND created_at >= ${sinceIso}::timestamptz
       GROUP BY target
     `,
+    sql`
+      SELECT COUNT(*)::int AS detail_views
+      FROM page_views
+      WHERE created_at >= ${sinceIso}::timestamptz
+        AND path LIKE '/worksheets/%'
+        AND path NOT IN ('/worksheets/alphabet', '/worksheets/phonics', '/worksheets/numbers-counting', '/worksheets/shapes-colors', '/worksheets/vocabulary', '/worksheets/thinking-skills')
+        AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
+        AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
+    `,
+    sql`
+      SELECT COUNT(*)::int AS cta_clicks
+      FROM interaction_events
+      WHERE category = 'download_cta'
+        AND created_at >= ${sinceIso}::timestamptz
+        AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
+        AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
+    `,
+    sql`
+      SELECT
+        COUNT(*) FILTER (WHERE is_direct_cdn = FALSE)::int AS onsite_downloads,
+        COUNT(*) FILTER (WHERE is_direct_cdn = TRUE)::int AS direct_cdn_hits
+      FROM download_events
+      WHERE created_at >= ${sinceIso}::timestamptz
+        AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
+        AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
+    `,
+    sql`
+      SELECT source, COUNT(*)::int AS count
+      FROM download_events
+      WHERE created_at >= ${sinceIso}::timestamptz
+        AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
+        AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
+      GROUP BY source
+      ORDER BY count DESC
+    `,
+    sql`
+      SELECT CONCAT(UPPER(paper), ' · ', CASE WHEN variant = 'color' THEN 'Color' ELSE 'B&W' END) AS label, COUNT(*)::int AS count
+      FROM download_events
+      WHERE created_at >= ${sinceIso}::timestamptz
+        AND is_direct_cdn = FALSE
+        AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
+        AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
+      GROUP BY 1
+      ORDER BY count DESC
+    `,
+    sql`
+      SELECT slug, paper, variant, source, is_direct_cdn, created_at
+      FROM download_events
+      WHERE created_at >= ${sinceIso}::timestamptz
+        AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
+        AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
+      ORDER BY created_at DESC
+      LIMIT 15
+    `,
   ]);
 
   const ov = overviewRows[0] || {};
@@ -1164,6 +1286,28 @@ export async function dbGetDetailedAnalytics(
     })),
     sources: groupedSources.slice(0, 25),
     aiBreakdown,
+    downloadFunnel: {
+      detailViews: Number(funnelViewRows[0]?.detail_views ?? 0),
+      ctaClicks: Number(funnelCtaRows[0]?.cta_clicks ?? 0),
+      onsiteDownloads: Number(funnelDlSummaryRows[0]?.onsite_downloads ?? 0),
+      directCdnPdfHits: Number(funnelDlSummaryRows[0]?.direct_cdn_hits ?? 0),
+      bySource: funnelDlSourceRows.map((r) => ({
+        source: String(r.source),
+        count: Number(r.count ?? 0),
+      })),
+      byVariantPaper: funnelDlVariantRows.map((r) => ({
+        label: String(r.label),
+        count: Number(r.count ?? 0),
+      })),
+      recentDownloads: funnelRecentDlRows.map((r) => ({
+        slug: String(r.slug),
+        paper: String(r.paper),
+        variant: String(r.variant),
+        source: String(r.source),
+        isDirectCdn: Boolean(r.is_direct_cdn),
+        createdAt: r.created_at instanceof Date ? r.created_at.toISOString() : String(r.created_at),
+      })),
+    },
     sections: sectionRows.map((r) => {
       const section = String(r.section);
       return {

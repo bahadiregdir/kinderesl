@@ -6,7 +6,12 @@ import Image from 'next/image';
 import { Worksheet, WorksheetCardItem } from '@/types/worksheet';
 import { AdUnit } from '@/components/AdUnit';
 import { triggerPdfFileDownload } from '@/lib/download-helper';
-import { trackEvent, trackPdfDownload, recordWorksheetDownloadInDb } from '@/lib/analytics';
+import {
+  trackEvent,
+  trackDownloadCtaClick,
+  trackPdfDownload,
+  recordWorksheetDownloadInDb,
+} from '@/lib/analytics';
 import { resolveListenWords } from '@/lib/audio';
 import { siteConfig } from '@/config/site';
 import { useLessonPack } from '@/context/LessonPackContext';
@@ -72,19 +77,22 @@ export function PreDownloadModal({
   const { hasItem, toggleItem } = useLessonPack();
   const downloadRecordedRef = useRef(false);
 
-  const recordDownloadInDb = useCallback(() => {
-    if (downloadRecordedRef.current) return;
-    downloadRecordedRef.current = true;
-    recordWorksheetDownloadInDb(worksheet.slug);
-  }, [worksheet.slug]);
+  const recordDownloadInDb = useCallback(
+    (source: 'modal_retry' | 'print' | 'modal' = 'modal_retry') => {
+      if (downloadRecordedRef.current) return;
+      downloadRecordedRef.current = true;
+      recordWorksheetDownloadInDb({
+        slug: worksheet.slug,
+        paper: paperSize,
+        color: hasColor && colorMode === 'color' ? 'color' : 'bw',
+        source,
+      });
+    },
+    [worksheet.slug, paperSize, hasColor, colorMode]
+  );
 
   const effectiveColor = hasColor && colorMode === 'color';
-  const activePdfUrl =
-    paperSize === 'a4' || includeAudioQr
-      ? `/api/pdf/a4?slug=${encodeURIComponent(worksheet.slug)}&paper=${paperSize}${effectiveColor ? '&variant=color' : ''}${includeAudioQr ? '&qr=1' : ''}`
-      : effectiveColor && worksheet.colorPdfPath
-      ? worksheet.colorPdfPath
-      : worksheet.pdfPath;
+  const activePdfUrl = `/api/pdf/download?slug=${encodeURIComponent(worksheet.slug)}&paper=${paperSize}&variant=${effectiveColor ? 'color' : 'bw'}${includeAudioQr ? '&qr=1' : ''}`;
   const activeFileSize =
     effectiveColor && worksheet.colorPdfFileSize
       ? worksheet.colorPdfFileSize
@@ -131,23 +139,32 @@ export function PreDownloadModal({
   useEffect(() => {
     if (isOpen && countdown === 0 && !downloadStarted) {
       setDownloadStarted(true);
-      triggerPdfFileDownload(activePdfUrl, activeDownloadTitle);
+      const colorVar: 'color' | 'bw' = effectiveColor ? 'color' : 'bw';
+      trackDownloadCtaClick({
+        slug: worksheet.slug,
+        paper: paperSize,
+        color: colorVar,
+        source: 'modal_retry',
+      });
+      recordDownloadInDb('modal_retry');
       trackPdfDownload({
         slug: worksheet.slug,
         title: worksheet.title,
         subject: worksheet.subject,
         pages: worksheet.pages,
         paperSize,
+        colorVariant: colorVar,
         fileName: trackedFileName,
-        source: 'modal',
+        source: 'modal_retry',
       });
-      recordDownloadInDb();
+      triggerPdfFileDownload(activePdfUrl, activeDownloadTitle);
     }
   }, [
     isOpen,
     countdown,
     downloadStarted,
     worksheet,
+    effectiveColor,
     activePdfUrl,
     activeDownloadTitle,
     trackedFileName,

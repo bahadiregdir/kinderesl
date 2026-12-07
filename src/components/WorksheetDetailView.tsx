@@ -12,7 +12,13 @@ import { WorksheetCard } from '@/components/WorksheetCard';
 import { PreDownloadModal } from '@/components/PreDownloadModal';
 import { NewsletterBox } from '@/components/NewsletterBox';
 import { useLessonPack } from '@/context/LessonPackContext';
-import { recordWorksheetDownloadInDb, trackEvent } from '@/lib/analytics';
+import {
+  recordWorksheetDownloadInDb,
+  trackDownloadCtaClick,
+  trackEvent,
+  trackPdfDownload,
+} from '@/lib/analytics';
+import { triggerPdfFileDownload } from '@/lib/download-helper';
 import { getRelatedToolsForWorksheet } from '@/lib/related-tools';
 import type { WorksheetInsights } from '@/lib/worksheet-enrichment';
 import { TOOL_COUNT } from '@/data/tools';
@@ -60,6 +66,10 @@ export function WorksheetDetailView({
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [paperSize, setPaperSize] = useState<'letter' | 'a4'>('letter');
+  const [downloadToast, setDownloadToast] = useState<{
+    variant: 'color' | 'bw';
+    paper: 'letter' | 'a4';
+  } | null>(null);
   const hasColor = Boolean(worksheet.colorPdfPath);
   const [colorMode, setColorMode] = useState<'color' | 'bw'>(hasColor ? 'color' : 'bw');
   const { hasItem, toggleItem } = useLessonPack();
@@ -89,6 +99,46 @@ export function WorksheetDetailView({
     paperSize === 'a4'
       ? `/api/pdf/a4?slug=${encodeURIComponent(worksheet.slug)}${effectiveColor ? '&variant=color' : ''}`
       : directPdfUrl;
+
+  const startDirectDownload = (
+    variant: 'color' | 'bw',
+    source: 'page' | 'sticky' | 'modal_retry'
+  ) => {
+    const resolvedVariant: 'color' | 'bw' = hasColor && variant === 'color' ? 'color' : 'bw';
+    if (hasColor) setColorMode(resolvedVariant);
+    const downloadUrl = `/api/pdf/download?slug=${encodeURIComponent(worksheet.slug)}&paper=${paperSize}&variant=${resolvedVariant}`;
+    const downloadTitle = `${worksheet.title}${resolvedVariant === 'color' ? ' color' : ''}${
+      paperSize === 'a4' ? ' a4' : ''
+    }`;
+    const trackedFileName = `${worksheet.slug}${resolvedVariant === 'color' ? '-color' : ''}${
+      paperSize === 'a4' ? '-a4' : ''
+    }.pdf`;
+
+    trackDownloadCtaClick({
+      slug: worksheet.slug,
+      paper: paperSize,
+      color: resolvedVariant,
+      source,
+    });
+    recordWorksheetDownloadInDb({
+      slug: worksheet.slug,
+      paper: paperSize,
+      color: resolvedVariant,
+      source,
+    });
+    trackPdfDownload({
+      slug: worksheet.slug,
+      title: worksheet.title,
+      subject: worksheet.subject,
+      pages: worksheet.pages,
+      paperSize,
+      colorVariant: resolvedVariant,
+      fileName: trackedFileName,
+      source,
+    });
+    triggerPdfFileDownload(downloadUrl, downloadTitle);
+    setDownloadToast({ variant: resolvedVariant, paper: paperSize });
+  };
   const downloadCtaLabel =
     paperSize === 'a4'
       ? hasColor
@@ -164,13 +214,25 @@ export function WorksheetDetailView({
   }, []);
 
   const handlePrint = () => {
+    const resolvedColor: 'color' | 'bw' = effectiveColor ? 'color' : 'bw';
+    trackDownloadCtaClick({
+      slug: worksheet.slug,
+      paper: paperSize,
+      color: resolvedColor,
+      source: 'print',
+    });
     trackEvent('worksheet_print', {
       slug: worksheet.slug,
       subject: worksheet.subject,
       paperSize,
-      colorMode: effectiveColor ? 'color' : 'bw',
+      colorMode: resolvedColor,
     });
-    recordWorksheetDownloadInDb(worksheet.slug);
+    recordWorksheetDownloadInDb({
+      slug: worksheet.slug,
+      paper: paperSize,
+      color: resolvedColor,
+      source: 'print',
+    });
     const printWindow = window.open(activePdfUrl, '_blank');
     if (printWindow) {
       printWindow.focus();
@@ -288,19 +350,51 @@ export function WorksheetDetailView({
               </button>
             </div>
 
-            <button
-              id="mobile-download-btn"
-              type="button"
-              onClick={() => setDownloadModalOpen(true)}
-              className="w-full flex items-center justify-center gap-2.5 py-3.5 px-6 rounded-xl text-white font-bold text-base bg-[#2E6B6B] hover:bg-[#235353] active:scale-[0.99] transition-all shadow-sm"
-            >
-              <FileDown className="w-5 h-5" />
-              <span>{downloadCtaLabel}</span>
-              <span className="text-xs font-normal opacity-80">({activeFileSize})</span>
-            </button>
-            <div className="pt-1 flex items-center justify-center gap-1.5 text-[11px] text-slate-500 font-medium">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Free for home &amp; classroom use · No registration required</span>
+            {hasColor ? (
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  id="mobile-download-color-btn"
+                  type="button"
+                  onClick={() => startDirectDownload('color', 'page')}
+                  className="flex items-center justify-center gap-1.5 py-3 px-3 rounded-xl text-white font-bold text-xs sm:text-sm bg-[#2E6B6B] hover:bg-[#235353] active:scale-[0.99] transition-all shadow-sm"
+                >
+                  <FileDown className="w-4 h-4 shrink-0" />
+                  <span>Download Color PDF</span>
+                </button>
+                <button
+                  id="mobile-download-bw-btn"
+                  type="button"
+                  onClick={() => startDirectDownload('bw', 'page')}
+                  className="flex items-center justify-center gap-1.5 py-3 px-3 rounded-xl text-[#2E6B6B] font-bold text-xs sm:text-sm bg-[#F0F7F7] hover:bg-[#e1efef] border border-[#2E6B6B]/40 active:scale-[0.99] transition-all shadow-xs"
+                >
+                  <FileDown className="w-4 h-4 shrink-0" />
+                  <span>Download B&amp;W PDF</span>
+                </button>
+              </div>
+            ) : (
+              <button
+                id="mobile-download-btn"
+                type="button"
+                onClick={() => startDirectDownload('bw', 'page')}
+                className="w-full flex items-center justify-center gap-2.5 py-3.5 px-6 rounded-xl text-white font-bold text-base bg-[#2E6B6B] hover:bg-[#235353] active:scale-[0.99] transition-all shadow-sm"
+              >
+                <FileDown className="w-5 h-5" />
+                <span>{downloadCtaLabel}</span>
+                <span className="text-xs font-normal opacity-80">({activeFileSize})</span>
+              </button>
+            )}
+            <div className="pt-1 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 font-medium">
+              <span className="inline-flex items-center gap-1">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                <span>Free · No registration required</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => setDownloadModalOpen(true)}
+                className="font-bold text-[#2E6B6B] hover:underline"
+              >
+                More options (A4, Audio QR)
+              </button>
             </div>
           </div>
         </div>
@@ -507,17 +601,51 @@ export function WorksheetDetailView({
                 </div>
               </div>
 
-              {/* Primary Full-width Download CTA Button */}
-              <button
-                id="desktop-download-btn"
-                type="button"
-                onClick={() => setDownloadModalOpen(true)}
-                className="w-full flex items-center justify-center gap-2.5 py-3.5 px-6 rounded-xl text-white font-bold text-base bg-[#2E6B6B] hover:bg-[#235353] active:scale-[0.99] transition-all shadow-sm"
-              >
-                <FileDown className="w-5 h-5" />
-                <span>{downloadCtaLabel}</span>
-                <span className="text-xs font-normal opacity-80">({activeFileSize})</span>
-              </button>
+              {/* Primary One-Click Download CTA Buttons */}
+              {hasColor ? (
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    id="desktop-download-color-btn"
+                    type="button"
+                    onClick={() => startDirectDownload('color', 'page')}
+                    className="flex items-center justify-center gap-1.5 py-3.5 px-3 rounded-xl text-white font-bold text-xs xl:text-sm bg-[#2E6B6B] hover:bg-[#235353] active:scale-[0.99] transition-all shadow-sm"
+                  >
+                    <FileDown className="w-4 h-4 shrink-0" />
+                    <span>Download Color PDF</span>
+                  </button>
+                  <button
+                    id="desktop-download-bw-btn"
+                    type="button"
+                    onClick={() => startDirectDownload('bw', 'page')}
+                    className="flex items-center justify-center gap-1.5 py-3.5 px-3 rounded-xl text-[#2E6B6B] font-bold text-xs xl:text-sm bg-[#F0F7F7] hover:bg-[#e1efef] border border-[#2E6B6B]/40 active:scale-[0.99] transition-all shadow-xs"
+                  >
+                    <FileDown className="w-4 h-4 shrink-0" />
+                    <span>Download B&amp;W PDF</span>
+                  </button>
+                </div>
+              ) : (
+                <button
+                  id="desktop-download-btn"
+                  type="button"
+                  onClick={() => startDirectDownload('bw', 'page')}
+                  className="w-full flex items-center justify-center gap-2.5 py-3.5 px-6 rounded-xl text-white font-bold text-base bg-[#2E6B6B] hover:bg-[#235353] active:scale-[0.99] transition-all shadow-sm"
+                >
+                  <FileDown className="w-5 h-5" />
+                  <span>{downloadCtaLabel}</span>
+                  <span className="text-xs font-normal opacity-80">({activeFileSize})</span>
+                </button>
+              )}
+
+              <div className="flex items-center justify-between text-[11px] text-slate-500">
+                <span>1-click instant PDF ({paperSize === 'a4' ? 'A4' : 'US Letter'})</span>
+                <button
+                  type="button"
+                  onClick={() => setDownloadModalOpen(true)}
+                  className="font-bold text-[#2E6B6B] hover:underline"
+                >
+                  More options (A4, Audio QR)
+                </button>
+              </div>
 
               {/* Secondary Buttons: Print, Save to Pack & Pinterest */}
               <div className="grid grid-cols-2 gap-2.5">
@@ -949,30 +1077,85 @@ export function WorksheetDetailView({
               {hasColor ? (effectiveColor ? ' Color' : ' B&W') : ''} PDF
             </p>
           </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {hasColor ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => startDirectDownload('color', 'sticky')}
+                  className="inline-flex items-center gap-1 px-3 py-2 bg-[#2E6B6B] hover:bg-[#235353] text-white text-xs font-bold rounded-lg shrink-0 shadow-xs"
+                >
+                  <FileDown className="w-3.5 h-3.5" />
+                  <span>Color PDF</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => startDirectDownload('bw', 'sticky')}
+                  className="inline-flex items-center gap-1 px-3 py-2 bg-[#F0F7F7] hover:bg-[#e1efef] text-[#2E6B6B] border border-[#2E6B6B]/40 text-xs font-bold rounded-lg shrink-0 shadow-xs"
+                >
+                  <FileDown className="w-3.5 h-3.5" />
+                  <span>B&amp;W PDF</span>
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => startDirectDownload('bw', 'sticky')}
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#2E6B6B] hover:bg-[#235353] text-white text-xs font-bold rounded-lg shrink-0 shadow-xs"
+              >
+                <FileDown className="w-4 h-4" />
+                <span>{paperSize === 'a4' ? 'Download A4' : 'Download PDF'}</span>
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* One-click Download Toast */}
+      {downloadToast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-40 max-w-sm bg-slate-900 text-white rounded-2xl shadow-2xl border border-slate-700 px-4 py-3 flex items-start gap-3"
+        >
+          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+          <div className="space-y-1.5 min-w-0 flex-1">
+            <p className="text-xs font-bold">
+              Downloading {downloadToast.variant === 'color' ? 'Color' : 'B&W'}{' '}
+              {downloadToast.paper === 'a4' ? 'A4' : 'US Letter'} PDF…
+            </p>
+            <div className="flex flex-wrap items-center gap-3 text-[11px]">
+              <button
+                type="button"
+                onClick={() => startDirectDownload(downloadToast.variant, 'modal_retry')}
+                className="font-bold text-teal-300 hover:text-teal-200 underline"
+              >
+                Download again
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setDownloadToast(null);
+                  setDownloadModalOpen(true);
+                }}
+                className="font-bold text-slate-300 hover:text-white underline"
+              >
+                More options (A4, Audio QR)
+              </button>
+            </div>
+          </div>
           <button
             type="button"
-            onClick={() => setDownloadModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#2E6B6B] hover:bg-[#235353] text-white text-xs font-bold rounded-lg shrink-0 shadow-xs"
+            onClick={() => setDownloadToast(null)}
+            aria-label="Dismiss download notification"
+            className="text-slate-400 hover:text-white p-0.5"
           >
-            <FileDown className="w-4 h-4" />
-            <span>
-              {paperSize === 'a4'
-                ? hasColor
-                  ? effectiveColor
-                    ? 'A4 Color'
-                    : 'A4 B&W'
-                  : 'Download A4'
-                : hasColor
-                ? effectiveColor
-                  ? 'Color PDF'
-                  : 'B&W PDF'
-                : 'Download PDF'}
-            </span>
+            <X className="w-4 h-4" />
           </button>
         </div>
       )}
 
-      {/* 3-Second Pre-Download Modal */}
+      {/* Options / Retry Modal */}
       <PreDownloadModal
         isOpen={downloadModalOpen}
         onClose={() => setDownloadModalOpen(false)}
@@ -1031,7 +1214,7 @@ export function WorksheetDetailView({
                 type="button"
                 onClick={() => {
                   setLightboxOpen(false);
-                  setDownloadModalOpen(true);
+                  startDirectDownload(effectiveColor ? 'color' : 'bw', 'page');
                 }}
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#2E6B6B] hover:bg-[#235353] text-white text-xs font-bold transition-colors"
               >

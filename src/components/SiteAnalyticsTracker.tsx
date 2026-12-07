@@ -99,7 +99,23 @@ export function SiteAnalyticsTracker() {
       const deviceType = window.innerWidth < 768 ? 'mobile' : 'desktop';
       const referrerHost = getExternalReferrerHost();
       const searchParams = new URLSearchParams(window.location.search);
-      const rawUtmSource = searchParams.get('utm_source')?.trim().toLowerCase().slice(0, 60) || null;
+      const queryUtmSource = searchParams.get('utm_source')?.trim().toLowerCase().slice(0, 60) || null;
+      if (queryUtmSource === 'test') {
+        try {
+          window.sessionStorage.setItem('kinderesl_test_internal', '1');
+        } catch {
+          // Ignore sessionStorage errors
+        }
+      }
+      let isTestSession = queryUtmSource === 'test';
+      if (!isTestSession) {
+        try {
+          isTestSession = window.sessionStorage.getItem('kinderesl_test_internal') === '1';
+        } catch {
+          isTestSession = false;
+        }
+      }
+      const rawUtmSource = queryUtmSource || (isTestSession ? 'test' : null);
       const rawUtmMedium = searchParams.get('utm_medium')?.trim().toLowerCase().slice(0, 60) || null;
 
       sendAnalyticsBeacon(

@@ -64,9 +64,59 @@ function postAnalyticsEvent(payload: Record<string, unknown>): void {
   }
 }
 
-export function recordWorksheetDownloadInDb(slug: string): void {
-  if (!slug) return;
-  postAnalyticsEvent({ type: 'download', slug });
+export type DownloadSource =
+  | 'page'
+  | 'sticky'
+  | 'modal'
+  | 'modal_retry'
+  | 'print'
+  | 'lesson_pack'
+  | 'lesson_pack_all';
+
+export function trackDownloadCtaClick(input: {
+  slug: string;
+  paper: 'letter' | 'a4';
+  color: 'color' | 'bw';
+  source: DownloadSource;
+}): void {
+  if (!input.slug) return;
+  postAnalyticsEvent({
+    type: 'download_cta_click',
+    slug: input.slug,
+    paper: input.paper,
+    color: input.color,
+    source: input.source,
+  });
+  trackEvent('download_cta_click', {
+    worksheet_slug: input.slug,
+    paper_size: input.paper,
+    color_variant: input.color,
+    download_source: input.source,
+  });
+}
+
+export function recordWorksheetDownloadInDb(
+  input:
+    | string
+    | {
+        slug: string;
+        paper?: 'letter' | 'a4';
+        color?: 'color' | 'bw';
+        source?: DownloadSource;
+      }
+): void {
+  const payload =
+    typeof input === 'string'
+      ? { type: 'download', slug: input }
+      : {
+          type: 'download',
+          slug: input.slug,
+          paper: input.paper || 'letter',
+          color: input.color || 'bw',
+          source: input.source || 'page',
+        };
+  if (!payload.slug) return;
+  postAnalyticsEvent(payload);
 }
 
 export function trackEvent(
@@ -126,14 +176,16 @@ export function trackPdfDownload(input: {
   subject: string;
   pages: number;
   paperSize: 'letter' | 'a4';
+  colorVariant?: 'color' | 'bw';
   fileName: string;
-  source: 'modal' | 'modal_retry' | 'lesson_pack' | 'lesson_pack_all';
+  source: DownloadSource;
 }): void {
   trackEvent('pdf_download', {
     worksheet_slug: input.slug,
     worksheet_title: input.title,
     worksheet_subject: input.subject,
     paper_size: input.paperSize,
+    color_variant: input.colorVariant || 'bw',
     pages: input.pages,
     file_name: input.fileName,
     file_extension: 'pdf',

@@ -130,6 +130,22 @@ export interface DetailedAnalyticsPayload {
     sessions: number;
     avgDurationSec: number;
   }>;
+  downloadFunnel?: {
+    detailViews: number;
+    ctaClicks: number;
+    onsiteDownloads: number;
+    directCdnPdfHits: number;
+    bySource: Array<{ source: string; count: number }>;
+    byVariantPaper: Array<{ label: string; count: number }>;
+    recentDownloads: Array<{
+      slug: string;
+      paper: string;
+      variant: string;
+      source: string;
+      isDirectCdn: boolean;
+      createdAt: string;
+    }>;
+  };
   sections: Array<{
     section: string;
     label: string;

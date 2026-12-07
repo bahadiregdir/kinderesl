@@ -48,17 +48,24 @@ export function LessonPackDrawer() {
 
     for (let i = 0; i < items.length; i++) {
       setDownloadProgress(`Downloading ${i + 1} of ${items.length}...`);
-      triggerPdfFileDownload(items[i].pdfPath, items[i].title);
+      const packPdfUrl = `/api/pdf/download?slug=${encodeURIComponent(items[i].slug)}&paper=letter&variant=bw`;
+      recordWorksheetDownloadInDb({
+        slug: items[i].slug,
+        paper: 'letter',
+        color: 'bw',
+        source: 'lesson_pack',
+      });
       trackPdfDownload({
         slug: items[i].slug,
         title: items[i].title,
         subject: items[i].subjectName,
         pages: items[i].pages,
         paperSize: 'letter',
+        colorVariant: 'bw',
         fileName: `${items[i].slug}.pdf`,
         source: 'lesson_pack_all',
       });
-      recordWorksheetDownloadInDb(items[i].slug);
+      triggerPdfFileDownload(packPdfUrl, items[i].title);
       if (i < items.length - 1) {
         await new Promise((resolve) => setTimeout(resolve, 600));
       }
