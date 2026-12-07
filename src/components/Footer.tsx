@@ -9,6 +9,7 @@ export function Footer() {
     { title: 'Numbers 1 to 5 Counting', href: '/worksheets/counting-1-to-5-ladybug-party' },
     { title: 'Winter Discrimination', href: '/worksheets/winter-odd-one-out-visual-discrimination' },
     { title: 'Farm Animals Match & Cut', href: '/worksheets/farm-animals-esl-vocabulary-and-tracing' },
+    { title: 'Classroom Smartboard Games', href: '/games' },
   ];
 
   const subjects = [

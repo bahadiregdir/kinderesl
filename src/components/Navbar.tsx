@@ -75,6 +75,7 @@ export function Navbar() {
   const navItems: { title: string; href: string; megaKey?: MegaMenuKey }[] = [
     { title: 'Worksheets', href: '/worksheets', megaKey: 'worksheets' },
     { title: 'Teacher Tools', href: '/tools', megaKey: 'tools' },
+    { title: 'Smartboard Games', href: '/games' },
     { title: 'Topics', href: '/topics', megaKey: 'topics' },
     { title: 'Sound Library', href: '/listen' },
     { title: 'Guides', href: '/guides' },

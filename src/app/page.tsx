@@ -196,6 +196,13 @@ export default async function HomePage() {
                   <span>Explore topics</span>
                   <ArrowRight className="w-4 h-4 text-slate-400" />
                 </Link>
+                <Link
+                  href="/games"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#F0F7F7] hover:bg-[#e1efef] text-[#2E6B6B] font-bold text-sm border border-[#d0e3e3] shadow-2xs transition-colors"
+                >
+                  <Sparkles className="w-4 h-4 text-[#F2B544]" />
+                  <span>Smartboard Games</span>
+                </Link>
               </div>
 
               {/* Key Trust Signals */}
@@ -464,6 +471,99 @@ export default async function HomePage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <AdUnit slotType="in-content" />
       </div>
+
+      {/* Classroom Smartboard Games Showcase */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="rounded-3xl bg-gradient-to-br from-slate-900 via-[#163838] to-slate-900 p-6 sm:p-10 text-white shadow-xl border border-slate-800 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="space-y-2 max-w-2xl">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-white/10 text-teal-200 border border-white/15">
+                <Sparkles className="w-3.5 h-3.5 text-[#F2B544]" />
+                <span>Ad-Free Interactive Whiteboard Games</span>
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight font-heading text-white">
+                Classroom Smartboard Games
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Launch 100% ad-free HTML5 games built for smartboards, circle time, and ESL team play—with 1-click My Classes roster loading.
+              </p>
+            </div>
+            <Link
+              href="/games"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#F2B544] hover:bg-[#e5a635] text-slate-900 font-extrabold text-xs sm:text-sm shadow-sm transition-colors shrink-0 self-start sm:self-auto"
+            >
+              <span>Play All 5 Smartboard Games</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              {
+                href: '/games/split-screen-race',
+                badge: '2-Team Race',
+                title: 'Smartboard Team Race',
+                desc: 'Side-by-side multi-touch split-screen vocabulary race.',
+                cover: 'https://cdn.kinderesl.com/games/split-screen-race/assets/cover.png',
+              },
+              {
+                href: '/games/mystery-grid',
+                badge: '2–4 Teams',
+                title: 'Treasure Chest Quiz',
+                desc: 'Open numbered chests for flashcards & surprise power-ups.',
+                cover: 'https://cdn.kinderesl.com/games/mystery-grid/assets/cover.png',
+              },
+              {
+                href: '/games/magic-spotlight',
+                badge: 'Speaking',
+                title: 'Magic Spotlight Reveal',
+                desc: 'Sweep a flashlight beam or peel tiles to guess the picture.',
+                cover: 'https://cdn.kinderesl.com/games/magic-spotlight/assets/cover.png',
+              },
+              {
+                href: '/games/circle-time-wheel',
+                badge: 'Morning Routine',
+                title: 'Circle Time Wheel',
+                desc: 'Day, weather, feelings board & spinning TPR action wheel.',
+                cover: 'https://cdn.kinderesl.com/games/circle-time-wheel/assets/cover.png',
+              },
+            ].map((game) => (
+              <Link
+                key={game.href}
+                href={game.href}
+                className="group rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-teal-300/50 overflow-hidden transition-all flex flex-col"
+              >
+                <div className="relative aspect-[16/10] bg-slate-800 overflow-hidden">
+                  <Image
+                    src={game.cover}
+                    alt={`${game.title} smartboard game preview`}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 280px"
+                    className="object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                  <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-slate-900/80 text-teal-200 text-[10px] font-bold uppercase tracking-wider">
+                    {game.badge}
+                  </span>
+                </div>
+                <div className="p-4 space-y-1 flex-1 flex flex-col justify-between">
+                  <div>
+                    <h3 className="text-sm font-bold text-white group-hover:text-teal-200 transition-colors font-heading">
+                      {game.title}
+                    </h3>
+                    <p className="text-xs text-slate-300 mt-1 line-clamp-2 leading-relaxed">
+                      {game.desc}
+                    </p>
+                  </div>
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-[#F2B544] pt-2.5">
+                    <span>Play Now</span>
+                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {/* Monthly Themes Section */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
