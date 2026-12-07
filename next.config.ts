@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
     globalNotFound: true,
   },
   images: {
+    unoptimized: true,
     remotePatterns: [
       { protocol: 'https', hostname: 'cdn.kinderesl.com' },
       { protocol: 'https', hostname: '**.r2.dev' },
