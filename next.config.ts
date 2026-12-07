@@ -73,7 +73,6 @@ const nextConfig: NextConfig = {
             value:
               "frame-ancestors 'self' https://kinderesl.com https://www.kinderesl.com https://kinderesl.vercel.app",
           },
-          { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' },
         ],
       },
     ];

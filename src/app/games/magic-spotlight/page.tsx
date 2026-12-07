@@ -1,11 +1,23 @@
 import type { Metadata } from 'next';
 import { SingleGamePlayer } from '@/components/games/SingleGamePlayer';
+import { getSiteUrl } from '@/config/site';
+
+const siteUrl = getSiteUrl();
+const pageUrl = `${siteUrl}/games/magic-spotlight`;
 
 export const metadata: Metadata = {
-  title: 'Magic Spotlight Reveal — Smartboard Guessing Game',
+  title: 'Magic Spotlight Reveal — Free Smartboard ESL Guessing Game',
   description:
-    'Interactive Flashlight & Mystery Tiles Smartboard Guessing Game for Preschool & ESL speaking practice.',
-  robots: { index: false, follow: false },
+    'Free ad-free interactive whiteboard guessing game for preschool & ESL. Sweep a glowing flashlight beam or peel mystery tiles with native audio and team scoring.',
+  alternates: { canonical: pageUrl },
+  openGraph: {
+    title: 'Magic Spotlight Reveal — Free Smartboard ESL Guessing Game',
+    description:
+      'Interactive flashlight & mystery tiles smartboard guessing game for preschool and kindergarten ESL.',
+    url: pageUrl,
+    type: 'website',
+  },
+  robots: { index: true, follow: true },
 };
 
 export default function MagicSpotlightPage() {
@@ -25,17 +37,17 @@ export default function MagicSpotlightPage() {
         {
           title: 'Penny Packs for a Snowy Day: Winter Odd One Out',
           href: '/worksheets/winter-odd-one-out-visual-discrimination',
-          pdfHref: '/worksheets/winter-odd-one-out-visual-discrimination/penny-snowy-day-winter-worksheet.pdf',
+          pdfHref: 'https://cdn.kinderesl.com/worksheets/winter-odd-one-out-visual-discrimination/penny-snowy-day-winter-worksheet.pdf',
         },
         {
           title: 'Preschool Weather Chart and Cards',
           href: '/worksheets/preschool-weather-chart-and-cards',
-          pdfHref: '/worksheets/preschool-weather-chart-and-cards/preschool-weather-chart-and-cards.pdf',
+          pdfHref: 'https://cdn.kinderesl.com/worksheets/preschool-weather-chart-and-cards/preschool-weather-chart-and-cards.pdf',
         },
         {
           title: 'ESL Color Flashcards for Preschool',
           href: '/worksheets/colors-esl-flashcards-preschool',
-          pdfHref: '/worksheets/colors-esl-flashcards-preschool/esl-color-flashcards-preschool.pdf',
+          pdfHref: 'https://cdn.kinderesl.com/worksheets/colors-esl-flashcards-preschool/esl-color-flashcards-preschool.pdf',
         },
       ]}
     />

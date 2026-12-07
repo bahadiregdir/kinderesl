@@ -12,6 +12,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
+import { getSiteUrl } from '@/config/site';
 
 export interface CompanionWorksheetLink {
   title: string;
@@ -48,8 +49,30 @@ export function SingleGamePlayer({
     }
   };
 
+  const siteUrl = getSiteUrl();
+  const slugMatch = /^\/games\/([^/]+)\//i.exec(iframeSrc);
+  const gameUrl = slugMatch ? `${siteUrl}/games/${slugMatch[1]}` : `${siteUrl}/games`;
+
+  const gameSchema = {
+    '@context': 'https://schema.org',
+    '@type': ['WebApplication', 'LearningResource'],
+    name: title,
+    description,
+    url: gameUrl,
+    applicationCategory: 'EducationalApplication',
+    operatingSystem: 'Any (Web Browser, Interactive Whiteboard, iPad)',
+    isAccessibleForFree: true,
+    educationalUse: ['Interactive Whiteboard', 'Circle Time', 'ESL Vocabulary Practice'],
+    typicalAgeRange: '3-6',
+    publisher: { '@id': `${siteUrl}/#organization` },
+  };
+
   return (
     <div className="bg-slate-50 min-h-screen pb-14">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(gameSchema) }}
+      />
       <div className="bg-white border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <Breadcrumbs

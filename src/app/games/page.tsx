@@ -1,98 +1,211 @@
-import React, { Suspense } from 'react';
+import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Sparkles, Monitor, ShieldCheck, ArrowRight, Volume2 } from 'lucide-react';
+import { Monitor, ShieldCheck, Sparkles, Users, HelpCircle } from 'lucide-react';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { GamesInteractive } from './GamesInteractive';
 import { getSiteUrl } from '@/config/site';
-import { isAdminAuthenticated } from '@/lib/admin-auth';
 
 const siteUrl = getSiteUrl();
 const pageUrl = `${siteUrl}/games`;
 
 export const metadata: Metadata = {
-  title: 'Classroom Smartboard Educational Games',
+  title: 'Free Classroom Smartboard Games for Preschool & Kindergarten ESL',
   description:
-    'Distraction-free, ad-free interactive HTML5 educational games designed for preschool and kindergarten interactive whiteboards and circle time instruction.',
+    'Play 5 ad-free, no-login HTML5 smartboard games for preschool, kindergarten, and ESL circle time: team race, mystery treasure grid, magic spotlight, and action wheel.',
   alternates: {
     canonical: pageUrl,
   },
   openGraph: {
-    title: 'Classroom Smartboard Educational Games',
+    title: 'Free Classroom Smartboard Games for Preschool & ESL | KinderESL',
     description:
-      'Ad-free interactive classroom smartboard learning games for early childhood educators.',
+      'Interactive whiteboard & smartboard games for early childhood classrooms. Zero ads inside games, no login, and 1-click My Classes roster loading.',
     url: pageUrl,
     type: 'website',
   },
   robots: {
-    index: false,
-    follow: false,
+    index: true,
+    follow: true,
   },
 };
 
-function ComingSoonView() {
-  return (
-    <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 text-center space-y-6">
-      <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F0F7F7] border border-[#d0e3e3] text-[#2E6B6B] text-xs font-bold uppercase tracking-wider">
-        <Monitor className="w-4 h-4" />
-        <span>Smartboard &amp; Circle Time</span>
-      </div>
-
-      <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight font-heading">
-        Classroom Smartboard Games
-      </h1>
-
-      <p className="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
-        We are building a collection of 100% ad-free, interactive HTML5 classroom games designed for
-        preschool &amp; kindergarten smartboards, circle time, and team play—paired directly with our
-        printable PDF worksheets.
-      </p>
-
-      <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-semibold">
-        <ShieldCheck className="w-4 h-4 text-emerald-600" />
-        <span>Ad-Free Classroom Screen • Teacher Controlled • Preschool &amp; ESL Ready</span>
-      </div>
-
-      <div className="pt-4 flex flex-wrap items-center justify-center gap-4">
-        <Link
-          href="/worksheets"
-          className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#2E6B6B] hover:bg-[#225151] text-white font-bold text-sm shadow-sm transition-colors"
-        >
-          <Sparkles className="w-4 h-4" />
-          <span>Browse Free Printable Worksheets</span>
-          <ArrowRight className="w-4 h-4" />
-        </Link>
-        <Link
-          href="/listen"
-          className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white border border-slate-300 hover:border-[#2E6B6B] text-slate-800 font-bold text-sm transition-colors"
-        >
-          <Volume2 className="w-4 h-4 text-[#2E6B6B]" />
-          <span>Open Picture Sound Library</span>
-        </Link>
-      </div>
-    </section>
-  );
-}
-
-async function GamesGate() {
-  const isAdmin = await isAdminAuthenticated();
-  if (!isAdmin) {
-    return <ComingSoonView />;
-  }
-  return <GamesInteractive />;
-}
+const SMARTBOARD_FAQS = [
+  {
+    q: 'What are the best free smartboard games for preschool and kindergarten ESL?',
+    a: 'KinderESL offers 5 ad-free HTML5 smartboard games built specifically for interactive whiteboards (SMART Board, Promethean, ViewSonic, iPad, or projector): Smartboard Team Race (2-player split-screen), Treasure Chest Quiz (2–4 team mystery grid), Magic Spotlight Reveal (flashlight guessing), Circle Time Morning Board & Action Wheel, and Good Morning Farm.',
+  },
+  {
+    q: 'Do students or teachers need an account or login to play?',
+    a: 'No. Every smartboard game opens full-screen in one click with zero login, zero paywalls, and zero third-party ads inside the game player.',
+  },
+  {
+    q: 'Can I use my own class student names in the smartboard games?',
+    a: 'Yes. Open "Classes" in the top navigation bar to save your class rosters locally in your browser (COPPA-safe, never uploaded to any server), then select your class inside Smartboard Team Race, Treasure Chest Quiz, Magic Spotlight, or Circle Time Wheel to auto-split teams and rotate turns.',
+  },
+  {
+    q: 'Do these classroom games work on touchscreens and tablets?',
+    a: 'Yes. All 5 games are built in responsive HTML5 with large touch targets and simultaneous two-player multi-touch support for interactive whiteboards and classroom tablets.',
+  },
+];
 
 export default function GamesPage() {
+  const collectionSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    '@id': `${pageUrl}#collection`,
+    name: 'Free Classroom Smartboard Games for Preschool & ESL',
+    description: metadata.description,
+    url: pageUrl,
+    isPartOf: { '@id': `${siteUrl}/#website` },
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Smartboard Team Race (Split-Screen)',
+          url: `${siteUrl}/games/split-screen-race`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Treasure Chest Quiz (Mystery Grid)',
+          url: `${siteUrl}/games/mystery-grid`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: 'Magic Spotlight Reveal',
+          url: `${siteUrl}/games/magic-spotlight`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 4,
+          name: 'Circle Time Morning Board & Action Wheel',
+          url: `${siteUrl}/games/circle-time-wheel`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 5,
+          name: 'Good Morning, Farm! Interactive Smartboard Game',
+          url: `${siteUrl}/games/good-morning-farm`,
+        },
+      ],
+    },
+  };
+
+  const faqSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: SMARTBOARD_FAQS.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.a,
+      },
+    })),
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+      />
+
       <div className="bg-slate-50 border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <Breadcrumbs items={[{ label: 'Classroom Smartboard Games' }]} />
         </div>
       </div>
-      <Suspense fallback={<ComingSoonView />}>
-        <GamesGate />
-      </Suspense>
+
+      <GamesInteractive />
+
+      {/* SEO & GEO Smartboard Guide + FAQ Section */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 space-y-10">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="p-5 rounded-2xl bg-white border border-slate-200 space-y-2">
+            <div className="w-9 h-9 rounded-xl bg-[#F0F7F7] text-[#2E6B6B] flex items-center justify-center">
+              <Monitor className="w-4 h-4" />
+            </div>
+            <h2 className="text-sm font-bold text-slate-900">
+              Built for Interactive Whiteboards
+            </h2>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Designed for SMART Boards, Promethean panels, projectors, and classroom iPads with high-contrast visuals, native English audio, and one-click fullscreen mode.
+            </p>
+          </div>
+
+          <div className="p-5 rounded-2xl bg-white border border-slate-200 space-y-2">
+            <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+              <ShieldCheck className="w-4 h-4" />
+            </div>
+            <h2 className="text-sm font-bold text-slate-900">
+              100% Ad-Free Inside the Game
+            </h2>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              No pop-ups, no external links, and no student accounts required—safe for whole-class projection during circle time and ESL warm-ups.
+            </p>
+          </div>
+
+          <div className="p-5 rounded-2xl bg-white border border-slate-200 space-y-2">
+            <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
+              <Users className="w-4 h-4" />
+            </div>
+            <h2 className="text-sm font-bold text-slate-900">
+              Auto-Team &amp; My Classes Sync
+            </h2>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Save your class rosters once in{' '}
+              <span className="font-semibold text-slate-800">My Classes</span> and load student names into team races, treasure chests, and the circle time wheel in one click.
+            </p>
+          </div>
+        </div>
+
+        <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-5">
+          <div className="flex items-center gap-2">
+            <HelpCircle className="w-5 h-5 text-[#2E6B6B]" />
+            <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 font-heading">
+              Smartboard Classroom Games — Frequently Asked Questions
+            </h2>
+          </div>
+
+          <div className="divide-y divide-slate-100">
+            {SMARTBOARD_FAQS.map((item) => (
+              <details key={item.q} className="py-3.5 group" open>
+                <summary className="text-sm font-bold text-slate-900 cursor-pointer list-none flex items-center justify-between gap-4">
+                  <span>{item.q}</span>
+                  <Sparkles className="w-3.5 h-3.5 text-[#2E6B6B] shrink-0 opacity-70" />
+                </summary>
+                <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  {item.a}
+                </p>
+              </details>
+            ))}
+          </div>
+
+          <div className="pt-2 flex flex-wrap items-center gap-3 text-xs">
+            <Link
+              href="/worksheets"
+              className="font-bold text-[#2E6B6B] hover:underline"
+            >
+              Browse Companion Printable PDF Worksheets →
+            </Link>
+            <span className="text-slate-300">|</span>
+            <Link
+              href="/listen"
+              className="font-bold text-[#2E6B6B] hover:underline"
+            >
+              Open Picture Sound Library →
+            </Link>
+          </div>
+        </div>
+      </section>
     </>
   );
 }

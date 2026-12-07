@@ -1,11 +1,23 @@
 import type { Metadata } from 'next';
 import { SingleGamePlayer } from '@/components/games/SingleGamePlayer';
+import { getSiteUrl } from '@/config/site';
+
+const siteUrl = getSiteUrl();
+const pageUrl = `${siteUrl}/games/circle-time-wheel`;
 
 export const metadata: Metadata = {
-  title: 'Circle Time Morning Board & Action Wheel — Smartboard Game',
+  title: 'Circle Time Morning Board & Action Wheel — Free Smartboard Game',
   description:
-    'Daily Preschool Circle Time Morning Board (Days, Weather, Feelings) and Spinning Action Wheel for Smartboards.',
-  robots: { index: false, follow: false },
+    'Free interactive preschool circle time smartboard: check day, weather, and feelings, then spin the giant wheel for TPR actions, farm animals, or student turns.',
+  alternates: { canonical: pageUrl },
+  openGraph: {
+    title: 'Circle Time Morning Board & Action Wheel — Free Smartboard Game',
+    description:
+      'Daily preschool circle time smartboard (days, weather, feelings) and spinning TPR action wheel.',
+    url: pageUrl,
+    type: 'website',
+  },
+  robots: { index: true, follow: true },
 };
 
 export default function CircleTimeWheelPage() {
@@ -24,17 +36,17 @@ export default function CircleTimeWheelPage() {
         {
           title: 'Circle Time Board: Day and Weather',
           href: '/worksheets/circle-time-board-day-and-weather',
-          pdfHref: '/worksheets/circle-time-board-day-and-weather/circle-time-board-day-and-weather.pdf',
+          pdfHref: 'https://cdn.kinderesl.com/worksheets/circle-time-board-day-and-weather/circle-time-board-day-and-weather.pdf',
         },
         {
           title: 'Feelings Cards for Circle Time',
           href: '/worksheets/feelings-cards-for-circle-time',
-          pdfHref: '/worksheets/feelings-cards-for-circle-time/feelings-cards-for-circle-time.pdf',
+          pdfHref: 'https://cdn.kinderesl.com/worksheets/feelings-cards-for-circle-time/feelings-cards-for-circle-time.pdf',
         },
         {
           title: 'TPR Classroom Command Cards (ESL)',
           href: '/worksheets/tpr-classroom-command-cards-esl',
-          pdfHref: '/worksheets/tpr-classroom-command-cards-esl/tpr-classroom-command-cards-esl.pdf',
+          pdfHref: 'https://cdn.kinderesl.com/worksheets/tpr-classroom-command-cards-esl/tpr-classroom-command-cards-esl.pdf',
         },
       ]}
     />

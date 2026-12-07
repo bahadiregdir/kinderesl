@@ -125,6 +125,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'weekly',
       priority: 0.9,
     },
+    {
+      url: `${baseUrl}/games`,
+      lastModified: latestModDate,
+      changeFrequency: 'weekly',
+      priority: 0.9,
+    },
+    ...[
+      'split-screen-race',
+      'mystery-grid',
+      'magic-spotlight',
+      'circle-time-wheel',
+      'good-morning-farm',
+    ].map((gameSlug) => ({
+      url: `${baseUrl}/games/${gameSlug}`,
+      lastModified: latestModDate,
+      changeFrequency: 'monthly' as const,
+      priority: 0.8,
+    })),
     ...LISTEN_THEME_PACKS.filter((pack) => {
       const full = getListenPackBySlug(pack.slug);
       return isListenThemeIndexable(pack.slug, full?.items.length ?? 0);

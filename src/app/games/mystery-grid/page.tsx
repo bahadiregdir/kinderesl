@@ -1,11 +1,23 @@
 import type { Metadata } from 'next';
 import { SingleGamePlayer } from '@/components/games/SingleGamePlayer';
+import { getSiteUrl } from '@/config/site';
+
+const siteUrl = getSiteUrl();
+const pageUrl = `${siteUrl}/games/mystery-grid`;
 
 export const metadata: Metadata = {
-  title: 'Treasure Chest Quiz — Mystery Grid Smartboard Game',
+  title: 'Treasure Chest Quiz — Free Smartboard Mystery Grid Game',
   description:
-    '2 to 4 Team Mystery Treasure Chest Classroom Smartboard Game with Auto-Team Roster Splitter for Preschool & ESL.',
-  robots: { index: false, follow: false },
+    'Free Baamboozle-style 2 to 4 team smartboard quiz game for preschool & ESL. Auto-split your class roster, open numbered chests, and practice English vocabulary.',
+  alternates: { canonical: pageUrl },
+  openGraph: {
+    title: 'Treasure Chest Quiz — Free Smartboard Mystery Grid Game',
+    description:
+      '2 to 4 team classroom smartboard mystery chest game with auto-team roster splitter for preschool & ESL.',
+    url: pageUrl,
+    type: 'website',
+  },
+  robots: { index: true, follow: true },
 };
 
 export default function MysteryGridPage() {
@@ -25,17 +37,17 @@ export default function MysteryGridPage() {
         {
           title: 'Farm Animal Bingo for Preschool',
           href: '/worksheets/farm-animal-bingo-preschool',
-          pdfHref: '/worksheets/farm-animal-bingo-preschool/farm-animal-bingo-preschool.pdf',
+          pdfHref: 'https://cdn.kinderesl.com/worksheets/farm-animal-bingo-preschool/farm-animal-bingo-preschool.pdf',
         },
         {
           title: 'Community Helpers Cards and Match',
           href: '/worksheets/community-helpers-cards-and-match',
-          pdfHref: '/worksheets/community-helpers-cards-and-match/community-helpers-cards-and-match.pdf',
+          pdfHref: 'https://cdn.kinderesl.com/worksheets/community-helpers-cards-and-match/community-helpers-cards-and-match.pdf',
         },
         {
           title: 'Beginning Sounds Clip Cards A–Z',
           href: '/worksheets/beginning-sounds-clip-cards',
-          pdfHref: '/worksheets/beginning-sounds-clip-cards/beginning-sounds-clip-cards.pdf',
+          pdfHref: 'https://cdn.kinderesl.com/worksheets/beginning-sounds-clip-cards/beginning-sounds-clip-cards.pdf',
         },
       ]}
     />

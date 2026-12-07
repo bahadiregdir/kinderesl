@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { ADMIN_COOKIE_NAME, verifySessionToken } from '@/lib/admin-auth';
 
 export function proxy(request: NextRequest) {
   const host = (request.headers.get('host') || '').toLowerCase();
@@ -21,20 +20,6 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(destination, { status: 301 });
   }
 
-  // 2. Admin-only protection for /games/* subpaths & standalone game files
-  // (/games itself renders a "Coming Soon" page to non-admins via page.tsx)
-  if (pathname.startsWith('/games/')) {
-    const token = request.cookies.get(ADMIN_COOKIE_NAME)?.value;
-    const isAdmin = verifySessionToken(token);
-    if (!isAdmin) {
-      if (/\.(html|js|css|png|jpg|jpeg|svg|m4a|mp3|wav|json)$/i.test(pathname)) {
-        return new NextResponse('Forbidden — Admin login required', { status: 403 });
-      }
-      const gamesUrl = new URL('/games', request.url);
-      return NextResponse.redirect(gamesUrl);
-    }
-  }
-
   const response = NextResponse.next();
 
   // Security headers across all routes
@@ -43,17 +28,17 @@ export function proxy(request: NextRequest) {
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
 
-  // 3. Set X-Robots-Tag: noindex, nofollow on all hosts other than canonical production domain,
-  // and ALWAYS on /admin, /api, and /games routes regardless of host.
+  // 2. Set X-Robots-Tag: noindex, nofollow on all hosts other than canonical production domain,
+  // on /admin and /api routes, and on raw static game iframe files (/games/*/*.html|js|css|json).
+  // The /games hub and 5 /games/<slug> Next.js pages stay indexable.
   const isProductionDomain = host === 'kinderesl.com' || host === 'www.kinderesl.com';
   const isLocalhost = host.startsWith('localhost') || host.startsWith('127.0.0.1');
-  const isAdminOrApiOrGames =
-    pathname.startsWith('/admin') ||
-    pathname.startsWith('/api/') ||
-    pathname === '/games' ||
-    pathname.startsWith('/games/');
+  const isAdminOrApi = pathname.startsWith('/admin') || pathname.startsWith('/api/');
+  const isRawGameAsset =
+    pathname.startsWith('/games/') &&
+    /\.(html|js|css|png|jpg|jpeg|svg|m4a|mp3|wav|json)$/i.test(pathname);
 
-  if (isAdminOrApiOrGames || (!isProductionDomain && !isLocalhost)) {
+  if (isAdminOrApi || isRawGameAsset || (!isProductionDomain && !isLocalhost)) {
     response.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
   }
 
