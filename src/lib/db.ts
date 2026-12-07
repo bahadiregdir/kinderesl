@@ -5,6 +5,7 @@ import type {
   LiveVisitorSession,
 } from '@/components/admin/admin-types';
 import type { SiteSettings, Worksheet, WorksheetRequest } from '@/types/worksheet';
+import { classifyAiSource } from '@/lib/analytics-server';
 
 let cachedSql: NeonQueryFunction<false, false> | null = null;
 let schemaReadyPromise: Promise<void> | null = null;
@@ -99,7 +100,11 @@ export async function ensureDatabaseSchema(): Promise<void> {
         ALTER TABLE page_views
           ADD COLUMN IF NOT EXISTS utm_source TEXT,
           ADD COLUMN IF NOT EXISTS utm_medium TEXT,
-          ADD COLUMN IF NOT EXISTS country TEXT
+          ADD COLUMN IF NOT EXISTS country TEXT,
+          ADD COLUMN IF NOT EXISTS browser_family TEXT,
+          ADD COLUMN IF NOT EXISTS os_family TEXT,
+          ADD COLUMN IF NOT EXISTS is_suspect BOOLEAN NOT NULL DEFAULT FALSE,
+          ADD COLUMN IF NOT EXISTS is_internal BOOLEAN NOT NULL DEFAULT FALSE
       `;
       await sql`
         CREATE TABLE IF NOT EXISTS newsletter_subscribers (
@@ -133,6 +138,13 @@ export async function ensureDatabaseSchema(): Promise<void> {
       `;
       await sql`
         CREATE INDEX IF NOT EXISTS idx_active_sessions_last_seen ON active_sessions (last_seen_at DESC)
+      `;
+      await sql`
+        ALTER TABLE active_sessions
+          ADD COLUMN IF NOT EXISTS browser_family TEXT,
+          ADD COLUMN IF NOT EXISTS os_family TEXT,
+          ADD COLUMN IF NOT EXISTS is_suspect BOOLEAN NOT NULL DEFAULT FALSE,
+          ADD COLUMN IF NOT EXISTS is_internal BOOLEAN NOT NULL DEFAULT FALSE
       `;
       await sql`
         CREATE TABLE IF NOT EXISTS interaction_events (
@@ -394,6 +406,10 @@ export async function dbRecordPageView(input: {
   utmSource?: string | null;
   utmMedium?: string | null;
   country?: string | null;
+  browserFamily?: string | null;
+  osFamily?: string | null;
+  isSuspect?: boolean;
+  isInternal?: boolean;
 }): Promise<void> {
   const cleanPath = input.path.trim().slice(0, 200) || '/';
   const cleanSession = input.sessionId.trim().slice(0, 64);
@@ -411,18 +427,42 @@ export async function dbRecordPageView(input: {
   const cleanCountry = input.country
     ? input.country.trim().toUpperCase().slice(0, 8) || null
     : null;
+  const cleanBrowser = input.browserFamily ? input.browserFamily.trim().slice(0, 24) || null : null;
+  const cleanOs = input.osFamily ? input.osFamily.trim().slice(0, 24) || null : null;
+  const isSuspect = Boolean(input.isSuspect);
+  const isInternal = Boolean(input.isInternal);
 
   await ensureDatabaseSchema();
   const sql = getSql();
+
+  const existingRows = await sql`
+    SELECT COUNT(*)::int AS cnt
+    FROM page_views
+    WHERE session_id = ${cleanSession}
+  `;
+  const existingCount = Number(existingRows[0]?.cnt ?? 0);
+  const finalSuspect = existingCount > 0 ? false : isSuspect;
+
   await sql`
     INSERT INTO page_views (
-      path, referrer_host, session_id, device_type, utm_source, utm_medium, country
+      path, referrer_host, session_id, device_type, utm_source, utm_medium, country,
+      browser_family, os_family, is_suspect, is_internal
     )
     VALUES (
       ${cleanPath}, ${cleanReferrer}, ${cleanSession}, ${device},
-      ${cleanUtmSource}, ${cleanUtmMedium}, ${cleanCountry}
+      ${cleanUtmSource}, ${cleanUtmMedium}, ${cleanCountry},
+      ${cleanBrowser}, ${cleanOs}, ${finalSuspect}, ${isInternal}
     )
   `;
+
+  if (existingCount > 0 || !finalSuspect) {
+    await sql`
+      UPDATE page_views
+      SET is_suspect = FALSE
+      WHERE session_id = ${cleanSession}
+        AND is_suspect = TRUE
+    `;
+  }
 }
 
 export async function dbRecordPageExit(input: {
@@ -441,7 +481,8 @@ export async function dbRecordPageExit(input: {
     UPDATE page_views
     SET
       duration_ms = GREATEST(duration_ms, ${clampedMs}),
-      is_exit = TRUE
+      is_exit = TRUE,
+      is_suspect = CASE WHEN ${clampedMs} > 2000 THEN FALSE ELSE is_suspect END
     WHERE id = (
       SELECT id
       FROM page_views
@@ -452,6 +493,21 @@ export async function dbRecordPageExit(input: {
       LIMIT 1
     )
   `;
+
+  if (clampedMs > 2000) {
+    await sql`
+      UPDATE page_views
+      SET is_suspect = FALSE
+      WHERE session_id = ${cleanSession}
+        AND is_suspect = TRUE
+    `;
+    await sql`
+      UPDATE active_sessions
+      SET is_suspect = FALSE
+      WHERE session_id = ${cleanSession}
+        AND is_suspect = TRUE
+    `;
+  }
 }
 
 export async function dbGetAnalyticsSummary(): Promise<{
@@ -675,9 +731,14 @@ export async function dbRecordInteraction(input: {
   `;
 }
 
-export async function dbGetDetailedAnalytics(days: number): Promise<DetailedAnalyticsPayload> {
+export async function dbGetDetailedAnalytics(
+  days: number,
+  options: { hideSuspect?: boolean; showInternal?: boolean } = {}
+): Promise<DetailedAnalyticsPayload> {
   await ensureDatabaseSchema();
   const sql = getSql();
+  const hideSuspect = options.hideSuspect !== false;
+  const showInternal = options.showInternal === true;
   const safeDays = days === 0 ? 0 : Math.min(Math.max(Math.floor(days) || 30, 1), 365);
   const sinceIso =
     safeDays === 0
@@ -686,6 +747,7 @@ export async function dbGetDetailedAnalytics(days: number): Promise<DetailedAnal
 
   const [
     overviewRows,
+    filterCountRows,
     dailyRows,
     sourceRows,
     sectionRows,
@@ -711,6 +773,8 @@ export async function dbGetDetailedAnalytics(days: number): Promise<DetailedAnal
         SELECT path, session_id, duration_ms, created_at
         FROM page_views
         WHERE created_at >= ${sinceIso}::timestamptz
+          AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
+          AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
       ),
       session_counts AS (
         SELECT session_id, COUNT(*)::int AS pv_count
@@ -722,8 +786,23 @@ export async function dbGetDetailedAnalytics(days: number): Promise<DetailedAnal
         (SELECT COUNT(*)::int FROM session_counts) AS unique_sessions,
         (SELECT COUNT(*) FILTER (WHERE pv_count = 1)::int FROM session_counts) AS single_page_sessions,
         (SELECT COALESCE(ROUND(AVG(duration_ms) FILTER (WHERE duration_ms > 0) / 1000.0), 0)::int FROM range_pv) AS avg_duration_sec,
-        (SELECT COUNT(*) FILTER (WHERE created_at >= DATE_TRUNC('day', NOW()))::int FROM page_views) AS today_views,
-        (SELECT COUNT(DISTINCT session_id) FILTER (WHERE created_at >= DATE_TRUNC('day', NOW()))::int FROM page_views) AS today_sessions
+        (SELECT COUNT(*) FILTER (
+          WHERE created_at >= DATE_TRUNC('day', NOW())
+            AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
+            AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
+        )::int FROM page_views) AS today_views,
+        (SELECT COUNT(DISTINCT session_id) FILTER (
+          WHERE created_at >= DATE_TRUNC('day', NOW())
+            AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
+            AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
+        )::int FROM page_views) AS today_sessions
+    `,
+    sql`
+      SELECT
+        COUNT(*) FILTER (WHERE COALESCE(is_suspect, FALSE) = TRUE)::int AS suspect_views,
+        COUNT(*) FILTER (WHERE COALESCE(is_internal, FALSE) = TRUE)::int AS internal_views
+      FROM page_views
+      WHERE created_at >= ${sinceIso}::timestamptz
     `,
     sql`
       SELECT
@@ -732,6 +811,8 @@ export async function dbGetDetailedAnalytics(days: number): Promise<DetailedAnal
         COUNT(DISTINCT session_id)::int AS sessions
       FROM page_views
       WHERE created_at >= ${sinceIso}::timestamptz
+        AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
+        AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
       GROUP BY DATE_TRUNC('day', created_at)
       ORDER BY DATE_TRUNC('day', created_at) ASC
     `,
@@ -747,9 +828,11 @@ export async function dbGetDetailedAnalytics(days: number): Promise<DetailedAnal
         COALESCE(ROUND(AVG(duration_ms) FILTER (WHERE duration_ms > 0) / 1000.0), 0)::int AS avg_duration_sec
       FROM page_views
       WHERE created_at >= ${sinceIso}::timestamptz
+        AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
+        AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
       GROUP BY 1, 2
       ORDER BY views DESC, sessions DESC
-      LIMIT 25
+      LIMIT 40
     `,
     sql`
       SELECT
@@ -768,6 +851,8 @@ export async function dbGetDetailedAnalytics(days: number): Promise<DetailedAnal
         COALESCE(ROUND(AVG(duration_ms) FILTER (WHERE duration_ms > 0) / 1000.0), 0)::int AS avg_duration_sec
       FROM page_views
       WHERE created_at >= ${sinceIso}::timestamptz
+        AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
+        AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
       GROUP BY 1
       ORDER BY views DESC
     `,
@@ -778,6 +863,8 @@ export async function dbGetDetailedAnalytics(days: number): Promise<DetailedAnal
         COUNT(DISTINCT session_id)::int AS sessions
       FROM page_views
       WHERE created_at >= ${sinceIso}::timestamptz
+        AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
+        AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
       GROUP BY 1
       ORDER BY views DESC
     `,
@@ -788,6 +875,8 @@ export async function dbGetDetailedAnalytics(days: number): Promise<DetailedAnal
         COUNT(DISTINCT session_id)::int AS sessions
       FROM page_views
       WHERE created_at >= ${sinceIso}::timestamptz
+        AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
+        AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
       GROUP BY 1
       ORDER BY views DESC, sessions DESC
       LIMIT 20
@@ -804,6 +893,8 @@ export async function dbGetDetailedAnalytics(days: number): Promise<DetailedAnal
         COALESCE(ROUND(AVG(duration_ms) FILTER (WHERE duration_ms > 0) / 1000.0), 0)::int AS avg_duration_sec
       FROM page_views
       WHERE created_at >= ${sinceIso}::timestamptz
+        AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
+        AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
         AND (path = '/tools' OR path LIKE '/tools/%')
       GROUP BY path, 2
       ORDER BY views DESC
@@ -818,6 +909,8 @@ export async function dbGetDetailedAnalytics(days: number): Promise<DetailedAnal
         COALESCE(ROUND(AVG(duration_ms) FILTER (WHERE duration_ms > 0) / 1000.0), 0)::int AS avg_duration_sec
       FROM page_views
       WHERE created_at >= ${sinceIso}::timestamptz
+        AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
+        AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
       GROUP BY path
       ORDER BY views DESC, sessions DESC
       LIMIT 30
@@ -829,6 +922,8 @@ export async function dbGetDetailedAnalytics(days: number): Promise<DetailedAnal
           COUNT(*)::int AS period_views
         FROM page_views
         WHERE created_at >= ${sinceIso}::timestamptz
+          AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
+          AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
           AND path LIKE '/worksheets/%'
         GROUP BY 1
       ),
@@ -838,6 +933,8 @@ export async function dbGetDetailedAnalytics(days: number): Promise<DetailedAnal
           COUNT(*)::int AS total_views
         FROM page_views
         WHERE path LIKE '/worksheets/%'
+          AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
+          AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
         GROUP BY 1
       )
       SELECT
@@ -878,6 +975,8 @@ export async function dbGetDetailedAnalytics(days: number): Promise<DetailedAnal
         (ARRAY_AGG(country ORDER BY created_at ASC, id ASC) FILTER (WHERE country IS NOT NULL))[1] AS country
       FROM page_views
       WHERE created_at >= ${sinceIso}::timestamptz
+        AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
+        AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
       GROUP BY session_id
       ORDER BY MAX(created_at) DESC
       LIMIT 25
@@ -892,6 +991,8 @@ export async function dbGetDetailedAnalytics(days: number): Promise<DetailedAnal
         COUNT(DISTINCT session_id)::int AS sessions
       FROM page_views
       WHERE created_at >= ${sinceIso}::timestamptz
+        AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
+        AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
         AND path LIKE '/listen%'
       GROUP BY path
       ORDER BY views DESC
@@ -928,6 +1029,8 @@ export async function dbGetDetailedAnalytics(days: number): Promise<DetailedAnal
         COUNT(DISTINCT session_id)::int AS sessions
       FROM page_views
       WHERE created_at >= ${sinceIso}::timestamptz
+        AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
+        AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
         AND path LIKE '/games%'
       GROUP BY 1
       ORDER BY views DESC
@@ -983,6 +1086,58 @@ export async function dbGetDetailedAnalytics(days: number): Promise<DetailedAnal
   }
   toolsPerformance.sort((a, b) => b.views - a.views || b.downloads - a.downloads);
 
+  const fc = filterCountRows[0] || {};
+  const aiBreakdownMap = new Map<string, { views: number; sessions: number; durWeighted: number }>();
+  const nonAiSources: DetailedAnalyticsPayload['sources'] = [];
+
+  for (const r of sourceRows) {
+    const rawSource = String(r.source);
+    const medium = String(r.medium);
+    const views = Number(r.views ?? 0);
+    const sessions = Number(r.sessions ?? 0);
+    const avgDur = Number(r.avg_duration_sec ?? 0);
+    const aiKey = classifyAiSource(rawSource);
+    if (aiKey) {
+      const prev = aiBreakdownMap.get(aiKey) || { views: 0, sessions: 0, durWeighted: 0 };
+      prev.views += views;
+      prev.sessions += sessions;
+      prev.durWeighted += avgDur * views;
+      aiBreakdownMap.set(aiKey, prev);
+    } else {
+      nonAiSources.push({
+        source: rawSource,
+        medium,
+        views,
+        sessions,
+        avgDurationSec: avgDur,
+      });
+    }
+  }
+
+  const aiBreakdown = Array.from(aiBreakdownMap.entries())
+    .map(([source, val]) => ({
+      source,
+      views: val.views,
+      sessions: val.sessions,
+      avgDurationSec: val.views > 0 ? Math.round(val.durWeighted / val.views) : 0,
+    }))
+    .sort((a, b) => b.views - a.views || b.sessions - a.sessions);
+
+  const groupedSources = [...nonAiSources];
+  if (aiBreakdown.length > 0) {
+    const aiViews = aiBreakdown.reduce((sum, item) => sum + item.views, 0);
+    const aiSessions = aiBreakdown.reduce((sum, item) => sum + item.sessions, 0);
+    const aiDurWeighted = aiBreakdown.reduce((sum, item) => sum + item.avgDurationSec * item.views, 0);
+    groupedSources.push({
+      source: 'AI',
+      medium: 'ai',
+      views: aiViews,
+      sessions: aiSessions,
+      avgDurationSec: aiViews > 0 ? Math.round(aiDurWeighted / aiViews) : 0,
+    });
+  }
+  groupedSources.sort((a, b) => b.views - a.views || b.sessions - a.sessions);
+
   return {
     days: safeDays,
     generatedAt: new Date().toISOString(),
@@ -999,19 +1154,16 @@ export async function dbGetDetailedAnalytics(days: number): Promise<DetailedAnal
       worksheetDownloadsTotal: Number(wsTotalRows[0]?.total ?? 0),
       toolDownloadsTotal: Number(toolTotalRows[0]?.total ?? 0),
       subscribersTotal: Number(subTotalRows[0]?.total ?? 0),
+      suspectViewsCount: Number(fc.suspect_views ?? 0),
+      internalViewsCount: Number(fc.internal_views ?? 0),
     },
     dailyTrend: dailyRows.map((r) => ({
       date: String(r.date),
       views: Number(r.views ?? 0),
       sessions: Number(r.sessions ?? 0),
     })),
-    sources: sourceRows.map((r) => ({
-      source: String(r.source),
-      medium: String(r.medium),
-      views: Number(r.views ?? 0),
-      sessions: Number(r.sessions ?? 0),
-      avgDurationSec: Number(r.avg_duration_sec ?? 0),
-    })),
+    sources: groupedSources.slice(0, 25),
+    aiBreakdown,
     sections: sectionRows.map((r) => {
       const section = String(r.section);
       return {
@@ -1130,6 +1282,10 @@ export async function dbUpsertActiveSession(input: {
   source?: string | null;
   country?: string | null;
   city?: string | null;
+  browserFamily?: string | null;
+  osFamily?: string | null;
+  isSuspect?: boolean;
+  isInternal?: boolean;
   incrementPage?: boolean;
 }): Promise<void> {
   const cleanSession = input.sessionId.trim().slice(0, 64);
@@ -1143,16 +1299,22 @@ export async function dbUpsertActiveSession(input: {
     ? input.country.trim().toUpperCase().slice(0, 8) || null
     : null;
   const cleanCity = input.city ? input.city.trim().slice(0, 80) || null : null;
+  const cleanBrowser = input.browserFamily ? input.browserFamily.trim().slice(0, 24) || null : null;
+  const cleanOs = input.osFamily ? input.osFamily.trim().slice(0, 24) || null : null;
+  const isSuspect = Boolean(input.isSuspect);
+  const isInternal = Boolean(input.isInternal);
   const pageDelta = input.incrementPage ? 1 : 0;
 
   await ensureDatabaseSchema();
   const sql = getSql();
   await sql`
     INSERT INTO active_sessions (
-      session_id, current_path, entry_path, page_count, device_type, source, country, city, is_online, started_at, last_seen_at
+      session_id, current_path, entry_path, page_count, device_type, source, country, city,
+      browser_family, os_family, is_suspect, is_internal, is_online, started_at, last_seen_at
     )
     VALUES (
-      ${cleanSession}, ${cleanPath}, ${cleanPath}, 1, ${device}, ${cleanSource}, ${cleanCountry}, ${cleanCity}, TRUE, NOW(), NOW()
+      ${cleanSession}, ${cleanPath}, ${cleanPath}, 1, ${device}, ${cleanSource}, ${cleanCountry}, ${cleanCity},
+      ${cleanBrowser}, ${cleanOs}, ${isSuspect}, ${isInternal}, TRUE, NOW(), NOW()
     )
     ON CONFLICT (session_id) DO UPDATE SET
       current_path = EXCLUDED.current_path,
@@ -1164,6 +1326,13 @@ export async function dbUpsertActiveSession(input: {
       END,
       country = COALESCE(active_sessions.country, EXCLUDED.country),
       city = COALESCE(active_sessions.city, EXCLUDED.city),
+      browser_family = COALESCE(active_sessions.browser_family, EXCLUDED.browser_family),
+      os_family = COALESCE(active_sessions.os_family, EXCLUDED.os_family),
+      is_internal = active_sessions.is_internal OR EXCLUDED.is_internal,
+      is_suspect = CASE
+        WHEN active_sessions.page_count + ${pageDelta} > 1 OR ${pageDelta} = 0 OR NOT EXCLUDED.is_suspect THEN FALSE
+        ELSE active_sessions.is_suspect
+      END,
       is_online = TRUE,
       last_seen_at = NOW()
   `;
@@ -1198,6 +1367,8 @@ export async function dbGetLiveAnalytics(): Promise<LiveAnalyticsPayload> {
         COUNT(*) FILTER (WHERE last_seen_at >= NOW() - INTERVAL '30 minutes')::int AS active_30m
       FROM active_sessions
       WHERE last_seen_at >= NOW() - INTERVAL '30 minutes'
+        AND COALESCE(is_internal, FALSE) = FALSE
+        AND COALESCE(is_suspect, FALSE) = FALSE
     `,
     sql`
       SELECT
@@ -1216,6 +1387,8 @@ export async function dbGetLiveAnalytics(): Promise<LiveAnalyticsPayload> {
         GREATEST(0, EXTRACT(EPOCH FROM (NOW() - last_seen_at)))::int AS seconds_since_last_seen
       FROM active_sessions
       WHERE last_seen_at >= NOW() - INTERVAL '5 minutes'
+        AND COALESCE(is_internal, FALSE) = FALSE
+        AND COALESCE(is_suspect, FALSE) = FALSE
       ORDER BY is_active_now DESC, last_seen_at DESC
       LIMIT 100
     `,

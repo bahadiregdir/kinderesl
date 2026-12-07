@@ -105,12 +105,14 @@ export async function GET(request: Request) {
     }
 
     const fileSuffix = `${variant === 'color' ? '-color' : ''}${paper === 'a4' ? '-A4' : ''}${includeQr ? '-qr' : ''}`;
+    const siteUrl = getSiteUrl().replace(/\/+$/, '');
 
     return new NextResponse(Buffer.from(outBytes), {
       headers: {
         'Content-Type': 'application/pdf',
         'Content-Disposition': `attachment; filename="${slug}${fileSuffix}.pdf"`,
         'Cache-Control': 'public, max-age=86400, s-maxage=604800',
+        Link: `<${siteUrl}/worksheets/${slug}>; rel="canonical"`,
       },
     });
   } catch (err) {

@@ -23,13 +23,16 @@ export function resolveContactEmail(settingsEmail?: string): string {
 }
 
 export function getSiteUrl(): string {
+  const normalize = (url: string) =>
+    url.trim().replace(/\/+$/, '').replace(/^https?:\/\/www\.kinderesl\.com$/i, 'https://kinderesl.com');
+
   const envUrl = process.env.NEXT_PUBLIC_SITE_URL;
   if (envUrl && envUrl.trim() !== '') {
-    return envUrl.replace(/\/+$/, '');
+    return normalize(envUrl);
   }
   const vercelProdUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL;
   if (vercelProdUrl && vercelProdUrl.trim() !== '') {
-    return `https://${vercelProdUrl.replace(/\/+$/, '')}`;
+    return normalize(`https://${vercelProdUrl.trim()}`);
   }
   return 'https://kinderesl.com';
 }
