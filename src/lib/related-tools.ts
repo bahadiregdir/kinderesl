@@ -1114,12 +1114,6 @@ const SMARTBOARD_GAMES = {
     subtitle: 'Daily weather & feelings check-in plus a giant spinning TPR action & student wheel.',
     badge: 'Circle Time',
   },
-  goodMorningFarm: {
-    href: '/games/good-morning-farm',
-    title: 'Good Morning, Farm! Arcade',
-    subtitle: '3-stage smartboard lesson: Farm Animal Sounds, 1–5 Counting Slingshot & Phonics Bubbles.',
-    badge: 'Pre-K & Phonics',
-  },
   oddOneOut: {
     href: '/games/odd-one-out',
     title: 'Odd One Out Visual Quiz',
@@ -1194,7 +1188,7 @@ export function getRelatedGamesForWorksheet(worksheet: Worksheet): RelatedToolLi
     return [
       SMARTBOARD_GAMES.cvcSoundBoxes,
       SMARTBOARD_GAMES.mysteryGrid,
-      SMARTBOARD_GAMES.goodMorningFarm,
+      SMARTBOARD_GAMES.splitScreenRace,
     ];
   }
 
@@ -1204,7 +1198,7 @@ export function getRelatedGamesForWorksheet(worksheet: Worksheet): RelatedToolLi
     worksheet.subject === 'numbers-counting'
   ) {
     return [
-      SMARTBOARD_GAMES.goodMorningFarm,
+      SMARTBOARD_GAMES.bingoCaller,
       SMARTBOARD_GAMES.iSpyHunt,
       SMARTBOARD_GAMES.splitScreenRace,
     ];

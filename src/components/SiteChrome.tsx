@@ -14,18 +14,12 @@ import { SiteAnalyticsTracker } from '@/components/SiteAnalyticsTracker';
 export function SiteChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || '/';
   const isAdmin = pathname.startsWith('/admin');
-  const isStandaloneGame = pathname === '/games/good-morning-farm';
 
   return (
     <LessonPackProvider>
       <MyClassesProvider>
         {isAdmin ? (
           <>{children}</>
-        ) : isStandaloneGame ? (
-          <>
-            <SiteAnalyticsTracker />
-            <main className="flex-1">{children}</main>
-          </>
         ) : (
           <>
             <a

@@ -136,7 +136,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       'mystery-grid',
       'magic-spotlight',
       'circle-time-wheel',
-      'good-morning-farm',
       'odd-one-out',
       'cvc-sound-boxes',
       'memory-match',

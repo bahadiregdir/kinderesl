@@ -12,7 +12,7 @@ const pageUrl = `${siteUrl}/games`;
 export const metadata: Metadata = {
   title: 'Free Classroom Smartboard Games for Preschool & Kindergarten ESL',
   description:
-    'Play 10 ad-free, no-login HTML5 smartboard games for preschool, kindergarten, and ESL: team race, mystery treasure grid, magic spotlight, circle time wheel, Good Morning Farm, odd one out, CVC sound boxes, memory match, I Spy hunt, and bingo caller.',
+    'Play 9 ad-free, no-login HTML5 smartboard games for preschool, kindergarten, and ESL: team race, mystery treasure grid, magic spotlight, circle time wheel, odd one out, CVC sound boxes, memory match, I Spy hunt, and bingo caller.',
   alternates: {
     canonical: pageUrl,
   },
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
 const SMARTBOARD_FAQS = [
   {
     q: 'What are the best free smartboard games for preschool and kindergarten ESL?',
-    a: 'KinderESL offers 10 ad-free HTML5 smartboard games built specifically for interactive whiteboards (SMART Board, Promethean, ViewSonic, iPad, or projector): Smartboard Team Race, Treasure Chest Quiz, Magic Spotlight Reveal, Circle Time Morning Board & Action Wheel, Good Morning Farm, Odd One Out, CVC Sound Boxes, Classroom Memory Match, Smartboard I Spy Hunt, and Smartboard Bingo Caller.',
+    a: 'KinderESL offers 9 ad-free HTML5 smartboard games built specifically for interactive whiteboards (SMART Board, Promethean, ViewSonic, iPad, or projector): Smartboard Team Race, Treasure Chest Quiz, Magic Spotlight Reveal, Circle Time Morning Board & Action Wheel, Odd One Out, CVC Sound Boxes, Classroom Memory Match, Smartboard I Spy Hunt, and Smartboard Bingo Caller.',
   },
   {
     q: 'Do students or teachers need an account or login to play?',
@@ -87,36 +87,30 @@ export default function GamesPage() {
         {
           '@type': 'ListItem',
           position: 5,
-          name: 'Good Morning, Farm! Interactive Smartboard Game',
-          url: `${siteUrl}/games/good-morning-farm`,
-        },
-        {
-          '@type': 'ListItem',
-          position: 6,
           name: 'Odd One Out Smartboard Game',
           url: `${siteUrl}/games/odd-one-out`,
         },
         {
           '@type': 'ListItem',
-          position: 7,
+          position: 6,
           name: 'CVC Sound Boxes Smartboard Game',
           url: `${siteUrl}/games/cvc-sound-boxes`,
         },
         {
           '@type': 'ListItem',
-          position: 8,
+          position: 7,
           name: 'Memory Match Smartboard Game',
           url: `${siteUrl}/games/memory-match`,
         },
         {
           '@type': 'ListItem',
-          position: 9,
+          position: 8,
           name: 'I Spy Classroom Hunt Smartboard Game',
           url: `${siteUrl}/games/i-spy-hunt`,
         },
         {
           '@type': 'ListItem',
-          position: 10,
+          position: 9,
           name: 'Picture Bingo Caller Smartboard Game',
           url: `${siteUrl}/games/bingo-caller`,
         },
