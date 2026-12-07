@@ -28,11 +28,16 @@ import { isListenThemeIndexable } from '@/data/listen-enrichment';
 import { isIndexableCollection, type Worksheet } from '@/types/worksheet';
 import { getSiteUrl, toAbsoluteAssetUrl } from '@/config/site';
 
+function clampPastDate(date: Date, now: Date): Date {
+  return date.getTime() > now.getTime() ? now : date;
+}
+
 function toLastModDate(ws: Worksheet, fallback = new Date()): Date {
   const raw = ws.updatedAt || ws.dateModified;
   if (!raw) return fallback;
   const parsed = new Date(raw);
-  return Number.isNaN(parsed.getTime()) ? fallback : parsed;
+  if (Number.isNaN(parsed.getTime())) return fallback;
+  return clampPastDate(parsed, fallback);
 }
 
 function getLatestDate(list: Worksheet[], fallback: Date): Date {
@@ -229,9 +234,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Educator teaching guides
   for (const g of guides) {
     const mod = new Date(g.dateModified || latestModDate);
+    const safeMod = Number.isNaN(mod.getTime())
+      ? latestModDate
+      : clampPastDate(mod, nowFallback);
     routes.push({
       url: `${baseUrl}/guides/${g.slug}`,
-      lastModified: Number.isNaN(mod.getTime()) ? latestModDate : mod,
+      lastModified: safeMod,
       changeFrequency: 'monthly',
       priority: 0.8,
       images: [toAbsoluteAssetUrl(`/images/guides/${g.slug}.png`, baseUrl)],

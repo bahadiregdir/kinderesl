@@ -58,7 +58,7 @@ export const siteConfig = {
   },
   tagline: 'Free Printable Resources for Preschool, Kindergarten & ESL Educators',
   description:
-    'Free printable PDF worksheets, phonics packs, and ESL vocabulary sets for preschool and kindergarten teachers and homeschooling parents. US Letter & A4.',
+    'Free printable PDF worksheets, phonics packs & ESL flashcards for preschool and kindergarten teachers. US Letter & A4, no login.',
 
   author: siteSettings.author,
 

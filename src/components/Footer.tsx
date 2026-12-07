@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { BookOpen, Heart, Sparkles } from 'lucide-react';
+import { siteConfig } from '@/config/site';
 
 export function Footer() {
   const featuredWorksheets = [
@@ -55,18 +56,28 @@ export function Footer() {
             <p className="text-xs text-slate-400 leading-relaxed">
               Free printable PDF educational resources for preschool, kindergarten, and ESL teachers worldwide.
             </p>
-            <div className="pt-1">
+            <div className="pt-1 flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-800 text-teal-300 border border-slate-700">
                 <Sparkles className="w-3 h-3 text-[#F2B544]" />
                 <span>100% Free Resources</span>
               </span>
+              {siteConfig.pinterest.url && (
+                <a
+                  href={siteConfig.pinterest.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors"
+                >
+                  Pinterest
+                </a>
+              )}
             </div>
           </div>
 
-          {/* Featured Worksheets */}
+          {/* Popular Printables */}
           <div>
             <h3 className="text-xs font-bold uppercase tracking-wider text-white mb-4">
-              Featured Worksheets
+              Popular Printables
             </h3>
             <ul className="space-y-2 text-xs">
               {featuredWorksheets.map((item) => (

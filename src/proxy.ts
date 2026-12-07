@@ -37,6 +37,12 @@ export function proxy(request: NextRequest) {
 
   const response = NextResponse.next();
 
+  // Security headers across all routes
+  response.headers.set('X-Frame-Options', 'SAMEORIGIN');
+  response.headers.set('X-Content-Type-Options', 'nosniff');
+  response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+
   // 3. Set X-Robots-Tag: noindex, nofollow on all hosts other than canonical production domain,
   // and ALWAYS on /admin, /api, and /games routes regardless of host.
   const isProductionDomain = host === 'kinderesl.com' || host === 'www.kinderesl.com';

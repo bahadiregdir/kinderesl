@@ -93,6 +93,7 @@ export function NewsletterBox({ source, compact = false }: NewsletterBoxProps) {
               <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
               <input
                 type="email"
+                autoComplete="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}

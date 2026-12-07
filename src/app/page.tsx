@@ -167,6 +167,7 @@ export default async function HomePage() {
                   <input
                     type="text"
                     name="q"
+                    aria-label="Search printable worksheets"
                     placeholder="Search by letter, skill, or theme (e.g. Letter A, counting 1-5, farm animals)..."
                     className="w-full pl-11 pr-28 py-3.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#2E6B6B] focus:border-[#2E6B6B] shadow-xs text-slate-800"
                   />
@@ -250,6 +251,7 @@ export default async function HomePage() {
                     sizes="(max-width: 640px) 220px, 260px"
                     className="object-contain p-2"
                     priority
+                    fetchPriority="high"
                   />
                 </div>
               </div>

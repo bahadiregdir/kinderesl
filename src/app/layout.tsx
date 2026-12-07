@@ -95,6 +95,7 @@ export default async function RootLayout({
   const orgSchema: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
+    '@id': `${currentSiteUrl}/#organization`,
     name: siteConfig.legalName,
     url: currentSiteUrl,
     logo: `${currentSiteUrl}/images/og-default.jpg`,
@@ -107,8 +108,10 @@ export default async function RootLayout({
   const websiteSchema = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
+    '@id': `${currentSiteUrl}/#website`,
     name: siteConfig.name,
     url: currentSiteUrl,
+    publisher: { '@id': `${currentSiteUrl}/#organization` },
     potentialAction: {
       '@type': 'SearchAction',
       target: `${currentSiteUrl}/worksheets?q={search_term_string}`,
