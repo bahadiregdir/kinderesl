@@ -508,22 +508,23 @@ export function Navbar() {
                 <form
                   action="/worksheets"
                   method="GET"
-                  className="absolute right-0 top-12 w-72 sm:w-80 bg-white rounded-xl shadow-xl border border-slate-200 p-2 z-50 flex items-center gap-2"
+                  className="hidden sm:flex absolute right-0 top-12 w-80 bg-white rounded-xl shadow-xl border border-slate-200 p-2 z-50 items-center gap-2"
                 >
                   <Search className="w-4 h-4 text-slate-400 ml-2 shrink-0" />
                   <input
-                    type="text"
+                    type="search"
+                    enterKeyHint="search"
                     name="q"
                     aria-label="Search worksheets"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search printables (e.g., Letter A, counting)..."
                     autoFocus
-                    className="w-full text-xs py-1.5 px-1 bg-transparent focus:outline-hidden text-slate-800"
+                    className="w-full text-sm py-1.5 px-1 bg-transparent focus:outline-hidden text-slate-800"
                   />
                   <button
                     type="submit"
-                    className="px-3 py-1 bg-[#2E6B6B] text-white rounded-md text-xs font-bold hover:bg-[#225151]"
+                    className="px-3 py-1 bg-[#2E6B6B] text-white rounded-md text-xs font-bold hover:bg-[#225151] shrink-0"
                   >
                     Search
                   </button>
@@ -534,7 +535,10 @@ export function Navbar() {
             {/* Mobile menu toggle button */}
             <button
               type="button"
-              onClick={() => setMobileOpen(!mobileOpen)}
+              onClick={() => {
+                setMobileOpen(!mobileOpen);
+                if (!mobileOpen) setSearchOpen(false);
+              }}
               className="lg:hidden p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors ml-1"
               aria-label="Toggle navigation menu"
             >
@@ -544,19 +548,64 @@ export function Navbar() {
         </div>
       </div>
 
+      {/* Full-width Mobile Search Bar (when Search icon tapped on < sm screens) */}
+      {searchOpen && (
+        <div className="sm:hidden border-t border-slate-200 bg-white px-4 py-2.5 shadow-md">
+          <form action="/worksheets" method="GET" className="flex items-center gap-2">
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="search"
+                enterKeyHint="search"
+                name="q"
+                aria-label="Search worksheets"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search worksheets, phonics, games..."
+                autoFocus
+                className="w-full pl-9 pr-3 py-2 text-base bg-slate-50 border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#2E6B6B] text-slate-900"
+              />
+            </div>
+            <button
+              type="submit"
+              className="px-3.5 py-2.5 bg-[#2E6B6B] text-white rounded-xl text-xs font-bold hover:bg-[#225151] shrink-0"
+            >
+              Search
+            </button>
+            <button
+              type="button"
+              onClick={() => setSearchOpen(false)}
+              className="p-2 text-slate-500 hover:text-slate-800 rounded-lg shrink-0"
+              aria-label="Close search"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </form>
+        </div>
+      )}
+
       {/* Mobile Drawer */}
       {mobileOpen && (
         <div className="lg:hidden border-t border-slate-200 bg-white px-4 pt-3 pb-6 space-y-3 max-h-[80vh] overflow-y-auto">
           {/* Mobile search bar */}
-          <form action="/worksheets" method="GET" className="relative mb-2">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3 pointer-events-none" />
-            <input
-              type="text"
-              name="q"
-              aria-label="Search worksheets"
-              placeholder="Search printables..."
-              className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-[#2E6B6B]"
-            />
+          <form action="/worksheets" method="GET" className="flex items-center gap-2 mb-2">
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="search"
+                enterKeyHint="search"
+                name="q"
+                aria-label="Search worksheets"
+                placeholder="Search printables..."
+                className="w-full pl-9 pr-3 py-2 text-base bg-slate-50 border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#2E6B6B] text-slate-900"
+              />
+            </div>
+            <button
+              type="submit"
+              className="px-3.5 py-2.5 bg-[#2E6B6B] text-white rounded-xl text-xs font-bold hover:bg-[#225151] shrink-0"
+            >
+              Search
+            </button>
           </form>
 
           <div className="space-y-1">
