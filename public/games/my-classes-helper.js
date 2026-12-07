@@ -125,8 +125,62 @@
     return wrap;
   }
 
+  function initPortraitWarning() {
+    try {
+      if (window.self !== window.top) return;
+    } catch (_) {
+      return;
+    }
+    if (document.getElementById('kesl-rotate-overlay')) return;
+
+    var overlay = document.createElement('div');
+    overlay.id = 'kesl-rotate-overlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-label', 'Rotate device to landscape');
+    overlay.style.cssText =
+      'position:fixed;inset:0;z-index:99999;background:rgba(2,6,23,0.94);backdrop-filter:blur(4px);' +
+      'color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;' +
+      'padding:20px;text-align:center;font-family:system-ui,-apple-system,sans-serif;';
+
+    overlay.innerHTML =
+      '<div style="color:#fcd34d;margin-bottom:10px;display:flex;align-items:center;gap:8px;">' +
+      '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(-90deg)"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>' +
+      '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>' +
+      '</div>' +
+      '<div style="font-size:16px;font-weight:800;margin-bottom:6px;">Rotate Phone for Best View</div>' +
+      '<div style="font-size:12px;color:#cbd5e1;max-width:270px;line-height:1.5;margin-bottom:14px;">' +
+      'Smartboard games are built in 16:9 widescreen. Turn your phone sideways for full-size controls!' +
+      '</div>' +
+      '<button type="button" id="kesl-rotate-dismiss" style="padding:8px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.28);background:rgba(255,255,255,0.14);color:#fff;font-size:12px;font-weight:700;cursor:pointer;">Preview in Portrait Anyway</button>';
+
+    document.body.appendChild(overlay);
+
+    var dismissed = false;
+    var dismissBtn = document.getElementById('kesl-rotate-dismiss');
+    if (dismissBtn) {
+      dismissBtn.addEventListener('click', function () {
+        dismissed = true;
+        overlay.style.display = 'none';
+      });
+    }
+
+    function check() {
+      if (dismissed) {
+        overlay.style.display = 'none';
+        return;
+      }
+      var isMobilePortrait = window.innerWidth < 768 && window.innerHeight > window.innerWidth;
+      overlay.style.display = isMobilePortrait ? 'flex' : 'none';
+    }
+
+    check();
+    window.addEventListener('resize', check);
+    window.addEventListener('orientationchange', check);
+  }
+
   function init() {
     injectStyles();
+    initPortraitWarning();
 
     var rosterInput = document.getElementById('input-class-roster');
     if (rosterInput && rosterInput.parentNode) {
