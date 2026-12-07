@@ -7,6 +7,11 @@ const GAMES = [
   'mystery-grid',
   'magic-spotlight',
   'circle-time-wheel',
+  'odd-one-out',
+  'cvc-sound-boxes',
+  'memory-match',
+  'i-spy-hunt',
+  'bingo-caller',
 ];
 
 const EMBEDDED_GUARD = `

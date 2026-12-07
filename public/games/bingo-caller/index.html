@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KinderESL Smartboard Bingo Caller</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="kinder-splash" style="position:fixed;inset:0;z-index:9999;background:linear-gradient(135deg,#0f172a 0%,#134e4a 55%,#1e1b4b 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity 0.4s ease;">
+    <img src="/web-app-manifest-192x192.png" alt="KinderESL" style="width:92px;height:92px;border-radius:22px;border:4px solid #facc15;box-shadow:0 12px 30px rgba(0,0,0,0.45);" />
+    <div style="font-family:Fredoka,system-ui,sans-serif;font-size:28px;font-weight:900;color:#ffffff;">Kinder<span style="color:#5eead4;">ESL</span></div>
+    <div style="width:220px;height:12px;background:rgba(255,255,255,0.16);border-radius:999px;overflow:hidden;border:2px solid rgba(255,255,255,0.3);">
+      <div id="kinder-splash-bar" style="width:0%;height:100%;background:linear-gradient(90deg,#facc15,#34d399);transition:width 1.85s cubic-bezier(0.22,1,0.36,1);"></div>
+    </div>
+    <div style="font-family:Fredoka,system-ui,sans-serif;font-size:13px;font-weight:700;color:#cbd5e1;letter-spacing:0.05em;text-transform:uppercase;">Loading Smartboard Game...</div>
+  </div>
+  <script>
+    (function(){
+      var b = document.getElementById('kinder-splash-bar');
+      var s = document.getElementById('kinder-splash');
+      if (b) setTimeout(function(){ b.style.width = '100%'; }, 40);
+      if (s) setTimeout(function(){ s.style.opacity = '0'; s.style.pointerEvents = 'none'; setTimeout(function(){ s.remove(); }, 420); }, 1950);
+    })();
+  </script>
+
+  <div id="app">
+    <canvas id="confetti-canvas"></canvas>
+
+    <section id="menu-screen" class="screen active">
+      <div class="topbar">
+        <div class="title-plaque">
+          <h1>Smartboard Bingo Caller</h1>
+        </div>
+        <div class="top-btns">
+          <button id="btn-menu-sound" class="arcade-btn is-on" type="button">Sound: ON</button>
+          <button id="btn-fullscreen" class="arcade-btn is-gold" type="button">Fullscreen</button>
+        </div>
+      </div>
+
+      <div class="lobby-stage">
+        <div class="wood-board">
+          <div class="board-ribbon">
+            <span>1. Choose Bingo Topic</span>
+            <span class="badge">Print + Play</span>
+          </div>
+          <div id="topic-grid" class="topic-grid"></div>
+        </div>
+
+        <div class="wood-board">
+          <div class="board-ribbon">
+            <span>2. Call Mode &amp; Student Helpers</span>
+            <span class="badge">Classroom</span>
+          </div>
+
+          <div class="seg-group" id="call-mode-group">
+            <button class="seg-btn selected" data-val="show" type="button">Show Picture + Voice</button>
+            <button class="seg-btn" data-val="listen" type="button">Listening Challenge</button>
+          </div>
+
+          <textarea
+            id="input-class-roster"
+            class="roster-textarea"
+            placeholder="Paste student names (optional) to rotate who taps DRAW CARD: Ali, Ayse..."
+          ></textarea>
+
+          <button id="btn-start-game" class="play-arcade-btn" type="button">
+            OPEN BINGO CALLER!
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="game-screen" class="screen">
+      <div class="topbar">
+        <div class="title-plaque">
+          <h1 id="board-title">Farm Animals Bingo</h1>
+        </div>
+        <div class="top-btns">
+          <button id="btn-bingo-win" class="arcade-btn is-on" type="button">BINGO! Celebrate!</button>
+          <button id="btn-game-sound" class="arcade-btn is-on" type="button">Sound</button>
+          <button id="btn-game-fs" class="arcade-btn is-gold" type="button">Fullscreen</button>
+          <button id="btn-game-menu" class="arcade-btn" type="button">Menu</button>
+        </div>
+      </div>
+
+      <div class="bingo-stage">
+        <div class="caller-col">
+          <span id="caller-student" class="caller-student">Ready to Draw!</span>
+          <div class="called-card-box" id="called-card-box">
+            <span class="called-word">Tap Draw Card!</span>
+          </div>
+          <div class="top-btns" style="width:100%;">
+            <button id="btn-hear-again" class="arcade-btn" style="flex:1;" type="button">Hear Again</button>
+            <button id="btn-reveal-card" class="arcade-btn is-gold" style="flex:1;display:none;" type="button">Reveal Picture</button>
+          </div>
+          <button id="btn-draw-card" class="draw-btn" type="button">DRAW NEXT CARD!</button>
+        </div>
+
+        <div class="board-col">
+          <div class="board-ribbon">
+            <span>Called Words Tracker</span>
+            <span id="called-counter" class="badge">0 / 12 Called</span>
+          </div>
+          <div id="called-grid" class="called-grid"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="/games/shared-cdn/kinder-data.js"></script>
+  <script src="/games/shared-cdn/kinder-audio.js"></script>
+  <script src="./game.js"></script>
+  <script src="/games/my-classes-helper.js" defer></script>
+</body>
+</html>

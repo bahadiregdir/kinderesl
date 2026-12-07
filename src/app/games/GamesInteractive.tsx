@@ -46,6 +46,46 @@ const PORTAL_GAMES = [
     desc: 'Start morning circle time with weather & feelings, then spin the giant wheel for actions or students.',
     thumb: 'https://cdn.kinderesl.com/games/circle-time-wheel/assets/cover.png',
   },
+  {
+    href: '/games/odd-one-out',
+    badge: 'Thinking Skills & Sorting',
+    title: 'Odd One Out! Challenge',
+    subtitle: 'Winter vs Summer, Farm vs Vehicles & Mix',
+    desc: 'Spot the picture that does not belong among 4 illustrations and explain why aloud.',
+    thumb: '/games/odd-one-out/assets/cover.png',
+  },
+  {
+    href: '/games/cvc-sound-boxes',
+    badge: 'Elkonin Phonics',
+    title: 'CVC Sound Boxes Builder',
+    subtitle: '35 Real CVC Words with Native Audio',
+    desc: 'Tap letter tiles into color-coded Elkonin sound boxes to spell cat, dog, sun, pig, and more.',
+    thumb: '/games/cvc-sound-boxes/assets/cover.png',
+  },
+  {
+    href: '/games/memory-match',
+    badge: 'Memory & Vocabulary',
+    title: 'Classroom Memory Match',
+    subtitle: 'Picture + Picture or Picture + Word',
+    desc: 'Flip 12 or 16 cards across 9 KinderESL topics with native pronunciation on every flip.',
+    thumb: '/games/memory-match/assets/cover.png',
+  },
+  {
+    href: '/games/i-spy-hunt',
+    badge: 'Visual Search & Listening',
+    title: 'Smartboard I Spy Hunt',
+    subtitle: '15 or 20 Scattered Pictures',
+    desc: 'Scan the colorful board to spot the spoken target picture in Word + Voice or Listening Only mode.',
+    thumb: '/games/i-spy-hunt/assets/cover.png',
+  },
+  {
+    href: '/games/bingo-caller',
+    badge: 'Classroom Bingo',
+    title: 'Smartboard Bingo Caller',
+    subtitle: 'Pairs with Printable Bingo Boards',
+    desc: 'Draw cards on the Smartboard with native audio and a live tracker while students mark paper sheets.',
+    thumb: '/games/bingo-caller/assets/cover.png',
+  },
 ];
 
 export function GamesInteractive() {
