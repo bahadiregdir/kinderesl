@@ -1047,7 +1047,7 @@ export function WorksheetDetailView({
                   href="/games"
                   className="inline-flex items-center gap-1 text-xs font-bold text-amber-300 hover:underline shrink-0"
                 >
-                  <span>All 5 Smartboard Games</span>
+                  <span>All Smartboard Games</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>

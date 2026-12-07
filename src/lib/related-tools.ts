@@ -1120,6 +1120,36 @@ const SMARTBOARD_GAMES = {
     subtitle: '3-stage smartboard lesson: Farm Animal Sounds, 1–5 Counting Slingshot & Phonics Bubbles.',
     badge: 'Pre-K & Phonics',
   },
+  oddOneOut: {
+    href: '/games/odd-one-out',
+    title: 'Odd One Out Visual Quiz',
+    subtitle: 'Spot the picture that does not belong across 15+ preschool & ESL vocabulary sets.',
+    badge: 'Thinking Skills',
+  },
+  cvcSoundBoxes: {
+    href: '/games/cvc-sound-boxes',
+    title: 'CVC Sound Boxes (Elkonin)',
+    subtitle: 'Tap, segment, and blend 3-letter CVC words together on the classroom smartboard.',
+    badge: 'Phonics & CVC',
+  },
+  memoryMatch: {
+    href: '/games/memory-match',
+    title: 'Classroom Memory Match',
+    subtitle: 'Flip illustrated vocabulary cards in 2-team or whole-class smartboard play.',
+    badge: 'Memory',
+  },
+  iSpyHunt: {
+    href: '/games/i-spy-hunt',
+    title: 'I Spy Classroom Hunt',
+    subtitle: 'Find and count hidden ESL vocabulary items together on a full-screen 16:9 board.',
+    badge: 'I Spy',
+  },
+  bingoCaller: {
+    href: '/games/bingo-caller',
+    title: 'Picture Bingo Caller',
+    subtitle: 'Call illustrated bingo words with audio & visual board tracking for your printable cards.',
+    badge: 'Bingo',
+  },
 } satisfies Record<string, RelatedToolLink>;
 
 /**
@@ -1127,6 +1157,22 @@ const SMARTBOARD_GAMES = {
  */
 export function getRelatedGamesForWorksheet(worksheet: Worksheet): RelatedToolLink[] {
   const haystack = `${worksheet.slug} ${worksheet.title} ${worksheet.topics.join(' ')}`.toLowerCase();
+
+  if (haystack.includes('bingo')) {
+    return [
+      SMARTBOARD_GAMES.bingoCaller,
+      SMARTBOARD_GAMES.memoryMatch,
+      SMARTBOARD_GAMES.splitScreenRace,
+    ];
+  }
+
+  if (haystack.includes('odd-one-out') || haystack.includes('visual-discrimination') || worksheet.subject === 'thinking-skills') {
+    return [
+      SMARTBOARD_GAMES.oddOneOut,
+      SMARTBOARD_GAMES.iSpyHunt,
+      SMARTBOARD_GAMES.magicSpotlight,
+    ];
+  }
 
   if (
     haystack.includes('circle-time') ||
@@ -1144,6 +1190,14 @@ export function getRelatedGamesForWorksheet(worksheet: Worksheet): RelatedToolLi
     ];
   }
 
+  if (worksheet.subject === 'phonics' || haystack.includes('cvc') || haystack.includes('sound')) {
+    return [
+      SMARTBOARD_GAMES.cvcSoundBoxes,
+      SMARTBOARD_GAMES.mysteryGrid,
+      SMARTBOARD_GAMES.goodMorningFarm,
+    ];
+  }
+
   if (
     haystack.includes('farm') ||
     worksheet.subject === 'alphabet' ||
@@ -1151,15 +1205,7 @@ export function getRelatedGamesForWorksheet(worksheet: Worksheet): RelatedToolLi
   ) {
     return [
       SMARTBOARD_GAMES.goodMorningFarm,
-      SMARTBOARD_GAMES.splitScreenRace,
-      SMARTBOARD_GAMES.mysteryGrid,
-    ];
-  }
-
-  if (worksheet.subject === 'phonics' || haystack.includes('cvc') || haystack.includes('sound')) {
-    return [
-      SMARTBOARD_GAMES.mysteryGrid,
-      SMARTBOARD_GAMES.goodMorningFarm,
+      SMARTBOARD_GAMES.iSpyHunt,
       SMARTBOARD_GAMES.splitScreenRace,
     ];
   }
@@ -1167,14 +1213,14 @@ export function getRelatedGamesForWorksheet(worksheet: Worksheet): RelatedToolLi
   if (worksheet.subject === 'shapes-colors' || haystack.includes('winter') || haystack.includes('color')) {
     return [
       SMARTBOARD_GAMES.magicSpotlight,
-      SMARTBOARD_GAMES.splitScreenRace,
-      SMARTBOARD_GAMES.mysteryGrid,
+      SMARTBOARD_GAMES.oddOneOut,
+      SMARTBOARD_GAMES.memoryMatch,
     ];
   }
 
   return [
     SMARTBOARD_GAMES.splitScreenRace,
-    SMARTBOARD_GAMES.mysteryGrid,
-    SMARTBOARD_GAMES.magicSpotlight,
+    SMARTBOARD_GAMES.memoryMatch,
+    SMARTBOARD_GAMES.bingoCaller,
   ];
 }

@@ -90,6 +90,36 @@ export default function GamesPage() {
           name: 'Good Morning, Farm! Interactive Smartboard Game',
           url: `${siteUrl}/games/good-morning-farm`,
         },
+        {
+          '@type': 'ListItem',
+          position: 6,
+          name: 'Odd One Out Smartboard Game',
+          url: `${siteUrl}/games/odd-one-out`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 7,
+          name: 'CVC Sound Boxes Smartboard Game',
+          url: `${siteUrl}/games/cvc-sound-boxes`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 8,
+          name: 'Memory Match Smartboard Game',
+          url: `${siteUrl}/games/memory-match`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 9,
+          name: 'I Spy Classroom Hunt Smartboard Game',
+          url: `${siteUrl}/games/i-spy-hunt`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 10,
+          name: 'Picture Bingo Caller Smartboard Game',
+          url: `${siteUrl}/games/bingo-caller`,
+        },
       ],
     },
   };

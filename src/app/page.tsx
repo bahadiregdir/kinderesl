@@ -492,7 +492,7 @@ export default async function HomePage() {
               href="/games"
               className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#F2B544] hover:bg-[#e5a635] text-slate-900 font-extrabold text-xs sm:text-sm shadow-sm transition-colors shrink-0 self-start sm:self-auto"
             >
-              <span>Play All 5 Smartboard Games</span>
+              <span>Play All 10 Smartboard Games</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>

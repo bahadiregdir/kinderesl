@@ -137,6 +137,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       'magic-spotlight',
       'circle-time-wheel',
       'good-morning-farm',
+      'odd-one-out',
+      'cvc-sound-boxes',
+      'memory-match',
+      'i-spy-hunt',
+      'bingo-caller',
     ].map((gameSlug) => ({
       url: `${baseUrl}/games/${gameSlug}`,
       lastModified: latestModDate,
