@@ -1088,3 +1088,93 @@ export function getRelatedToolsForAgeBand(ageSlug: string): RelatedToolLink[] {
       ];
   }
 }
+
+const SMARTBOARD_GAMES = {
+  splitScreenRace: {
+    href: '/games/split-screen-race',
+    title: 'Smartboard Team Race',
+    subtitle: 'Two students race side-by-side in Tug of War, Rocket Race, or Barnyard Sprint.',
+    badge: '2-Team Race',
+  },
+  mysteryGrid: {
+    href: '/games/mystery-grid',
+    title: 'Treasure Chest Quiz',
+    subtitle: '2–4 team Baamboozle-style mystery grid with vocabulary cards & surprise power-ups.',
+    badge: '2–4 Teams',
+  },
+  magicSpotlight: {
+    href: '/games/magic-spotlight',
+    title: 'Magic Spotlight Reveal',
+    subtitle: 'Sweep a glowing flashlight across the stage or peel 9 tiles while kids guess aloud.',
+    badge: 'Speaking',
+  },
+  circleTimeWheel: {
+    href: '/games/circle-time-wheel',
+    title: 'Circle Time Morning Board & Wheel',
+    subtitle: 'Daily weather & feelings check-in plus a giant spinning TPR action & student wheel.',
+    badge: 'Circle Time',
+  },
+  goodMorningFarm: {
+    href: '/games/good-morning-farm',
+    title: 'Good Morning, Farm! Arcade',
+    subtitle: '3-stage smartboard lesson: Farm Animal Sounds, 1–5 Counting Slingshot & Phonics Bubbles.',
+    badge: 'Pre-K & Phonics',
+  },
+} satisfies Record<string, RelatedToolLink>;
+
+/**
+ * Return 3 context-matched ad-free Smartboard games for a worksheet detail page.
+ */
+export function getRelatedGamesForWorksheet(worksheet: Worksheet): RelatedToolLink[] {
+  const haystack = `${worksheet.slug} ${worksheet.title} ${worksheet.topics.join(' ')}`.toLowerCase();
+
+  if (
+    haystack.includes('circle-time') ||
+    haystack.includes('feeling') ||
+    haystack.includes('weather') ||
+    haystack.includes('routine') ||
+    haystack.includes('tpr') ||
+    haystack.includes('classroom') ||
+    haystack.includes('social-emotional')
+  ) {
+    return [
+      SMARTBOARD_GAMES.circleTimeWheel,
+      SMARTBOARD_GAMES.magicSpotlight,
+      SMARTBOARD_GAMES.splitScreenRace,
+    ];
+  }
+
+  if (
+    haystack.includes('farm') ||
+    worksheet.subject === 'alphabet' ||
+    worksheet.subject === 'numbers-counting'
+  ) {
+    return [
+      SMARTBOARD_GAMES.goodMorningFarm,
+      SMARTBOARD_GAMES.splitScreenRace,
+      SMARTBOARD_GAMES.mysteryGrid,
+    ];
+  }
+
+  if (worksheet.subject === 'phonics' || haystack.includes('cvc') || haystack.includes('sound')) {
+    return [
+      SMARTBOARD_GAMES.mysteryGrid,
+      SMARTBOARD_GAMES.goodMorningFarm,
+      SMARTBOARD_GAMES.splitScreenRace,
+    ];
+  }
+
+  if (worksheet.subject === 'shapes-colors' || haystack.includes('winter') || haystack.includes('color')) {
+    return [
+      SMARTBOARD_GAMES.magicSpotlight,
+      SMARTBOARD_GAMES.splitScreenRace,
+      SMARTBOARD_GAMES.mysteryGrid,
+    ];
+  }
+
+  return [
+    SMARTBOARD_GAMES.splitScreenRace,
+    SMARTBOARD_GAMES.mysteryGrid,
+    SMARTBOARD_GAMES.magicSpotlight,
+  ];
+}

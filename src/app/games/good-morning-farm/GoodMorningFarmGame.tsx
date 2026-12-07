@@ -175,7 +175,7 @@ const COMPANION_WORKSHEETS = [
       'Matches the exact farm animals and sounds from the Phonics Express Train & Memory Flip!',
     href: '/worksheets/farm-animals-esl-vocabulary-and-tracing',
     pdfHref:
-      '/worksheets/farm-animals-esl-vocabulary-and-tracing/farm-animals-match-and-cut-paste.pdf',
+      'https://cdn.kinderesl.com/worksheets/farm-animals-esl-vocabulary-and-tracing/farm-animals-match-and-cut-paste.pdf',
   },
   {
     title: 'Letter A Tracing & Phonics: Andy the Ant Loves Apples',
@@ -183,7 +183,8 @@ const COMPANION_WORKSHEETS = [
     description:
       'Guided stroke-by-stroke Letter A tracing and Apple Hunt counting to follow up Mode 2 & Mode 3.',
     href: '/worksheets/letter-a-tracing-and-phonics',
-    pdfHref: '/worksheets/letter-a-tracing-and-phonics/andy-the-ant-letter-a.pdf',
+    pdfHref:
+      'https://cdn.kinderesl.com/worksheets/letter-a-tracing-and-phonics/andy-the-ant-letter-a.pdf',
   },
   {
     title: "Lily the Ladybug's Party: Count & Trace Numbers 1 to 5",
@@ -191,7 +192,8 @@ const COMPANION_WORKSHEETS = [
     description:
       'Reinforces 1-to-5 one-to-one counting and number tracing after playing the Orchard Slingshot.',
     href: '/worksheets/counting-1-to-5-ladybug-party',
-    pdfHref: '/worksheets/counting-1-to-5-ladybug-party/lily-ladybug-counting-1-5.pdf',
+    pdfHref:
+      'https://cdn.kinderesl.com/worksheets/counting-1-to-5-ladybug-party/lily-ladybug-counting-1-5.pdf',
   },
   {
     title: 'Beginning Sounds Clip Cards A–Z & Farm Animal Bingo',
@@ -199,7 +201,8 @@ const COMPANION_WORKSHEETS = [
     description:
       '26 printable beginning-sound clip cards covering every letter A–Z for table centers.',
     href: '/worksheets/beginning-sounds-clip-cards',
-    pdfHref: '/worksheets/beginning-sounds-clip-cards/beginning-sounds-clip-cards.pdf',
+    pdfHref:
+      'https://cdn.kinderesl.com/worksheets/beginning-sounds-clip-cards/beginning-sounds-clip-cards.pdf',
   },
 ];
 

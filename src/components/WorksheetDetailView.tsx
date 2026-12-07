@@ -19,7 +19,10 @@ import {
   trackPdfDownload,
 } from '@/lib/analytics';
 import { triggerPdfFileDownload } from '@/lib/download-helper';
-import { getRelatedToolsForWorksheet } from '@/lib/related-tools';
+import {
+  getRelatedToolsForWorksheet,
+  getRelatedGamesForWorksheet,
+} from '@/lib/related-tools';
 import type { WorksheetInsights } from '@/lib/worksheet-enrichment';
 import { TOOL_COUNT } from '@/data/tools';
 import { getSiteUrl, toAbsoluteAssetUrl } from '@/config/site';
@@ -43,6 +46,8 @@ import {
   Link2,
   MessageCircle,
   Wand2,
+  Monitor,
+  Play,
 } from 'lucide-react';
 
 interface WorksheetDetailViewProps {
@@ -75,6 +80,7 @@ export function WorksheetDetailView({
   const { hasItem, toggleItem } = useLessonPack();
   const inPack = hasItem(worksheet.slug);
   const relatedTools = getRelatedToolsForWorksheet(worksheet);
+  const relatedGames = getRelatedGamesForWorksheet(worksheet);
 
   const effectiveColor = hasColor && colorMode === 'color';
   const activePreviewImages =
@@ -1013,6 +1019,60 @@ export function WorksheetDetailView({
                     </div>
                     <span className="inline-flex items-center gap-1 text-xs font-bold text-[#2E6B6B]">
                       <span>Create PDF</span>
+                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Context-Matched Ad-Free Smartboard Games */}
+          {relatedGames.length > 0 && (
+            <section className="p-5 sm:p-6 rounded-2xl bg-slate-900 text-white border border-slate-800 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div className="space-y-0.5">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                    <Monitor className="w-3.5 h-3.5" />
+                    <span>Interactive Smartboard Games · 100% Ad-Free</span>
+                  </span>
+                  <h3 className="text-base sm:text-lg font-bold text-white font-heading">
+                    Pair This Worksheet With a Live Classroom Game
+                  </h3>
+                  <p className="text-xs text-slate-300">
+                    Launch full-screen 16:9 games on your smartboard or projector before handing out the printable.
+                  </p>
+                </div>
+                <Link
+                  href="/games"
+                  className="inline-flex items-center gap-1 text-xs font-bold text-amber-300 hover:underline shrink-0"
+                >
+                  <span>All 5 Smartboard Games</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {relatedGames.map((game) => (
+                  <Link
+                    key={game.href}
+                    href={game.href}
+                    className="group p-4 rounded-xl bg-slate-800/90 border border-slate-700 hover:border-amber-400 hover:bg-slate-800 transition-all flex flex-col justify-between gap-2.5"
+                  >
+                    <div className="space-y-1">
+                      <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-400/15 text-amber-300 border border-amber-400/30">
+                        {game.badge}
+                      </span>
+                      <h4 className="text-sm font-bold text-white group-hover:text-amber-300 transition-colors">
+                        {game.title}
+                      </h4>
+                      <p className="text-xs text-slate-300 leading-relaxed">
+                        {game.subtitle}
+                      </p>
+                    </div>
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400">
+                      <Play className="w-3 h-3 fill-emerald-400" />
+                      <span>Play on Smartboard</span>
                       <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                     </span>
                   </Link>
