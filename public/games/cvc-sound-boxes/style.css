@@ -14,7 +14,7 @@ html, body {
 
 #menu-screen, #game-screen, #victory-screen {
   background: linear-gradient(180deg, rgba(15,23,42,0.16) 0%, rgba(15,23,42,0.32) 100%),
-    url('/games/cvc-sound-boxes/assets/bg.png') center / cover no-repeat;
+    url('https://cdn.kinderesl.com/games/cvc-sound-boxes/assets/bg.png') center / cover no-repeat;
   padding: clamp(10px, 1.6vh, 18px) clamp(14px, 2.2vw, 28px);
   gap: clamp(8px, 1.3vh, 14px);
 }

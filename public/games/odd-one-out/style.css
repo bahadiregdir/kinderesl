@@ -17,7 +17,7 @@ html, body {
 
 #menu-screen, #game-screen, #victory-screen {
   background: linear-gradient(180deg, rgba(15,23,42,0.18) 0%, rgba(15,23,42,0.34) 100%),
-    url('/games/odd-one-out/assets/bg.png') center / cover no-repeat;
+    url('https://cdn.kinderesl.com/games/odd-one-out/assets/bg.png') center / cover no-repeat;
   padding: clamp(10px, 1.6vh, 18px) clamp(14px, 2.2vw, 28px);
   gap: clamp(8px, 1.4vh, 14px);
 }
