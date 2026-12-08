@@ -56,6 +56,9 @@ export function WhatsNewToast({ config }: WhatsNewToastProps) {
     }
 
     let rafId = 0;
+    let autoHideTimer = 0;
+    let unmountTimer = 0;
+
     const timer = window.setTimeout(() => {
       setMounted(true);
       rafId = window.requestAnimationFrame(() => {
@@ -64,10 +67,22 @@ export function WhatsNewToast({ config }: WhatsNewToastProps) {
         });
       });
       trackInteraction('whats_new', 'shown', item.id);
+
+      autoHideTimer = window.setTimeout(() => {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, item.id);
+        } catch {
+          // Ignore storage errors
+        }
+        setEntered(false);
+        unmountTimer = window.setTimeout(() => setMounted(false), 700);
+      }, 8000);
     }, 2000);
 
     return () => {
       window.clearTimeout(timer);
+      if (autoHideTimer) window.clearTimeout(autoHideTimer);
+      if (unmountTimer) window.clearTimeout(unmountTimer);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, [item.enabled, item.id, isSuppressedRoute]);
