@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { siteConfig, getSiteUrl } from '@/config/site';
 import { DEFAULT_OG_IMAGE, buildSeoDescription } from '@/lib/seo-meta';
@@ -101,7 +102,11 @@ export default function CookiePolicyPage() {
           <section>
             <h2 className="text-xl font-bold text-slate-900">3. How Can You Control Cookies?</h2>
             <p>
-              You can set or amend your web browser controls to accept or refuse cookies. If you choose to reject cookies, you may still use our website and download PDF files without restriction. You can also opt out of personalized advertising via{' '}
+              You can set or amend your web browser controls to accept or refuse cookies, or update your consent choice and clear local storage anytime via our{' '}
+              <Link href="/privacy-request" className="text-[#2E6B6B] font-semibold underline">
+                Privacy &amp; Cookie Preferences
+              </Link>{' '}
+              page. If you choose to reject optional cookies, you may still use our website and download PDF files without restriction (contextual, non-personalized ads remain enabled). You can also opt out of personalized advertising via{' '}
               <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" className="text-[#2E6B6B] underline">adssettings.google.com</a>,{' '}
               <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer" className="text-[#2E6B6B] underline">aboutads.info</a>, or{' '}
               <a href="https://www.youronlinechoices.eu/" target="_blank" rel="noopener noreferrer" className="text-[#2E6B6B] underline">youronlinechoices.eu</a>.

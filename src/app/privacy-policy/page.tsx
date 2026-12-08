@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { siteConfig, getSiteUrl, resolveContactEmail } from '@/config/site';
 import { fetchSiteSettings } from '@/lib/worksheets-store';
@@ -160,7 +161,11 @@ export default async function PrivacyPolicyPage() {
           <section>
             <h2 className="text-xl font-bold text-slate-900">4. Data Retention &amp; Your Rights</h2>
             <p>
-              We retain aggregate analytics events solely for site improvement and keep newsletter or request emails only until you unsubscribe or ask us to delete them. Under GDPR, UK GDPR, and CCPA, you may request access to, correction of, or deletion of any personal information you have submitted to us.
+              We retain aggregate analytics events solely for site improvement and keep newsletter or request emails only until you unsubscribe or ask us to delete them. Under GDPR, UK GDPR, and CCPA, you may request access to, correction of, or deletion of any personal information you have submitted to us. You can clear local browser storage, update cookie preferences, or permanently delete your email records anytime on our{' '}
+              <Link href="/privacy-request" className="text-[#2E6B6B] font-semibold underline">
+                Privacy &amp; Data Deletion Request
+              </Link>{' '}
+              page.
             </p>
           </section>
 
