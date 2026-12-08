@@ -219,6 +219,20 @@ export interface DetailedAnalyticsPayload {
     gameStarts: number;
     gameCompletes: number;
     topGames: Array<{ slug: string; views: number; starts: number; completes: number }>;
+    recentListenEvents: Array<{
+      action: string;
+      target: string;
+      createdAt: string;
+    }>;
+    recentGameActivity: Array<{
+      type: 'view' | 'event';
+      slug: string;
+      action: string;
+      country: string | null;
+      deviceType: string | null;
+      durationSec: number | null;
+      createdAt: string;
+    }>;
     classes: {
       created: number;
       updated: number;

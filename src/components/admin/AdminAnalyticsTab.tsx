@@ -436,6 +436,121 @@ export function AdminAnalyticsTab({
                 </section>
               </div>
 
+              {/* Zaman Damgalı Ses / QR & Oyun Hareketleri */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+                  <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div className="flex items-center gap-2">
+                      <Volume2 className="w-4 h-4 text-[#2E6B6B]" />
+                      <h3 className="text-sm font-bold text-slate-900 font-heading">
+                        Son Ses &amp; QR Hareketleri (Tarih / Saat)
+                      </h3>
+                    </div>
+                    <span className="text-[11px] text-slate-400">Son 30</span>
+                  </div>
+                  {data.engagement.recentListenEvents.length > 0 ? (
+                    <div className="space-y-1.5 max-h-72 overflow-y-auto">
+                      {data.engagement.recentListenEvents.map((ev, idx) => {
+                        const actionLabel =
+                          ev.action === 'word_play'
+                            ? 'Kelime Dinledi'
+                            : ev.action === 'play_all'
+                              ? 'Play All'
+                              : ev.action === 'quiz_start'
+                                ? 'Quiz Başladı'
+                                : ev.action === 'quiz_correct'
+                                  ? 'Quiz Doğru'
+                                  : ev.action === 'qr_download'
+                                    ? 'QR İndirdi'
+                                    : ev.action;
+                        return (
+                          <div
+                            key={`${ev.createdAt}-${ev.target}-${idx}`}
+                            className="flex items-center justify-between gap-2 text-xs py-1.5 border-b border-slate-50"
+                          >
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F0F7F7] text-[#2E6B6B] shrink-0">
+                                {actionLabel}
+                              </span>
+                              <span className="font-semibold text-slate-800 truncate">
+                                {ev.target}
+                              </span>
+                            </div>
+                            <span className="text-[11px] text-slate-500 tabular-nums shrink-0">
+                              {formatShortTime(ev.createdAt)}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-slate-500 py-6 text-center">
+                      Seçili aralıkta ses/QR hareketi yok.
+                    </p>
+                  )}
+                </section>
+
+                <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+                  <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div className="flex items-center gap-2">
+                      <Gamepad2 className="w-4 h-4 text-emerald-600" />
+                      <h3 className="text-sm font-bold text-slate-900 font-heading">
+                        Son Oyun Hareketleri (Tarih / Saat)
+                      </h3>
+                    </div>
+                    <span className="text-[11px] text-slate-400">Son 30</span>
+                  </div>
+                  {data.engagement.recentGameActivity.length > 0 ? (
+                    <div className="space-y-1.5 max-h-72 overflow-y-auto">
+                      {data.engagement.recentGameActivity.map((ev, idx) => {
+                        const actionLabel =
+                          ev.type === 'view'
+                            ? 'Açtı'
+                            : ev.action === 'game_start'
+                              ? 'Başlattı'
+                              : ev.action === 'game_complete'
+                                ? 'Bitirdi'
+                                : ev.action;
+                        return (
+                          <div
+                            key={`${ev.createdAt}-${ev.slug}-${idx}`}
+                            className="flex items-center justify-between gap-2 text-xs py-1.5 border-b border-slate-50"
+                          >
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span
+                                className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                                  ev.type === 'event'
+                                    ? 'bg-emerald-50 text-emerald-700'
+                                    : 'bg-slate-100 text-slate-700'
+                                }`}
+                              >
+                                {actionLabel}
+                              </span>
+                              <span className="font-semibold text-slate-800 truncate">
+                                {ev.slug === '_hub' ? 'Games Hub (/games)' : ev.slug}
+                              </span>
+                              {(ev.country || ev.deviceType) && (
+                                <span className="text-[10px] text-slate-400 shrink-0">
+                                  {[ev.country, ev.deviceType].filter(Boolean).join(' · ')}
+                                  {ev.durationSec && ev.durationSec > 0 ? ` · ${formatDuration(ev.durationSec)}` : ''}
+                                </span>
+                              )}
+                            </div>
+                            <span className="text-[11px] text-slate-500 tabular-nums shrink-0">
+                              {formatShortTime(ev.createdAt)}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-slate-500 py-6 text-center">
+                      Seçili aralıkta oyun hareketi yok.
+                    </p>
+                  )}
+                </section>
+              </div>
+
               {/* My Classes (Sınıf Listeleri) Analitiği */}
               <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">

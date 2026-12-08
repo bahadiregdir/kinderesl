@@ -837,6 +837,9 @@ export async function dbGetDetailedAnalytics(
     funnelRecentDlRows,
     classSummaryRows,
     classRecentRows,
+    recentListenEventRows,
+    recentGameViewRows,
+    recentGameEventRows,
   ] = await Promise.all([
     sql`
       WITH range_pv AS (
@@ -1201,6 +1204,44 @@ export async function dbGetDetailedAnalytics(
       ORDER BY created_at DESC
       LIMIT 15
     `,
+    sql`
+      SELECT action, target, created_at
+      FROM interaction_events
+      WHERE category = 'listen'
+        AND created_at >= ${sinceIso}::timestamptz
+        AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
+        AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
+      ORDER BY created_at DESC
+      LIMIT 30
+    `,
+    sql`
+      SELECT
+        CASE
+          WHEN path = '/games' THEN '_hub'
+          ELSE SPLIT_PART(SUBSTRING(path FROM 8), '/', 1)
+        END AS slug,
+        country,
+        device_type,
+        COALESCE(ROUND(duration_ms / 1000.0), 0)::int AS duration_sec,
+        created_at
+      FROM page_views
+      WHERE path LIKE '/games%'
+        AND created_at >= ${sinceIso}::timestamptz
+        AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
+        AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
+      ORDER BY created_at DESC
+      LIMIT 30
+    `,
+    sql`
+      SELECT action, target, created_at
+      FROM interaction_events
+      WHERE category = 'game'
+        AND created_at >= ${sinceIso}::timestamptz
+        AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
+        AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
+      ORDER BY created_at DESC
+      LIMIT 20
+    `,
   ]);
 
   const ov = overviewRows[0] || {};
@@ -1447,6 +1488,33 @@ export async function dbGetDetailedAnalytics(
             completes: ev?.completes ?? 0,
           };
         }),
+        recentListenEvents: recentListenEventRows.map((r) => ({
+          action: String(r.action),
+          target: String(r.target),
+          createdAt: new Date(r.created_at as string | Date).toISOString(),
+        })),
+        recentGameActivity: [
+          ...recentGameViewRows.map((r) => ({
+            type: 'view' as const,
+            slug: String(r.slug),
+            action: 'view',
+            country: r.country ? String(r.country) : null,
+            deviceType: r.device_type ? String(r.device_type) : null,
+            durationSec: Number(r.duration_sec ?? 0),
+            createdAt: new Date(r.created_at as string | Date).toISOString(),
+          })),
+          ...recentGameEventRows.map((r) => ({
+            type: 'event' as const,
+            slug: String(r.target),
+            action: String(r.action),
+            country: null,
+            deviceType: null,
+            durationSec: null,
+            createdAt: new Date(r.created_at as string | Date).toISOString(),
+          })),
+        ]
+          .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+          .slice(0, 30),
         classes: (() => {
           const cSum = classSummaryRows[0] || {};
           return {
