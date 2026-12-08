@@ -44,25 +44,53 @@ export function SingleGamePlayer({
   const frameWrapRef = useRef<HTMLDivElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [mobileScale, setMobileScale] = useState<number | null>(null);
+  const [maxFrameWidth, setMaxFrameWidth] = useState<number | null>(null);
+  const [stageOffset, setStageOffset] = useState<{ left: number; top: number }>({
+    left: 0,
+    top: 0,
+  });
   const { classes, activeClass, activeClassId, openDrawer } = useMyClasses();
 
   useEffect(() => {
     const el = frameWrapRef.current;
     if (!el) return;
     const updateScale = () => {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const isFullscreen = Boolean(document.fullscreenElement);
+
+      if (!isFullscreen && vh > 0 && vh < 560 && vw > vh) {
+        // Reserve ~108px for sticky navbar + spacing so the entire 16:9 stage fits below it
+        const targetH = Math.max(200, vh - 108);
+        setMaxFrameWidth(Math.floor((targetH * 16) / 9));
+      } else {
+        setMaxFrameWidth(null);
+      }
+
       const w = el.clientWidth;
-      if (w > 0 && w < 768 && !document.fullscreenElement) {
-        setMobileScale(w / 1024);
+      const h = el.clientHeight;
+      if (w > 0 && h > 0 && (w < 1024 || h < 576)) {
+        const scale = Math.min(w / 1024, h / 576);
+        setMobileScale(scale);
+        setStageOffset({
+          left: Math.max(0, Math.round((w - 1024 * scale) / 2)),
+          top: Math.max(0, Math.round((h - 576 * scale) / 2)),
+        });
       } else {
         setMobileScale(null);
+        setStageOffset({ left: 0, top: 0 });
       }
     };
     updateScale();
     const ro = new ResizeObserver(updateScale);
     ro.observe(el);
+    window.addEventListener('resize', updateScale);
+    window.addEventListener('orientationchange', updateScale);
     document.addEventListener('fullscreenchange', updateScale);
     return () => {
       ro.disconnect();
+      window.removeEventListener('resize', updateScale);
+      window.removeEventListener('orientationchange', updateScale);
       document.removeEventListener('fullscreenchange', updateScale);
     };
   }, []);
@@ -202,10 +230,11 @@ export function SingleGamePlayer({
           </div>
         </div>
 
-        {/* Fixed 16:9 Game Player Container (scales 1024x576 stage to fit <768px mobile viewports) */}
+        {/* Fixed 16:9 Game Player Container (scales 1024x576 stage to fit mobile portrait, landscape & short screens) */}
         <div
           ref={frameWrapRef}
-          className="relative w-full aspect-video rounded-2xl overflow-hidden border-4 border-slate-900 shadow-2xl bg-slate-950"
+          style={maxFrameWidth !== null ? { maxWidth: `${maxFrameWidth}px` } : undefined}
+          className="relative w-full mx-auto scroll-mt-24 aspect-video rounded-2xl overflow-hidden border-4 border-slate-900 shadow-2xl bg-slate-950"
         >
           <RotateLandscapePrompt />
           <iframe
@@ -215,6 +244,9 @@ export function SingleGamePlayer({
             style={
               mobileScale !== null
                 ? {
+                    position: 'absolute',
+                    left: `${stageOffset.left}px`,
+                    top: `${stageOffset.top}px`,
                     width: '1024px',
                     height: '576px',
                     transform: `scale(${mobileScale})`,
