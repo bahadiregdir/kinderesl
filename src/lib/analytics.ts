@@ -34,6 +34,16 @@ const TOOL_EVENT_TO_SLUG: Record<string, string> = {
   domino_pdf_print: 'domino-maker',
   sound_boxes_pdf_download: 'sound-boxes-maker',
   sound_boxes_pdf_print: 'sound-boxes-maker',
+  roll_and_graph_pdf_download: 'roll-and-graph-maker',
+  roll_and_graph_pdf_print: 'roll-and-graph-maker',
+  sight_word_pdf_download: 'sight-word-maker',
+  sight_word_pdf_print: 'sight-word-maker',
+  dot_marker_pdf_download: 'dot-marker-maker',
+  dot_marker_pdf_print: 'dot-marker-maker',
+  sentence_builder_pdf_download: 'sentence-builder-maker',
+  sentence_builder_pdf_print: 'sentence-builder-maker',
+  certificate_pdf_download: 'certificate-maker',
+  certificate_pdf_print: 'certificate-maker',
 };
 
 function postAnalyticsEvent(payload: Record<string, unknown>): void {

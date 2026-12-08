@@ -28,6 +28,9 @@ import {
   Scissors,
   Repeat,
   RectangleHorizontal,
+  Dices,
+  CircleDot,
+  Award,
   Blocks,
   ArrowRight,
   ShieldCheck,
@@ -204,6 +207,56 @@ export default function ToolsHubPage() {
       features: ['Closed-Loop Dominoes', 'Memory Pic↔Word', 'Patterned Card Backs'],
       cta: 'Create Dominoes PDF',
       icon: RectangleHorizontal,
+    },
+    {
+      href: '/tools/roll-and-graph-maker',
+      badge: 'Dice Math & ESL · 6, 8 & 10 Rows',
+      title: 'Roll & Graph Worksheet Generator',
+      description:
+        `Pick 2–6 drawings from ${CLIPART_COUNT} illustrations to build custom Roll & Graph PDF sheets with die faces, English word labels, and Most/Least prompts.`,
+      features: ['Die Faces 1–6', 'Full Color & B&W', 'Most / Least Prompt'],
+      cta: 'Create Roll & Graph PDF',
+      icon: Dices,
+    },
+    {
+      href: '/tools/sight-word-maker',
+      badge: 'Early Reading · Trace, Find & Build',
+      title: 'Sight Word Practice Worksheet Maker',
+      description:
+        'Generate multi-page Sight Word PDF packets (Read & Color, 4-line Trace & Write, 24-word Find & Circle grid, and Cut & Paste letter tiles) for any word list.',
+      features: ['Dolch & Fry Presets', 'Up to 8 Pages / PDF', 'Cut & Glue Tiles'],
+      cta: 'Create Sight Word PDF',
+      icon: BookOpenText,
+    },
+    {
+      href: '/tools/dot-marker-maker',
+      badge: 'Fine Motor · Bingo Daubers & Q-Tips',
+      title: 'Do-A-Dot & Dot Marker Worksheet Maker',
+      description:
+        'Turn letters A–Z, numbers 1–10, or short CVC words into circle-filled Do-A-Dot PDFs sized for bingo daubers or Q-tip painting with optional tracing rows.',
+      features: ['Dauber & Q-Tip Sizes', 'Corner Picture Badge', 'Optional Tracing Row'],
+      cta: 'Create Do-A-Dot PDF',
+      icon: CircleDot,
+    },
+    {
+      href: '/tools/sentence-builder-maker',
+      badge: 'Early Syntax · Cut, Glue & Write',
+      title: 'Cut & Paste Sentence Builder Maker',
+      description:
+        'Turn any 3 beginner sentences into illustrated cut-and-paste sentence scramble worksheets with picture clues, glue boxes, and 4-line writing guides.',
+      features: ['Picture Clues', 'Auto-Shuffled Tiles', '4-Line Writing Guide'],
+      cta: 'Create Sentence PDF',
+      icon: Scissors,
+    },
+    {
+      href: '/tools/certificate-maker',
+      badge: 'Classroom Awards · Up to 30 Kids',
+      title: 'Printable Classroom Award Certificate Maker',
+      description:
+        'Create Star of the Week, Alphabet Master, Reading Superstar, and 100 Days of School landscape certificates for one child or an entire class list.',
+      features: ['Batch Up to 30 Kids', 'Teal, Gold & B&W', 'Landscape Letter & A4'],
+      cta: 'Create Certificates PDF',
+      icon: Award,
     },
   ];
 

@@ -303,6 +303,101 @@ export const TOOL_REGISTRY: Record<string, ToolRegistryItem> = {
     schemaName: 'KinderESL Free Elkonin Sound Boxes Generator',
     previewKind: 'sound-boxes-maker',
   },
+  'roll-and-graph-maker': {
+    slug: 'roll-and-graph-maker',
+    path: '/tools/roll-and-graph-maker',
+    seoTitle: 'Free Roll & Graph Worksheet Generator (Dice Math & ESL)',
+    description:
+      `Create custom printable Roll & Graph PDF worksheets in Full Color or B&W (US Letter & A4) from ${CLIPART_COUNT} drawings with die faces and Most/Least prompts.`,
+    ogTitle: 'Free Roll & Graph Maker',
+    ogSubtitle: 'Roll a Die & Color Graph · Free PDF',
+    ogBadges: ['6, 8 & 10 Rows', 'US Letter & A4'],
+    ogAlt:
+      'Free Roll and Graph Worksheet Generator — Printable dice math and ESL vocabulary graphing worksheet for preschool and kindergarten',
+    pinDescription:
+      'Free Printable Roll & Graph Worksheet Maker for Preschool & Kindergarten! Pick 2–6 vocabulary pictures, choose 6, 8, or 10 rows, and download US Letter or A4 PDFs at KinderESL.com.',
+    sampleHeading: 'Printable Output Preview',
+    sampleCaption:
+      'Die face legend paired with a clean bar graph and optional Most / Least math reflection bar.',
+    schemaName: 'KinderESL Free Roll & Graph Worksheet Generator',
+    previewKind: 'generic',
+  },
+  'sight-word-maker': {
+    slug: 'sight-word-maker',
+    path: '/tools/sight-word-maker',
+    seoTitle: 'Free Sight Word Practice Worksheet Generator (Trace, Find & Build)',
+    description:
+      'Generate multi-page Sight Word Practice PDFs (Read & Color, Trace & Write, Find & Circle grid, and Cut & Paste letter tiles) in US Letter & A4.',
+    ogTitle: 'Free Sight Word Worksheet Maker',
+    ogSubtitle: 'Read · Trace · Find · Build · Free PDF',
+    ogBadges: ['Dolch & Fry Presets', 'Up to 8 Pages'],
+    ogAlt:
+      'Free Sight Word Practice Worksheet Generator — Printable read, trace, find, and cut-and-paste sight word worksheet',
+    pinDescription:
+      'Free Sight Word Practice Worksheet Maker for Kindergarten & ESL! Create Read, Trace, Find & Circle, and Cut & Paste letter tile PDFs for any word list at KinderESL.com.',
+    sampleHeading: 'Printable Output Preview',
+    sampleCaption:
+      '4-in-1 literacy center worksheet: Read & Color, 4-line Trace & Write, Find & Circle, and Cut & Glue tiles.',
+    schemaName: 'KinderESL Free Sight Word Practice Worksheet Generator',
+    previewKind: 'generic',
+  },
+  'dot-marker-maker': {
+    slug: 'dot-marker-maker',
+    path: '/tools/dot-marker-maker',
+    seoTitle: 'Free Do-A-Dot & Dot Marker Worksheet Generator (Letters & Numbers)',
+    description:
+      'Create custom printable Do-A-Dot / Q-Tip painting PDFs for letters A–Z, numbers 1–10, or short CVC words in US Letter & A4 with optional tracing row.',
+    ogTitle: 'Free Do-A-Dot Worksheet Maker',
+    ogSubtitle: 'Bingo Dauber & Q-Tip Fine Motor · Free PDF',
+    ogBadges: ['Dauber & Q-Tip Sizes', 'Letters & Numbers'],
+    ogAlt:
+      'Free Do-A-Dot and Dot Marker Worksheet Generator — Printable circle-filled letter and number dabber worksheet for toddlers and preschool',
+    pinDescription:
+      'Free Printable Do-A-Dot & Dot Marker Worksheet Maker for Preschool! Build bingo dauber and Q-tip fine-motor PDFs for letters, numbers, and CVC words at KinderESL.com.',
+    sampleHeading: 'Printable Output Preview',
+    sampleCaption:
+      'Evenly spaced dabber or Q-tip circles with optional corner picture badge and bottom tracing row.',
+    schemaName: 'KinderESL Free Do-A-Dot & Dot Marker Worksheet Generator',
+    previewKind: 'generic',
+  },
+  'sentence-builder-maker': {
+    slug: 'sentence-builder-maker',
+    path: '/tools/sentence-builder-maker',
+    seoTitle: 'Free Cut & Paste Sentence Builder Worksheet Generator',
+    description:
+      'Create custom printable Cut & Paste Sentence Builder PDFs with picture prompts, glue boxes, handwriting lines, and shuffled word tiles in US Letter & A4.',
+    ogTitle: 'Free Sentence Builder Maker',
+    ogSubtitle: 'Cut, Glue & Write Sentences · Free PDF',
+    ogBadges: ['Picture Prompts', 'US Letter & A4'],
+    ogAlt:
+      'Free Cut and Paste Sentence Builder Worksheet Generator — Printable early reading sentence unscramble worksheet with picture clues',
+    pinDescription:
+      'Free Cut & Paste Sentence Builder Worksheet Maker for Kindergarten & ESL! Turn any 3 sentences into illustrated cut, glue, and write PDFs at KinderESL.com.',
+    sampleHeading: 'Printable Output Preview',
+    sampleCaption:
+      'Illustrated sentence rows with glue boxes, 4-line writing guides, and shuffled scissor tiles.',
+    schemaName: 'KinderESL Free Cut & Paste Sentence Builder Worksheet Generator',
+    previewKind: 'generic',
+  },
+  'certificate-maker': {
+    slug: 'certificate-maker',
+    path: '/tools/certificate-maker',
+    seoTitle: 'Free Printable Preschool & ESL Award Certificate Maker',
+    description:
+      'Create custom landscape classroom award certificates (Star of the Week, Alphabet Master, 100 Days of School) for up to 30 students in US Letter & A4 PDF.',
+    ogTitle: 'Free Classroom Certificate Maker',
+    ogSubtitle: 'Star of the Week & Awards · Up to 30 Kids',
+    ogBadges: ['Batch Class List', 'Landscape PDF'],
+    ogAlt:
+      'Free Printable Preschool Award Certificate Maker — Custom Star of the Week and Alphabet Master classroom award PDF',
+    pinDescription:
+      'Free Printable Preschool & Kindergarten Award Certificate Maker! Create Star of the Week, Alphabet Master, and Reading Superstar PDFs for up to 30 kids at KinderESL.com.',
+    sampleHeading: 'Printable Output Preview',
+    sampleCaption:
+      'Landscape classroom award with mascot illustration, student name, teacher signature, and date.',
+    schemaName: 'KinderESL Free Printable Preschool & ESL Award Certificate Maker',
+    previewKind: 'generic',
+  },
 };
 
 export const TOOL_COUNT = Object.keys(TOOL_REGISTRY).length;

@@ -89,6 +89,9 @@ export function Navbar() {
     { title: 'Handwriting Sheet Maker', href: '/tools/handwriting-maker' },
     { title: 'Elkonin Sound Boxes', href: '/tools/sound-boxes-maker' },
     { title: 'CVC Mini-Book Maker', href: '/tools/mini-book-maker' },
+    { title: 'Sight Word Maker', href: '/tools/sight-word-maker' },
+    { title: 'Sentence Builder', href: '/tools/sentence-builder-maker' },
+    { title: 'Do-A-Dot Maker', href: '/tools/dot-marker-maker' },
   ];
 
   const gameToolsList = [
@@ -100,6 +103,8 @@ export function Navbar() {
     { title: 'Matching Maker', href: '/tools/matching-maker' },
     { title: 'Word Search Maker', href: '/tools/word-search-maker' },
     { title: 'Pattern Maker', href: '/tools/pattern-maker' },
+    { title: 'Roll & Graph Maker', href: '/tools/roll-and-graph-maker' },
+    { title: 'Certificate Maker', href: '/tools/certificate-maker' },
   ];
 
   const popularTopicsList = [
