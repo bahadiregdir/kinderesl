@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { dbUpsertSubscriber, isDatabaseConfigured } from '@/lib/db';
+import { sendWelcomeEmail } from '@/lib/email';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ALLOWED_ROLES = new Set(['teacher', 'parent', 'homeschooler']);
@@ -37,10 +38,21 @@ export async function POST(request: Request) {
     }
 
     const result = await dbUpsertSubscriber({ email: cleanEmail, role, source });
+
+    let welcomeEmailSent = false;
+    if (!result.alreadySubscribed) {
+      const emailResult = await sendWelcomeEmail(cleanEmail);
+      welcomeEmailSent = emailResult.sent;
+      if (!emailResult.sent && emailResult.error) {
+        console.warn('[newsletter] welcome email skipped/failed:', emailResult.error);
+      }
+    }
+
     return NextResponse.json({
       ok: true,
       alreadySubscribed: result.alreadySubscribed,
       persisted: true,
+      welcomeEmailSent,
     });
   } catch (err) {
     const msg = err instanceof Error ? err.message : 'Subscription failed';

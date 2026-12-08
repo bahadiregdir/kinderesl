@@ -7,6 +7,7 @@ import { DEFAULT_OG_IMAGE } from '@/lib/seo-meta';
 import { fetchAllWorksheets, fetchSiteSettings } from '@/lib/worksheets-store';
 import { toWorksheetCardItem } from '@/lib/worksheet-slim';
 import { TOOL_COUNT } from '@/data/tools';
+import { GAME_COUNT } from '@/data/games';
 import { LISTEN_WORD_COUNT } from '@/lib/audio';
 import { subjects } from '@/data/subjects';
 import { topics } from '@/data/topics';
@@ -493,7 +494,7 @@ export default async function HomePage() {
               href="/games"
               className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#F2B544] hover:bg-[#e5a635] text-slate-900 font-extrabold text-xs sm:text-sm shadow-sm transition-colors shrink-0 self-start sm:self-auto"
             >
-              <span>Play All 9 Smartboard Games</span>
+              <span>Play All {GAME_COUNT} Smartboard Games</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
