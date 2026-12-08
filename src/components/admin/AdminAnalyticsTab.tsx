@@ -956,7 +956,9 @@ export function AdminAnalyticsTab({
 
             <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-1.5">
               <div className="flex items-center justify-between text-slate-500">
-                <span className="text-[11px] font-bold uppercase tracking-wider">Toplam İndirme</span>
+                <span className="text-[11px] font-bold uppercase tracking-wider">
+                  Toplam İndirme (Tüm Zamanlar)
+                </span>
                 <Download className="w-4 h-4 text-emerald-600" />
               </div>
               <p className="text-2xl font-extrabold text-slate-900 tabular-nums">
@@ -964,6 +966,10 @@ export function AdminAnalyticsTab({
               </p>
               <p className="text-[11px] text-slate-500">
                 {data.overview.worksheetDownloadsTotal} kağıt · {data.overview.toolDownloadsTotal} araç
+                {' · '}
+                <span className="font-semibold text-emerald-700">
+                  Dönem kağıt: {((data.downloadFunnel?.onsiteDownloads ?? 0) + (data.downloadFunnel?.directCdnPdfHits ?? 0)).toLocaleString('tr-TR')}
+                </span>
               </p>
             </div>
 
