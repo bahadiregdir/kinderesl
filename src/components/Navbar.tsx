@@ -23,6 +23,8 @@ import {
 } from 'lucide-react';
 import { useLessonPack } from '@/context/LessonPackContext';
 import { useMyClasses } from '@/context/MyClassesContext';
+import { TOOL_COUNT } from '@/data/tools';
+import { topics } from '@/data/topics';
 import { LISTEN_WORD_COUNT } from '@/lib/audio';
 
 type MegaMenuKey = 'worksheets' | 'tools' | 'topics';
@@ -360,13 +362,13 @@ export function Navbar() {
                         {/* Mega Menu Footer */}
                         <div className="col-span-3 pt-3 border-t border-slate-100 flex items-center justify-between">
                           <span className="text-xs text-slate-500">
-                            14 free printable PDF makers — no sign-up required.
+                            {TOOL_COUNT} free printable PDF makers — no sign-up required.
                           </span>
                           <Link
                             href="/tools"
                             className="text-xs font-bold text-[#2E6B6B] hover:underline"
                           >
-                            View all 14 teacher tools →
+                            View all {TOOL_COUNT} teacher tools →
                           </Link>
                         </div>
                       </div>
@@ -435,7 +437,7 @@ export function Navbar() {
                             href="/topics"
                             className="text-xs font-bold text-[#2E6B6B] hover:underline"
                           >
-                            Browse all 14 topics →
+                            Browse all {topics.length} topics →
                           </Link>
                         </div>
                       </div>
