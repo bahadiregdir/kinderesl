@@ -2,6 +2,12 @@ import type { FAQItem } from '@/types/worksheet';
 import type { RelatedToolLink } from '@/lib/related-tools';
 import { extraGuides } from './guides-extra';
 
+export interface GuideReference {
+  title: string;
+  source: string;
+  url: string;
+}
+
 export interface GuideSection {
   heading: string;
   paragraphs: string[];
@@ -24,6 +30,7 @@ export interface EducatorGuide {
   relatedWorksheetSlugs: string[];
   relatedTools: RelatedToolLink[];
   faqs: FAQItem[];
+  references?: GuideReference[];
 }
 
 export const baseGuides: EducatorGuide[] = [
@@ -45,7 +52,7 @@ export const baseGuides: EducatorGuide[] = [
         heading: '1. Introduce One Letter Sound and One Concrete Picture Anchor',
         paragraphs: [
           'Avoid teaching letter names, uppercase, lowercase, and five unrelated vocabulary words in the same five-minute circle. For preschool beginners—especially English language learners who are hearing new English consonants and short vowels—pick one weekly focus letter and anchor its cleanest sound with a single concrete noun such as /a/ – apple, /b/ – ball, or /m/ – moon.',
-          'Hold up a large Full Color or B&W picture flashcard beside your whiteboard model. Pronounce the initial sound clearly three times while pointing to your lips so students notice tongue and mouth shape. Have the group echo the sound in three playful registers: normal teacher voice, quiet mouse whisper, and giant robot voice. Three quick choral echoes build phonological awareness far faster than asking silent children to recite individually.',
+          'Hold up a large Full Color or B&W picture flashcard beside your whiteboard model. Pronounce the initial sound clearly three times while pointing to your lips so students notice tongue and mouth shape. Have the group echo the sound in three playful registers: normal teacher voice, quiet mouse whisper, and giant robot voice. In classroom practice, brief choral echoes often help build phonological awareness more comfortably than asking shy or silent children to recite individually.',
         ],
         bullets: [
           'Clip the trailing vowel: say crisp /m/, /s/, /t/ rather than "muh," "suh," "tuh" so blending stays clean later.',
@@ -58,7 +65,7 @@ export const baseGuides: EducatorGuide[] = [
         heading: '2. Build Shoulder-to-Wrist Muscle Memory Before Pencils',
         paragraphs: [
           'Three- and four-year-olds develop motor control from the shoulder outward toward the fingertips. Handing over a sharp wooden pencil too soon forces cramped fist grips and shaky jagged strokes. Before distributing any worksheet, spend ninety seconds on "sky writing": ask everyone to stand, lock one straight elbow, and point two fingers toward the ceiling to trace a two-foot letter in the air.',
-          'Pair sky writing with consistent two- to three-word directional chants—"Start at the top, pull straight down, jump back up, bridge across." Next, ask learners to trace the big demonstration letter directly onto their palm or carpet square with a single pointer finger. That brief physical rehearsal wires top-down stroke direction before children ever look at the dashed lines on paper.',
+          'Pair sky writing with consistent two- to three-word directional chants—"Start at the top, pull straight down, jump back up, bridge across." Next, ask learners to trace the big demonstration letter directly onto their palm or carpet square with a single pointer finger. That brief physical rehearsal gives children a concrete movement cue for top-down stroke direction before they look at the dashed lines on paper.',
         ],
         bullets: [
           'Sticky-dot habit: always tap the starting point aloud ("Touch your dot!") before sliding a finger along the path.',
@@ -70,7 +77,7 @@ export const baseGuides: EducatorGuide[] = [
         heading: '3. Run a Guided 10-Minute Tracing Routine at Tables',
         paragraphs: [
           'Transition quietly to seats with either thick triangular crayons or broken two-inch golf pencils, both of which encourage a relaxed three-finger tripod pinch automatically. Rather than saying "Go finish your page," direct the table together for Row 1: "Fingers up! Pick up your crayon. Put the tip on starting dot number one—freeze!" A quick three-second sweep around the table lets you gently rotate backwards holds or point out bottom-to-top reversals before a single bad line is drawn.',
-          'Keep tracing quantity intentionally small so quality stays high. Five carefully formed letters anchored by clear starting dots teach far more motor precision than forty rushed, scribbled outlines. If a child finishes two rows with calm control, invite them to color the anchor illustration instead of adding extra drill lines.',
+          'Keep tracing quantity intentionally small so quality stays high. Many early-childhood educators find that five carefully formed letters anchored by clear starting dots support better motor control than forty rushed, scribbled outlines. If a child finishes two rows with calm control, invite them to color the anchor illustration instead of adding extra drill lines.',
         ],
         bullets: [
           'Step 1 (Minutes 0–3): Oral sound chant, lip check, and sky-writing stroke directions on the rug.',
@@ -571,7 +578,7 @@ export const baseGuides: EducatorGuide[] = [
       {
         heading: '4. Supporting ESL Learners When Function Words Feel Abstract',
         paragraphs: [
-          'Unlike concrete nouns such as "apple" or "cow," abstract Dolch glue words ("for," "where," "away," "here," "not") carry zero mental picture on their own. Whenever teaching prepositions or direction words ("up," "down," "in," "away"), act them out physically at the rug—toss a beanbag "up," crouch "down," step "away" from the carpet—so movement cements meaning before pencil tracing begins.',
+          'Unlike concrete nouns such as "apple" or "cow," abstract Dolch glue words ("for," "where," "away," "here," "not") carry little mental imagery on their own. Whenever teaching prepositions or direction words ("up," "down," "in," "away"), acting them out physically at the rug—tossing a beanbag "up," crouching "down," stepping "away" from the carpet—gives learners a concrete movement anchor before pencil tracing begins.',
         ],
       },
       {
@@ -882,7 +889,7 @@ export const baseGuides: EducatorGuide[] = [
     datePublished: '2026-11-26',
     dateModified: '2026-11-30',
     intro:
-      'Preschoolers acquire English vocabulary effortlessly when words feel like games they can touch, chase, whisper, and giggle over. You never need screens, noisy timers, or pricey plastic kits: a single laminated deck of Full Color flashcards, a shuffled set of bingo boards, and a handful of crisp 3-minute games let you adjust classroom energy up or down anytime you need.',
+      'Many preschoolers engage more naturally with English vocabulary when words are introduced through playful, hands-on games they can touch, move to, and repeat together. You do not need screens, noisy timers, or expensive plastic kits: a laminated deck of Full Color flashcards, a shuffled set of bingo boards, and a handful of crisp 3-minute games let you adjust classroom energy up or down anytime you need.',
     sections: [
       {
         heading: '1. Five Calm Flashcard Games for Focused Carpet Listening',
@@ -1232,4 +1239,101 @@ export const guides: EducatorGuide[] = [...baseGuides, ...extraGuides];
 
 export function getGuideBySlug(slug: string): EducatorGuide | undefined {
   return guides.find((g) => g.slug === slug);
+}
+
+const REFERENCE_POOL = {
+  phonological: {
+    title: 'Phonological and Phonemic Awareness',
+    source: 'Reading Rockets',
+    url: 'https://www.readingrockets.org/topics/phonological-and-phonemic-awareness',
+  },
+  phonics: {
+    title: 'Phonics and Decoding',
+    source: 'Reading Rockets',
+    url: 'https://www.readingrockets.org/topics/phonics-and-decoding',
+  },
+  writing: {
+    title: 'Writing & Early Handwriting Development',
+    source: 'Reading Rockets',
+    url: 'https://www.readingrockets.org/topics/writing',
+  },
+  vocabulary: {
+    title: 'Vocabulary Instruction',
+    source: 'Reading Rockets',
+    url: 'https://www.readingrockets.org/topics/vocabulary',
+  },
+  ell: {
+    title: 'Teaching English Language Learners',
+    source: 'Reading Rockets',
+    url: 'https://www.readingrockets.org/topics/english-language-learners',
+  },
+  wwcReading: {
+    title: 'Foundational Skills to Support Reading for Understanding (Practice Guide)',
+    source: 'IES What Works Clearinghouse',
+    url: 'https://ies.ed.gov/ncee/wwc/PracticeGuide/21',
+  },
+  wwcMath: {
+    title: 'Teaching Math to Young Children (Practice Guide)',
+    source: 'IES What Works Clearinghouse',
+    url: 'https://ies.ed.gov/ncee/wwc/PracticeGuide/18',
+  },
+  wwcPreK: {
+    title: 'Preparing Young Children for School (Practice Guide)',
+    source: 'IES What Works Clearinghouse',
+    url: 'https://ies.ed.gov/ncee/wwc/PracticeGuide/29',
+  },
+  tesol: {
+    title: 'The 6 Principles for Exemplary Teaching of English Learners',
+    source: 'TESOL International Association',
+    url: 'https://www.tesol.org/the-6-principles/',
+  },
+  colorin: {
+    title: 'Research-Based Strategies for Multilingual & ELL Classrooms',
+    source: 'Colorín Colorado',
+    url: 'https://www.colorincolorado.org/',
+  },
+} satisfies Record<string, GuideReference>;
+
+/**
+ * Returns 3–4 authoritative early-childhood and ESL reading references matched to a guide.
+ */
+export function getGuideReferences(guide: EducatorGuide): GuideReference[] {
+  if (guide.references && guide.references.length > 0) {
+    return guide.references;
+  }
+  const cat = `${guide.category} ${guide.slug}`.toLowerCase();
+
+  if (cat.includes('math') || cat.includes('counting') || cat.includes('number') || cat.includes('ten-frame')) {
+    return [
+      REFERENCE_POOL.wwcMath,
+      REFERENCE_POOL.wwcPreK,
+      REFERENCE_POOL.tesol,
+      REFERENCE_POOL.colorin,
+    ];
+  }
+
+  if (cat.includes('motor') || cat.includes('handwriting') || cat.includes('pencil') || cat.includes('name')) {
+    return [
+      REFERENCE_POOL.writing,
+      REFERENCE_POOL.wwcPreK,
+      REFERENCE_POOL.phonological,
+      REFERENCE_POOL.ell,
+    ];
+  }
+
+  if (cat.includes('phonics') || cat.includes('alphabet') || cat.includes('cvc') || cat.includes('sight') || cat.includes('reading') || cat.includes('sound')) {
+    return [
+      REFERENCE_POOL.wwcReading,
+      REFERENCE_POOL.phonological,
+      REFERENCE_POOL.phonics,
+      REFERENCE_POOL.ell,
+    ];
+  }
+
+  return [
+    REFERENCE_POOL.tesol,
+    REFERENCE_POOL.vocabulary,
+    REFERENCE_POOL.colorin,
+    REFERENCE_POOL.wwcPreK,
+  ];
 }

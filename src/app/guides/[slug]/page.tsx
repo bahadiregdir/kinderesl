@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
-import { guides, getGuideBySlug } from '@/data/guides';
+import { guides, getGuideBySlug, getGuideReferences } from '@/data/guides';
 import { fetchAllWorksheets, fetchSiteSettings } from '@/lib/worksheets-store';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { WorksheetCard } from '@/components/WorksheetCard';
@@ -14,7 +14,7 @@ import { AdUnit } from '@/components/AdUnit';
 import { getSiteUrl, siteConfig, toAbsoluteAssetUrl } from '@/config/site';
 import { TOOL_COUNT } from '@/data/tools';
 import { DEFAULT_OG_IMAGE, buildSeoDescription, buildSeoTitle } from '@/lib/seo-meta';
-import { Clock, BookOpen, CheckCircle2, Sparkles, ArrowLeft, ArrowRight, Wand2 } from 'lucide-react';
+import { Clock, BookOpen, CheckCircle2, Sparkles, ArrowLeft, ArrowRight, Wand2, ExternalLink, Info } from 'lucide-react';
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -85,6 +85,7 @@ export default async function GuideDetailPage({ params }: Props) {
 
   const siteUrl = getSiteUrl();
   const pageUrl = `${siteUrl}/guides/${guide.slug}`;
+  const references = getGuideReferences(guide);
   const heroImagePath = `/images/guides/${guide.slug}.png`;
   const heroImageUrl = toAbsoluteAssetUrl(heroImagePath, siteUrl);
   const articleSchema = {
@@ -304,6 +305,43 @@ export default async function GuideDetailPage({ params }: Props) {
         )}
 
         <AuthorBox isCompact={false} author={settings.author} />
+
+        {/* Classroom Practice Note */}
+        <aside className="rounded-xl border border-slate-200 bg-slate-50/80 p-4 sm:p-5 flex items-start gap-3 text-xs text-slate-600 leading-relaxed">
+          <Info className="w-4 h-4 text-[#2E6B6B] shrink-0 mt-0.5" />
+          <div>
+            <strong className="text-slate-800">Classroom Practice Note:</strong>{' '}
+            The routines and pacing tips in this guide are practical teaching suggestions designed for preschool, kindergarten, and ESL classrooms. They are intended to support everyday instruction and do not replace formal curriculum standards, individualized learning plans, or independent clinical/developmental evaluations.
+          </div>
+        </aside>
+
+        {/* References & Further Reading */}
+        {references.length > 0 && (
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 space-y-3">
+            <h2 className="text-base sm:text-lg font-bold text-slate-900 font-heading flex items-center gap-2">
+              <BookOpen className="w-4 h-4 text-[#2E6B6B]" />
+              <span>References &amp; Further Reading</span>
+            </h2>
+            <p className="text-xs text-slate-500">
+              Explore research-based practice guides and early-childhood literacy/ESL frameworks from established educational organizations:
+            </p>
+            <ul className="space-y-2 pt-1">
+              {references.map((ref) => (
+                <li key={ref.url} className="text-xs sm:text-sm">
+                  <a
+                    href={ref.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 font-semibold text-[#2E6B6B] hover:underline"
+                  >
+                    <span>{ref.source}: {ref.title}</span>
+                    <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {guide.faqs.length > 0 && (
           <FAQAccordion items={guide.faqs} title="Educator FAQ" />

@@ -13,7 +13,7 @@ export const extraGuides: EducatorGuide[] = [
     datePublished: '2026-12-05',
     dateModified: '2026-12-05',
     intro:
-      'Handwriting struggles in kindergarten rarely start with letters—they almost always start with hand strength and pencil grip. Before asking three- and four-year-olds to trace small letters, a few minutes of intentional fine-motor warm-up and posture setup makes every tracing sheet calmer and more successful.',
+      'Handwriting struggles in kindergarten often begin before letter practice—frequently with hand strength, posture, and pencil grip. Before asking three- and four-year-olds to trace small letters, a few minutes of intentional fine-motor warm-up and posture setup can make tracing time calmer and more manageable.',
     sections: [
       {
         heading: 'Why Grip Matters Before Letters',
@@ -232,7 +232,7 @@ export const extraGuides: EducatorGuide[] = [
       {
         question: 'What is the easiest shape to teach first?',
         answer:
-          'Circle is almost always recognized fastest because it connects to balls, suns, wheels, and clocks, followed by square, triangle, and star.',
+          'Many preschoolers recognize circles early on because they connect naturally to balls, suns, wheels, and clocks, followed by squares, triangles, and stars.',
       },
     ],
   },

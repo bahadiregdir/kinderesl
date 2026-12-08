@@ -103,6 +103,9 @@ export default async function AboutPage() {
               , giving children and parents a consistent pronunciation model at home or in listening centers.
             </li>
           </ul>
+          <p className="text-xs sm:text-sm text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-4">
+            <strong>Editorial Scope:</strong> Our teaching guides share practical classroom routines and instructional tips informed by established early-childhood and ESL practice frameworks. They are not independently audited clinical assessments or a replacement for local school curriculum requirements.
+          </p>
         </section>
 
         <section className="space-y-6">
