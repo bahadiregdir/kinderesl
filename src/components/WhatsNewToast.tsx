@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowRight, Sparkles, X } from 'lucide-react';
 import { ACTIVE_WHATS_NEW, type WhatsNewItem } from '@/config/whats-new';
+import { trackInteraction } from '@/lib/analytics';
 import type { SiteSettings } from '@/types/worksheet';
 
 const STORAGE_KEY = 'kinderesl_whats_new_seen_v1';
@@ -54,6 +55,7 @@ export function WhatsNewToast({ config }: WhatsNewToastProps) {
 
     const timer = window.setTimeout(() => {
       setVisible(true);
+      trackInteraction('whats_new', 'shown', item.id);
     }, 2000);
 
     return () => window.clearTimeout(timer);
@@ -63,12 +65,13 @@ export function WhatsNewToast({ config }: WhatsNewToastProps) {
     return null;
   }
 
-  const markSeen = () => {
+  const markSeen = (action: 'dismiss' | 'click') => {
     try {
       window.localStorage.setItem(STORAGE_KEY, item.id);
     } catch {
       // Ignore storage errors
     }
+    trackInteraction('whats_new', action, item.id);
     setVisible(false);
   };
 
@@ -90,7 +93,7 @@ export function WhatsNewToast({ config }: WhatsNewToastProps) {
           </span>
           <button
             type="button"
-            onClick={markSeen}
+            onClick={() => markSeen('dismiss')}
             aria-label="Dismiss announcement"
             className="p-0.5 sm:p-1 rounded-lg text-white/75 hover:text-white hover:bg-white/15 transition-colors"
           >
@@ -103,7 +106,7 @@ export function WhatsNewToast({ config }: WhatsNewToastProps) {
           {item.imageUrl && (
             <Link
               href={item.href}
-              onClick={markSeen}
+              onClick={() => markSeen('click')}
               className="shrink-0 w-11 h-11 rounded-lg overflow-hidden border border-slate-200 bg-slate-900 block"
             >
               <img
@@ -125,7 +128,7 @@ export function WhatsNewToast({ config }: WhatsNewToastProps) {
           </div>
           <Link
             href={item.href}
-            onClick={markSeen}
+            onClick={() => markSeen('click')}
             className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#F2B544] hover:bg-[#e5a635] text-slate-950 text-[11px] font-extrabold shadow-2xs"
           >
             <span>Open</span>
@@ -138,7 +141,7 @@ export function WhatsNewToast({ config }: WhatsNewToastProps) {
           {item.imageUrl && (
             <Link
               href={item.href}
-              onClick={markSeen}
+              onClick={() => markSeen('click')}
               className="group shrink-0 w-20 h-16 rounded-xl overflow-hidden border border-slate-200 bg-slate-900 shadow-xs block"
             >
               <img
@@ -161,7 +164,7 @@ export function WhatsNewToast({ config }: WhatsNewToastProps) {
             <div className="pt-0.5">
               <Link
                 href={item.href}
-                onClick={markSeen}
+                onClick={() => markSeen('click')}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F2B544] hover:bg-[#e5a635] text-slate-950 text-xs font-extrabold shadow-2xs transition-colors"
               >
                 <span>{item.ctaLabel}</span>

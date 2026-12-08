@@ -773,7 +773,7 @@ const SECTION_LABELS: Record<string, string> = {
 };
 
 export async function dbRecordInteraction(input: {
-  category: 'listen' | 'game' | 'download_cta' | 'classes';
+  category: 'listen' | 'game' | 'download_cta' | 'classes' | 'whats_new';
   action: string;
   target: string;
   meta?: Record<string, unknown> | null;
@@ -840,6 +840,8 @@ export async function dbGetDetailedAnalytics(
     recentListenEventRows,
     recentGameViewRows,
     recentGameEventRows,
+    whatsNewSummaryRows,
+    whatsNewRecentRows,
   ] = await Promise.all([
     sql`
       WITH range_pv AS (
@@ -1242,6 +1244,27 @@ export async function dbGetDetailedAnalytics(
       ORDER BY created_at DESC
       LIMIT 20
     `,
+    sql`
+      SELECT
+        COUNT(*) FILTER (WHERE action = 'shown')::int AS shown,
+        COUNT(*) FILTER (WHERE action = 'click')::int AS clicks,
+        COUNT(*) FILTER (WHERE action = 'dismiss')::int AS dismissals
+      FROM interaction_events
+      WHERE category = 'whats_new'
+        AND created_at >= ${sinceIso}::timestamptz
+        AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
+        AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
+    `,
+    sql`
+      SELECT action, target, created_at
+      FROM interaction_events
+      WHERE category = 'whats_new'
+        AND created_at >= ${sinceIso}::timestamptz
+        AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
+        AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
+      ORDER BY created_at DESC
+      LIMIT 20
+    `,
   ]);
 
   const ov = overviewRows[0] || {};
@@ -1534,6 +1557,19 @@ export async function dbGetDetailedAnalytics(
                 createdAt: new Date(r.created_at as string | Date).toISOString(),
               };
             }),
+          };
+        })(),
+        whatsNew: (() => {
+          const wSum = whatsNewSummaryRows[0] || {};
+          return {
+            shown: Number(wSum.shown ?? 0),
+            clicks: Number(wSum.clicks ?? 0),
+            dismissals: Number(wSum.dismissals ?? 0),
+            recentEvents: whatsNewRecentRows.map((r) => ({
+              action: String(r.action),
+              target: String(r.target),
+              createdAt: new Date(r.created_at as string | Date).toISOString(),
+            })),
           };
         })(),
       };

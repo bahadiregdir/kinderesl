@@ -248,6 +248,16 @@ export interface DetailedAnalyticsPayload {
         createdAt: string;
       }>;
     };
+    whatsNew: {
+      shown: number;
+      clicks: number;
+      dismissals: number;
+      recentEvents: Array<{
+        action: string;
+        target: string;
+        createdAt: string;
+      }>;
+    };
   };
 }
 

@@ -628,6 +628,92 @@ export function AdminAnalyticsTab({
                   </p>
                 )}
               </section>
+
+              {/* What's New Duyuru Kartı Performansı */}
+              <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                  <div className="flex items-center gap-2">
+                    <MousePointerClick className="w-4 h-4 text-[#F2B544]" />
+                    <h3 className="text-sm font-bold text-slate-900 font-heading">
+                      Duyuru Kartı (What&apos;s New) Performansı
+                    </h3>
+                  </div>
+                  <span className="text-[11px] text-slate-400">
+                    Gösterim · Linke Tıklama · Kapatma
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-3 gap-3">
+                  <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-1">
+                    <span className="text-[11px] font-bold text-slate-500 uppercase">Gösterim</span>
+                    <p className="text-2xl font-extrabold text-slate-900 tabular-nums">
+                      {data.engagement.whatsNew.shown}
+                    </p>
+                  </div>
+                  <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-1">
+                    <span className="text-[11px] font-bold text-slate-500 uppercase">Linke Tıklama</span>
+                    <p className="text-2xl font-extrabold text-[#2E6B6B] tabular-nums">
+                      {data.engagement.whatsNew.clicks}
+                      {data.engagement.whatsNew.shown > 0 && (
+                        <span className="text-xs font-bold text-slate-500 ml-1.5">
+                          (%{Math.round((data.engagement.whatsNew.clicks / data.engagement.whatsNew.shown) * 100)})
+                        </span>
+                      )}
+                    </p>
+                  </div>
+                  <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-1">
+                    <span className="text-[11px] font-bold text-slate-500 uppercase">Kapatıldı (X)</span>
+                    <p className="text-2xl font-extrabold text-amber-700 tabular-nums">
+                      {data.engagement.whatsNew.dismissals}
+                    </p>
+                  </div>
+                </div>
+
+                {data.engagement.whatsNew.recentEvents.length > 0 ? (
+                  <div className="space-y-1.5 max-h-52 overflow-y-auto pt-1">
+                    {data.engagement.whatsNew.recentEvents.map((ev, idx) => {
+                      const label =
+                        ev.action === 'click'
+                          ? 'Linke Gitti'
+                          : ev.action === 'dismiss'
+                            ? 'Kapattı (X)'
+                            : ev.action === 'shown'
+                              ? 'Gösterildi'
+                              : ev.action;
+                      return (
+                        <div
+                          key={`${ev.createdAt}-${idx}`}
+                          className="flex items-center justify-between text-xs py-1.5 border-b border-slate-50"
+                        >
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                                ev.action === 'click'
+                                  ? 'bg-emerald-50 text-emerald-700'
+                                  : ev.action === 'dismiss'
+                                    ? 'bg-amber-50 text-amber-700'
+                                    : 'bg-slate-100 text-slate-700'
+                              }`}
+                            >
+                              {label}
+                            </span>
+                            <span className="font-mono text-[11px] text-slate-600 truncate">
+                              {ev.target}
+                            </span>
+                          </div>
+                          <span className="text-slate-500 tabular-nums shrink-0">
+                            {formatShortTime(ev.createdAt)}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="text-xs text-slate-500 py-4 text-center">
+                    Seçili aralıkta henüz What&apos;s New etkileşimi yok.
+                  </p>
+                )}
+              </section>
             </>
           ) : null}
         </div>

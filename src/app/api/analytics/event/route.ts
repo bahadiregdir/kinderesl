@@ -80,7 +80,10 @@ export async function POST(request: Request) {
 
     if (
       body.type === 'interaction' &&
-      (body.category === 'listen' || body.category === 'game' || body.category === 'classes') &&
+      (body.category === 'listen' ||
+        body.category === 'game' ||
+        body.category === 'classes' ||
+        body.category === 'whats_new') &&
       typeof body.action === 'string' &&
       typeof body.target === 'string'
     ) {
