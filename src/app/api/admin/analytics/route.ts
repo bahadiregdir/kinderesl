@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { requireAdminApiAccess } from '@/lib/admin-api-guard';
 import { dbGetDetailedAnalytics, isDatabaseConfigured } from '@/lib/db';
 
-const ALLOWED_DAYS = new Set([0, 7, 30, 90]);
+const ALLOWED_DAYS = new Set([0, 1, 7, 30, 90]);
 
 export async function GET(request: Request) {
   const access = await requireAdminApiAccess(request);
@@ -11,6 +11,10 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const rawDays = Number(searchParams.get('days') ?? '30');
   const days = Number.isFinite(rawDays) && ALLOWED_DAYS.has(rawDays) ? rawDays : 30;
+  const rawDate = searchParams.get('date')?.trim() || '';
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : undefined;
+  const rawTz = Number(searchParams.get('tzOffset'));
+  const tzOffset = Number.isFinite(rawTz) ? rawTz : 0;
   const hideSuspect = searchParams.get('hideSuspect') !== '0';
   const showInternal = searchParams.get('showInternal') === '1';
 
@@ -22,11 +26,17 @@ export async function GET(request: Request) {
   }
 
   try {
-    const analytics = await dbGetDetailedAnalytics(days, { hideSuspect, showInternal });
+    const analytics = await dbGetDetailedAnalytics(days, {
+      hideSuspect,
+      showInternal,
+      date,
+      tzOffset,
+    });
     return NextResponse.json(
       {
         analytics,
         days,
+        date: date ?? null,
         databaseConfigured: true,
       },
       {

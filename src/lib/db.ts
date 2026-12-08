@@ -832,17 +832,39 @@ export async function dbRecordInteraction(input: {
 
 export async function dbGetDetailedAnalytics(
   days: number,
-  options: { hideSuspect?: boolean; showInternal?: boolean } = {}
+  options: { hideSuspect?: boolean; showInternal?: boolean; date?: string; tzOffset?: number } = {}
 ): Promise<DetailedAnalyticsPayload> {
   await ensureDatabaseSchema();
   const sql = getSql();
   const hideSuspect = options.hideSuspect !== false;
   const showInternal = options.showInternal === true;
-  const safeDays = days === 0 ? 0 : Math.min(Math.max(Math.floor(days) || 30, 1), 365);
-  const sinceIso =
-    safeDays === 0
-      ? '1970-01-01T00:00:00.000Z'
-      : new Date(Date.now() - safeDays * 86_400_000).toISOString();
+  const rawDate = options.date?.trim();
+  const isValidDate = Boolean(rawDate && /^\d{4}-\d{2}-\d{2}$/.test(rawDate));
+  const tzOffsetMin = Number.isFinite(options.tzOffset) ? Number(options.tzOffset) : 0;
+  const safeDays = isValidDate ? 1 : days === 0 ? 0 : Math.min(Math.max(Math.floor(days) || 30, 1), 365);
+
+  let sinceIso: string;
+  let untilIso = '2100-01-01T00:00:00.000Z';
+
+  if (isValidDate && rawDate) {
+    const [y, m, d] = rawDate.split('-').map(Number);
+    const startUtcMs = Date.UTC(y, m - 1, d, 0, 0, 0) + tzOffsetMin * 60_000;
+    sinceIso = new Date(startUtcMs).toISOString();
+    untilIso = new Date(startUtcMs + 86_400_000).toISOString();
+  } else if (safeDays === 1) {
+    const localNowMs = Date.now() - tzOffsetMin * 60_000;
+    const localDate = new Date(localNowMs);
+    const startUtcMs =
+      Date.UTC(localDate.getUTCFullYear(), localDate.getUTCMonth(), localDate.getUTCDate(), 0, 0, 0) +
+      tzOffsetMin * 60_000;
+    sinceIso = new Date(startUtcMs).toISOString();
+    untilIso = new Date(startUtcMs + 86_400_000).toISOString();
+  } else {
+    sinceIso =
+      safeDays === 0
+        ? '1970-01-01T00:00:00.000Z'
+        : new Date(Date.now() - safeDays * 86_400_000).toISOString();
+  }
 
   const [
     overviewRows,
@@ -884,7 +906,7 @@ export async function dbGetDetailedAnalytics(
       WITH range_pv AS (
         SELECT path, session_id, duration_ms, created_at
         FROM page_views
-        WHERE created_at >= ${sinceIso}::timestamptz
+        WHERE created_at >= ${sinceIso}::timestamptz AND created_at < ${untilIso}::timestamptz
           AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
           AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
       ),
@@ -914,7 +936,7 @@ export async function dbGetDetailedAnalytics(
         COUNT(*) FILTER (WHERE COALESCE(is_suspect, FALSE) = TRUE)::int AS suspect_views,
         COUNT(*) FILTER (WHERE COALESCE(is_internal, FALSE) = TRUE)::int AS internal_views
       FROM page_views
-      WHERE created_at >= ${sinceIso}::timestamptz
+      WHERE created_at >= ${sinceIso}::timestamptz AND created_at < ${untilIso}::timestamptz
     `,
     sql`
       SELECT
@@ -922,7 +944,7 @@ export async function dbGetDetailedAnalytics(
         COUNT(*)::int AS views,
         COUNT(DISTINCT session_id)::int AS sessions
       FROM page_views
-      WHERE created_at >= ${sinceIso}::timestamptz
+      WHERE created_at >= ${sinceIso}::timestamptz AND created_at < ${untilIso}::timestamptz
         AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
         AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
       GROUP BY DATE_TRUNC('day', created_at)
@@ -939,7 +961,7 @@ export async function dbGetDetailedAnalytics(
         COUNT(DISTINCT session_id)::int AS sessions,
         COALESCE(ROUND(AVG(duration_ms) FILTER (WHERE duration_ms > 0) / 1000.0), 0)::int AS avg_duration_sec
       FROM page_views
-      WHERE created_at >= ${sinceIso}::timestamptz
+      WHERE created_at >= ${sinceIso}::timestamptz AND created_at < ${untilIso}::timestamptz
         AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
         AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
       GROUP BY 1, 2
@@ -962,7 +984,7 @@ export async function dbGetDetailedAnalytics(
         COUNT(DISTINCT session_id)::int AS sessions,
         COALESCE(ROUND(AVG(duration_ms) FILTER (WHERE duration_ms > 0) / 1000.0), 0)::int AS avg_duration_sec
       FROM page_views
-      WHERE created_at >= ${sinceIso}::timestamptz
+      WHERE created_at >= ${sinceIso}::timestamptz AND created_at < ${untilIso}::timestamptz
         AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
         AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
       GROUP BY 1
@@ -974,7 +996,7 @@ export async function dbGetDetailedAnalytics(
         COUNT(*)::int AS views,
         COUNT(DISTINCT session_id)::int AS sessions
       FROM page_views
-      WHERE created_at >= ${sinceIso}::timestamptz
+      WHERE created_at >= ${sinceIso}::timestamptz AND created_at < ${untilIso}::timestamptz
         AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
         AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
       GROUP BY 1
@@ -986,7 +1008,7 @@ export async function dbGetDetailedAnalytics(
         COUNT(*)::int AS views,
         COUNT(DISTINCT session_id)::int AS sessions
       FROM page_views
-      WHERE created_at >= ${sinceIso}::timestamptz
+      WHERE created_at >= ${sinceIso}::timestamptz AND created_at < ${untilIso}::timestamptz
         AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
         AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
       GROUP BY 1
@@ -1004,7 +1026,7 @@ export async function dbGetDetailedAnalytics(
         COUNT(DISTINCT session_id)::int AS sessions,
         COALESCE(ROUND(AVG(duration_ms) FILTER (WHERE duration_ms > 0) / 1000.0), 0)::int AS avg_duration_sec
       FROM page_views
-      WHERE created_at >= ${sinceIso}::timestamptz
+      WHERE created_at >= ${sinceIso}::timestamptz AND created_at < ${untilIso}::timestamptz
         AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
         AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
         AND (path = '/tools' OR path LIKE '/tools/%')
@@ -1020,7 +1042,7 @@ export async function dbGetDetailedAnalytics(
         COUNT(*) FILTER (WHERE is_exit = TRUE)::int AS exits,
         COALESCE(ROUND(AVG(duration_ms) FILTER (WHERE duration_ms > 0) / 1000.0), 0)::int AS avg_duration_sec
       FROM page_views
-      WHERE created_at >= ${sinceIso}::timestamptz
+      WHERE created_at >= ${sinceIso}::timestamptz AND created_at < ${untilIso}::timestamptz
         AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
         AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
       GROUP BY path
@@ -1033,7 +1055,7 @@ export async function dbGetDetailedAnalytics(
           SPLIT_PART(SUBSTRING(path FROM 13), '/', 1) AS slug,
           COUNT(*)::int AS period_views
         FROM page_views
-        WHERE created_at >= ${sinceIso}::timestamptz
+        WHERE created_at >= ${sinceIso}::timestamptz AND created_at < ${untilIso}::timestamptz
           AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
           AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
           AND path LIKE '/worksheets/%'
@@ -1065,7 +1087,7 @@ export async function dbGetDetailedAnalytics(
     sql`
       SELECT query, search_count, zero_result_count, last_searched_at
       FROM search_queries
-      WHERE last_searched_at >= ${sinceIso}::timestamptz
+      WHERE last_searched_at >= ${sinceIso}::timestamptz AND last_searched_at < ${untilIso}::timestamptz
       ORDER BY search_count DESC, last_searched_at DESC
       LIMIT 20
     `,
@@ -1086,7 +1108,7 @@ export async function dbGetDetailedAnalytics(
         COALESCE((ARRAY_AGG(device_type ORDER BY created_at ASC, id ASC))[1], 'desktop') AS device_type,
         (ARRAY_AGG(country ORDER BY created_at ASC, id ASC) FILTER (WHERE country IS NOT NULL))[1] AS country
       FROM page_views
-      WHERE created_at >= ${sinceIso}::timestamptz
+      WHERE created_at >= ${sinceIso}::timestamptz AND created_at < ${untilIso}::timestamptz
         AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
         AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
       GROUP BY session_id
@@ -1102,7 +1124,7 @@ export async function dbGetDetailedAnalytics(
         COUNT(*)::int AS views,
         COUNT(DISTINCT session_id)::int AS sessions
       FROM page_views
-      WHERE created_at >= ${sinceIso}::timestamptz
+      WHERE created_at >= ${sinceIso}::timestamptz AND created_at < ${untilIso}::timestamptz
         AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
         AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
         AND path LIKE '/listen%'
@@ -1119,14 +1141,14 @@ export async function dbGetDetailedAnalytics(
         COUNT(*) FILTER (WHERE action = 'qr_download')::int AS qr_downloads
       FROM interaction_events
       WHERE category = 'listen'
-        AND created_at >= ${sinceIso}::timestamptz
+        AND created_at >= ${sinceIso}::timestamptz AND created_at < ${untilIso}::timestamptz
     `,
     sql`
       SELECT target AS word, COUNT(*)::int AS plays
       FROM interaction_events
       WHERE category = 'listen'
         AND action = 'word_play'
-        AND created_at >= ${sinceIso}::timestamptz
+        AND created_at >= ${sinceIso}::timestamptz AND created_at < ${untilIso}::timestamptz
       GROUP BY target
       ORDER BY plays DESC
       LIMIT 15
@@ -1140,7 +1162,7 @@ export async function dbGetDetailedAnalytics(
         COUNT(*)::int AS views,
         COUNT(DISTINCT session_id)::int AS sessions
       FROM page_views
-      WHERE created_at >= ${sinceIso}::timestamptz
+      WHERE created_at >= ${sinceIso}::timestamptz AND created_at < ${untilIso}::timestamptz
         AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
         AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
         AND path LIKE '/games%'
@@ -1155,13 +1177,13 @@ export async function dbGetDetailedAnalytics(
         COUNT(*) FILTER (WHERE action = 'game_complete')::int AS completes
       FROM interaction_events
       WHERE category = 'game'
-        AND created_at >= ${sinceIso}::timestamptz
+        AND created_at >= ${sinceIso}::timestamptz AND created_at < ${untilIso}::timestamptz
       GROUP BY target
     `,
     sql`
       SELECT COUNT(*)::int AS detail_views
       FROM page_views
-      WHERE created_at >= ${sinceIso}::timestamptz
+      WHERE created_at >= ${sinceIso}::timestamptz AND created_at < ${untilIso}::timestamptz
         AND path LIKE '/worksheets/%'
         AND path NOT IN ('/worksheets/alphabet', '/worksheets/phonics', '/worksheets/numbers-counting', '/worksheets/shapes-colors', '/worksheets/vocabulary', '/worksheets/thinking-skills')
         AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
@@ -1171,7 +1193,7 @@ export async function dbGetDetailedAnalytics(
       SELECT COUNT(*)::int AS cta_clicks
       FROM interaction_events
       WHERE category = 'download_cta'
-        AND created_at >= ${sinceIso}::timestamptz
+        AND created_at >= ${sinceIso}::timestamptz AND created_at < ${untilIso}::timestamptz
         AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
         AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
     `,
@@ -1180,14 +1202,14 @@ export async function dbGetDetailedAnalytics(
         COUNT(*) FILTER (WHERE is_direct_cdn = FALSE)::int AS onsite_downloads,
         COUNT(*) FILTER (WHERE is_direct_cdn = TRUE)::int AS direct_cdn_hits
       FROM download_events
-      WHERE created_at >= ${sinceIso}::timestamptz
+      WHERE created_at >= ${sinceIso}::timestamptz AND created_at < ${untilIso}::timestamptz
         AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
         AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
     `,
     sql`
       SELECT source, COUNT(*)::int AS count
       FROM download_events
-      WHERE created_at >= ${sinceIso}::timestamptz
+      WHERE created_at >= ${sinceIso}::timestamptz AND created_at < ${untilIso}::timestamptz
         AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
         AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
       GROUP BY source
@@ -1196,7 +1218,7 @@ export async function dbGetDetailedAnalytics(
     sql`
       SELECT CONCAT(UPPER(paper), ' · ', CASE WHEN variant = 'color' THEN 'Color' ELSE 'B&W' END) AS label, COUNT(*)::int AS count
       FROM download_events
-      WHERE created_at >= ${sinceIso}::timestamptz
+      WHERE created_at >= ${sinceIso}::timestamptz AND created_at < ${untilIso}::timestamptz
         AND is_direct_cdn = FALSE
         AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
         AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
@@ -1206,7 +1228,7 @@ export async function dbGetDetailedAnalytics(
     sql`
       SELECT slug, paper, variant, source, is_direct_cdn, created_at
       FROM download_events
-      WHERE created_at >= ${sinceIso}::timestamptz
+      WHERE created_at >= ${sinceIso}::timestamptz AND created_at < ${untilIso}::timestamptz
         AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
         AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
       ORDER BY created_at DESC
@@ -1229,7 +1251,7 @@ export async function dbGetDetailedAnalytics(
         )::float8 AS avg_students
       FROM interaction_events
       WHERE category = 'classes'
-        AND created_at >= ${sinceIso}::timestamptz
+        AND created_at >= ${sinceIso}::timestamptz AND created_at < ${untilIso}::timestamptz
         AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
         AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
     `,
@@ -1237,7 +1259,7 @@ export async function dbGetDetailedAnalytics(
       SELECT action, target, meta_json, created_at
       FROM interaction_events
       WHERE category = 'classes'
-        AND created_at >= ${sinceIso}::timestamptz
+        AND created_at >= ${sinceIso}::timestamptz AND created_at < ${untilIso}::timestamptz
         AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
         AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
       ORDER BY created_at DESC
@@ -1247,7 +1269,7 @@ export async function dbGetDetailedAnalytics(
       SELECT action, target, created_at
       FROM interaction_events
       WHERE category = 'listen'
-        AND created_at >= ${sinceIso}::timestamptz
+        AND created_at >= ${sinceIso}::timestamptz AND created_at < ${untilIso}::timestamptz
         AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
         AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
       ORDER BY created_at DESC
@@ -1265,7 +1287,7 @@ export async function dbGetDetailedAnalytics(
         created_at
       FROM page_views
       WHERE path LIKE '/games%'
-        AND created_at >= ${sinceIso}::timestamptz
+        AND created_at >= ${sinceIso}::timestamptz AND created_at < ${untilIso}::timestamptz
         AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
         AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
       ORDER BY created_at DESC
@@ -1275,7 +1297,7 @@ export async function dbGetDetailedAnalytics(
       SELECT action, target, created_at
       FROM interaction_events
       WHERE category = 'game'
-        AND created_at >= ${sinceIso}::timestamptz
+        AND created_at >= ${sinceIso}::timestamptz AND created_at < ${untilIso}::timestamptz
         AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
         AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
       ORDER BY created_at DESC
@@ -1288,7 +1310,7 @@ export async function dbGetDetailedAnalytics(
         COUNT(*) FILTER (WHERE action = 'dismiss')::int AS dismissals
       FROM interaction_events
       WHERE category = 'whats_new'
-        AND created_at >= ${sinceIso}::timestamptz
+        AND created_at >= ${sinceIso}::timestamptz AND created_at < ${untilIso}::timestamptz
         AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
         AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
     `,
@@ -1296,7 +1318,7 @@ export async function dbGetDetailedAnalytics(
       SELECT action, target, created_at
       FROM interaction_events
       WHERE category = 'whats_new'
-        AND created_at >= ${sinceIso}::timestamptz
+        AND created_at >= ${sinceIso}::timestamptz AND created_at < ${untilIso}::timestamptz
         AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
         AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
       ORDER BY created_at DESC

@@ -28,9 +28,10 @@ import { TOOL_REGISTRY } from '@/data/tools';
 import { AdminLiveTab } from './AdminLiveTab';
 import type { DetailedAnalyticsPayload } from './admin-types';
 
-type DayRange = 7 | 30 | 90 | 0;
+type DayRange = 1 | 7 | 30 | 90 | 0;
 
 const DAY_OPTIONS: Array<{ value: DayRange; label: string }> = [
+  { value: 1, label: 'Bugün' },
   { value: 7, label: 'Son 7 Gün' },
   { value: 30, label: 'Son 30 Gün' },
   { value: 90, label: 'Son 90 Gün' },
@@ -89,6 +90,7 @@ export function AdminAnalyticsTab({
 }: AdminAnalyticsTabProps) {
   const [subTab, setSubTab] = useState<'overview' | 'engagement' | 'live'>('overview');
   const [days, setDays] = useState<DayRange>(30);
+  const [selectedDate, setSelectedDate] = useState<string>('');
   const [hideSuspect, setHideSuspect] = useState<boolean>(true);
   const [showInternal, setShowInternal] = useState<boolean>(false);
   const [aiExpanded, setAiExpanded] = useState<boolean>(false);
@@ -111,10 +113,11 @@ export function AdminAnalyticsTab({
     async (
       selectedDays: DayRange,
       signal?: AbortSignal,
-      opts: { hideSuspect?: boolean; showInternal?: boolean } = {}
+      opts: { hideSuspect?: boolean; showInternal?: boolean; date?: string } = {}
     ) => {
       const nextHideSuspect = opts.hideSuspect ?? hideSuspect;
       const nextShowInternal = opts.showInternal ?? showInternal;
+      const nextDate = opts.date !== undefined ? opts.date : selectedDate;
       setLoading(true);
       setError(null);
       try {
@@ -122,7 +125,11 @@ export function AdminAnalyticsTab({
           days: String(selectedDays),
           hideSuspect: nextHideSuspect ? '1' : '0',
           showInternal: nextShowInternal ? '1' : '0',
+          tzOffset: String(new Date().getTimezoneOffset()),
         });
+        if (nextDate) {
+          params.set('date', nextDate);
+        }
         const res = await fetch(`/api/admin/analytics?${params.toString()}`, {
           cache: 'no-store',
           signal,
@@ -142,7 +149,7 @@ export function AdminAnalyticsTab({
         }
       }
     },
-    [hideSuspect, showInternal]
+    [hideSuspect, showInternal, selectedDate]
   );
 
   useEffect(() => {
@@ -172,9 +179,13 @@ export function AdminAnalyticsTab({
   useEffect(() => {
     if (subTab === 'live') return;
     const controller = new AbortController();
-    void loadAnalytics(days, controller.signal, { hideSuspect, showInternal });
+    void loadAnalytics(days, controller.signal, {
+      hideSuspect,
+      showInternal,
+      date: selectedDate,
+    });
     return () => controller.abort();
-  }, [days, subTab, hideSuspect, showInternal, loadAnalytics]);
+  }, [days, selectedDate, subTab, hideSuspect, showInternal, loadAnalytics]);
 
   const ctrInsights = useMemo(() => {
     const list = (data?.topWorksheets ?? [])
@@ -302,21 +313,46 @@ export function AdminAnalyticsTab({
                 /listen QR okutmaları, kelime dinleme sayıları, Play All / Listen &amp; Find etkileşimleri ve /games WebGL oyun metrikleri.
               </p>
             </div>
-            <div className="inline-flex rounded-xl bg-slate-100 p-1">
-              {DAY_OPTIONS.map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => setDays(opt.value)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                    days === opt.value
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex rounded-xl bg-slate-100 p-1">
+                {DAY_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => {
+                      setSelectedDate('');
+                      setDays(opt.value);
+                    }}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                      !selectedDate && days === opt.value
+                        ? 'bg-white text-slate-900 shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+              <div className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1">
+                <input
+                  type="date"
+                  value={selectedDate}
+                  max={new Date().toLocaleDateString('en-CA')}
+                  onChange={(e) => setSelectedDate(e.target.value)}
+                  aria-label="Tek gün seç"
+                  className="text-xs font-bold text-slate-700 bg-transparent focus:outline-none cursor-pointer"
+                />
+                {selectedDate && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedDate('')}
+                    title="Tarih filtresini temizle"
+                    className="text-xs font-bold text-slate-400 hover:text-slate-700 px-1"
+                  >
+                    ×
+                  </button>
+                )}
+              </div>
             </div>
           </div>
 
@@ -738,12 +774,15 @@ export function AdminAnalyticsTab({
         <div className="flex flex-wrap items-center gap-2">
           <div className="inline-flex rounded-xl bg-slate-100 p-1">
             {DAY_OPTIONS.map((opt) => {
-              const active = days === opt.value;
+              const active = !selectedDate && days === opt.value;
               return (
                 <button
                   key={opt.value}
                   type="button"
-                  onClick={() => setDays(opt.value)}
+                  onClick={() => {
+                    setSelectedDate('');
+                    setDays(opt.value);
+                  }}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     active
                       ? 'bg-white text-slate-900 shadow-xs'
@@ -754,6 +793,27 @@ export function AdminAnalyticsTab({
                 </button>
               );
             })}
+          </div>
+
+          <div className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5">
+            <input
+              type="date"
+              value={selectedDate}
+              max={new Date().toLocaleDateString('en-CA')}
+              onChange={(e) => setSelectedDate(e.target.value)}
+              aria-label="Tek gün seç"
+              className="text-xs font-bold text-slate-700 bg-transparent focus:outline-none cursor-pointer"
+            />
+            {selectedDate && (
+              <button
+                type="button"
+                onClick={() => setSelectedDate('')}
+                title="Tarih filtresini temizle"
+                className="text-xs font-bold text-slate-400 hover:text-slate-700 px-1"
+              >
+                ×
+              </button>
+            )}
           </div>
 
           <button
