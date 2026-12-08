@@ -6,6 +6,7 @@ import { guides } from '@/data/guides';
 import { fetchAllWorksheets } from '@/lib/worksheets-store';
 import { CLIPART_COUNT, CLIPART_THEME_COUNT } from '@/lib/clipart';
 import { LISTEN_THEME_PACKS, LISTEN_WORD_COUNT } from '@/lib/audio';
+import { TOOL_COUNT } from '@/data/tools';
 
 export async function GET() {
   await connection();
@@ -55,7 +56,7 @@ export async function GET() {
     lines.push('');
   }
 
-  lines.push('## Free Interactive Educator Tools');
+  lines.push(`## Free Interactive Educator Tools (${TOOL_COUNT} Tools)`);
   lines.push(
     `- [Free Printable Teacher Tools Hub](${baseUrl}/tools): Overview of all browser-private preschool and ESL PDF generators.`
   );
@@ -100,6 +101,21 @@ export async function GET() {
   );
   lines.push(
     `- [Free Picture Dominoes & Memory Match Maker](${baseUrl}/tools/domino-maker): Generate closed-loop Picture-Word Domino chains or 3x4 Memory Match card decks with patterned card backs.`
+  );
+  lines.push(
+    `- [Free Roll & Graph Worksheet Generator](${baseUrl}/tools/roll-and-graph-maker): Pick 2-6 drawings from ${CLIPART_COUNT} illustrations to build printable dice math and ESL vocabulary Roll & Graph PDFs with 6, 8, or 10 rows.`
+  );
+  lines.push(
+    `- [Free Sight Word Practice Worksheet Maker](${baseUrl}/tools/sight-word-maker): Create multi-page Read & Color, 4-line Trace & Write, 24-word Find & Circle, and Cut & Paste letter tile PDFs for Dolch, Fry, or custom lists.`
+  );
+  lines.push(
+    `- [Free Do-A-Dot & Dot Marker Worksheet Maker](${baseUrl}/tools/dot-marker-maker): Turn letters A-Z, numbers 1-10, or CVC words into bingo dauber and Q-tip circle worksheets with optional tracing rows.`
+  );
+  lines.push(
+    `- [Free Cut & Paste Sentence Builder Maker](${baseUrl}/tools/sentence-builder-maker): Build illustrated cut-and-glue sentence scramble PDFs with picture clues, 4-line writing guides, and shuffled word tiles.`
+  );
+  lines.push(
+    `- [Free Printable Classroom Award Certificate Maker](${baseUrl}/tools/certificate-maker): Generate personalized landscape Star of the Week, Alphabet Master, and Reading Superstar certificates for up to 30 kids.`
   );
   lines.push('');
 
