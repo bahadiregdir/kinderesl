@@ -20,7 +20,8 @@ interface WhatsNewToastProps {
  */
 export function WhatsNewToast({ config }: WhatsNewToastProps) {
   const pathname = usePathname() || '/';
-  const [visible, setVisible] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const [entered, setEntered] = useState(false);
 
   const item: WhatsNewItem = {
     enabled: config ? config.enabled : ACTIVE_WHATS_NEW.enabled,
@@ -42,7 +43,8 @@ export function WhatsNewToast({ config }: WhatsNewToastProps) {
 
   useEffect(() => {
     if (!item.enabled || isSuppressedRoute) {
-      setVisible(false);
+      setEntered(false);
+      setMounted(false);
       return;
     }
 
@@ -53,15 +55,24 @@ export function WhatsNewToast({ config }: WhatsNewToastProps) {
       // Ignore storage errors
     }
 
+    let rafId = 0;
     const timer = window.setTimeout(() => {
-      setVisible(true);
+      setMounted(true);
+      rafId = window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          setEntered(true);
+        });
+      });
       trackInteraction('whats_new', 'shown', item.id);
     }, 2000);
 
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.clearTimeout(timer);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
   }, [item.enabled, item.id, isSuppressedRoute]);
 
-  if (!item.enabled || isSuppressedRoute || !visible) {
+  if (!item.enabled || isSuppressedRoute || !mounted) {
     return null;
   }
 
@@ -72,7 +83,8 @@ export function WhatsNewToast({ config }: WhatsNewToastProps) {
       // Ignore storage errors
     }
     trackInteraction('whats_new', action, item.id);
-    setVisible(false);
+    setEntered(false);
+    window.setTimeout(() => setMounted(false), 500);
   };
 
   const isWorksheetDetail = pathname.startsWith('/worksheets/') && pathname.split('/').length === 3;
@@ -80,9 +92,11 @@ export function WhatsNewToast({ config }: WhatsNewToastProps) {
   return (
     <aside
       aria-label="What's new on KinderESL"
-      className={`fixed z-30 right-3 left-3 sm:left-auto sm:right-5 sm:w-[360px] animate-in fade-in slide-in-from-bottom-4 duration-300 ${
-        isWorksheetDetail ? 'bottom-20 sm:bottom-5' : 'bottom-3 sm:bottom-5'
-      }`}
+      className={`fixed z-30 right-3 left-3 sm:left-auto sm:right-5 sm:w-[360px] transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        entered
+          ? 'opacity-100 translate-y-0 pointer-events-auto'
+          : 'opacity-0 translate-y-6 pointer-events-none'
+      } ${isWorksheetDetail ? 'bottom-20 sm:bottom-5' : 'bottom-3 sm:bottom-5'}`}
     >
       <div className="relative overflow-hidden rounded-2xl bg-white border border-[#b9d4d4] shadow-[0_18px_45px_-12px_rgba(15,23,42,0.28)]">
         {/* Top Accent Header */}
