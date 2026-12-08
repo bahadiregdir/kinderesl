@@ -73,7 +73,20 @@ export async function PUT(request: Request) {
       analytics: {
         ga4MeasurementId: String(body.analytics?.ga4MeasurementId || '').trim(),
         gtmContainerId: String(body.analytics?.gtmContainerId || '').trim(),
+        googleSiteVerification: String(body.analytics?.googleSiteVerification || '').trim(),
       },
+      whatsNew: body.whatsNew
+        ? {
+            enabled: Boolean(body.whatsNew.enabled),
+            id: String(body.whatsNew.id || 'whats-new-1').trim(),
+            badge: String(body.whatsNew.badge || 'New').trim(),
+            title: String(body.whatsNew.title || '').trim(),
+            description: String(body.whatsNew.description || '').trim(),
+            href: String(body.whatsNew.href || '/games').trim(),
+            ctaLabel: String(body.whatsNew.ctaLabel || 'Check It Out').trim(),
+            imageUrl: String(body.whatsNew.imageUrl || '').trim(),
+          }
+        : undefined,
     };
 
     if (isDatabaseConfigured()) {

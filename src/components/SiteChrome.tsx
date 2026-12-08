@@ -11,8 +11,15 @@ import { MyClassesDrawer } from '@/components/MyClassesDrawer';
 import { AdPreviewBanner } from '@/components/AdPreviewBanner';
 import { WhatsNewToast } from '@/components/WhatsNewToast';
 import { SiteAnalyticsTracker } from '@/components/SiteAnalyticsTracker';
+import type { SiteSettings } from '@/types/worksheet';
 
-export function SiteChrome({ children }: { children: React.ReactNode }) {
+export function SiteChrome({
+  children,
+  whatsNew,
+}: {
+  children: React.ReactNode;
+  whatsNew?: SiteSettings['whatsNew'];
+}) {
   const pathname = usePathname() || '/';
   const isAdmin = pathname.startsWith('/admin');
 
@@ -35,7 +42,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             <Footer />
             <LessonPackDrawer />
             <MyClassesDrawer />
-            <WhatsNewToast />
+            <WhatsNewToast config={whatsNew} />
             <AdPreviewBanner />
           </>
         )}

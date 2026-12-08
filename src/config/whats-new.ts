@@ -1,4 +1,5 @@
 export interface WhatsNewItem {
+  enabled: boolean;
   /** Bump this ID whenever you publish a new announcement so returning visitors see it once. */
   id: string;
   badge: string;
@@ -9,8 +10,9 @@ export interface WhatsNewItem {
   imageUrl: string;
 }
 
-export const ACTIVE_WHATS_NEW: WhatsNewItem | null = {
-  id: '2026-12-08-five-new-games',
+export const ACTIVE_WHATS_NEW: WhatsNewItem = {
+  enabled: true,
+  id: '2026-12-08-five-new-games-v2',
   badge: 'New Games',
   title: '5 New Smartboard Games Added!',
   description:

@@ -14,7 +14,9 @@ import {
   CheckCircle2,
   AlertCircle,
   KeyRound,
+  Sparkles,
 } from 'lucide-react';
+import { ACTIVE_WHATS_NEW } from '@/config/whats-new';
 
 interface AdminSettingsTabProps {
   settings: SiteSettings;
@@ -41,6 +43,16 @@ export function AdminSettingsTab({ settings, storage, onSaved }: AdminSettingsTa
   const [googleVerification, setGoogleVerification] = useState(
     settings.analytics?.googleSiteVerification || ''
   );
+
+  const initialWn = settings.whatsNew || ACTIVE_WHATS_NEW;
+  const [wnEnabled, setWnEnabled] = useState<boolean>(initialWn.enabled);
+  const [wnId, setWnId] = useState<string>(initialWn.id);
+  const [wnBadge, setWnBadge] = useState<string>(initialWn.badge);
+  const [wnTitle, setWnTitle] = useState<string>(initialWn.title);
+  const [wnDescription, setWnDescription] = useState<string>(initialWn.description);
+  const [wnHref, setWnHref] = useState<string>(initialWn.href);
+  const [wnCtaLabel, setWnCtaLabel] = useState<string>(initialWn.ctaLabel);
+  const [wnImageUrl, setWnImageUrl] = useState<string>(initialWn.imageUrl);
 
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -77,6 +89,16 @@ export function AdminSettingsTab({ settings, storage, onSaved }: AdminSettingsTa
         ga4MeasurementId: ga4Id.trim(),
         gtmContainerId: gtmId.trim(),
         googleSiteVerification: googleVerification.trim(),
+      },
+      whatsNew: {
+        enabled: wnEnabled,
+        id: wnId.trim() || ACTIVE_WHATS_NEW.id,
+        badge: wnBadge.trim() || 'New',
+        title: wnTitle.trim() || ACTIVE_WHATS_NEW.title,
+        description: wnDescription.trim(),
+        href: wnHref.trim() || '/games',
+        ctaLabel: wnCtaLabel.trim() || 'Explore',
+        imageUrl: wnImageUrl.trim() || ACTIVE_WHATS_NEW.imageUrl,
       },
     };
 
@@ -384,6 +406,123 @@ export function AdminSettingsTab({ settings, storage, onSaved }: AdminSettingsTa
             </div>
           </section>
         </div>
+
+        {/* Sağ Alt Köşe Duyuru Kartı (What's New Toast) */}
+        <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div className="flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-[#F2B544]" />
+              <div>
+                <h2 className="text-base font-bold text-slate-900 font-heading">
+                  Duyuru Kartı (What&apos;s New Köşe Popup)
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Ziyaretçilere sayfa açıldıktan 1.2 sn sonra sağ alt köşede görünür (/games* ve /admin* hariç).
+                </p>
+              </div>
+            </div>
+            <label className="inline-flex items-center gap-2 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={wnEnabled}
+                onChange={(e) => setWnEnabled(e.target.checked)}
+                className="w-4 h-4 accent-[#2E6B6B] rounded"
+              />
+              <span className="text-xs font-bold text-slate-800">
+                {wnEnabled ? 'Aktif' : 'Kapalı'}
+              </span>
+            </label>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                Rozet (Badge)
+              </label>
+              <input
+                type="text"
+                value={wnBadge}
+                onChange={(e) => setWnBadge(e.target.value)}
+                className="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                Duyuru ID (Değiştirince herkes 1 kez daha görür)
+              </label>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={wnId}
+                  onChange={(e) => setWnId(e.target.value)}
+                  className="flex-1 px-3.5 py-2 text-xs font-mono rounded-xl border border-slate-200 bg-slate-50 focus:bg-white"
+                />
+                <button
+                  type="button"
+                  onClick={() => setWnId(`whats-new-${Date.now()}`)}
+                  className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 shrink-0"
+                >
+                  Yeni ID
+                </button>
+              </div>
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                Başlık
+              </label>
+              <input
+                type="text"
+                value={wnTitle}
+                onChange={(e) => setWnTitle(e.target.value)}
+                className="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                Hedef Link (örn. /games, /tools/...)
+              </label>
+              <input
+                type="text"
+                value={wnHref}
+                onChange={(e) => setWnHref(e.target.value)}
+                className="w-full px-3.5 py-2 text-sm font-mono rounded-xl border border-slate-200 bg-slate-50 focus:bg-white"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                Buton Yazısı
+              </label>
+              <input
+                type="text"
+                value={wnCtaLabel}
+                onChange={(e) => setWnCtaLabel(e.target.value)}
+                className="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                Görsel URL
+              </label>
+              <input
+                type="text"
+                value={wnImageUrl}
+                onChange={(e) => setWnImageUrl(e.target.value)}
+                className="w-full px-3.5 py-2 text-xs font-mono rounded-xl border border-slate-200 bg-slate-50 focus:bg-white"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                Kısa Açıklama
+              </label>
+              <input
+                type="text"
+                value={wnDescription}
+                onChange={(e) => setWnDescription(e.target.value)}
+                className="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white"
+              />
+            </div>
+          </div>
+        </section>
 
         <div className="flex justify-end">
           <button

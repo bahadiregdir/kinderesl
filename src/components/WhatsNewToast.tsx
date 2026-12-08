@@ -4,17 +4,33 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowRight, Sparkles, X } from 'lucide-react';
-import { ACTIVE_WHATS_NEW } from '@/config/whats-new';
+import { ACTIVE_WHATS_NEW, type WhatsNewItem } from '@/config/whats-new';
+import type { SiteSettings } from '@/types/worksheet';
 
 const STORAGE_KEY = 'kinderesl_whats_new_seen_v1';
 
+interface WhatsNewToastProps {
+  config?: SiteSettings['whatsNew'];
+}
+
 /**
- * Non-intrusive corner toast announcing newly added games, tools, or activities.
- * Suppressed on /games*, /listen*, and /admin* so classrooms stay distraction-free.
+ * Polished, non-intrusive corner card announcing newly added games, tools, or activities.
+ * Controlled via Admin Settings (`whatsNew.enabled`) and suppressed on /games*, /listen*, and /admin*.
  */
-export function WhatsNewToast() {
+export function WhatsNewToast({ config }: WhatsNewToastProps) {
   const pathname = usePathname() || '/';
   const [visible, setVisible] = useState(false);
+
+  const item: WhatsNewItem = {
+    enabled: config ? config.enabled : ACTIVE_WHATS_NEW.enabled,
+    id: config?.id || ACTIVE_WHATS_NEW.id,
+    badge: config?.badge || ACTIVE_WHATS_NEW.badge,
+    title: config?.title || ACTIVE_WHATS_NEW.title,
+    description: config?.description ?? ACTIVE_WHATS_NEW.description,
+    href: config?.href || ACTIVE_WHATS_NEW.href,
+    ctaLabel: config?.ctaLabel || ACTIVE_WHATS_NEW.ctaLabel,
+    imageUrl: config?.imageUrl || ACTIVE_WHATS_NEW.imageUrl,
+  };
 
   const isSuppressedRoute =
     pathname.startsWith('/admin') ||
@@ -24,30 +40,28 @@ export function WhatsNewToast() {
     pathname.startsWith('/listen/');
 
   useEffect(() => {
-    if (!ACTIVE_WHATS_NEW || isSuppressedRoute) {
+    if (!item.enabled || isSuppressedRoute) {
       setVisible(false);
       return;
     }
 
     try {
       const seenId = window.localStorage.getItem(STORAGE_KEY);
-      if (seenId === ACTIVE_WHATS_NEW.id) return;
+      if (seenId === item.id) return;
     } catch {
       // Ignore storage errors
     }
 
     const timer = window.setTimeout(() => {
       setVisible(true);
-    }, 4500);
+    }, 1200);
 
     return () => window.clearTimeout(timer);
-  }, [isSuppressedRoute]);
+  }, [item.enabled, item.id, isSuppressedRoute]);
 
-  if (!ACTIVE_WHATS_NEW || isSuppressedRoute || !visible) {
+  if (!item.enabled || isSuppressedRoute || !visible) {
     return null;
   }
-
-  const item = ACTIVE_WHATS_NEW;
 
   const markSeen = () => {
     try {
@@ -63,51 +77,63 @@ export function WhatsNewToast() {
   return (
     <aside
       aria-label="What's new on KinderESL"
-      className={`fixed z-30 right-3 left-3 sm:left-auto sm:right-5 sm:w-[350px] transition-all duration-300 ${
+      className={`fixed z-30 right-3 left-3 sm:left-auto sm:right-5 sm:w-[360px] animate-in fade-in slide-in-from-bottom-4 duration-300 ${
         isWorksheetDetail ? 'bottom-20 sm:bottom-5' : 'bottom-3 sm:bottom-5'
       }`}
     >
-      <div className="relative rounded-2xl bg-white/95 backdrop-blur-md border border-[#cde0e0] shadow-xl p-3 sm:p-3.5 flex items-center sm:items-start gap-3">
-        <button
-          type="button"
-          onClick={markSeen}
-          aria-label="Dismiss announcement"
-          className="absolute top-2 right-2 p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
-        >
-          <X className="w-4 h-4" />
-        </button>
-
-        <Link
-          href={ACTIVE_WHATS_NEW.href}
-          onClick={markSeen}
-          className="shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden border border-slate-200 bg-slate-900 block"
-        >
-          <img
-            src={ACTIVE_WHATS_NEW.imageUrl}
-            alt={ACTIVE_WHATS_NEW.title}
-            className="w-full h-full object-cover"
-          />
-        </Link>
-
-        <div className="flex-1 min-w-0 pr-5 space-y-1">
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[#F0F7F7] text-[#2E6B6B] border border-[#cde0e0]">
-            <Sparkles className="w-3 h-3 text-[#F2B544]" />
-            <span>{ACTIVE_WHATS_NEW.badge}</span>
+      <div className="relative overflow-hidden rounded-2xl bg-white border border-[#b9d4d4] shadow-[0_18px_45px_-12px_rgba(15,23,42,0.28)]">
+        {/* Top Accent Header */}
+        <div className="bg-gradient-to-r from-[#2E6B6B] to-[#235454] px-3.5 py-2 flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-amber-300">
+            <Sparkles className="w-3.5 h-3.5 fill-amber-300 text-amber-300" />
+            <span>{item.badge}</span>
           </span>
-          <h4 className="text-xs sm:text-sm font-extrabold text-slate-900 leading-snug">
-            {ACTIVE_WHATS_NEW.title}
-          </h4>
-          <p className="hidden sm:block text-[11px] text-slate-600 leading-relaxed line-clamp-2">
-            {ACTIVE_WHATS_NEW.description}
-          </p>
-          <Link
-            href={ACTIVE_WHATS_NEW.href}
+          <button
+            type="button"
             onClick={markSeen}
-            className="inline-flex items-center gap-1 text-xs font-bold text-[#2E6B6B] hover:underline pt-0.5"
+            aria-label="Dismiss announcement"
+            className="p-1 rounded-lg text-white/75 hover:text-white hover:bg-white/15 transition-colors"
           >
-            <span>{ACTIVE_WHATS_NEW.ctaLabel}</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        {/* Body */}
+        <div className="p-3.5 flex items-center sm:items-start gap-3.5">
+          {item.imageUrl && (
+            <Link
+              href={item.href}
+              onClick={markSeen}
+              className="group shrink-0 w-16 h-16 sm:w-20 sm:h-16 rounded-xl overflow-hidden border border-slate-200 bg-slate-900 shadow-xs block"
+            >
+              <img
+                src={item.imageUrl}
+                alt={item.title}
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+              />
+            </Link>
+          )}
+
+          <div className="flex-1 min-w-0 space-y-1.5">
+            <h4 className="text-sm font-extrabold text-slate-900 leading-snug font-heading">
+              {item.title}
+            </h4>
+            {item.description && (
+              <p className="hidden sm:block text-xs text-slate-600 leading-relaxed line-clamp-2">
+                {item.description}
+              </p>
+            )}
+            <div className="pt-0.5">
+              <Link
+                href={item.href}
+                onClick={markSeen}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F2B544] hover:bg-[#e5a635] text-slate-950 text-xs font-extrabold shadow-2xs transition-colors"
+              >
+                <span>{item.ctaLabel}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
     </aside>

@@ -177,7 +177,7 @@ export default async function RootLayout({
             />
           </noscript>
         )}
-        <SiteChrome>{children}</SiteChrome>
+        <SiteChrome whatsNew={settings.whatsNew}>{children}</SiteChrome>
       </body>
     </html>
   );

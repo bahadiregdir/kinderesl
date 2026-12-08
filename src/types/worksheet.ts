@@ -181,6 +181,16 @@ export interface SiteSettings {
     gtmContainerId?: string;
     googleSiteVerification?: string;
   };
+  whatsNew?: {
+    enabled: boolean;
+    id: string;
+    badge: string;
+    title: string;
+    description: string;
+    href: string;
+    ctaLabel: string;
+    imageUrl: string;
+  };
 }
 
 export interface WorksheetRequest {
