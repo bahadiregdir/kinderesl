@@ -245,6 +245,22 @@
     "url": "https://cdn.kinderesl.com/audio/words/bin.m4a"
   },
   {
+    "id": "bird",
+    "word": "bird",
+    "theme": "animals",
+    "tags": [
+      "pets",
+      "animals",
+      "vocabulary"
+    ],
+    "cvc": false,
+    "voice": "Zephyr",
+    "durationMs": 1171,
+    "sizeBytes": 9620,
+    "localPath": "/audio/words/bird.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/bird.m4a"
+  },
+  {
     "id": "boat",
     "word": "boat",
     "theme": "transport",
@@ -703,6 +719,25 @@
     "url": "https://cdn.kinderesl.com/audio/words/cocoa.m4a"
   },
   {
+    "id": "cot",
+    "word": "cot",
+    "theme": "household",
+    "tags": [
+      "cvc",
+      "short-o",
+      "ot-family",
+      "household"
+    ],
+    "cvc": {
+      "word": "cot"
+    },
+    "voice": "Zephyr",
+    "durationMs": 1131,
+    "sizeBytes": 9351,
+    "localPath": "/audio/words/cot.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/cot.m4a"
+  },
+  {
     "id": "cow",
     "word": "cow",
     "theme": "farm",
@@ -1034,6 +1069,22 @@
     "url": "https://cdn.kinderesl.com/audio/words/foot.m4a"
   },
   {
+    "id": "fox",
+    "word": "fox",
+    "theme": "animals",
+    "tags": [
+      "forest",
+      "woodland",
+      "animals"
+    ],
+    "cvc": false,
+    "voice": "Zephyr",
+    "durationMs": 1291,
+    "sizeBytes": 10519,
+    "localPath": "/audio/words/fox.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/fox.m4a"
+  },
+  {
     "id": "ghost",
     "word": "ghost",
     "theme": "halloween",
@@ -1112,6 +1163,22 @@
     "url": "https://cdn.kinderesl.com/audio/words/grass.m4a"
   },
   {
+    "id": "hamster",
+    "word": "hamster",
+    "theme": "animals",
+    "tags": [
+      "pets",
+      "animals",
+      "vocabulary"
+    ],
+    "cvc": false,
+    "voice": "Zephyr",
+    "durationMs": 1291,
+    "sizeBytes": 10196,
+    "localPath": "/audio/words/hamster.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/hamster.m4a"
+  },
+  {
     "id": "hand",
     "word": "hand",
     "theme": "body",
@@ -1166,6 +1233,37 @@
     "sizeBytes": 12140,
     "localPath": "/audio/words/heart.m4a",
     "url": "https://cdn.kinderesl.com/audio/words/heart.m4a"
+  },
+  {
+    "id": "hedgehog",
+    "word": "hedgehog",
+    "theme": "animals",
+    "tags": [
+      "forest",
+      "woodland",
+      "animals"
+    ],
+    "cvc": false,
+    "voice": "Zephyr",
+    "durationMs": 1451,
+    "sizeBytes": 10782,
+    "localPath": "/audio/words/hedgehog.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/hedgehog.m4a"
+  },
+  {
+    "id": "helicopter",
+    "word": "helicopter",
+    "theme": "transport",
+    "tags": [
+      "transport",
+      "air"
+    ],
+    "cvc": false,
+    "voice": "Zephyr",
+    "durationMs": 1251,
+    "sizeBytes": 10348,
+    "localPath": "/audio/words/helicopter.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/helicopter.m4a"
   },
   {
     "id": "hen",
@@ -1518,6 +1616,24 @@
     "url": "https://cdn.kinderesl.com/audio/words/mouth.m4a"
   },
   {
+    "id": "mug",
+    "word": "mug",
+    "theme": "household",
+    "tags": [
+      "cvc",
+      "short-u",
+      "ug-family"
+    ],
+    "cvc": {
+      "word": "mug"
+    },
+    "voice": "Zephyr",
+    "durationMs": 1331,
+    "sizeBytes": 10057,
+    "localPath": "/audio/words/mug.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/mug.m4a"
+  },
+  {
     "id": "mushroom",
     "word": "mushroom",
     "theme": "fall",
@@ -1850,6 +1966,43 @@
     "url": "https://cdn.kinderesl.com/audio/words/rock.m4a"
   },
   {
+    "id": "rug",
+    "word": "rug",
+    "theme": "household",
+    "tags": [
+      "cvc",
+      "short-u",
+      "ug-family"
+    ],
+    "cvc": {
+      "word": "rug"
+    },
+    "voice": "Zephyr",
+    "durationMs": 1131,
+    "sizeBytes": 9539,
+    "localPath": "/audio/words/rug.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/rug.m4a"
+  },
+  {
+    "id": "run",
+    "word": "run",
+    "theme": "helpers",
+    "tags": [
+      "cvc",
+      "short-u",
+      "un-family",
+      "action"
+    ],
+    "cvc": {
+      "word": "run"
+    },
+    "voice": "Zephyr",
+    "durationMs": 1131,
+    "sizeBytes": 9255,
+    "localPath": "/audio/words/run.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/run.m4a"
+  },
+  {
     "id": "sad",
     "word": "sad",
     "theme": "feelings",
@@ -1908,6 +2061,22 @@
     "sizeBytes": 15289,
     "localPath": "/audio/words/scarecrow.m4a",
     "url": "https://cdn.kinderesl.com/audio/words/scarecrow.m4a"
+  },
+  {
+    "id": "scared",
+    "word": "scared",
+    "theme": "feelings",
+    "tags": [
+      "feelings",
+      "emotions",
+      "esl"
+    ],
+    "cvc": false,
+    "voice": "Zephyr",
+    "durationMs": 1331,
+    "sizeBytes": 10111,
+    "localPath": "/audio/words/scared.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/scared.m4a"
   },
   {
     "id": "scarf",
@@ -2053,6 +2222,22 @@
     "sizeBytes": 12536,
     "localPath": "/audio/words/snack.m4a",
     "url": "https://cdn.kinderesl.com/audio/words/snack.m4a"
+  },
+  {
+    "id": "snail",
+    "word": "snail",
+    "theme": "animals",
+    "tags": [
+      "bugs",
+      "nature",
+      "garden"
+    ],
+    "cvc": false,
+    "voice": "Zephyr",
+    "durationMs": 1811,
+    "sizeBytes": 12631,
+    "localPath": "/audio/words/snail.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/snail.m4a"
   },
   {
     "id": "snow",
@@ -2445,6 +2630,22 @@
     "sizeBytes": 10361,
     "localPath": "/audio/words/truck.m4a",
     "url": "https://cdn.kinderesl.com/audio/words/truck.m4a"
+  },
+  {
+    "id": "turtle",
+    "word": "turtle",
+    "theme": "animals",
+    "tags": [
+      "pets",
+      "animals",
+      "vocabulary"
+    ],
+    "cvc": false,
+    "voice": "Zephyr",
+    "durationMs": 1051,
+    "sizeBytes": 8926,
+    "localPath": "/audio/words/turtle.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/turtle.m4a"
   },
   {
     "id": "umbrella",
