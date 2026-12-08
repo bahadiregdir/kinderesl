@@ -1679,7 +1679,18 @@ export async function dbUpsertActiveSession(input: {
     )
     ON CONFLICT (session_id) DO UPDATE SET
       current_path = EXCLUDED.current_path,
-      page_count = active_sessions.page_count + ${pageDelta},
+      entry_path = CASE
+        WHEN active_sessions.last_seen_at < NOW() - INTERVAL '30 minutes' THEN EXCLUDED.current_path
+        ELSE active_sessions.entry_path
+      END,
+      started_at = CASE
+        WHEN active_sessions.last_seen_at < NOW() - INTERVAL '30 minutes' THEN NOW()
+        ELSE active_sessions.started_at
+      END,
+      page_count = CASE
+        WHEN active_sessions.last_seen_at < NOW() - INTERVAL '30 minutes' THEN 1
+        ELSE active_sessions.page_count + ${pageDelta}
+      END,
       device_type = EXCLUDED.device_type,
       source = CASE
         WHEN active_sessions.source = 'Direct' AND EXCLUDED.source <> 'Direct' THEN EXCLUDED.source
