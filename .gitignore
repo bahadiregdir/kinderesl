@@ -44,3 +44,6 @@ next-env.d.ts
 # local tools & scrapers (not deployed)
 /tools/
 
+# standalone mobile apps (not part of web deployment)
+/mobile-*/
+
