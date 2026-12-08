@@ -13,7 +13,7 @@ export interface WhatsNewItem {
 export const ACTIVE_WHATS_NEW: WhatsNewItem = {
   enabled: true,
   id: '2026-12-08-five-new-games-v2',
-  badge: 'New Games',
+  badge: "What's New",
   title: '5 New Smartboard Games Added!',
   description:
     'Play Odd One Out, CVC Sound Boxes, Memory Match, I Spy Hunt & Bingo Caller — 100% ad-free.',

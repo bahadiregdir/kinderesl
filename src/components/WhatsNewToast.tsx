@@ -83,28 +83,63 @@ export function WhatsNewToast({ config }: WhatsNewToastProps) {
     >
       <div className="relative overflow-hidden rounded-2xl bg-white border border-[#b9d4d4] shadow-[0_18px_45px_-12px_rgba(15,23,42,0.28)]">
         {/* Top Accent Header */}
-        <div className="bg-gradient-to-r from-[#2E6B6B] to-[#235454] px-3.5 py-2 flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-amber-300">
-            <Sparkles className="w-3.5 h-3.5 fill-amber-300 text-amber-300" />
+        <div className="bg-gradient-to-r from-[#2E6B6B] to-[#235454] px-3 py-1.5 sm:px-3.5 sm:py-2 flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-amber-300">
+            <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-amber-300 text-amber-300" />
             <span>{item.badge}</span>
           </span>
           <button
             type="button"
             onClick={markSeen}
             aria-label="Dismiss announcement"
-            className="p-1 rounded-lg text-white/75 hover:text-white hover:bg-white/15 transition-colors"
+            className="p-0.5 sm:p-1 rounded-lg text-white/75 hover:text-white hover:bg-white/15 transition-colors"
           >
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
 
-        {/* Body */}
-        <div className="p-3.5 flex items-center sm:items-start gap-3.5">
+        {/* Mobile Compact Row (< sm) */}
+        <div className="sm:hidden px-3 py-2.5 flex items-center gap-2.5">
           {item.imageUrl && (
             <Link
               href={item.href}
               onClick={markSeen}
-              className="group shrink-0 w-16 h-16 sm:w-20 sm:h-16 rounded-xl overflow-hidden border border-slate-200 bg-slate-900 shadow-xs block"
+              className="shrink-0 w-11 h-11 rounded-lg overflow-hidden border border-slate-200 bg-slate-900 block"
+            >
+              <img
+                src={item.imageUrl}
+                alt={item.title}
+                className="w-full h-full object-cover"
+              />
+            </Link>
+          )}
+          <div className="flex-1 min-w-0">
+            <h4 className="text-xs font-extrabold text-slate-900 truncate font-heading">
+              {item.title}
+            </h4>
+            {item.description && (
+              <p className="text-[11px] text-slate-500 truncate mt-0.5">
+                {item.description}
+              </p>
+            )}
+          </div>
+          <Link
+            href={item.href}
+            onClick={markSeen}
+            className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#F2B544] hover:bg-[#e5a635] text-slate-950 text-[11px] font-extrabold shadow-2xs"
+          >
+            <span>Open</span>
+            <ArrowRight className="w-3 h-3" />
+          </Link>
+        </div>
+
+        {/* Desktop Card Body (>= sm) */}
+        <div className="hidden sm:flex p-3.5 items-start gap-3.5">
+          {item.imageUrl && (
+            <Link
+              href={item.href}
+              onClick={markSeen}
+              className="group shrink-0 w-20 h-16 rounded-xl overflow-hidden border border-slate-200 bg-slate-900 shadow-xs block"
             >
               <img
                 src={item.imageUrl}
@@ -119,7 +154,7 @@ export function WhatsNewToast({ config }: WhatsNewToastProps) {
               {item.title}
             </h4>
             {item.description && (
-              <p className="hidden sm:block text-xs text-slate-600 leading-relaxed line-clamp-2">
+              <p className="text-xs text-slate-600 leading-relaxed line-clamp-2">
                 {item.description}
               </p>
             )}
