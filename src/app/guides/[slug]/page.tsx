@@ -323,7 +323,7 @@ export default async function GuideDetailPage({ params }: Props) {
               <span>References &amp; Further Reading</span>
             </h2>
             <p className="text-xs text-slate-500">
-              Explore research-based practice guides and early-childhood literacy/ESL frameworks from established educational organizations:
+              The references below provide broader research and practice background on the early-childhood, literacy, math, or ESL principles discussed in this guide; specific classroom routines and printable activities remain practical teaching suggestions rather than individually tested interventions.
             </p>
             <ul className="space-y-2.5 pt-1">
               {references.map((ref) => (

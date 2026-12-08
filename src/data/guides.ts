@@ -1304,60 +1304,60 @@ const REFERENCE_POOL = {
     note: 'Supports structured lesson pacing, differentiation, and small-group center organization.',
   },
   wwcReading: {
-    title: 'Foundational Skills to Support Reading for Understanding (Practice Guide)',
+    title: 'Foundational Skills to Support Reading for Understanding in Kindergarten Through 3rd Grade (2016)',
     source: 'IES What Works Clearinghouse',
     url: 'https://ies.ed.gov/ncee/wwc/PracticeGuide/21',
-    note: 'Evidence-reviewed recommendations on phonological awareness, letter-sound decoding, and high-frequency word instruction.',
+    note: 'Primary evidence-reviewed practice guide covering phonological awareness, letter-sound decoding, and high-frequency words in K–3 (broader than preschool alone).',
   },
   wwcMath: {
-    title: 'Teaching Math to Young Children (Practice Guide)',
+    title: 'Teaching Math to Young Children (2013)',
     source: 'IES What Works Clearinghouse',
     url: 'https://ies.ed.gov/ncee/wwc/PracticeGuide/18',
-    note: 'Evidence-reviewed recommendations on one-to-one counting, subitizing, and visual number representations.',
+    note: 'Primary practice guide on early numeracy, one-to-one counting, and visual number representations; individual ten-frame worksheet games remain classroom tips.',
   },
   wwcPreK: {
-    title: 'Preparing Young Children for School (Practice Guide)',
+    title: 'Preparing Young Children for School (2022)',
     source: 'IES What Works Clearinghouse',
-    url: 'https://ies.ed.gov/ncee/wwc/PracticeGuide/29',
-    note: 'Evidence-reviewed recommendations for preschool classroom routines, vocabulary, and early math.',
+    url: 'https://ies.ed.gov/ncee/wwc/PracticeGuide/30',
+    note: 'Primary 2022 practice guide covering preschool classroom routines, vocabulary, executive-function centers, and early math readiness.',
   },
   tesol: {
     title: 'The 6 Principles for Exemplary Teaching of English Learners',
     source: 'TESOL International Association',
     url: 'https://www.tesol.org/the-6-principles/',
-    note: 'Supports designing culturally responsive, low-anxiety classroom conditions for young ESL learners.',
+    note: 'Framework for low-anxiety, culturally responsive ESL classroom conditions; used here as general background for circle-time and silent-period routines.',
   },
   colorin: {
     title: 'Research-Based Strategies for Multilingual & ELL Classrooms',
     source: 'Colorín Colorado',
     url: 'https://www.colorincolorado.org/',
-    note: 'Supports family-friendly ESL communication, visual vocabulary scaffolds, and early-childhood ELL practices.',
+    note: 'General educator resource on visual vocabulary scaffolds and family-friendly ELL practices.',
   },
 } satisfies Record<string, GuideReference>;
 
 const GUIDE_REFERENCES_BY_SLUG: Record<string, GuideReference[]> = {
   'how-to-teach-alphabet-tracing-preschool': [
-    REFERENCE_POOL.printAwareness,
-    REFERENCE_POOL.phonological,
-    REFERENCE_POOL.writing,
+    REFERENCE_POOL.wwcPreK,
     REFERENCE_POOL.wwcReading,
+    REFERENCE_POOL.printAwareness,
+    REFERENCE_POOL.writing,
   ],
   'esl-circle-time-routines-preschool': [
+    REFERENCE_POOL.wwcPreK,
     REFERENCE_POOL.tesol,
     REFERENCE_POOL.oralLanguage,
-    REFERENCE_POOL.preschoolCare,
     REFERENCE_POOL.colorin,
   ],
   'teaching-farm-animals-esl-preschool': [
+    REFERENCE_POOL.wwcPreK,
     REFERENCE_POOL.vocabulary,
     REFERENCE_POOL.ell,
-    REFERENCE_POOL.oralLanguage,
     REFERENCE_POOL.colorin,
   ],
   'preschool-winter-math-and-vocabulary': [
     REFERENCE_POOL.wwcMath,
-    REFERENCE_POOL.vocabulary,
     REFERENCE_POOL.wwcPreK,
+    REFERENCE_POOL.vocabulary,
   ],
   'dolch-sight-words-list-preschool-kindergarten': [
     REFERENCE_POOL.wwcReading,
@@ -1365,19 +1365,20 @@ const GUIDE_REFERENCES_BY_SLUG: Record<string, GuideReference[]> = {
     REFERENCE_POOL.printAwareness,
   ],
   'cvc-words-list-kindergarten-phonics-guide': [
+    REFERENCE_POOL.wwcReading,
     REFERENCE_POOL.phonics,
     REFERENCE_POOL.phonological,
-    REFERENCE_POOL.wwcReading,
   ],
   'how-to-teach-name-writing-preschool': [
+    REFERENCE_POOL.wwcPreK,
     REFERENCE_POOL.writing,
     REFERENCE_POOL.printAwareness,
     REFERENCE_POOL.earlyLiteracy,
   ],
   '15-free-esl-games-for-preschool-circle-time': [
-    REFERENCE_POOL.oralLanguage,
+    REFERENCE_POOL.wwcPreK,
     REFERENCE_POOL.tesol,
-    REFERENCE_POOL.preschoolCare,
+    REFERENCE_POOL.oralLanguage,
     REFERENCE_POOL.ell,
   ],
   'ten-frame-counting-activities-preschool-kindergarten': [
@@ -1386,19 +1387,20 @@ const GUIDE_REFERENCES_BY_SLUG: Record<string, GuideReference[]> = {
     REFERENCE_POOL.curriculum,
   ],
   'seasonal-preschool-esl-lesson-plans-fall-halloween-spring': [
+    REFERENCE_POOL.wwcPreK,
     REFERENCE_POOL.curriculum,
     REFERENCE_POOL.vocabulary,
-    REFERENCE_POOL.ell,
     REFERENCE_POOL.colorin,
   ],
   'how-to-teach-pencil-grip-preschool': [
+    REFERENCE_POOL.wwcPreK,
     REFERENCE_POOL.writing,
     REFERENCE_POOL.earlyLiteracy,
     REFERENCE_POOL.preschoolCare,
   ],
   'teach-colors-and-shapes-preschool-esl': [
-    REFERENCE_POOL.vocabulary,
     REFERENCE_POOL.wwcPreK,
+    REFERENCE_POOL.vocabulary,
     REFERENCE_POOL.ell,
   ],
   'silent-period-preschool-esl': [
@@ -1408,14 +1410,14 @@ const GUIDE_REFERENCES_BY_SLUG: Record<string, GuideReference[]> = {
     REFERENCE_POOL.colorin,
   ],
   'teach-beginning-sounds-preschool-phonics': [
+    REFERENCE_POOL.wwcReading,
     REFERENCE_POOL.phonological,
     REFERENCE_POOL.phonics,
-    REFERENCE_POOL.wwcReading,
   ],
   'preschool-centers-printable-activities': [
+    REFERENCE_POOL.wwcPreK,
     REFERENCE_POOL.preschoolCare,
     REFERENCE_POOL.curriculum,
-    REFERENCE_POOL.wwcPreK,
   ],
   'teach-numbers-1-10-preschool-esl': [
     REFERENCE_POOL.wwcMath,
