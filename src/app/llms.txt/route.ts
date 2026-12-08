@@ -4,9 +4,8 @@ import { getSiteUrl, siteConfig } from '@/config/site';
 import { subjects } from '@/data/subjects';
 import { guides } from '@/data/guides';
 import { fetchAllWorksheets } from '@/lib/worksheets-store';
-import { CLIPART_COUNT, CLIPART_THEME_COUNT } from '@/lib/clipart';
 import { LISTEN_THEME_PACKS, LISTEN_WORD_COUNT } from '@/lib/audio';
-import { TOOL_COUNT } from '@/data/tools';
+import { TOOL_COUNT, TOOL_REGISTRY } from '@/data/tools';
 
 export async function GET() {
   await connection();
@@ -60,63 +59,9 @@ export async function GET() {
   lines.push(
     `- [Free Printable Teacher Tools Hub](${baseUrl}/tools): Overview of all browser-private preschool and ESL PDF generators.`
   );
-  lines.push(
-    `- [Custom Name Tracing Worksheet Generator](${baseUrl}/tools/name-tracing): Create personalized preschool and kindergarten ball-and-stick name tracing PDFs in US Letter or A4 (single student or whole class batch up to 30 names, 100% browser-private).`
-  );
-  lines.push(
-    `- [Free Letter Tracing Worksheet Generator (A–Z)](${baseUrl}/tools/letter-tracing): Generate printable Zaner-Bloser A–Z alphabet tracing PDFs for single letters, SATPIN phonics groups, or full 26-letter workbooks in US Letter or A4.`
-  );
-  lines.push(
-    `- [Free Number Tracing Worksheet Generator (0–20)](${baseUrl}/tools/number-tracing): Create printable 0–10 and 0–20 numeral tracing PDFs paired with visual Ten-Frame counting grids and dashed English number words.`
-  );
-  lines.push(
-    `- [Free Sight Word & Handwriting Worksheet Maker](${baseUrl}/tools/handwriting-maker): Turn Dolch sight word presets, CVC families, or custom spelling lists (up to 18 words) into Read-Trace-Write or full-row handwriting practice PDFs.`
-  );
-  lines.push(
-    `- [Free Printable ESL Picture Flashcard Maker](${baseUrl}/tools/flashcard-maker): Build 2x2, 2x3, or 3x3 classroom flashcard PDFs in US Letter or A4 from ${CLIPART_COUNT} built-in KinderESL line-art drawings or custom uploaded images, with optional traceable words and matching word decks.`
-  );
-  lines.push(
-    `- [Free Printable I Spy Worksheet Maker](${baseUrl}/tools/i-spy-maker): Create non-overlapping find, color, and count I Spy PDFs across ${CLIPART_THEME_COUNT} themes and ${CLIPART_COUNT} drawings with counting checklist boxes and an automatic Page 2 Teacher Answer Key.`
-  );
-  lines.push(
-    `- [Free Beginning Sounds & Picture Matching Maker](${baseUrl}/tools/matching-maker): Generate printable draw-a-line matching worksheets in US Letter or A4 connecting ${CLIPART_COUNT} illustrations to English words or beginning letters with a Page 2 Answer Key.`
-  );
-  lines.push(
-    `- [Free Easy Picture Word Search Maker](${baseUrl}/tools/word-search-maker): Create beginner-friendly 6x6 and 8x8 across/down word search PDFs paired with an illustrated Picture Word Bank and highlighted Answer Key.`
-  );
-  lines.push(
-    `- [Free Beginning Sounds Clip Cards Maker](${baseUrl}/tools/clip-cards-maker): Print cut-out 2x2 or 2x3 clothespin phonics clip cards from ${CLIPART_COUNT} preschool drawings with randomized letter choices and an Answer Key.`
-  );
-  lines.push(
-    `- [Custom ESL Picture & Word Bingo Card Generator](${baseUrl}/tools/bingo-maker): Build up to 30 uniquely shuffled 3x3 or 4x4 ESL picture or word bingo boards plus a visual Teacher Caller Checklist in US Letter or A4 PDF.`
-  );
-  lines.push(
-    `- [Free Cut & Paste Pattern Worksheet Maker](${baseUrl}/tools/pattern-maker): Build AB, AAB, ABB, ABC, or mixed cut-and-paste sequencing PDFs from ${CLIPART_COUNT} drawings with bottom scissor tiles and an Answer Key.`
-  );
-  lines.push(
-    `- [Free Foldable CVC Decodable & ESL Mini-Book Maker](${baseUrl}/tools/mini-book-maker): Pick 6 ready-made Science of Reading CVC Decodable Mini-Books (Short A-U) or build half-page and 1-sheet 8-panel foldable booklets.`
-  );
-  lines.push(
-    `- [Free Elkonin Sound Boxes Generator](${baseUrl}/tools/sound-boxes-maker): Create printable Say It, Tap It, Map It phoneme mapping practice worksheets and 2x2 center mats for CVC words, digraphs, and consonant blends.`
-  );
-  lines.push(
-    `- [Free Picture Dominoes & Memory Match Maker](${baseUrl}/tools/domino-maker): Generate closed-loop Picture-Word Domino chains or 3x4 Memory Match card decks with patterned card backs.`
-  );
-  lines.push(
-    `- [Free Roll & Graph Worksheet Generator](${baseUrl}/tools/roll-and-graph-maker): Pick 2-6 drawings from ${CLIPART_COUNT} illustrations to build printable dice math and ESL vocabulary Roll & Graph PDFs with 6, 8, or 10 rows.`
-  );
-  lines.push(
-    `- [Free Sight Word Practice Worksheet Maker](${baseUrl}/tools/sight-word-maker): Create multi-page Read & Color, 4-line Trace & Write, 24-word Find & Circle, and Cut & Paste letter tile PDFs for Dolch, Fry, or custom lists.`
-  );
-  lines.push(
-    `- [Free Do-A-Dot & Dot Marker Worksheet Maker](${baseUrl}/tools/dot-marker-maker): Turn letters A-Z, numbers 1-10, or CVC words into bingo dauber and Q-tip circle worksheets with optional tracing rows.`
-  );
-  lines.push(
-    `- [Free Cut & Paste Sentence Builder Maker](${baseUrl}/tools/sentence-builder-maker): Build illustrated cut-and-glue sentence scramble PDFs with picture clues, 4-line writing guides, and shuffled word tiles.`
-  );
-  lines.push(
-    `- [Free Printable Classroom Award Certificate Maker](${baseUrl}/tools/certificate-maker): Generate personalized landscape Star of the Week, Alphabet Master, and Reading Superstar certificates for up to 30 kids.`
-  );
+  for (const tool of Object.values(TOOL_REGISTRY)) {
+    lines.push(`- [${tool.seoTitle}](${baseUrl}${tool.path}): ${tool.description}`);
+  }
   lines.push('');
 
   lines.push(`## Free Picture Sound Library (${LISTEN_WORD_COUNT} Talking Words)`);
