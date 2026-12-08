@@ -8,8 +8,10 @@ import { NewsletterBox } from '@/components/NewsletterBox';
 import { AdUnit } from '@/components/AdUnit';
 import {
   LISTEN_THEME_PACKS,
+  LISTEN_WORD_COUNT,
   listAllListenCards,
 } from '@/lib/audio';
+import { CLIPART_COUNT } from '@/lib/clipart';
 import { getSiteUrl, toAbsoluteAssetUrl } from '@/config/site';
 import { buildSeoDescription, buildSeoTitle } from '@/lib/seo-meta';
 import type { FAQItem } from '@/types/worksheet';
@@ -18,9 +20,9 @@ import { Volume2, ArrowRight } from 'lucide-react';
 const siteUrl = getSiteUrl();
 const pageUrl = `${siteUrl}/listen`;
 const ogImageUrl = toAbsoluteAssetUrl('/listen/opengraph-image', siteUrl);
-const pageTitle = buildSeoTitle('ESL Picture Sound Library (176 Words)');
+const pageTitle = buildSeoTitle(`ESL Picture Sound Library (${LISTEN_WORD_COUNT} Words)`);
 const pageDescription = buildSeoDescription(
-  `Browse 176 free talking picture flashcards with clear English pronunciation, 0.75x slow ESL mode, and Listen & Find games across ${LISTEN_THEME_PACKS.length} preschool themes.`
+  `Browse ${LISTEN_WORD_COUNT} free talking picture flashcards with clear English pronunciation, 0.75x slow ESL mode, and Listen & Find games across ${LISTEN_THEME_PACKS.length} preschool themes.`
 );
 
 export const metadata: Metadata = {
@@ -37,7 +39,7 @@ export const metadata: Metadata = {
         url: ogImageUrl,
         width: 1200,
         height: 630,
-        alt: 'KinderESL Picture Sound Library — 176 Talking ESL Words',
+        alt: `KinderESL Picture Sound Library — ${LISTEN_WORD_COUNT} Talking ESL Words`,
       },
     ],
   },
@@ -69,7 +71,7 @@ const listenFaqs: FAQItem[] = [
   {
     question: 'Can I print matching paper flashcards or bingo boards for these words?',
     answer:
-      'Yes! Every illustration in this sound library matches our 181-drawing clipart set used in the Free Picture Flashcard Maker, Bingo Maker, I Spy Maker, and Foldable Mini-Book Maker.',
+      `Yes! Every illustration in this sound library matches our ${CLIPART_COUNT}-drawing clipart set used in the Free Picture Flashcard Maker, Bingo Maker, I Spy Maker, and Foldable Mini-Book Maker.`,
   },
 ];
 
@@ -107,7 +109,7 @@ export default function ListenPage() {
         <header className="max-w-3xl space-y-2.5">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#F0F7F7] text-[#2E6B6B] border border-[#d0e3e3]">
             <Volume2 className="w-3.5 h-3.5 text-[#2E6B6B]" />
-            <span>176 Talking Picture Words · Normal &amp; 0.75× Slow ESL</span>
+            <span>{LISTEN_WORD_COUNT} Talking Picture Words · Normal &amp; 0.75× Slow ESL</span>
           </span>
           <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight font-heading">
             Free Preschool &amp; ESL Picture Sound Library
@@ -119,7 +121,7 @@ export default function ListenPage() {
 
         <ListenBoardClient
           title="Full ESL Picture Sound Library"
-          subtitle="Search or filter all 176 talking picture words, or pick a theme pack below."
+          subtitle={`Search or filter all ${LISTEN_WORD_COUNT} talking picture words, or pick a theme pack below.`}
           items={allCards}
           enableSearchFilter={true}
           hideThemeTabs={true}

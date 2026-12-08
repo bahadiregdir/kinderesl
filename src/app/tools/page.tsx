@@ -7,6 +7,7 @@ import { AdUnit } from '@/components/AdUnit';
 import { getSiteUrl } from '@/config/site';
 import { TOOL_COUNT } from '@/data/tools';
 import { CLIPART_COUNT, CLIPART_THEME_COUNT } from '@/lib/clipart';
+import { LISTEN_WORD_COUNT } from '@/lib/audio';
 import {
   DEFAULT_OG_IMAGE,
   buildSeoDescription,
@@ -288,7 +289,7 @@ export default function ToolsHubPage() {
             href="/listen"
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-[#d0e3e3] hover:border-[#2E6B6B] text-xs font-bold text-[#2E6B6B] shrink-0 transition-colors"
           >
-            <span>Open Sound Library (176 Words)</span>
+            <span>Open Sound Library ({LISTEN_WORD_COUNT} Words)</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>

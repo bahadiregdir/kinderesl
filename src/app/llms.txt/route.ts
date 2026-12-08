@@ -5,6 +5,7 @@ import { subjects } from '@/data/subjects';
 import { guides } from '@/data/guides';
 import { fetchAllWorksheets } from '@/lib/worksheets-store';
 import { CLIPART_COUNT, CLIPART_THEME_COUNT } from '@/lib/clipart';
+import { LISTEN_THEME_PACKS, LISTEN_WORD_COUNT } from '@/lib/audio';
 
 export async function GET() {
   await connection();
@@ -102,9 +103,9 @@ export async function GET() {
   );
   lines.push('');
 
-  lines.push('## Free Picture Sound Library (176 Talking Words)');
+  lines.push(`## Free Picture Sound Library (${LISTEN_WORD_COUNT} Talking Words)`);
   lines.push(
-    `- [Free Preschool & ESL Picture Sound Library](${baseUrl}/listen): Browse all 176 talking picture words across 21 themes with clear English audio, 0.75x slow ESL playback, Listen & Find quizzes, and printable QR audio links.`
+    `- [Free Preschool & ESL Picture Sound Library](${baseUrl}/listen): Browse all ${LISTEN_WORD_COUNT} talking picture words across ${LISTEN_THEME_PACKS.length} themes with clear English audio, 0.75x slow ESL playback, Listen & Find quizzes, and printable QR audio links.`
   );
   lines.push('');
 

@@ -9,6 +9,7 @@ import { AdUnit } from '@/components/AdUnit';
 import { NewsletterBox } from '@/components/NewsletterBox';
 import {
   LISTEN_THEME_PACKS,
+  LISTEN_WORD_COUNT,
   getListenPackBySlug,
   resolveListenWords,
 } from '@/lib/audio';
@@ -272,7 +273,7 @@ export default async function ListenPackPage({
               href="/listen"
               className="text-xs font-bold text-[#2E6B6B] hover:underline"
             >
-              Browse all 176 words →
+              Browse all {LISTEN_WORD_COUNT} words →
             </Link>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">

@@ -101,6 +101,8 @@ export function resolveListenWords(tokens: string[]): ListenCardItem[] {
   return result;
 }
 
+export const LISTEN_WORD_COUNT = allNonVariantClipart.length;
+
 export function listAllListenCards(): ListenCardItem[] {
   return allNonVariantClipart.map(toListenCardItem);
 }

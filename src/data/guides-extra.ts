@@ -1,4 +1,5 @@
 import type { EducatorGuide } from './guides';
+import { LISTEN_WORD_COUNT } from '@/lib/audio';
 
 export const extraGuides: EducatorGuide[] = [
   {
@@ -314,7 +315,7 @@ export const extraGuides: EducatorGuide[] = [
     relatedTools: [
       {
         href: '/listen',
-        title: 'Picture Sound Library (176 Words)',
+        title: `Picture Sound Library (${LISTEN_WORD_COUNT} Words)`,
         subtitle: 'Low-pressure tap-to-hear audio cards with 0.75x slow mode.',
         badge: 'Audio',
       },

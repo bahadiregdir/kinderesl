@@ -7,6 +7,7 @@ import { DEFAULT_OG_IMAGE } from '@/lib/seo-meta';
 import { fetchAllWorksheets, fetchSiteSettings } from '@/lib/worksheets-store';
 import { toWorksheetCardItem } from '@/lib/worksheet-slim';
 import { TOOL_COUNT } from '@/data/tools';
+import { LISTEN_WORD_COUNT } from '@/lib/audio';
 import { subjects } from '@/data/subjects';
 import { topics } from '@/data/topics';
 import { months } from '@/data/months';
@@ -401,7 +402,7 @@ export default async function HomePage() {
               href="/listen"
               className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs font-bold transition-colors"
             >
-              <span>Sound Library (176)</span>
+              <span>Sound Library ({LISTEN_WORD_COUNT})</span>
             </Link>
           </div>
         </div>

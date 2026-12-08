@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { useLessonPack } from '@/context/LessonPackContext';
 import { useMyClasses } from '@/context/MyClassesContext';
+import { LISTEN_WORD_COUNT } from '@/lib/audio';
 
 type MegaMenuKey = 'worksheets' | 'tools' | 'topics';
 
@@ -341,7 +342,7 @@ export function Navbar() {
                                   Picture Sound Library
                                 </span>
                                 <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-white text-[#2E6B6B]">
-                                  176 Words
+                                  {LISTEN_WORD_COUNT} Words
                                 </span>
                               </div>
                               <p className="text-[11px] text-slate-600 leading-snug">

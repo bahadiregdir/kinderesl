@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og';
-import { LISTEN_THEME_PACKS } from '@/lib/audio';
+import { LISTEN_THEME_PACKS, LISTEN_WORD_COUNT } from '@/lib/audio';
 
-export const alt = 'KinderESL Picture Sound Library — 176 Talking ESL Words';
+export const alt = `KinderESL Picture Sound Library — ${LISTEN_WORD_COUNT} Talking ESL Words`;
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -64,12 +64,12 @@ export default function ListenOpenGraphImage() {
             Picture Sound Library
           </div>
           <div style={{ fontSize: 30, color: '#334155', lineHeight: 1.35 }}>
-            {`176 talking picture flashcards with 0.75× slow ESL mode & Listen & Find games across ${LISTEN_THEME_PACKS.length} preschool themes.`}
+            {`${LISTEN_WORD_COUNT} talking picture flashcards with 0.75× slow ESL mode & Listen & Find games across ${LISTEN_THEME_PACKS.length} preschool themes.`}
           </div>
         </div>
 
         <div style={{ display: 'flex', gap: '16px' }}>
-          {['176 Native Audios', `${LISTEN_THEME_PACKS.length} Theme Boards`, '0.75× ESL Slow Mode', 'QR Printable Ready'].map(
+          {[`${LISTEN_WORD_COUNT} Native Audios`, `${LISTEN_THEME_PACKS.length} Theme Boards`, '0.75× ESL Slow Mode', 'QR Printable Ready'].map(
             (badge) => (
               <div
                 key={badge}
