@@ -1,5 +1,46 @@
 [
   {
+    "id": "acorn",
+    "name": "acorn",
+    "theme": "fall",
+    "tags": [
+      "nature"
+    ],
+    "cvc": false,
+    "file": "fall/acorn.png",
+    "hasColor": true,
+    "width": 823,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "airplane",
+    "name": "airplane",
+    "theme": "transport",
+    "tags": [],
+    "cvc": false,
+    "file": "transport/airplane.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 550,
+    "style": "lineart"
+  },
+  {
+    "id": "angry",
+    "name": "angry",
+    "theme": "feelings",
+    "tags": [
+      "emotions",
+      "faces"
+    ],
+    "cvc": false,
+    "file": "feelings/angry.png",
+    "hasColor": true,
+    "width": 966,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
     "id": "ant",
     "name": "ant",
     "theme": "animals",
@@ -11,280 +52,6 @@
     "hasColor": true,
     "width": 894,
     "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "bee",
-    "name": "bee",
-    "theme": "animals",
-    "tags": [
-      "insects"
-    ],
-    "cvc": false,
-    "file": "animals/bee.png",
-    "hasColor": true,
-    "width": 997,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "bug",
-    "name": "bug",
-    "theme": "animals",
-    "tags": [
-      "insects"
-    ],
-    "cvc": {
-      "word": "bug"
-    },
-    "file": "animals/bug.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 967,
-    "style": "lineart"
-  },
-  {
-    "id": "cat",
-    "name": "cat",
-    "theme": "animals",
-    "tags": [
-      "pets"
-    ],
-    "cvc": {
-      "word": "cat"
-    },
-    "file": "animals/cat.png",
-    "hasColor": true,
-    "width": 847,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "dog",
-    "name": "dog",
-    "theme": "animals",
-    "tags": [
-      "pets"
-    ],
-    "cvc": {
-      "word": "dog"
-    },
-    "file": "animals/dog.png",
-    "hasColor": true,
-    "width": 955,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "fish",
-    "name": "fish",
-    "theme": "animals",
-    "tags": [
-      "ocean",
-      "summer"
-    ],
-    "cvc": false,
-    "file": "animals/fish.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 876,
-    "style": "lineart"
-  },
-  {
-    "id": "ladybug",
-    "name": "ladybug",
-    "theme": "animals",
-    "tags": [
-      "insects"
-    ],
-    "cvc": false,
-    "file": "animals/ladybug.png",
-    "hasColor": true,
-    "width": 797,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "penguin",
-    "name": "penguin",
-    "theme": "animals",
-    "tags": [
-      "winter",
-      "birds"
-    ],
-    "cvc": false,
-    "file": "animals/penguin.png",
-    "hasColor": true,
-    "width": 745,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "rat",
-    "name": "rat",
-    "theme": "animals",
-    "tags": [
-      "pets"
-    ],
-    "cvc": {
-      "word": "rat"
-    },
-    "file": "animals/rat.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 1019,
-    "style": "lineart"
-  },
-  {
-    "id": "web",
-    "name": "web",
-    "theme": "animals",
-    "tags": [
-      "insects"
-    ],
-    "cvc": {
-      "word": "web"
-    },
-    "file": "animals/web.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 1008,
-    "style": "lineart"
-  },
-  {
-    "id": "chicken",
-    "name": "chicken",
-    "theme": "farm",
-    "tags": [
-      "animals",
-      "birds"
-    ],
-    "cvc": false,
-    "file": "farm/chicken.png",
-    "hasColor": true,
-    "width": 886,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "cow",
-    "name": "cow",
-    "theme": "farm",
-    "tags": [
-      "animals"
-    ],
-    "cvc": false,
-    "file": "farm/cow.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 932,
-    "style": "lineart"
-  },
-  {
-    "id": "duck",
-    "name": "duck",
-    "theme": "farm",
-    "tags": [
-      "animals",
-      "birds"
-    ],
-    "cvc": false,
-    "file": "farm/duck.png",
-    "hasColor": true,
-    "width": 873,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "egg",
-    "name": "egg",
-    "theme": "farm",
-    "tags": [
-      "food",
-      "animals"
-    ],
-    "cvc": false,
-    "file": "farm/egg.png",
-    "hasColor": true,
-    "width": 827,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "hen",
-    "name": "hen",
-    "theme": "farm",
-    "tags": [
-      "animals",
-      "birds"
-    ],
-    "cvc": {
-      "word": "hen"
-    },
-    "file": "farm/hen.png",
-    "hasColor": true,
-    "width": 885,
-    "height": 1024,
-    "style": "lineart",
-    "variantOf": "chicken"
-  },
-  {
-    "id": "horse",
-    "name": "horse",
-    "theme": "farm",
-    "tags": [
-      "animals"
-    ],
-    "cvc": false,
-    "file": "farm/horse.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 1011,
-    "style": "lineart"
-  },
-  {
-    "id": "nest",
-    "name": "nest",
-    "theme": "farm",
-    "tags": [
-      "animals",
-      "birds"
-    ],
-    "cvc": false,
-    "file": "farm/nest.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 874,
-    "style": "lineart"
-  },
-  {
-    "id": "pig",
-    "name": "pig",
-    "theme": "farm",
-    "tags": [
-      "animals"
-    ],
-    "cvc": {
-      "word": "pig"
-    },
-    "file": "farm/pig.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 841,
-    "style": "lineart"
-  },
-  {
-    "id": "sheep",
-    "name": "sheep",
-    "theme": "farm",
-    "tags": [
-      "animals"
-    ],
-    "cvc": false,
-    "file": "farm/sheep.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 939,
     "style": "lineart"
   },
   {
@@ -302,158 +69,96 @@
     "style": "lineart"
   },
   {
-    "id": "bun",
-    "name": "bun",
-    "theme": "food",
+    "id": "apple-basket",
+    "name": "apple basket",
+    "theme": "fall",
     "tags": [
-      "bakery"
-    ],
-    "cvc": {
-      "word": "bun"
-    },
-    "file": "food/bun.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 858,
-    "style": "lineart"
-  },
-  {
-    "id": "cocoa",
-    "name": "cocoa",
-    "theme": "food",
-    "tags": [
-      "winter",
-      "christmas",
-      "drinks"
-    ],
-    "cvc": false,
-    "file": "food/cocoa.png",
-    "hasColor": true,
-    "width": 945,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "cup",
-    "name": "cup",
-    "theme": "food",
-    "tags": [
-      "drinks",
-      "household"
-    ],
-    "cvc": {
-      "word": "cup"
-    },
-    "file": "food/cup.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 832,
-    "style": "lineart"
-  },
-  {
-    "id": "grapes",
-    "name": "grapes",
-    "theme": "food",
-    "tags": [
+      "food",
       "fruit"
     ],
     "cvc": false,
-    "file": "food/grapes.png",
+    "file": "fall/apple-basket.png",
     "hasColor": true,
-    "width": 792,
+    "width": 954,
     "height": 1024,
     "style": "lineart"
   },
   {
-    "id": "jug",
-    "name": "jug",
-    "theme": "food",
+    "id": "arrive",
+    "name": "arrive",
+    "theme": "routines",
     "tags": [
-      "drinks",
-      "household"
+      "tpr",
+      "classroom",
+      "schedule"
     ],
-    "cvc": {
-      "word": "jug"
-    },
-    "file": "food/jug.png",
+    "cvc": false,
+    "file": "routines/arrive.png",
     "hasColor": true,
-    "width": 981,
+    "width": 971,
     "height": 1024,
     "style": "lineart"
   },
   {
-    "id": "lid",
-    "name": "lid",
-    "theme": "food",
+    "id": "bag",
+    "name": "bag",
+    "theme": "classroom",
     "tags": [
-      "household"
+      "school"
     ],
     "cvc": {
-      "word": "lid"
+      "word": "bag"
     },
-    "file": "food/lid.png",
+    "file": "classroom/bag.png",
     "hasColor": true,
-    "width": 1024,
-    "height": 745,
-    "style": "lineart"
-  },
-  {
-    "id": "orange",
-    "name": "orange",
-    "theme": "food",
-    "tags": [
-      "fruit"
-    ],
-    "cvc": false,
-    "file": "food/orange.png",
-    "hasColor": true,
-    "width": 910,
+    "width": 922,
     "height": 1024,
     "style": "lineart"
   },
   {
-    "id": "pot",
-    "name": "pot",
-    "theme": "food",
+    "id": "balloon",
+    "name": "balloon",
+    "theme": "summer",
     "tags": [
-      "household"
+      "toys"
+    ],
+    "cvc": false,
+    "file": "summer/balloon.png",
+    "hasColor": true,
+    "width": 582,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "bat",
+    "name": "bat",
+    "theme": "household",
+    "tags": [
+      "toys",
+      "sports"
     ],
     "cvc": {
-      "word": "pot"
+      "word": "bat"
     },
-    "file": "food/pot.png",
+    "file": "household/bat.png",
     "hasColor": true,
-    "width": 1024,
-    "height": 759,
+    "width": 506,
+    "height": 1024,
     "style": "lineart"
   },
   {
-    "id": "snack",
-    "name": "snack",
-    "theme": "food",
+    "id": "beach-ball",
+    "name": "beach ball",
+    "theme": "summer",
     "tags": [
-      "routines"
+      "toys",
+      "sports"
     ],
     "cvc": false,
-    "file": "food/snack.png",
+    "file": "summer/beach-ball.png",
     "hasColor": true,
     "width": 1024,
-    "height": 986,
-    "style": "lineart"
-  },
-  {
-    "id": "watermelon",
-    "name": "watermelon",
-    "theme": "food",
-    "tags": [
-      "fruit",
-      "summer"
-    ],
-    "cvc": false,
-    "file": "food/watermelon.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 726,
+    "height": 1024,
     "style": "lineart"
   },
   {
@@ -468,6 +173,134 @@
     "file": "winter/beanie.png",
     "hasColor": true,
     "width": 863,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "bed",
+    "name": "bed",
+    "theme": "household",
+    "tags": [],
+    "cvc": {
+      "word": "bed"
+    },
+    "file": "household/bed.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 808,
+    "style": "lineart"
+  },
+  {
+    "id": "bee",
+    "name": "bee",
+    "theme": "animals",
+    "tags": [
+      "insects"
+    ],
+    "cvc": false,
+    "file": "animals/bee.png",
+    "hasColor": true,
+    "width": 997,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "bell",
+    "name": "bell",
+    "theme": "christmas",
+    "tags": [],
+    "cvc": false,
+    "file": "christmas/bell.png",
+    "svg": "christmas/bell.svg",
+    "hasColor": true,
+    "width": 970,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "bib",
+    "name": "bib",
+    "theme": "clothes",
+    "tags": [],
+    "cvc": {
+      "word": "bib"
+    },
+    "file": "clothes/bib.png",
+    "hasColor": true,
+    "width": 1015,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "bin",
+    "name": "bin",
+    "theme": "household",
+    "tags": [],
+    "cvc": {
+      "word": "bin"
+    },
+    "file": "household/bin.png",
+    "hasColor": true,
+    "width": 809,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "bird",
+    "name": "bird",
+    "theme": "animals",
+    "tags": [
+      "pets",
+      "animals",
+      "vocabulary"
+    ],
+    "cvc": false,
+    "file": "animals/bird.png",
+    "hasColor": true,
+    "width": 884,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "boat",
+    "name": "boat",
+    "theme": "transport",
+    "tags": [
+      "summer",
+      "ocean"
+    ],
+    "cvc": false,
+    "file": "transport/boat.png",
+    "hasColor": true,
+    "width": 888,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "body",
+    "name": "body",
+    "theme": "body",
+    "tags": [
+      "head"
+    ],
+    "cvc": false,
+    "file": "body/body.png",
+    "hasColor": true,
+    "width": 941,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "book",
+    "name": "book",
+    "theme": "classroom",
+    "tags": [
+      "school"
+    ],
+    "cvc": false,
+    "file": "classroom/book.png",
+    "hasColor": true,
+    "width": 848,
     "height": 1024,
     "style": "lineart"
   },
@@ -501,6 +334,380 @@
     "variantOf": "boot"
   },
   {
+    "id": "bouquet",
+    "name": "bouquet",
+    "theme": "valentines",
+    "tags": [
+      "nature",
+      "flowers"
+    ],
+    "cvc": false,
+    "file": "valentines/bouquet.png",
+    "hasColor": true,
+    "width": 696,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "box",
+    "name": "box",
+    "theme": "classroom",
+    "tags": [],
+    "cvc": {
+      "word": "box"
+    },
+    "file": "classroom/box.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 952,
+    "style": "lineart"
+  },
+  {
+    "id": "bug",
+    "name": "bug",
+    "theme": "animals",
+    "tags": [
+      "insects"
+    ],
+    "cvc": {
+      "word": "bug"
+    },
+    "file": "animals/bug.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 967,
+    "style": "lineart"
+  },
+  {
+    "id": "bun",
+    "name": "bun",
+    "theme": "food",
+    "tags": [
+      "bakery"
+    ],
+    "cvc": {
+      "word": "bun"
+    },
+    "file": "food/bun.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 858,
+    "style": "lineart"
+  },
+  {
+    "id": "bunny",
+    "name": "bunny",
+    "theme": "spring",
+    "tags": [
+      "animals",
+      "easter"
+    ],
+    "cvc": false,
+    "file": "spring/bunny.png",
+    "hasColor": true,
+    "width": 613,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "bus",
+    "name": "bus",
+    "theme": "transport",
+    "tags": [
+      "school"
+    ],
+    "cvc": {
+      "word": "bus"
+    },
+    "file": "transport/bus.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 717,
+    "style": "lineart"
+  },
+  {
+    "id": "butterfly",
+    "name": "butterfly",
+    "theme": "spring",
+    "tags": [
+      "animals",
+      "insects",
+      "nature"
+    ],
+    "cvc": false,
+    "file": "spring/butterfly.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 758,
+    "style": "lineart"
+  },
+  {
+    "id": "cactus",
+    "name": "cactus",
+    "theme": "nature",
+    "tags": [
+      "plants"
+    ],
+    "cvc": false,
+    "file": "nature/cactus.png",
+    "hasColor": true,
+    "width": 867,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "calm",
+    "name": "calm",
+    "theme": "feelings",
+    "tags": [
+      "emotions",
+      "faces"
+    ],
+    "cvc": false,
+    "file": "feelings/calm.png",
+    "hasColor": true,
+    "width": 964,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "candy",
+    "name": "candy",
+    "theme": "halloween",
+    "tags": [
+      "food"
+    ],
+    "cvc": false,
+    "file": "halloween/candy.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 665,
+    "style": "lineart"
+  },
+  {
+    "id": "candy-cane",
+    "name": "candy cane",
+    "theme": "christmas",
+    "tags": [],
+    "cvc": false,
+    "file": "christmas/candy-cane.png",
+    "svg": "christmas/candy-cane.svg",
+    "hasColor": true,
+    "width": 663,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "candy-corn",
+    "name": "candy corn",
+    "theme": "halloween",
+    "tags": [
+      "food",
+      "fall"
+    ],
+    "cvc": false,
+    "file": "halloween/candy-corn.png",
+    "hasColor": true,
+    "width": 924,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "car",
+    "name": "car",
+    "theme": "transport",
+    "tags": [],
+    "cvc": false,
+    "file": "transport/car.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 705,
+    "style": "lineart"
+  },
+  {
+    "id": "card",
+    "name": "card",
+    "theme": "valentines",
+    "tags": [],
+    "cvc": false,
+    "file": "valentines/card.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "cat",
+    "name": "cat",
+    "theme": "animals",
+    "tags": [
+      "pets"
+    ],
+    "cvc": {
+      "word": "cat"
+    },
+    "file": "animals/cat.png",
+    "hasColor": true,
+    "width": 847,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "cauldron",
+    "name": "cauldron",
+    "theme": "halloween",
+    "tags": [],
+    "cvc": false,
+    "file": "halloween/cauldron.png",
+    "hasColor": true,
+    "width": 875,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "chair",
+    "name": "chair",
+    "theme": "classroom",
+    "tags": [],
+    "cvc": false,
+    "file": "classroom/chair.png",
+    "hasColor": true,
+    "width": 729,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "chef",
+    "name": "chef",
+    "theme": "helpers",
+    "tags": [
+      "community",
+      "jobs"
+    ],
+    "cvc": false,
+    "file": "helpers/chef.png",
+    "hasColor": true,
+    "width": 684,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "chick",
+    "name": "chick",
+    "theme": "spring",
+    "tags": [
+      "animals",
+      "farm",
+      "easter"
+    ],
+    "cvc": false,
+    "file": "spring/chick.png",
+    "hasColor": true,
+    "width": 775,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "chicken",
+    "name": "chicken",
+    "theme": "farm",
+    "tags": [
+      "animals",
+      "birds"
+    ],
+    "cvc": false,
+    "file": "farm/chicken.png",
+    "hasColor": true,
+    "width": 886,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "chocolate-box",
+    "name": "chocolates",
+    "theme": "valentines",
+    "tags": [
+      "food"
+    ],
+    "cvc": false,
+    "file": "valentines/chocolate-box.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 803,
+    "style": "lineart"
+  },
+  {
+    "id": "christmas-tree",
+    "name": "Christmas tree",
+    "theme": "christmas",
+    "tags": [
+      "nature"
+    ],
+    "cvc": false,
+    "file": "christmas/christmas-tree.png",
+    "svg": "christmas/christmas-tree.svg",
+    "hasColor": true,
+    "width": 942,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "circle",
+    "name": "circle",
+    "theme": "shapes",
+    "tags": [],
+    "cvc": false,
+    "file": "shapes/circle.png",
+    "svg": "shapes/circle.svg",
+    "hasColor": true,
+    "width": 1024,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "circle-time",
+    "name": "circle time",
+    "theme": "routines",
+    "tags": [
+      "tpr",
+      "classroom",
+      "schedule"
+    ],
+    "cvc": false,
+    "file": "routines/circle-time.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 865,
+    "style": "lineart"
+  },
+  {
+    "id": "clap",
+    "name": "clap",
+    "theme": "routines",
+    "tags": [
+      "tpr",
+      "classroom"
+    ],
+    "cvc": false,
+    "file": "routines/clap.png",
+    "hasColor": true,
+    "width": 547,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "cloud",
+    "name": "cloud",
+    "theme": "weather",
+    "tags": [],
+    "cvc": false,
+    "file": "weather/cloud.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 717,
+    "style": "lineart"
+  },
+  {
     "id": "coat",
     "name": "coat",
     "theme": "winter",
@@ -511,6 +718,643 @@
     "file": "winter/coat.png",
     "hasColor": true,
     "width": 1019,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "cocoa",
+    "name": "cocoa",
+    "theme": "food",
+    "tags": [
+      "winter",
+      "christmas",
+      "drinks"
+    ],
+    "cvc": false,
+    "file": "food/cocoa.png",
+    "hasColor": true,
+    "width": 945,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "cot",
+    "name": "cot",
+    "theme": "household",
+    "tags": [
+      "cvc",
+      "short-o",
+      "ot-family",
+      "household"
+    ],
+    "cvc": {
+      "word": "cot"
+    },
+    "file": "household/cot.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 658,
+    "style": "lineart"
+  },
+  {
+    "id": "cow",
+    "name": "cow",
+    "theme": "farm",
+    "tags": [
+      "animals"
+    ],
+    "cvc": false,
+    "file": "farm/cow.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 932,
+    "style": "lineart"
+  },
+  {
+    "id": "crayon",
+    "name": "crayon",
+    "theme": "classroom",
+    "tags": [],
+    "cvc": false,
+    "file": "classroom/crayon.png",
+    "hasColor": true,
+    "width": 604,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "cup",
+    "name": "cup",
+    "theme": "food",
+    "tags": [
+      "drinks",
+      "household"
+    ],
+    "cvc": {
+      "word": "cup"
+    },
+    "file": "food/cup.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 832,
+    "style": "lineart"
+  },
+  {
+    "id": "cupcake",
+    "name": "cupcake",
+    "theme": "valentines",
+    "tags": [
+      "food"
+    ],
+    "cvc": false,
+    "file": "valentines/cupcake.png",
+    "hasColor": true,
+    "width": 771,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "deer",
+    "name": "deer",
+    "theme": "animals",
+    "tags": [
+      "winter"
+    ],
+    "cvc": false,
+    "file": "animals/deer.png",
+    "hasColor": true,
+    "width": 851,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "doctor",
+    "name": "doctor",
+    "theme": "helpers",
+    "tags": [
+      "community",
+      "jobs"
+    ],
+    "cvc": false,
+    "file": "helpers/doctor.png",
+    "hasColor": true,
+    "width": 701,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "dog",
+    "name": "dog",
+    "theme": "animals",
+    "tags": [
+      "pets"
+    ],
+    "cvc": {
+      "word": "dog"
+    },
+    "file": "animals/dog.png",
+    "hasColor": true,
+    "width": 955,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "dress",
+    "name": "dress",
+    "theme": "clothes",
+    "tags": [],
+    "cvc": false,
+    "file": "clothes/dress.png",
+    "hasColor": true,
+    "width": 1012,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "driver",
+    "name": "driver",
+    "theme": "helpers",
+    "tags": [
+      "community",
+      "jobs",
+      "transport"
+    ],
+    "cvc": false,
+    "file": "helpers/driver.png",
+    "hasColor": true,
+    "width": 542,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "duck",
+    "name": "duck",
+    "theme": "farm",
+    "tags": [
+      "animals",
+      "birds"
+    ],
+    "cvc": false,
+    "file": "farm/duck.png",
+    "hasColor": true,
+    "width": 873,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "ear",
+    "name": "ear",
+    "theme": "body",
+    "tags": [],
+    "cvc": false,
+    "file": "body/ear.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 874,
+    "style": "lineart"
+  },
+  {
+    "id": "earmuffs",
+    "name": "earmuffs",
+    "theme": "winter",
+    "tags": [
+      "clothes"
+    ],
+    "cvc": false,
+    "file": "winter/earmuffs.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 925,
+    "style": "lineart"
+  },
+  {
+    "id": "easter-egg",
+    "name": "Easter egg",
+    "theme": "spring",
+    "tags": [
+      "easter"
+    ],
+    "cvc": false,
+    "file": "spring/easter-egg.png",
+    "hasColor": true,
+    "width": 835,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "egg",
+    "name": "egg",
+    "theme": "farm",
+    "tags": [
+      "food",
+      "animals"
+    ],
+    "cvc": false,
+    "file": "farm/egg.png",
+    "hasColor": true,
+    "width": 827,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "eye",
+    "name": "eye",
+    "theme": "body",
+    "tags": [],
+    "cvc": false,
+    "file": "body/eye.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 518,
+    "style": "lineart"
+  },
+  {
+    "id": "fan",
+    "name": "fan",
+    "theme": "household",
+    "tags": [
+      "cvc",
+      "short-a",
+      "an-family",
+      "classroom"
+    ],
+    "cvc": {
+      "word": "fan"
+    },
+    "file": "household/fan.png",
+    "hasColor": true,
+    "width": 735,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "fire-truck",
+    "name": "fire truck",
+    "theme": "transport",
+    "tags": [
+      "helpers"
+    ],
+    "cvc": false,
+    "file": "transport/fire-truck.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 761,
+    "style": "lineart"
+  },
+  {
+    "id": "firefighter",
+    "name": "firefighter",
+    "theme": "helpers",
+    "tags": [
+      "community",
+      "jobs"
+    ],
+    "cvc": false,
+    "file": "helpers/firefighter.png",
+    "hasColor": true,
+    "width": 678,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "fireplace",
+    "name": "fireplace",
+    "theme": "winter",
+    "tags": [
+      "household"
+    ],
+    "cvc": false,
+    "file": "winter/fireplace.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 793,
+    "style": "lineart"
+  },
+  {
+    "id": "fish",
+    "name": "fish",
+    "theme": "animals",
+    "tags": [
+      "ocean",
+      "summer"
+    ],
+    "cvc": false,
+    "file": "animals/fish.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 876,
+    "style": "lineart"
+  },
+  {
+    "id": "flower",
+    "name": "flower",
+    "theme": "spring",
+    "tags": [
+      "nature"
+    ],
+    "cvc": false,
+    "file": "spring/flower.png",
+    "hasColor": true,
+    "width": 632,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "flying-bat",
+    "name": "bat",
+    "theme": "halloween",
+    "tags": [
+      "animals"
+    ],
+    "cvc": {
+      "word": "bat"
+    },
+    "file": "halloween/flying-bat.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 697,
+    "style": "lineart"
+  },
+  {
+    "id": "foot",
+    "name": "foot",
+    "theme": "body",
+    "tags": [],
+    "cvc": false,
+    "file": "body/foot.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 996,
+    "style": "lineart"
+  },
+  {
+    "id": "fox",
+    "name": "fox",
+    "theme": "animals",
+    "tags": [
+      "forest",
+      "woodland",
+      "animals"
+    ],
+    "cvc": false,
+    "file": "animals/fox.png",
+    "hasColor": true,
+    "width": 985,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "ghost",
+    "name": "ghost",
+    "theme": "halloween",
+    "tags": [],
+    "cvc": false,
+    "file": "halloween/ghost.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 1008,
+    "style": "lineart"
+  },
+  {
+    "id": "gift",
+    "name": "gift",
+    "theme": "christmas",
+    "tags": [],
+    "cvc": false,
+    "file": "christmas/gift.png",
+    "svg": "christmas/gift.svg",
+    "hasColor": true,
+    "width": 1024,
+    "height": 974,
+    "style": "lineart"
+  },
+  {
+    "id": "gloves",
+    "name": "gloves",
+    "theme": "winter",
+    "tags": [
+      "clothes"
+    ],
+    "cvc": false,
+    "file": "winter/gloves.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 835,
+    "style": "lineart"
+  },
+  {
+    "id": "glue",
+    "name": "glue",
+    "theme": "classroom",
+    "tags": [],
+    "cvc": false,
+    "file": "classroom/glue.png",
+    "hasColor": true,
+    "width": 415,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "grapes",
+    "name": "grapes",
+    "theme": "food",
+    "tags": [
+      "fruit"
+    ],
+    "cvc": false,
+    "file": "food/grapes.png",
+    "hasColor": true,
+    "width": 792,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "grass",
+    "name": "grass",
+    "theme": "nature",
+    "tags": [
+      "garden"
+    ],
+    "cvc": false,
+    "file": "nature/grass.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 664,
+    "style": "lineart"
+  },
+  {
+    "id": "hamster",
+    "name": "hamster",
+    "theme": "animals",
+    "tags": [
+      "pets",
+      "animals",
+      "vocabulary"
+    ],
+    "cvc": false,
+    "file": "animals/hamster.png",
+    "hasColor": true,
+    "width": 833,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "hand",
+    "name": "hand",
+    "theme": "body",
+    "tags": [],
+    "cvc": false,
+    "file": "body/hand.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 688,
+    "style": "lineart"
+  },
+  {
+    "id": "happy",
+    "name": "happy",
+    "theme": "feelings",
+    "tags": [
+      "emotions",
+      "faces"
+    ],
+    "cvc": false,
+    "file": "feelings/happy.png",
+    "hasColor": true,
+    "width": 967,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "hat",
+    "name": "hat",
+    "theme": "clothes",
+    "tags": [],
+    "cvc": {
+      "word": "hat"
+    },
+    "file": "clothes/hat.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 755,
+    "style": "lineart"
+  },
+  {
+    "id": "heart",
+    "name": "heart",
+    "theme": "nature",
+    "tags": [
+      "valentine",
+      "shapes"
+    ],
+    "cvc": false,
+    "file": "nature/heart.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 964,
+    "style": "lineart"
+  },
+  {
+    "id": "heart-arrow",
+    "name": "heart",
+    "theme": "valentines",
+    "tags": [
+      "shapes"
+    ],
+    "cvc": false,
+    "file": "valentines/heart-arrow.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 819,
+    "style": "lineart",
+    "variantOf": "heart"
+  },
+  {
+    "id": "hedgehog",
+    "name": "hedgehog",
+    "theme": "animals",
+    "tags": [
+      "forest",
+      "woodland",
+      "animals"
+    ],
+    "cvc": false,
+    "file": "animals/hedgehog.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 788,
+    "style": "lineart"
+  },
+  {
+    "id": "helicopter",
+    "name": "helicopter",
+    "theme": "transport",
+    "tags": [
+      "transport",
+      "air"
+    ],
+    "cvc": false,
+    "file": "transport/helicopter.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 725,
+    "style": "lineart"
+  },
+  {
+    "id": "hen",
+    "name": "hen",
+    "theme": "farm",
+    "tags": [
+      "animals",
+      "birds"
+    ],
+    "cvc": {
+      "word": "hen"
+    },
+    "file": "farm/hen.png",
+    "hasColor": true,
+    "width": 885,
+    "height": 1024,
+    "style": "lineart",
+    "variantOf": "chicken"
+  },
+  {
+    "id": "home",
+    "name": "home",
+    "theme": "household",
+    "tags": [],
+    "cvc": false,
+    "file": "household/home.png",
+    "hasColor": true,
+    "width": 993,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "horse",
+    "name": "horse",
+    "theme": "farm",
+    "tags": [
+      "animals"
+    ],
+    "cvc": false,
+    "file": "farm/horse.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 1011,
+    "style": "lineart"
+  },
+  {
+    "id": "ice-cream",
+    "name": "ice cream",
+    "theme": "summer",
+    "tags": [
+      "food"
+    ],
+    "cvc": false,
+    "file": "summer/ice-cream.png",
+    "hasColor": true,
+    "width": 473,
     "height": 1024,
     "style": "lineart"
   },
@@ -541,6 +1385,237 @@
     "style": "lineart"
   },
   {
+    "id": "jack-o-lantern",
+    "name": "jack-o'-lantern",
+    "theme": "halloween",
+    "tags": [
+      "fall"
+    ],
+    "cvc": false,
+    "file": "halloween/jack-o-lantern.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 974,
+    "style": "lineart"
+  },
+  {
+    "id": "jet",
+    "name": "jet",
+    "theme": "transport",
+    "tags": [
+      "cvc",
+      "short-e",
+      "et-family",
+      "transport"
+    ],
+    "cvc": {
+      "word": "jet"
+    },
+    "file": "transport/jet.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 560,
+    "style": "lineart"
+  },
+  {
+    "id": "jug",
+    "name": "jug",
+    "theme": "food",
+    "tags": [
+      "drinks",
+      "household"
+    ],
+    "cvc": {
+      "word": "jug"
+    },
+    "file": "food/jug.png",
+    "hasColor": true,
+    "width": 981,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "jump",
+    "name": "jump",
+    "theme": "routines",
+    "tags": [
+      "tpr",
+      "classroom"
+    ],
+    "cvc": false,
+    "file": "routines/jump.png",
+    "hasColor": true,
+    "width": 785,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "kit",
+    "name": "kit",
+    "theme": "classroom",
+    "tags": [
+      "helpers"
+    ],
+    "cvc": {
+      "word": "kit"
+    },
+    "file": "classroom/kit.png",
+    "hasColor": true,
+    "width": 1004,
+    "height": 1024,
+    "style": "lineart",
+    "variantOf": "bag"
+  },
+  {
+    "id": "kite",
+    "name": "kite",
+    "theme": "summer",
+    "tags": [
+      "toys",
+      "weather"
+    ],
+    "cvc": false,
+    "file": "summer/kite.png",
+    "hasColor": true,
+    "width": 588,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "ladybug",
+    "name": "ladybug",
+    "theme": "animals",
+    "tags": [
+      "insects"
+    ],
+    "cvc": false,
+    "file": "animals/ladybug.png",
+    "hasColor": true,
+    "width": 797,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "leaf",
+    "name": "leaf",
+    "theme": "fall",
+    "tags": [
+      "nature"
+    ],
+    "cvc": false,
+    "file": "fall/leaf.png",
+    "hasColor": true,
+    "width": 977,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "lid",
+    "name": "lid",
+    "theme": "food",
+    "tags": [
+      "household"
+    ],
+    "cvc": {
+      "word": "lid"
+    },
+    "file": "food/lid.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 745,
+    "style": "lineart"
+  },
+  {
+    "id": "listen",
+    "name": "listen",
+    "theme": "routines",
+    "tags": [
+      "tpr",
+      "classroom"
+    ],
+    "cvc": false,
+    "file": "routines/listen.png",
+    "hasColor": true,
+    "width": 601,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "log",
+    "name": "log",
+    "theme": "nature",
+    "tags": [
+      "forest"
+    ],
+    "cvc": {
+      "word": "log"
+    },
+    "file": "nature/log.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 703,
+    "style": "lineart"
+  },
+  {
+    "id": "lollipop",
+    "name": "lollipop",
+    "theme": "valentines",
+    "tags": [
+      "food"
+    ],
+    "cvc": false,
+    "file": "valentines/lollipop.png",
+    "hasColor": true,
+    "width": 576,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "love-letter",
+    "name": "love letter",
+    "theme": "valentines",
+    "tags": [],
+    "cvc": false,
+    "file": "valentines/love-letter.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 733,
+    "style": "lineart"
+  },
+  {
+    "id": "man",
+    "name": "man",
+    "theme": "family",
+    "tags": [
+      "cvc",
+      "short-a",
+      "an-family",
+      "people"
+    ],
+    "cvc": {
+      "word": "man"
+    },
+    "file": "family/man.png",
+    "hasColor": true,
+    "width": 431,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "mat",
+    "name": "mat",
+    "theme": "household",
+    "tags": [],
+    "cvc": {
+      "word": "mat"
+    },
+    "file": "household/mat.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 623,
+    "style": "lineart"
+  },
+  {
     "id": "mitten",
     "name": "mitten",
     "theme": "winter",
@@ -552,6 +1627,509 @@
     "file": "winter/mitten.png",
     "hasColor": true,
     "width": 848,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "mop",
+    "name": "mop",
+    "theme": "household",
+    "tags": [],
+    "cvc": {
+      "word": "mop"
+    },
+    "file": "household/mop.png",
+    "hasColor": true,
+    "width": 893,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "mountain",
+    "name": "mountain",
+    "theme": "nature",
+    "tags": [],
+    "cvc": false,
+    "file": "nature/mountain.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 789,
+    "style": "lineart"
+  },
+  {
+    "id": "mouth",
+    "name": "mouth",
+    "theme": "body",
+    "tags": [],
+    "cvc": false,
+    "file": "body/mouth.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 722,
+    "style": "lineart"
+  },
+  {
+    "id": "mug",
+    "name": "mug",
+    "theme": "household",
+    "tags": [
+      "cvc",
+      "short-u",
+      "ug-family"
+    ],
+    "cvc": {
+      "word": "mug"
+    },
+    "file": "household/mug.png",
+    "hasColor": true,
+    "width": 1005,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "mushroom",
+    "name": "mushroom",
+    "theme": "fall",
+    "tags": [
+      "nature"
+    ],
+    "cvc": false,
+    "file": "fall/mushroom.png",
+    "hasColor": true,
+    "width": 1008,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "nest",
+    "name": "nest",
+    "theme": "farm",
+    "tags": [
+      "animals",
+      "birds"
+    ],
+    "cvc": false,
+    "file": "farm/nest.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 874,
+    "style": "lineart"
+  },
+  {
+    "id": "net",
+    "name": "net",
+    "theme": "household",
+    "tags": [
+      "toys",
+      "summer"
+    ],
+    "cvc": {
+      "word": "net"
+    },
+    "file": "household/net.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 1022,
+    "style": "lineart"
+  },
+  {
+    "id": "orange",
+    "name": "orange",
+    "theme": "food",
+    "tags": [
+      "fruit"
+    ],
+    "cvc": false,
+    "file": "food/orange.png",
+    "hasColor": true,
+    "width": 910,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "ornament",
+    "name": "ornament",
+    "theme": "christmas",
+    "tags": [],
+    "cvc": false,
+    "file": "christmas/ornament.png",
+    "svg": "christmas/ornament.svg",
+    "hasColor": true,
+    "width": 845,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "outdoor",
+    "name": "outdoor",
+    "theme": "routines",
+    "tags": [
+      "tpr",
+      "classroom",
+      "schedule"
+    ],
+    "cvc": false,
+    "file": "routines/outdoor.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 974,
+    "style": "lineart"
+  },
+  {
+    "id": "owl",
+    "name": "owl",
+    "theme": "fall",
+    "tags": [
+      "animals",
+      "birds",
+      "halloween"
+    ],
+    "cvc": false,
+    "file": "fall/owl.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 947,
+    "style": "lineart"
+  },
+  {
+    "id": "pen",
+    "name": "pen",
+    "theme": "classroom",
+    "tags": [],
+    "cvc": {
+      "word": "pen"
+    },
+    "file": "classroom/pen.png",
+    "hasColor": true,
+    "width": 798,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "pencil",
+    "name": "pencil",
+    "theme": "classroom",
+    "tags": [],
+    "cvc": false,
+    "file": "classroom/pencil.png",
+    "hasColor": true,
+    "width": 589,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "penguin",
+    "name": "penguin",
+    "theme": "animals",
+    "tags": [
+      "winter",
+      "birds"
+    ],
+    "cvc": false,
+    "file": "animals/penguin.png",
+    "hasColor": true,
+    "width": 745,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "pig",
+    "name": "pig",
+    "theme": "farm",
+    "tags": [
+      "animals"
+    ],
+    "cvc": {
+      "word": "pig"
+    },
+    "file": "farm/pig.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 841,
+    "style": "lineart"
+  },
+  {
+    "id": "polar-bear",
+    "name": "polar bear",
+    "theme": "animals",
+    "tags": [
+      "polar",
+      "winter",
+      "arctic"
+    ],
+    "cvc": false,
+    "file": "animals/polar-bear.png",
+    "hasColor": true,
+    "width": 768,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "police",
+    "name": "police",
+    "theme": "helpers",
+    "tags": [
+      "community",
+      "jobs"
+    ],
+    "cvc": false,
+    "file": "helpers/police.png",
+    "hasColor": true,
+    "width": 653,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "pot",
+    "name": "pot",
+    "theme": "food",
+    "tags": [
+      "household"
+    ],
+    "cvc": {
+      "word": "pot"
+    },
+    "file": "food/pot.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 759,
+    "style": "lineart"
+  },
+  {
+    "id": "pumpkin",
+    "name": "pumpkin",
+    "theme": "fall",
+    "tags": [
+      "halloween",
+      "food"
+    ],
+    "cvc": false,
+    "file": "fall/pumpkin.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 999,
+    "style": "lineart"
+  },
+  {
+    "id": "quilt",
+    "name": "quilt",
+    "theme": "clothes",
+    "tags": [
+      "household"
+    ],
+    "cvc": false,
+    "file": "clothes/quilt.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 831,
+    "style": "lineart"
+  },
+  {
+    "id": "rain",
+    "name": "rain",
+    "theme": "weather",
+    "tags": [],
+    "cvc": false,
+    "file": "weather/rain.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 1008,
+    "style": "lineart"
+  },
+  {
+    "id": "rainbow",
+    "name": "rainbow",
+    "theme": "spring",
+    "tags": [
+      "weather"
+    ],
+    "cvc": false,
+    "file": "spring/rainbow.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 690,
+    "style": "lineart"
+  },
+  {
+    "id": "raindrop",
+    "name": "raindrop",
+    "theme": "spring",
+    "tags": [
+      "weather"
+    ],
+    "cvc": false,
+    "file": "spring/raindrop.png",
+    "hasColor": true,
+    "width": 773,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "raise-hand",
+    "name": "raise hand",
+    "theme": "routines",
+    "tags": [
+      "tpr",
+      "classroom"
+    ],
+    "cvc": false,
+    "file": "routines/raise-hand.png",
+    "hasColor": true,
+    "width": 674,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "rat",
+    "name": "rat",
+    "theme": "animals",
+    "tags": [
+      "pets"
+    ],
+    "cvc": {
+      "word": "rat"
+    },
+    "file": "animals/rat.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 1019,
+    "style": "lineart"
+  },
+  {
+    "id": "rectangle",
+    "name": "rectangle",
+    "theme": "shapes",
+    "tags": [],
+    "cvc": false,
+    "file": "shapes/rectangle.png",
+    "svg": "shapes/rectangle.svg",
+    "hasColor": true,
+    "width": 1024,
+    "height": 685,
+    "style": "lineart"
+  },
+  {
+    "id": "rock",
+    "name": "rock",
+    "theme": "nature",
+    "tags": [],
+    "cvc": false,
+    "file": "nature/rock.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 777,
+    "style": "lineart"
+  },
+  {
+    "id": "rug",
+    "name": "rug",
+    "theme": "household",
+    "tags": [
+      "cvc",
+      "short-u",
+      "ug-family"
+    ],
+    "cvc": {
+      "word": "rug"
+    },
+    "file": "household/rug.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 711,
+    "style": "lineart"
+  },
+  {
+    "id": "run",
+    "name": "run",
+    "theme": "helpers",
+    "tags": [
+      "cvc",
+      "short-u",
+      "un-family",
+      "action"
+    ],
+    "cvc": {
+      "word": "run"
+    },
+    "file": "helpers/run.png",
+    "hasColor": true,
+    "width": 651,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "sad",
+    "name": "sad",
+    "theme": "feelings",
+    "tags": [
+      "emotions",
+      "faces"
+    ],
+    "cvc": {
+      "word": "sad"
+    },
+    "file": "feelings/sad.png",
+    "hasColor": true,
+    "width": 964,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "sand-bucket",
+    "name": "bucket",
+    "theme": "summer",
+    "tags": [
+      "beach",
+      "toys"
+    ],
+    "cvc": false,
+    "file": "summer/sand-bucket.png",
+    "hasColor": true,
+    "width": 841,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "sandcastle",
+    "name": "sandcastle",
+    "theme": "summer",
+    "tags": [
+      "beach"
+    ],
+    "cvc": false,
+    "file": "summer/sandcastle.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 912,
+    "style": "lineart"
+  },
+  {
+    "id": "scarecrow",
+    "name": "scarecrow",
+    "theme": "fall",
+    "tags": [
+      "farm"
+    ],
+    "cvc": false,
+    "file": "fall/scarecrow.png",
+    "hasColor": true,
+    "width": 760,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "scared",
+    "name": "scared",
+    "theme": "feelings",
+    "tags": [
+      "feelings",
+      "emotions",
+      "esl"
+    ],
+    "cvc": false,
+    "file": "feelings/scared.png",
+    "hasColor": true,
+    "width": 963,
     "height": 1024,
     "style": "lineart"
   },
@@ -570,6 +2148,93 @@
     "style": "lineart"
   },
   {
+    "id": "scissors",
+    "name": "scissors",
+    "theme": "classroom",
+    "tags": [],
+    "cvc": false,
+    "file": "classroom/scissors.png",
+    "hasColor": true,
+    "width": 856,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "seal",
+    "name": "seal",
+    "theme": "animals",
+    "tags": [
+      "polar",
+      "winter",
+      "arctic"
+    ],
+    "cvc": false,
+    "file": "animals/seal.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 760,
+    "style": "lineart"
+  },
+  {
+    "id": "seashell",
+    "name": "seashell",
+    "theme": "summer",
+    "tags": [
+      "beach",
+      "ocean",
+      "nature"
+    ],
+    "cvc": false,
+    "file": "summer/seashell.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 909,
+    "style": "lineart"
+  },
+  {
+    "id": "sheep",
+    "name": "sheep",
+    "theme": "farm",
+    "tags": [
+      "animals"
+    ],
+    "cvc": false,
+    "file": "farm/sheep.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 939,
+    "style": "lineart"
+  },
+  {
+    "id": "shirt",
+    "name": "shirt",
+    "theme": "clothes",
+    "tags": [],
+    "cvc": false,
+    "file": "clothes/shirt.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 872,
+    "style": "lineart"
+  },
+  {
+    "id": "sit",
+    "name": "sit",
+    "theme": "routines",
+    "tags": [
+      "tpr",
+      "classroom"
+    ],
+    "cvc": {
+      "word": "sit"
+    },
+    "file": "routines/sit.png",
+    "hasColor": true,
+    "width": 554,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
     "id": "sled",
     "name": "sled",
     "theme": "winter",
@@ -582,6 +2247,51 @@
     "hasColor": true,
     "width": 1024,
     "height": 588,
+    "style": "lineart"
+  },
+  {
+    "id": "sleepy",
+    "name": "sleepy",
+    "theme": "feelings",
+    "tags": [
+      "emotions",
+      "faces"
+    ],
+    "cvc": false,
+    "file": "feelings/sleepy.png",
+    "hasColor": true,
+    "width": 966,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "snack",
+    "name": "snack",
+    "theme": "food",
+    "tags": [
+      "routines"
+    ],
+    "cvc": false,
+    "file": "food/snack.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 986,
+    "style": "lineart"
+  },
+  {
+    "id": "snail",
+    "name": "snail",
+    "theme": "animals",
+    "tags": [
+      "bugs",
+      "nature",
+      "garden"
+    ],
+    "cvc": false,
+    "file": "animals/snail.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 836,
     "style": "lineart"
   },
   {
@@ -629,54 +2339,71 @@
     "style": "lineart"
   },
   {
-    "id": "bell",
-    "name": "bell",
-    "theme": "christmas",
+    "id": "socks",
+    "name": "socks",
+    "theme": "clothes",
     "tags": [],
     "cvc": false,
-    "file": "christmas/bell.png",
-    "svg": "christmas/bell.svg",
-    "hasColor": true,
-    "width": 970,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "candy-cane",
-    "name": "candy cane",
-    "theme": "christmas",
-    "tags": [],
-    "cvc": false,
-    "file": "christmas/candy-cane.png",
-    "svg": "christmas/candy-cane.svg",
-    "hasColor": true,
-    "width": 663,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "gift",
-    "name": "gift",
-    "theme": "christmas",
-    "tags": [],
-    "cvc": false,
-    "file": "christmas/gift.png",
-    "svg": "christmas/gift.svg",
+    "file": "clothes/socks.png",
     "hasColor": true,
     "width": 1024,
-    "height": 974,
+    "height": 848,
     "style": "lineart"
   },
   {
-    "id": "ornament",
-    "name": "ornament",
-    "theme": "christmas",
+    "id": "spider",
+    "name": "spider",
+    "theme": "halloween",
+    "tags": [
+      "animals",
+      "insects"
+    ],
+    "cvc": false,
+    "file": "halloween/spider.png",
+    "hasColor": true,
+    "width": 831,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "square",
+    "name": "square",
+    "theme": "shapes",
     "tags": [],
     "cvc": false,
-    "file": "christmas/ornament.png",
-    "svg": "christmas/ornament.svg",
+    "file": "shapes/square.png",
+    "svg": "shapes/square.svg",
     "hasColor": true,
-    "width": 845,
+    "width": 1024,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "squirrel",
+    "name": "squirrel",
+    "theme": "fall",
+    "tags": [
+      "animals"
+    ],
+    "cvc": false,
+    "file": "fall/squirrel.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 949,
+    "style": "lineart"
+  },
+  {
+    "id": "stand",
+    "name": "stand",
+    "theme": "routines",
+    "tags": [
+      "tpr",
+      "classroom"
+    ],
+    "cvc": false,
+    "file": "routines/stand.png",
+    "hasColor": true,
+    "width": 566,
     "height": 1024,
     "style": "lineart"
   },
@@ -709,100 +2436,31 @@
     "style": "lineart"
   },
   {
-    "id": "christmas-tree",
-    "name": "Christmas tree",
-    "theme": "christmas",
-    "tags": [
-      "nature"
-    ],
-    "cvc": false,
-    "file": "christmas/christmas-tree.png",
-    "svg": "christmas/christmas-tree.svg",
-    "hasColor": true,
-    "width": 942,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "balloon",
-    "name": "balloon",
-    "theme": "summer",
-    "tags": [
-      "toys"
-    ],
-    "cvc": false,
-    "file": "summer/balloon.png",
-    "hasColor": true,
-    "width": 582,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "beach-ball",
-    "name": "beach ball",
-    "theme": "summer",
-    "tags": [
-      "toys",
-      "sports"
-    ],
-    "cvc": false,
-    "file": "summer/beach-ball.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "kite",
-    "name": "kite",
-    "theme": "summer",
-    "tags": [
-      "toys",
-      "weather"
-    ],
-    "cvc": false,
-    "file": "summer/kite.png",
-    "hasColor": true,
-    "width": 588,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "sunglasses",
-    "name": "sunglasses",
-    "theme": "summer",
-    "tags": [
-      "clothes"
-    ],
-    "cvc": false,
-    "file": "summer/sunglasses.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 439,
-    "style": "lineart"
-  },
-  {
-    "id": "cloud",
-    "name": "cloud",
+    "id": "storm",
+    "name": "storm",
     "theme": "weather",
     "tags": [],
     "cvc": false,
-    "file": "weather/cloud.png",
+    "file": "weather/storm.png",
     "hasColor": true,
     "width": 1024,
-    "height": 717,
+    "height": 1003,
     "style": "lineart"
   },
   {
-    "id": "rain",
-    "name": "rain",
-    "theme": "weather",
-    "tags": [],
+    "id": "story",
+    "name": "story",
+    "theme": "routines",
+    "tags": [
+      "tpr",
+      "classroom",
+      "schedule"
+    ],
     "cvc": false,
-    "file": "weather/rain.png",
+    "file": "routines/story.png",
     "hasColor": true,
     "width": 1024,
-    "height": 1008,
+    "height": 834,
     "style": "lineart"
   },
   {
@@ -822,608 +2480,32 @@
     "style": "lineart"
   },
   {
-    "id": "umbrella",
-    "name": "umbrella",
-    "theme": "weather",
-    "tags": [],
-    "cvc": false,
-    "file": "weather/umbrella.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "wind",
-    "name": "wind",
-    "theme": "weather",
-    "tags": [],
-    "cvc": false,
-    "file": "weather/wind.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 661,
-    "style": "lineart"
-  },
-  {
-    "id": "boat",
-    "name": "boat",
-    "theme": "transport",
+    "id": "sunflower",
+    "name": "sunflower",
+    "theme": "nature",
     "tags": [
       "summer",
-      "ocean"
+      "flowers"
     ],
     "cvc": false,
-    "file": "transport/boat.png",
+    "file": "nature/sunflower.png",
     "hasColor": true,
-    "width": 888,
+    "width": 716,
     "height": 1024,
     "style": "lineart"
   },
   {
-    "id": "bus",
-    "name": "bus",
-    "theme": "transport",
+    "id": "sunglasses",
+    "name": "sunglasses",
+    "theme": "summer",
     "tags": [
-      "school"
-    ],
-    "cvc": {
-      "word": "bus"
-    },
-    "file": "transport/bus.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 717,
-    "style": "lineart"
-  },
-  {
-    "id": "fire-truck",
-    "name": "fire truck",
-    "theme": "transport",
-    "tags": [
-      "helpers"
+      "clothes"
     ],
     "cvc": false,
-    "file": "transport/fire-truck.png",
+    "file": "summer/sunglasses.png",
     "hasColor": true,
     "width": 1024,
-    "height": 761,
-    "style": "lineart"
-  },
-  {
-    "id": "truck",
-    "name": "truck",
-    "theme": "transport",
-    "tags": [],
-    "cvc": false,
-    "file": "transport/truck.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 732,
-    "style": "lineart"
-  },
-  {
-    "id": "van",
-    "name": "van",
-    "theme": "transport",
-    "tags": [],
-    "cvc": {
-      "word": "van"
-    },
-    "file": "transport/van.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 635,
-    "style": "lineart"
-  },
-  {
-    "id": "bag",
-    "name": "bag",
-    "theme": "classroom",
-    "tags": [
-      "school"
-    ],
-    "cvc": {
-      "word": "bag"
-    },
-    "file": "classroom/bag.png",
-    "hasColor": true,
-    "width": 922,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "book",
-    "name": "book",
-    "theme": "classroom",
-    "tags": [
-      "school"
-    ],
-    "cvc": false,
-    "file": "classroom/book.png",
-    "hasColor": true,
-    "width": 848,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "box",
-    "name": "box",
-    "theme": "classroom",
-    "tags": [],
-    "cvc": {
-      "word": "box"
-    },
-    "file": "classroom/box.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 952,
-    "style": "lineart"
-  },
-  {
-    "id": "chair",
-    "name": "chair",
-    "theme": "classroom",
-    "tags": [],
-    "cvc": false,
-    "file": "classroom/chair.png",
-    "hasColor": true,
-    "width": 729,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "crayon",
-    "name": "crayon",
-    "theme": "classroom",
-    "tags": [],
-    "cvc": false,
-    "file": "classroom/crayon.png",
-    "hasColor": true,
-    "width": 604,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "glue",
-    "name": "glue",
-    "theme": "classroom",
-    "tags": [],
-    "cvc": false,
-    "file": "classroom/glue.png",
-    "hasColor": true,
-    "width": 415,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "kit",
-    "name": "kit",
-    "theme": "classroom",
-    "tags": [
-      "helpers"
-    ],
-    "cvc": {
-      "word": "kit"
-    },
-    "file": "classroom/kit.png",
-    "hasColor": true,
-    "width": 1004,
-    "height": 1024,
-    "style": "lineart",
-    "variantOf": "bag"
-  },
-  {
-    "id": "pen",
-    "name": "pen",
-    "theme": "classroom",
-    "tags": [],
-    "cvc": {
-      "word": "pen"
-    },
-    "file": "classroom/pen.png",
-    "hasColor": true,
-    "width": 798,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "pencil",
-    "name": "pencil",
-    "theme": "classroom",
-    "tags": [],
-    "cvc": false,
-    "file": "classroom/pencil.png",
-    "hasColor": true,
-    "width": 589,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "scissors",
-    "name": "scissors",
-    "theme": "classroom",
-    "tags": [],
-    "cvc": false,
-    "file": "classroom/scissors.png",
-    "hasColor": true,
-    "width": 856,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "table",
-    "name": "table",
-    "theme": "classroom",
-    "tags": [],
-    "cvc": false,
-    "file": "classroom/table.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 727,
-    "style": "lineart"
-  },
-  {
-    "id": "yarn",
-    "name": "yarn",
-    "theme": "classroom",
-    "tags": [],
-    "cvc": false,
-    "file": "classroom/yarn.png",
-    "hasColor": true,
-    "width": 984,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "bib",
-    "name": "bib",
-    "theme": "clothes",
-    "tags": [],
-    "cvc": {
-      "word": "bib"
-    },
-    "file": "clothes/bib.png",
-    "hasColor": true,
-    "width": 1015,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "hat",
-    "name": "hat",
-    "theme": "clothes",
-    "tags": [],
-    "cvc": {
-      "word": "hat"
-    },
-    "file": "clothes/hat.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 755,
-    "style": "lineart"
-  },
-  {
-    "id": "quilt",
-    "name": "quilt",
-    "theme": "clothes",
-    "tags": [
-      "household"
-    ],
-    "cvc": false,
-    "file": "clothes/quilt.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 831,
-    "style": "lineart"
-  },
-  {
-    "id": "wig",
-    "name": "wig",
-    "theme": "clothes",
-    "tags": [],
-    "cvc": {
-      "word": "wig"
-    },
-    "file": "clothes/wig.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 978,
-    "style": "lineart"
-  },
-  {
-    "id": "zipper",
-    "name": "zipper",
-    "theme": "clothes",
-    "tags": [],
-    "cvc": false,
-    "file": "clothes/zipper.png",
-    "hasColor": true,
-    "width": 314,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "bat",
-    "name": "bat",
-    "theme": "household",
-    "tags": [
-      "toys",
-      "sports"
-    ],
-    "cvc": {
-      "word": "bat"
-    },
-    "file": "household/bat.png",
-    "hasColor": true,
-    "width": 506,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "bed",
-    "name": "bed",
-    "theme": "household",
-    "tags": [],
-    "cvc": {
-      "word": "bed"
-    },
-    "file": "household/bed.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 808,
-    "style": "lineart"
-  },
-  {
-    "id": "bin",
-    "name": "bin",
-    "theme": "household",
-    "tags": [],
-    "cvc": {
-      "word": "bin"
-    },
-    "file": "household/bin.png",
-    "hasColor": true,
-    "width": 809,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "home",
-    "name": "home",
-    "theme": "household",
-    "tags": [],
-    "cvc": false,
-    "file": "household/home.png",
-    "hasColor": true,
-    "width": 993,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "mat",
-    "name": "mat",
-    "theme": "household",
-    "tags": [],
-    "cvc": {
-      "word": "mat"
-    },
-    "file": "household/mat.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 623,
-    "style": "lineart"
-  },
-  {
-    "id": "mop",
-    "name": "mop",
-    "theme": "household",
-    "tags": [],
-    "cvc": {
-      "word": "mop"
-    },
-    "file": "household/mop.png",
-    "hasColor": true,
-    "width": 893,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "net",
-    "name": "net",
-    "theme": "household",
-    "tags": [
-      "toys",
-      "summer"
-    ],
-    "cvc": {
-      "word": "net"
-    },
-    "file": "household/net.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 1022,
-    "style": "lineart"
-  },
-  {
-    "id": "top",
-    "name": "top",
-    "theme": "household",
-    "tags": [
-      "toys"
-    ],
-    "cvc": {
-      "word": "top"
-    },
-    "file": "household/top.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 978,
-    "style": "lineart"
-  },
-  {
-    "id": "body",
-    "name": "body",
-    "theme": "body",
-    "tags": [
-      "head"
-    ],
-    "cvc": false,
-    "file": "body/body.png",
-    "hasColor": true,
-    "width": 941,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "ear",
-    "name": "ear",
-    "theme": "body",
-    "tags": [],
-    "cvc": false,
-    "file": "body/ear.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 874,
-    "style": "lineart"
-  },
-  {
-    "id": "eye",
-    "name": "eye",
-    "theme": "body",
-    "tags": [],
-    "cvc": false,
-    "file": "body/eye.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 518,
-    "style": "lineart"
-  },
-  {
-    "id": "foot",
-    "name": "foot",
-    "theme": "body",
-    "tags": [],
-    "cvc": false,
-    "file": "body/foot.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 996,
-    "style": "lineart"
-  },
-  {
-    "id": "hand",
-    "name": "hand",
-    "theme": "body",
-    "tags": [],
-    "cvc": false,
-    "file": "body/hand.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 688,
-    "style": "lineart"
-  },
-  {
-    "id": "mouth",
-    "name": "mouth",
-    "theme": "body",
-    "tags": [],
-    "cvc": false,
-    "file": "body/mouth.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 722,
-    "style": "lineart"
-  },
-  {
-    "id": "x-ray",
-    "name": "x-ray",
-    "theme": "body",
-    "tags": [
-      "phonics"
-    ],
-    "cvc": false,
-    "file": "body/x-ray.png",
-    "hasColor": true,
-    "width": 1023,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "angry",
-    "name": "angry",
-    "theme": "feelings",
-    "tags": [
-      "emotions",
-      "faces"
-    ],
-    "cvc": false,
-    "file": "feelings/angry.png",
-    "hasColor": true,
-    "width": 966,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "calm",
-    "name": "calm",
-    "theme": "feelings",
-    "tags": [
-      "emotions",
-      "faces"
-    ],
-    "cvc": false,
-    "file": "feelings/calm.png",
-    "hasColor": true,
-    "width": 964,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "happy",
-    "name": "happy",
-    "theme": "feelings",
-    "tags": [
-      "emotions",
-      "faces"
-    ],
-    "cvc": false,
-    "file": "feelings/happy.png",
-    "hasColor": true,
-    "width": 967,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "sad",
-    "name": "sad",
-    "theme": "feelings",
-    "tags": [
-      "emotions",
-      "faces"
-    ],
-    "cvc": {
-      "word": "sad"
-    },
-    "file": "feelings/sad.png",
-    "hasColor": true,
-    "width": 964,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "sleepy",
-    "name": "sleepy",
-    "theme": "feelings",
-    "tags": [
-      "emotions",
-      "faces"
-    ],
-    "cvc": false,
-    "file": "feelings/sleepy.png",
-    "hasColor": true,
-    "width": 966,
-    "height": 1024,
+    "height": 439,
     "style": "lineart"
   },
   {
@@ -1442,78 +2524,30 @@
     "style": "lineart"
   },
   {
-    "id": "chef",
-    "name": "chef",
-    "theme": "helpers",
-    "tags": [
-      "community",
-      "jobs"
-    ],
+    "id": "table",
+    "name": "table",
+    "theme": "classroom",
+    "tags": [],
     "cvc": false,
-    "file": "helpers/chef.png",
+    "file": "classroom/table.png",
     "hasColor": true,
-    "width": 684,
-    "height": 1024,
+    "width": 1024,
+    "height": 727,
     "style": "lineart"
   },
   {
-    "id": "doctor",
-    "name": "doctor",
-    "theme": "helpers",
+    "id": "table-work",
+    "name": "table work",
+    "theme": "routines",
     "tags": [
-      "community",
-      "jobs"
+      "tpr",
+      "classroom",
+      "schedule"
     ],
     "cvc": false,
-    "file": "helpers/doctor.png",
+    "file": "routines/table-work.png",
     "hasColor": true,
-    "width": 701,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "driver",
-    "name": "driver",
-    "theme": "helpers",
-    "tags": [
-      "community",
-      "jobs",
-      "transport"
-    ],
-    "cvc": false,
-    "file": "helpers/driver.png",
-    "hasColor": true,
-    "width": 542,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "firefighter",
-    "name": "firefighter",
-    "theme": "helpers",
-    "tags": [
-      "community",
-      "jobs"
-    ],
-    "cvc": false,
-    "file": "helpers/firefighter.png",
-    "hasColor": true,
-    "width": 678,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "police",
-    "name": "police",
-    "theme": "helpers",
-    "tags": [
-      "community",
-      "jobs"
-    ],
-    "cvc": false,
-    "file": "helpers/police.png",
-    "hasColor": true,
-    "width": 653,
+    "width": 762,
     "height": 1024,
     "style": "lineart"
   },
@@ -1534,191 +2568,88 @@
     "style": "lineart"
   },
   {
-    "id": "arrive",
-    "name": "arrive",
-    "theme": "routines",
+    "id": "teddy-bear",
+    "name": "teddy bear",
+    "theme": "valentines",
     "tags": [
-      "tpr",
-      "classroom",
-      "schedule"
+      "toys"
     ],
     "cvc": false,
-    "file": "routines/arrive.png",
+    "file": "valentines/teddy-bear.png",
     "hasColor": true,
-    "width": 971,
+    "width": 789,
     "height": 1024,
     "style": "lineart"
   },
   {
-    "id": "circle-time",
-    "name": "circle time",
-    "theme": "routines",
+    "id": "ten",
+    "name": "ten",
+    "theme": "numbers",
     "tags": [
-      "tpr",
-      "classroom",
-      "schedule"
-    ],
-    "cvc": false,
-    "file": "routines/circle-time.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 865,
-    "style": "lineart"
-  },
-  {
-    "id": "clap",
-    "name": "clap",
-    "theme": "routines",
-    "tags": [
-      "tpr",
-      "classroom"
-    ],
-    "cvc": false,
-    "file": "routines/clap.png",
-    "hasColor": true,
-    "width": 547,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "jump",
-    "name": "jump",
-    "theme": "routines",
-    "tags": [
-      "tpr",
-      "classroom"
-    ],
-    "cvc": false,
-    "file": "routines/jump.png",
-    "hasColor": true,
-    "width": 785,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "listen",
-    "name": "listen",
-    "theme": "routines",
-    "tags": [
-      "tpr",
-      "classroom"
-    ],
-    "cvc": false,
-    "file": "routines/listen.png",
-    "hasColor": true,
-    "width": 601,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "outdoor",
-    "name": "outdoor",
-    "theme": "routines",
-    "tags": [
-      "tpr",
-      "classroom",
-      "schedule"
-    ],
-    "cvc": false,
-    "file": "routines/outdoor.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 974,
-    "style": "lineart"
-  },
-  {
-    "id": "raise-hand",
-    "name": "raise hand",
-    "theme": "routines",
-    "tags": [
-      "tpr",
-      "classroom"
-    ],
-    "cvc": false,
-    "file": "routines/raise-hand.png",
-    "hasColor": true,
-    "width": 674,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "sit",
-    "name": "sit",
-    "theme": "routines",
-    "tags": [
-      "tpr",
-      "classroom"
+      "cvc",
+      "short-e",
+      "en-family",
+      "numbers"
     ],
     "cvc": {
-      "word": "sit"
+      "word": "ten"
     },
-    "file": "routines/sit.png",
-    "hasColor": true,
-    "width": 554,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "stand",
-    "name": "stand",
-    "theme": "routines",
-    "tags": [
-      "tpr",
-      "classroom"
-    ],
-    "cvc": false,
-    "file": "routines/stand.png",
-    "hasColor": true,
-    "width": 566,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "story",
-    "name": "story",
-    "theme": "routines",
-    "tags": [
-      "tpr",
-      "classroom",
-      "schedule"
-    ],
-    "cvc": false,
-    "file": "routines/story.png",
+    "file": "numbers/ten.png",
     "hasColor": true,
     "width": 1024,
-    "height": 834,
+    "height": 606,
     "style": "lineart"
   },
   {
-    "id": "table-work",
-    "name": "table work",
-    "theme": "routines",
-    "tags": [
-      "tpr",
-      "classroom",
-      "schedule"
-    ],
+    "id": "thermometer",
+    "name": "thermometer",
+    "theme": "weather",
+    "tags": [],
     "cvc": false,
-    "file": "routines/table-work.png",
+    "file": "weather/thermometer.png",
     "hasColor": true,
-    "width": 762,
+    "width": 370,
     "height": 1024,
     "style": "lineart"
   },
   {
-    "id": "wash",
-    "name": "wash",
-    "theme": "routines",
+    "id": "top",
+    "name": "top",
+    "theme": "household",
     "tags": [
-      "tpr",
-      "classroom",
-      "schedule"
+      "toys"
     ],
-    "cvc": false,
-    "file": "routines/wash.png",
+    "cvc": {
+      "word": "top"
+    },
+    "file": "household/top.png",
     "hasColor": true,
-    "width": 738,
-    "height": 1024,
+    "width": 1024,
+    "height": 978,
+    "style": "lineart"
+  },
+  {
+    "id": "tornado",
+    "name": "tornado",
+    "theme": "weather",
+    "tags": [],
+    "cvc": false,
+    "file": "weather/tornado.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 1004,
+    "style": "lineart"
+  },
+  {
+    "id": "train",
+    "name": "train",
+    "theme": "transport",
+    "tags": [],
+    "cvc": false,
+    "file": "transport/train.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 953,
     "style": "lineart"
   },
   {
@@ -1736,47 +2667,6 @@
     "style": "lineart"
   },
   {
-    "id": "heart",
-    "name": "heart",
-    "theme": "nature",
-    "tags": [
-      "valentine",
-      "shapes"
-    ],
-    "cvc": false,
-    "file": "nature/heart.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 964,
-    "style": "lineart"
-  },
-  {
-    "id": "circle",
-    "name": "circle",
-    "theme": "shapes",
-    "tags": [],
-    "cvc": false,
-    "file": "shapes/circle.png",
-    "svg": "shapes/circle.svg",
-    "hasColor": true,
-    "width": 1024,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "square",
-    "name": "square",
-    "theme": "shapes",
-    "tags": [],
-    "cvc": false,
-    "file": "shapes/square.png",
-    "svg": "shapes/square.svg",
-    "hasColor": true,
-    "width": 1024,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
     "id": "triangle",
     "name": "triangle",
     "theme": "shapes",
@@ -1790,883 +2680,57 @@
     "style": "lineart"
   },
   {
-    "id": "rectangle",
-    "name": "rectangle",
-    "theme": "shapes",
+    "id": "truck",
+    "name": "truck",
+    "theme": "transport",
     "tags": [],
     "cvc": false,
-    "file": "shapes/rectangle.png",
-    "svg": "shapes/rectangle.svg",
+    "file": "transport/truck.png",
     "hasColor": true,
     "width": 1024,
-    "height": 685,
+    "height": 732,
     "style": "lineart"
   },
   {
-    "id": "pumpkin",
-    "name": "pumpkin",
-    "theme": "fall",
+    "id": "turtle",
+    "name": "turtle",
+    "theme": "animals",
     "tags": [
-      "halloween",
-      "food"
-    ],
-    "cvc": false,
-    "file": "fall/pumpkin.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 999,
-    "style": "lineart"
-  },
-  {
-    "id": "leaf",
-    "name": "leaf",
-    "theme": "fall",
-    "tags": [
-      "nature"
-    ],
-    "cvc": false,
-    "file": "fall/leaf.png",
-    "hasColor": true,
-    "width": 977,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "acorn",
-    "name": "acorn",
-    "theme": "fall",
-    "tags": [
-      "nature"
-    ],
-    "cvc": false,
-    "file": "fall/acorn.png",
-    "hasColor": true,
-    "width": 823,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "owl",
-    "name": "owl",
-    "theme": "fall",
-    "tags": [
+      "pets",
       "animals",
-      "birds",
-      "halloween"
+      "vocabulary"
     ],
     "cvc": false,
-    "file": "fall/owl.png",
+    "file": "animals/turtle.png",
     "hasColor": true,
     "width": 1024,
-    "height": 947,
+    "height": 682,
     "style": "lineart"
   },
   {
-    "id": "squirrel",
-    "name": "squirrel",
-    "theme": "fall",
-    "tags": [
-      "animals"
-    ],
-    "cvc": false,
-    "file": "fall/squirrel.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 949,
-    "style": "lineart"
-  },
-  {
-    "id": "apple-basket",
-    "name": "apple basket",
-    "theme": "fall",
-    "tags": [
-      "food",
-      "fruit"
-    ],
-    "cvc": false,
-    "file": "fall/apple-basket.png",
-    "hasColor": true,
-    "width": 954,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "mushroom",
-    "name": "mushroom",
-    "theme": "fall",
-    "tags": [
-      "nature"
-    ],
-    "cvc": false,
-    "file": "fall/mushroom.png",
-    "hasColor": true,
-    "width": 1008,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "scarecrow",
-    "name": "scarecrow",
-    "theme": "fall",
-    "tags": [
-      "farm"
-    ],
-    "cvc": false,
-    "file": "fall/scarecrow.png",
-    "hasColor": true,
-    "width": 760,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "jack-o-lantern",
-    "name": "jack-o'-lantern",
-    "theme": "halloween",
-    "tags": [
-      "fall"
-    ],
-    "cvc": false,
-    "file": "halloween/jack-o-lantern.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 974,
-    "style": "lineart"
-  },
-  {
-    "id": "ghost",
-    "name": "ghost",
-    "theme": "halloween",
-    "tags": [],
-    "cvc": false,
-    "file": "halloween/ghost.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 1008,
-    "style": "lineart"
-  },
-  {
-    "id": "flying-bat",
-    "name": "bat",
-    "theme": "halloween",
-    "tags": [
-      "animals"
-    ],
-    "cvc": {
-      "word": "bat"
-    },
-    "file": "halloween/flying-bat.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 697,
-    "style": "lineart"
-  },
-  {
-    "id": "witch-hat",
-    "name": "witch hat",
-    "theme": "halloween",
-    "tags": [
-      "clothes"
-    ],
-    "cvc": false,
-    "file": "halloween/witch-hat.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 807,
-    "style": "lineart"
-  },
-  {
-    "id": "spider",
-    "name": "spider",
-    "theme": "halloween",
-    "tags": [
-      "animals",
-      "insects"
-    ],
-    "cvc": false,
-    "file": "halloween/spider.png",
-    "hasColor": true,
-    "width": 831,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "candy",
-    "name": "candy",
-    "theme": "halloween",
-    "tags": [
-      "food"
-    ],
-    "cvc": false,
-    "file": "halloween/candy.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 665,
-    "style": "lineart"
-  },
-  {
-    "id": "cauldron",
-    "name": "cauldron",
-    "theme": "halloween",
-    "tags": [],
-    "cvc": false,
-    "file": "halloween/cauldron.png",
-    "hasColor": true,
-    "width": 875,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "candy-corn",
-    "name": "candy corn",
-    "theme": "halloween",
-    "tags": [
-      "food",
-      "fall"
-    ],
-    "cvc": false,
-    "file": "halloween/candy-corn.png",
-    "hasColor": true,
-    "width": 924,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "bunny",
-    "name": "bunny",
-    "theme": "spring",
-    "tags": [
-      "animals",
-      "easter"
-    ],
-    "cvc": false,
-    "file": "spring/bunny.png",
-    "hasColor": true,
-    "width": 613,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "easter-egg",
-    "name": "Easter egg",
-    "theme": "spring",
-    "tags": [
-      "easter"
-    ],
-    "cvc": false,
-    "file": "spring/easter-egg.png",
-    "hasColor": true,
-    "width": 835,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "flower",
-    "name": "flower",
-    "theme": "spring",
-    "tags": [
-      "nature"
-    ],
-    "cvc": false,
-    "file": "spring/flower.png",
-    "hasColor": true,
-    "width": 632,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "butterfly",
-    "name": "butterfly",
-    "theme": "spring",
-    "tags": [
-      "animals",
-      "insects",
-      "nature"
-    ],
-    "cvc": false,
-    "file": "spring/butterfly.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 758,
-    "style": "lineart"
-  },
-  {
-    "id": "rainbow",
-    "name": "rainbow",
-    "theme": "spring",
-    "tags": [
-      "weather"
-    ],
-    "cvc": false,
-    "file": "spring/rainbow.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 690,
-    "style": "lineart"
-  },
-  {
-    "id": "chick",
-    "name": "chick",
-    "theme": "spring",
-    "tags": [
-      "animals",
-      "farm",
-      "easter"
-    ],
-    "cvc": false,
-    "file": "spring/chick.png",
-    "hasColor": true,
-    "width": 775,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "raindrop",
-    "name": "raindrop",
-    "theme": "spring",
-    "tags": [
-      "weather"
-    ],
-    "cvc": false,
-    "file": "spring/raindrop.png",
-    "hasColor": true,
-    "width": 773,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "watering-can",
-    "name": "watering can",
-    "theme": "spring",
-    "tags": [
-      "nature",
-      "garden"
-    ],
-    "cvc": false,
-    "file": "spring/watering-can.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 705,
-    "style": "lineart"
-  },
-  {
-    "id": "heart-arrow",
-    "name": "heart",
-    "theme": "valentines",
-    "tags": [
-      "shapes"
-    ],
-    "cvc": false,
-    "file": "valentines/heart-arrow.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 819,
-    "style": "lineart",
-    "variantOf": "heart"
-  },
-  {
-    "id": "love-letter",
-    "name": "love letter",
-    "theme": "valentines",
-    "tags": [],
-    "cvc": false,
-    "file": "valentines/love-letter.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 733,
-    "style": "lineart"
-  },
-  {
-    "id": "bouquet",
-    "name": "bouquet",
-    "theme": "valentines",
-    "tags": [
-      "nature",
-      "flowers"
-    ],
-    "cvc": false,
-    "file": "valentines/bouquet.png",
-    "hasColor": true,
-    "width": 696,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "teddy-bear",
-    "name": "teddy bear",
-    "theme": "valentines",
-    "tags": [
-      "toys"
-    ],
-    "cvc": false,
-    "file": "valentines/teddy-bear.png",
-    "hasColor": true,
-    "width": 789,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "cupcake",
-    "name": "cupcake",
-    "theme": "valentines",
-    "tags": [
-      "food"
-    ],
-    "cvc": false,
-    "file": "valentines/cupcake.png",
-    "hasColor": true,
-    "width": 771,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "chocolate-box",
-    "name": "chocolates",
-    "theme": "valentines",
-    "tags": [
-      "food"
-    ],
-    "cvc": false,
-    "file": "valentines/chocolate-box.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 803,
-    "style": "lineart"
-  },
-  {
-    "id": "lollipop",
-    "name": "lollipop",
-    "theme": "valentines",
-    "tags": [
-      "food"
-    ],
-    "cvc": false,
-    "file": "valentines/lollipop.png",
-    "hasColor": true,
-    "width": 576,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "card",
-    "name": "card",
-    "theme": "valentines",
-    "tags": [],
-    "cvc": false,
-    "file": "valentines/card.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "ice-cream",
-    "name": "ice cream",
-    "theme": "summer",
-    "tags": [
-      "food"
-    ],
-    "cvc": false,
-    "file": "summer/ice-cream.png",
-    "hasColor": true,
-    "width": 473,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "sandcastle",
-    "name": "sandcastle",
-    "theme": "summer",
-    "tags": [
-      "beach"
-    ],
-    "cvc": false,
-    "file": "summer/sandcastle.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 912,
-    "style": "lineart"
-  },
-  {
-    "id": "sand-bucket",
-    "name": "bucket",
-    "theme": "summer",
-    "tags": [
-      "beach",
-      "toys"
-    ],
-    "cvc": false,
-    "file": "summer/sand-bucket.png",
-    "hasColor": true,
-    "width": 841,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "seashell",
-    "name": "seashell",
-    "theme": "summer",
-    "tags": [
-      "beach",
-      "ocean",
-      "nature"
-    ],
-    "cvc": false,
-    "file": "summer/seashell.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 909,
-    "style": "lineart"
-  },
-  {
-    "id": "storm",
-    "name": "storm",
+    "id": "umbrella",
+    "name": "umbrella",
     "theme": "weather",
     "tags": [],
     "cvc": false,
-    "file": "weather/storm.png",
+    "file": "weather/umbrella.png",
     "hasColor": true,
     "width": 1024,
-    "height": 1003,
-    "style": "lineart"
-  },
-  {
-    "id": "thermometer",
-    "name": "thermometer",
-    "theme": "weather",
-    "tags": [],
-    "cvc": false,
-    "file": "weather/thermometer.png",
-    "hasColor": true,
-    "width": 370,
     "height": 1024,
     "style": "lineart"
   },
   {
-    "id": "tornado",
-    "name": "tornado",
-    "theme": "weather",
-    "tags": [],
-    "cvc": false,
-    "file": "weather/tornado.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 1004,
-    "style": "lineart"
-  },
-  {
-    "id": "airplane",
-    "name": "airplane",
+    "id": "van",
+    "name": "van",
     "theme": "transport",
     "tags": [],
-    "cvc": false,
-    "file": "transport/airplane.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 550,
-    "style": "lineart"
-  },
-  {
-    "id": "train",
-    "name": "train",
-    "theme": "transport",
-    "tags": [],
-    "cvc": false,
-    "file": "transport/train.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 953,
-    "style": "lineart"
-  },
-  {
-    "id": "car",
-    "name": "car",
-    "theme": "transport",
-    "tags": [],
-    "cvc": false,
-    "file": "transport/car.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 705,
-    "style": "lineart"
-  },
-  {
-    "id": "dress",
-    "name": "dress",
-    "theme": "clothes",
-    "tags": [],
-    "cvc": false,
-    "file": "clothes/dress.png",
-    "hasColor": true,
-    "width": 1012,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "shirt",
-    "name": "shirt",
-    "theme": "clothes",
-    "tags": [],
-    "cvc": false,
-    "file": "clothes/shirt.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 872,
-    "style": "lineart"
-  },
-  {
-    "id": "socks",
-    "name": "socks",
-    "theme": "clothes",
-    "tags": [],
-    "cvc": false,
-    "file": "clothes/socks.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 848,
-    "style": "lineart"
-  },
-  {
-    "id": "mountain",
-    "name": "mountain",
-    "theme": "nature",
-    "tags": [],
-    "cvc": false,
-    "file": "nature/mountain.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 789,
-    "style": "lineart"
-  },
-  {
-    "id": "rock",
-    "name": "rock",
-    "theme": "nature",
-    "tags": [],
-    "cvc": false,
-    "file": "nature/rock.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 777,
-    "style": "lineart"
-  },
-  {
-    "id": "grass",
-    "name": "grass",
-    "theme": "nature",
-    "tags": [
-      "garden"
-    ],
-    "cvc": false,
-    "file": "nature/grass.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 664,
-    "style": "lineart"
-  },
-  {
-    "id": "cactus",
-    "name": "cactus",
-    "theme": "nature",
-    "tags": [
-      "plants"
-    ],
-    "cvc": false,
-    "file": "nature/cactus.png",
-    "hasColor": true,
-    "width": 867,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "log",
-    "name": "log",
-    "theme": "nature",
-    "tags": [
-      "forest"
-    ],
     "cvc": {
-      "word": "log"
+      "word": "van"
     },
-    "file": "nature/log.png",
+    "file": "transport/van.png",
     "hasColor": true,
     "width": 1024,
-    "height": 703,
-    "style": "lineart"
-  },
-  {
-    "id": "sunflower",
-    "name": "sunflower",
-    "theme": "nature",
-    "tags": [
-      "summer",
-      "flowers"
-    ],
-    "cvc": false,
-    "file": "nature/sunflower.png",
-    "hasColor": true,
-    "width": 716,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "deer",
-    "name": "deer",
-    "theme": "animals",
-    "tags": [
-      "winter"
-    ],
-    "cvc": false,
-    "file": "animals/deer.png",
-    "hasColor": true,
-    "width": 851,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "earmuffs",
-    "name": "earmuffs",
-    "theme": "winter",
-    "tags": [
-      "clothes"
-    ],
-    "cvc": false,
-    "file": "winter/earmuffs.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 925,
-    "style": "lineart"
-  },
-  {
-    "id": "fireplace",
-    "name": "fireplace",
-    "theme": "winter",
-    "tags": [
-      "household"
-    ],
-    "cvc": false,
-    "file": "winter/fireplace.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 793,
-    "style": "lineart"
-  },
-  {
-    "id": "gloves",
-    "name": "gloves",
-    "theme": "winter",
-    "tags": [
-      "clothes"
-    ],
-    "cvc": false,
-    "file": "winter/gloves.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 835,
-    "style": "lineart"
-  },
-  {
-    "id": "winter-owl",
-    "name": "owl",
-    "theme": "winter",
-    "tags": [
-      "animals",
-      "birds"
-    ],
-    "cvc": false,
-    "file": "winter/winter-owl.png",
-    "hasColor": true,
-    "width": 802,
-    "height": 1024,
-    "style": "lineart",
-    "variantOf": "owl"
-  },
-  {
-    "id": "fan",
-    "name": "fan",
-    "theme": "household",
-    "tags": [
-      "cvc",
-      "short-a",
-      "an-family",
-      "classroom"
-    ],
-    "cvc": {
-      "word": "fan"
-    },
-    "file": "household/fan.png",
-    "hasColor": true,
-    "width": 735,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "man",
-    "name": "man",
-    "theme": "family",
-    "tags": [
-      "cvc",
-      "short-a",
-      "an-family",
-      "people"
-    ],
-    "cvc": {
-      "word": "man"
-    },
-    "file": "family/man.png",
-    "hasColor": true,
-    "width": 431,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "seal",
-    "name": "seal",
-    "theme": "animals",
-    "tags": [
-      "polar",
-      "winter",
-      "arctic"
-    ],
-    "cvc": false,
-    "file": "animals/seal.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 760,
-    "style": "lineart"
-  },
-  {
-    "id": "polar-bear",
-    "name": "polar bear",
-    "theme": "animals",
-    "tags": [
-      "polar",
-      "winter",
-      "arctic"
-    ],
-    "cvc": false,
-    "file": "animals/polar-bear.png",
-    "hasColor": true,
-    "width": 768,
-    "height": 1024,
-    "style": "lineart"
-  },
-  {
-    "id": "jet",
-    "name": "jet",
-    "theme": "transport",
-    "tags": [
-      "cvc",
-      "short-e",
-      "et-family",
-      "transport"
-    ],
-    "cvc": {
-      "word": "jet"
-    },
-    "file": "transport/jet.png",
-    "hasColor": true,
-    "width": 1024,
-    "height": 560,
+    "height": 635,
     "style": "lineart"
   },
   {
@@ -2689,22 +2753,159 @@
     "style": "lineart"
   },
   {
-    "id": "ten",
-    "name": "ten",
-    "theme": "numbers",
+    "id": "wash",
+    "name": "wash",
+    "theme": "routines",
     "tags": [
-      "cvc",
-      "short-e",
-      "en-family",
-      "numbers"
+      "tpr",
+      "classroom",
+      "schedule"
     ],
-    "cvc": {
-      "word": "ten"
-    },
-    "file": "numbers/ten.png",
+    "cvc": false,
+    "file": "routines/wash.png",
+    "hasColor": true,
+    "width": 738,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "watering-can",
+    "name": "watering can",
+    "theme": "spring",
+    "tags": [
+      "nature",
+      "garden"
+    ],
+    "cvc": false,
+    "file": "spring/watering-can.png",
     "hasColor": true,
     "width": 1024,
-    "height": 606,
+    "height": 705,
+    "style": "lineart"
+  },
+  {
+    "id": "watermelon",
+    "name": "watermelon",
+    "theme": "food",
+    "tags": [
+      "fruit",
+      "summer"
+    ],
+    "cvc": false,
+    "file": "food/watermelon.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 726,
+    "style": "lineart"
+  },
+  {
+    "id": "web",
+    "name": "web",
+    "theme": "animals",
+    "tags": [
+      "insects"
+    ],
+    "cvc": {
+      "word": "web"
+    },
+    "file": "animals/web.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 1008,
+    "style": "lineart"
+  },
+  {
+    "id": "wig",
+    "name": "wig",
+    "theme": "clothes",
+    "tags": [],
+    "cvc": {
+      "word": "wig"
+    },
+    "file": "clothes/wig.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 978,
+    "style": "lineart"
+  },
+  {
+    "id": "wind",
+    "name": "wind",
+    "theme": "weather",
+    "tags": [],
+    "cvc": false,
+    "file": "weather/wind.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 661,
+    "style": "lineart"
+  },
+  {
+    "id": "winter-owl",
+    "name": "owl",
+    "theme": "winter",
+    "tags": [
+      "animals",
+      "birds"
+    ],
+    "cvc": false,
+    "file": "winter/winter-owl.png",
+    "hasColor": true,
+    "width": 802,
+    "height": 1024,
+    "style": "lineart",
+    "variantOf": "owl"
+  },
+  {
+    "id": "witch-hat",
+    "name": "witch hat",
+    "theme": "halloween",
+    "tags": [
+      "clothes"
+    ],
+    "cvc": false,
+    "file": "halloween/witch-hat.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 807,
+    "style": "lineart"
+  },
+  {
+    "id": "x-ray",
+    "name": "x-ray",
+    "theme": "body",
+    "tags": [
+      "phonics"
+    ],
+    "cvc": false,
+    "file": "body/x-ray.png",
+    "hasColor": true,
+    "width": 1023,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "yarn",
+    "name": "yarn",
+    "theme": "classroom",
+    "tags": [],
+    "cvc": false,
+    "file": "classroom/yarn.png",
+    "hasColor": true,
+    "width": 984,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "zipper",
+    "name": "zipper",
+    "theme": "clothes",
+    "tags": [],
+    "cvc": false,
+    "file": "clothes/zipper.png",
+    "hasColor": true,
+    "width": 314,
+    "height": 1024,
     "style": "lineart"
   }
 ]
