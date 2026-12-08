@@ -6,6 +6,7 @@ export interface GuideReference {
   title: string;
   source: string;
   url: string;
+  note: string;
 }
 
 export interface GuideSection {
@@ -1246,94 +1247,195 @@ const REFERENCE_POOL = {
     title: 'Phonological and Phonemic Awareness',
     source: 'Reading Rockets',
     url: 'https://www.readingrockets.org/topics/phonological-and-phonemic-awareness',
+    note: 'Supports oral sound play, phoneme segmentation, and initial-sound matching before print.',
   },
   phonics: {
     title: 'Phonics and Decoding',
     source: 'Reading Rockets',
     url: 'https://www.readingrockets.org/topics/phonics-and-decoding',
+    note: 'Supports systematic letter-sound mapping, CVC blending, and explicit decoding routines.',
   },
   writing: {
     title: 'Writing & Early Handwriting Development',
     source: 'Reading Rockets',
     url: 'https://www.readingrockets.org/topics/writing',
+    note: 'Supports early stroke formation, fine-motor readiness, and developmentally appropriate writing practice.',
+  },
+  printAwareness: {
+    title: 'Print Awareness',
+    source: 'Reading Rockets',
+    url: 'https://www.readingrockets.org/topics/print-awareness',
+    note: 'Supports left-to-right tracking, letter recognition, and connecting spoken words to printed symbols.',
+  },
+  earlyLiteracy: {
+    title: 'Early Literacy Development',
+    source: 'Reading Rockets',
+    url: 'https://www.readingrockets.org/topics/early-literacy-development',
+    note: 'Supports integrating oral language, phonological awareness, and print concepts in ages 3–5.',
+  },
+  oralLanguage: {
+    title: 'Oral Language',
+    source: 'Reading Rockets',
+    url: 'https://www.readingrockets.org/topics/oral-language',
+    note: 'Supports low-pressure listening comprehension, choral echoing, and spoken vocabulary routines.',
   },
   vocabulary: {
     title: 'Vocabulary Instruction',
     source: 'Reading Rockets',
     url: 'https://www.readingrockets.org/topics/vocabulary',
+    note: 'Supports concrete visual anchors, repeated contextual exposure, and thematic word learning.',
   },
   ell: {
     title: 'Teaching English Language Learners',
     source: 'Reading Rockets',
     url: 'https://www.readingrockets.org/topics/english-language-learners',
+    note: 'Supports visual scaffolding, gesture/TPR cues, and accessible instruction for multilingual learners.',
+  },
+  preschoolCare: {
+    title: 'Preschool and Child Care',
+    source: 'Reading Rockets',
+    url: 'https://www.readingrockets.org/topics/preschool-and-child-care',
+    note: 'Supports short, play-based learning centers and age-appropriate classroom routines.',
+  },
+  curriculum: {
+    title: 'Curriculum and Instruction',
+    source: 'Reading Rockets',
+    url: 'https://www.readingrockets.org/topics/curriculum-and-instruction',
+    note: 'Supports structured lesson pacing, differentiation, and small-group center organization.',
   },
   wwcReading: {
     title: 'Foundational Skills to Support Reading for Understanding (Practice Guide)',
     source: 'IES What Works Clearinghouse',
     url: 'https://ies.ed.gov/ncee/wwc/PracticeGuide/21',
+    note: 'Evidence-reviewed recommendations on phonological awareness, letter-sound decoding, and high-frequency word instruction.',
   },
   wwcMath: {
     title: 'Teaching Math to Young Children (Practice Guide)',
     source: 'IES What Works Clearinghouse',
     url: 'https://ies.ed.gov/ncee/wwc/PracticeGuide/18',
+    note: 'Evidence-reviewed recommendations on one-to-one counting, subitizing, and visual number representations.',
   },
   wwcPreK: {
     title: 'Preparing Young Children for School (Practice Guide)',
     source: 'IES What Works Clearinghouse',
     url: 'https://ies.ed.gov/ncee/wwc/PracticeGuide/29',
+    note: 'Evidence-reviewed recommendations for preschool classroom routines, vocabulary, and early math.',
   },
   tesol: {
     title: 'The 6 Principles for Exemplary Teaching of English Learners',
     source: 'TESOL International Association',
     url: 'https://www.tesol.org/the-6-principles/',
+    note: 'Supports designing culturally responsive, low-anxiety classroom conditions for young ESL learners.',
   },
   colorin: {
     title: 'Research-Based Strategies for Multilingual & ELL Classrooms',
     source: 'Colorín Colorado',
     url: 'https://www.colorincolorado.org/',
+    note: 'Supports family-friendly ESL communication, visual vocabulary scaffolds, and early-childhood ELL practices.',
   },
 } satisfies Record<string, GuideReference>;
 
+const GUIDE_REFERENCES_BY_SLUG: Record<string, GuideReference[]> = {
+  'how-to-teach-alphabet-tracing-preschool': [
+    REFERENCE_POOL.printAwareness,
+    REFERENCE_POOL.phonological,
+    REFERENCE_POOL.writing,
+    REFERENCE_POOL.wwcReading,
+  ],
+  'esl-circle-time-routines-preschool': [
+    REFERENCE_POOL.tesol,
+    REFERENCE_POOL.oralLanguage,
+    REFERENCE_POOL.preschoolCare,
+    REFERENCE_POOL.colorin,
+  ],
+  'teaching-farm-animals-esl-preschool': [
+    REFERENCE_POOL.vocabulary,
+    REFERENCE_POOL.ell,
+    REFERENCE_POOL.oralLanguage,
+    REFERENCE_POOL.colorin,
+  ],
+  'preschool-winter-math-and-vocabulary': [
+    REFERENCE_POOL.wwcMath,
+    REFERENCE_POOL.vocabulary,
+    REFERENCE_POOL.wwcPreK,
+  ],
+  'dolch-sight-words-list-preschool-kindergarten': [
+    REFERENCE_POOL.wwcReading,
+    REFERENCE_POOL.phonics,
+    REFERENCE_POOL.printAwareness,
+  ],
+  'cvc-words-list-kindergarten-phonics-guide': [
+    REFERENCE_POOL.phonics,
+    REFERENCE_POOL.phonological,
+    REFERENCE_POOL.wwcReading,
+  ],
+  'how-to-teach-name-writing-preschool': [
+    REFERENCE_POOL.writing,
+    REFERENCE_POOL.printAwareness,
+    REFERENCE_POOL.earlyLiteracy,
+  ],
+  '15-free-esl-games-for-preschool-circle-time': [
+    REFERENCE_POOL.oralLanguage,
+    REFERENCE_POOL.tesol,
+    REFERENCE_POOL.preschoolCare,
+    REFERENCE_POOL.ell,
+  ],
+  'ten-frame-counting-activities-preschool-kindergarten': [
+    REFERENCE_POOL.wwcMath,
+    REFERENCE_POOL.wwcPreK,
+    REFERENCE_POOL.curriculum,
+  ],
+  'seasonal-preschool-esl-lesson-plans-fall-halloween-spring': [
+    REFERENCE_POOL.curriculum,
+    REFERENCE_POOL.vocabulary,
+    REFERENCE_POOL.ell,
+    REFERENCE_POOL.colorin,
+  ],
+  'how-to-teach-pencil-grip-preschool': [
+    REFERENCE_POOL.writing,
+    REFERENCE_POOL.earlyLiteracy,
+    REFERENCE_POOL.preschoolCare,
+  ],
+  'teach-colors-and-shapes-preschool-esl': [
+    REFERENCE_POOL.vocabulary,
+    REFERENCE_POOL.wwcPreK,
+    REFERENCE_POOL.ell,
+  ],
+  'silent-period-preschool-esl': [
+    REFERENCE_POOL.tesol,
+    REFERENCE_POOL.oralLanguage,
+    REFERENCE_POOL.ell,
+    REFERENCE_POOL.colorin,
+  ],
+  'teach-beginning-sounds-preschool-phonics': [
+    REFERENCE_POOL.phonological,
+    REFERENCE_POOL.phonics,
+    REFERENCE_POOL.wwcReading,
+  ],
+  'preschool-centers-printable-activities': [
+    REFERENCE_POOL.preschoolCare,
+    REFERENCE_POOL.curriculum,
+    REFERENCE_POOL.wwcPreK,
+  ],
+  'teach-numbers-1-10-preschool-esl': [
+    REFERENCE_POOL.wwcMath,
+    REFERENCE_POOL.wwcPreK,
+    REFERENCE_POOL.ell,
+  ],
+};
+
 /**
- * Returns 3–4 authoritative early-childhood and ESL reading references matched to a guide.
+ * Returns topic-specific early-childhood and ESL reading references matched to each guide slug.
  */
 export function getGuideReferences(guide: EducatorGuide): GuideReference[] {
   if (guide.references && guide.references.length > 0) {
     return guide.references;
   }
-  const cat = `${guide.category} ${guide.slug}`.toLowerCase();
-
-  if (cat.includes('math') || cat.includes('counting') || cat.includes('number') || cat.includes('ten-frame')) {
-    return [
-      REFERENCE_POOL.wwcMath,
+  return (
+    GUIDE_REFERENCES_BY_SLUG[guide.slug] ?? [
       REFERENCE_POOL.wwcPreK,
       REFERENCE_POOL.tesol,
       REFERENCE_POOL.colorin,
-    ];
-  }
-
-  if (cat.includes('motor') || cat.includes('handwriting') || cat.includes('pencil') || cat.includes('name')) {
-    return [
-      REFERENCE_POOL.writing,
-      REFERENCE_POOL.wwcPreK,
-      REFERENCE_POOL.phonological,
-      REFERENCE_POOL.ell,
-    ];
-  }
-
-  if (cat.includes('phonics') || cat.includes('alphabet') || cat.includes('cvc') || cat.includes('sight') || cat.includes('reading') || cat.includes('sound')) {
-    return [
-      REFERENCE_POOL.wwcReading,
-      REFERENCE_POOL.phonological,
-      REFERENCE_POOL.phonics,
-      REFERENCE_POOL.ell,
-    ];
-  }
-
-  return [
-    REFERENCE_POOL.tesol,
-    REFERENCE_POOL.vocabulary,
-    REFERENCE_POOL.colorin,
-    REFERENCE_POOL.wwcPreK,
-  ];
+    ]
+  );
 }

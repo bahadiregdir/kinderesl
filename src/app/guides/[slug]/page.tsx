@@ -325,9 +325,9 @@ export default async function GuideDetailPage({ params }: Props) {
             <p className="text-xs text-slate-500">
               Explore research-based practice guides and early-childhood literacy/ESL frameworks from established educational organizations:
             </p>
-            <ul className="space-y-2 pt-1">
+            <ul className="space-y-2.5 pt-1">
               {references.map((ref) => (
-                <li key={ref.url} className="text-xs sm:text-sm">
+                <li key={ref.url} className="text-xs sm:text-sm space-y-0.5">
                   <a
                     href={ref.url}
                     target="_blank"
@@ -337,6 +337,7 @@ export default async function GuideDetailPage({ params }: Props) {
                     <span>{ref.source}: {ref.title}</span>
                     <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                   </a>
+                  <p className="text-xs text-slate-600">{ref.note}</p>
                 </li>
               ))}
             </ul>
