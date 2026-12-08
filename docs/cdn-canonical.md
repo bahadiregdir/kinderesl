@@ -51,9 +51,10 @@ export default {
         if (ref) referrerHost = new URL(ref).hostname.toLowerCase();
       } catch (_) {}
       const isInternal = referrerHost === 'kinderesl.com' || referrerHost === 'www.kinderesl.com';
+      const isProxy = request.headers.get('x-ke-proxy') === '1';
 
-      // Skip logging hits triggered by kinderesl.com itself; /api/pdf/download logs on-site downloads
-      if (!isBot && !isInternal) {
+      // Skip logging hits triggered by kinderesl.com or /api/pdf/download proxy
+      if (!isBot && !isInternal && !isProxy) {
         const country = request.cf && request.cf.country ? String(request.cf.country) : null;
         ctx.waitUntil(
           fetch('https://kinderesl.com/api/analytics/event', {

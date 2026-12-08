@@ -38,7 +38,9 @@ export async function handleWorksheetPdfDownload(
   try {
     let sourceBytes: Uint8Array;
     if (/^https?:\/\//i.test(targetPdfPath)) {
-      const upstream = await fetch(targetPdfPath);
+      const upstream = await fetch(targetPdfPath, {
+        headers: { 'x-ke-proxy': '1' },
+      });
       if (!upstream.ok) {
         return NextResponse.json({ error: 'Unable to fetch source PDF' }, { status: 502 });
       }

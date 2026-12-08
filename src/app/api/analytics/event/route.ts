@@ -171,7 +171,15 @@ export async function POST(request: Request) {
     if (body.type === 'tool_download' && typeof body.slug === 'string') {
       const cleanSlug = body.slug.trim().toLowerCase().slice(0, 120);
       if (/^[a-z0-9-]+$/.test(cleanSlug)) {
-        await dbIncrementToolDownload(cleanSlug);
+        await Promise.all([
+          dbIncrementToolDownload(cleanSlug),
+          dbRecordInteraction({
+            category: 'tool_download',
+            action: 'download',
+            target: cleanSlug,
+            isInternal: hasInternalCookie(request),
+          }),
+        ]);
       }
       return NextResponse.json({ ok: true, persisted: true });
     }

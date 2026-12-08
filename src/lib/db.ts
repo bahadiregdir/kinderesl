@@ -810,7 +810,7 @@ const SECTION_LABELS: Record<string, string> = {
 };
 
 export async function dbRecordInteraction(input: {
-  category: 'listen' | 'game' | 'download_cta' | 'classes' | 'whats_new';
+  category: 'listen' | 'game' | 'download_cta' | 'classes' | 'whats_new' | 'tool_download';
   action: string;
   target: string;
   meta?: Record<string, unknown> | null;
@@ -901,6 +901,8 @@ export async function dbGetDetailedAnalytics(
     recentGameEventRows,
     whatsNewSummaryRows,
     whatsNewRecentRows,
+    periodToolDlRows,
+    periodSubRows,
   ] = await Promise.all([
     sql`
       WITH range_pv AS (
@@ -940,15 +942,15 @@ export async function dbGetDetailedAnalytics(
     `,
     sql`
       SELECT
-        TO_CHAR(DATE_TRUNC('day', created_at), 'YYYY-MM-DD') AS date,
+        TO_CHAR(DATE_TRUNC('day', created_at - (${tzOffsetMin} * INTERVAL '1 minute')), 'YYYY-MM-DD') AS date,
         COUNT(*)::int AS views,
         COUNT(DISTINCT session_id)::int AS sessions
       FROM page_views
       WHERE created_at >= ${sinceIso}::timestamptz AND created_at < ${untilIso}::timestamptz
         AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
         AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
-      GROUP BY DATE_TRUNC('day', created_at)
-      ORDER BY DATE_TRUNC('day', created_at) ASC
+      GROUP BY 1
+      ORDER BY 1 ASC
     `,
     sql`
       SELECT
@@ -1198,20 +1200,50 @@ export async function dbGetDetailedAnalytics(
         AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
     `,
     sql`
+      WITH dedup_dl AS (
+        SELECT d.*
+        FROM download_events d
+        WHERE d.created_at >= ${sinceIso}::timestamptz AND d.created_at < ${untilIso}::timestamptz
+          AND (${!hideSuspect} OR COALESCE(d.is_suspect, FALSE) = FALSE)
+          AND (${showInternal} OR COALESCE(d.is_internal, FALSE) = FALSE)
+          AND (
+            d.is_direct_cdn = FALSE
+            OR NOT EXISTS (
+              SELECT 1 FROM download_events p
+              WHERE p.is_direct_cdn = FALSE
+                AND p.slug = d.slug
+                AND p.paper = d.paper
+                AND p.variant = d.variant
+                AND ABS(EXTRACT(EPOCH FROM (d.created_at - p.created_at))) <= 5
+            )
+          )
+      )
       SELECT
         COUNT(*) FILTER (WHERE is_direct_cdn = FALSE)::int AS onsite_downloads,
         COUNT(*) FILTER (WHERE is_direct_cdn = TRUE)::int AS direct_cdn_hits
-      FROM download_events
-      WHERE created_at >= ${sinceIso}::timestamptz AND created_at < ${untilIso}::timestamptz
-        AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
-        AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
+      FROM dedup_dl
     `,
     sql`
+      WITH dedup_dl AS (
+        SELECT d.*
+        FROM download_events d
+        WHERE d.created_at >= ${sinceIso}::timestamptz AND d.created_at < ${untilIso}::timestamptz
+          AND (${!hideSuspect} OR COALESCE(d.is_suspect, FALSE) = FALSE)
+          AND (${showInternal} OR COALESCE(d.is_internal, FALSE) = FALSE)
+          AND (
+            d.is_direct_cdn = FALSE
+            OR NOT EXISTS (
+              SELECT 1 FROM download_events p
+              WHERE p.is_direct_cdn = FALSE
+                AND p.slug = d.slug
+                AND p.paper = d.paper
+                AND p.variant = d.variant
+                AND ABS(EXTRACT(EPOCH FROM (d.created_at - p.created_at))) <= 5
+            )
+          )
+      )
       SELECT source, COUNT(*)::int AS count
-      FROM download_events
-      WHERE created_at >= ${sinceIso}::timestamptz AND created_at < ${untilIso}::timestamptz
-        AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
-        AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
+      FROM dedup_dl
       GROUP BY source
       ORDER BY count DESC
     `,
@@ -1226,12 +1258,23 @@ export async function dbGetDetailedAnalytics(
       ORDER BY count DESC
     `,
     sql`
-      SELECT slug, paper, variant, source, is_direct_cdn, created_at
-      FROM download_events
-      WHERE created_at >= ${sinceIso}::timestamptz AND created_at < ${untilIso}::timestamptz
-        AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
-        AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
-      ORDER BY created_at DESC
+      SELECT d.slug, d.paper, d.variant, d.source, d.is_direct_cdn, d.created_at
+      FROM download_events d
+      WHERE d.created_at >= ${sinceIso}::timestamptz AND d.created_at < ${untilIso}::timestamptz
+        AND (${!hideSuspect} OR COALESCE(d.is_suspect, FALSE) = FALSE)
+        AND (${showInternal} OR COALESCE(d.is_internal, FALSE) = FALSE)
+        AND (
+          d.is_direct_cdn = FALSE
+          OR NOT EXISTS (
+            SELECT 1 FROM download_events p
+            WHERE p.is_direct_cdn = FALSE
+              AND p.slug = d.slug
+              AND p.paper = d.paper
+              AND p.variant = d.variant
+              AND ABS(EXTRACT(EPOCH FROM (d.created_at - p.created_at))) <= 5
+          )
+        )
+      ORDER BY d.created_at DESC
       LIMIT 15
     `,
     sql`
@@ -1323,6 +1366,19 @@ export async function dbGetDetailedAnalytics(
         AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
       ORDER BY created_at DESC
       LIMIT 20
+    `,
+    sql`
+      SELECT COUNT(*)::int AS total
+      FROM interaction_events
+      WHERE category = 'tool_download'
+        AND created_at >= ${sinceIso}::timestamptz AND created_at < ${untilIso}::timestamptz
+        AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
+        AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
+    `,
+    sql`
+      SELECT COUNT(*)::int AS total
+      FROM newsletter_subscribers
+      WHERE created_at >= ${sinceIso}::timestamptz AND created_at < ${untilIso}::timestamptz
     `,
   ]);
 
@@ -1432,6 +1488,11 @@ export async function dbGetDetailedAnalytics(
       worksheetDownloadsTotal: Number(wsTotalRows[0]?.total ?? 0),
       toolDownloadsTotal: Number(toolTotalRows[0]?.total ?? 0),
       subscribersTotal: Number(subTotalRows[0]?.total ?? 0),
+      periodWorksheetDownloads:
+        Number(funnelDlSummaryRows[0]?.onsite_downloads ?? 0) +
+        Number(funnelDlSummaryRows[0]?.direct_cdn_hits ?? 0),
+      periodToolDownloads: Number(periodToolDlRows[0]?.total ?? 0),
+      periodNewSubscribers: Number(periodSubRows[0]?.total ?? 0),
       suspectViewsCount: Number(fc.suspect_views ?? 0),
       internalViewsCount: Number(fc.internal_views ?? 0),
     },

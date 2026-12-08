@@ -109,6 +109,9 @@ export interface DetailedAnalyticsPayload {
     worksheetDownloadsTotal: number;
     toolDownloadsTotal: number;
     subscribersTotal: number;
+    periodWorksheetDownloads?: number;
+    periodToolDownloads?: number;
+    periodNewSubscribers?: number;
     suspectViewsCount?: number;
     internalViewsCount?: number;
   };

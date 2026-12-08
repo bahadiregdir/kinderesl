@@ -968,7 +968,7 @@ export function AdminAnalyticsTab({
                 {data.overview.worksheetDownloadsTotal} kağıt · {data.overview.toolDownloadsTotal} araç
                 {' · '}
                 <span className="font-semibold text-emerald-700">
-                  Dönem kağıt: {((data.downloadFunnel?.onsiteDownloads ?? 0) + (data.downloadFunnel?.directCdnPdfHits ?? 0)).toLocaleString('tr-TR')}
+                  Dönem: {(data.overview.periodWorksheetDownloads ?? ((data.downloadFunnel?.onsiteDownloads ?? 0) + (data.downloadFunnel?.directCdnPdfHits ?? 0))).toLocaleString('tr-TR')} kağıt · {(data.overview.periodToolDownloads ?? 0).toLocaleString('tr-TR')} araç
                 </span>
               </p>
             </div>
@@ -981,7 +981,12 @@ export function AdminAnalyticsTab({
               <p className="text-2xl font-extrabold text-slate-900 tabular-nums">
                 {data.overview.subscribersTotal.toLocaleString('tr-TR')}
               </p>
-              <p className="text-[11px] text-slate-500">Toplam kayıtlı e-posta</p>
+              <p className="text-[11px] text-slate-500">
+                Toplam kayıtlı ·{' '}
+                <span className="font-semibold text-rose-600">
+                  Dönem: +{(data.overview.periodNewSubscribers ?? 0).toLocaleString('tr-TR')}
+                </span>
+              </p>
             </div>
           </div>
 

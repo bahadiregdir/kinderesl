@@ -9,10 +9,10 @@ export async function GET(request: Request) {
   if (!access.authorized) return access.response;
 
   const { searchParams } = new URL(request.url);
-  const rawDays = Number(searchParams.get('days') ?? '30');
-  const days = Number.isFinite(rawDays) && ALLOWED_DAYS.has(rawDays) ? rawDays : 30;
   const rawDate = searchParams.get('date')?.trim() || '';
   const date = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : undefined;
+  const rawDays = Number(searchParams.get('days') ?? '30');
+  const days = date ? 1 : Number.isFinite(rawDays) && ALLOWED_DAYS.has(rawDays) ? rawDays : 30;
   const rawTz = Number(searchParams.get('tzOffset'));
   const tzOffset = Number.isFinite(rawTz) ? rawTz : 0;
   const hideSuspect = searchParams.get('hideSuspect') !== '0';
