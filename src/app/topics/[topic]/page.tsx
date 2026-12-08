@@ -238,6 +238,7 @@ export default async function TopicDetailPage({ params }: Props) {
               { href: `/tools/pattern-maker${themeQuery}`, label: 'Patterns' },
               { href: `/tools/mini-book-maker${themeQuery}`, label: 'Mini-Book' },
               { href: `/tools/domino-maker${themeQuery}`, label: 'Dominoes' },
+              { href: `/tools/roll-and-graph-maker${themeQuery}`, label: 'Roll & Graph' },
             ].map((toolLink) => (
               <Link
                 key={toolLink.href}

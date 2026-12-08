@@ -453,6 +453,18 @@ export function getRelatedToolsForWorksheet(worksheet: Worksheet): RelatedToolLi
         subtitle: 'Turn each student’s own name into daily dashed letter practice.',
         badge: 'Names',
       },
+      {
+        href: '/tools/dot-marker-maker',
+        title: 'Do-A-Dot & Dot Marker Maker',
+        subtitle: 'Fill giant A–Z letters with bingo dauber or Q-tip circles + tracing row.',
+        badge: 'Do-A-Dot',
+      },
+      {
+        href: '/tools/certificate-maker',
+        title: 'Alphabet Master Certificate Maker',
+        subtitle: 'Print personalized Star of the Week & Alphabet Master awards for up to 30 kids.',
+        badge: 'Awards',
+      },
     ];
   }
 
@@ -476,6 +488,18 @@ export function getRelatedToolsForWorksheet(worksheet: Worksheet): RelatedToolLi
         subtitle: 'Build 2×2 or 2×3 clothespin phonics cards with a teacher Answer Key.',
         badge: 'Clip Cards',
       },
+      {
+        href: '/tools/sight-word-maker',
+        title: 'Sight Word Practice Maker',
+        subtitle: 'Generate Read, Trace, Find & Circle, and Cut & Glue letter tile packets.',
+        badge: 'Sight Words',
+      },
+      {
+        href: '/tools/sentence-builder-maker',
+        title: 'Cut & Paste Sentence Builder',
+        subtitle: 'Turn beginner phonics sentences into illustrated cut-and-glue worksheets.',
+        badge: 'Sentences',
+      },
     ];
   }
 
@@ -498,6 +522,12 @@ export function getRelatedToolsForWorksheet(worksheet: Worksheet): RelatedToolLi
         title: 'Number Words Handwriting Maker',
         subtitle: 'Create Read-Trace-Write rows for one, two, three, four, and five.',
         badge: 'Writing',
+      },
+      {
+        href: '/tools/roll-and-graph-maker',
+        title: 'Roll & Graph Worksheet Maker',
+        subtitle: 'Roll a die, name the picture, and color the matching bar graph column.',
+        badge: 'Roll & Graph',
       },
     ];
   }
@@ -836,6 +866,12 @@ export function getRelatedToolsForActivity(activitySlug: string): RelatedToolLin
           subtitle: 'Color, cut, and glue AB, AAB, ABB, and ABC math pattern sequences.',
           badge: 'Patterns',
         },
+        {
+          href: '/tools/dot-marker-maker',
+          title: 'Do-A-Dot & Dot Marker Maker',
+          subtitle: 'Create bingo dauber & Q-tip circle sheets for letters, numbers, and CVC words.',
+          badge: 'Do-A-Dot',
+        },
       ];
     case 'cut-and-paste':
       return [
@@ -862,6 +898,12 @@ export function getRelatedToolsForActivity(activitySlug: string): RelatedToolLin
           title: 'Picture Dominoes & Memory Maker',
           subtitle: 'Cut apart closed-loop domino chains or 3×4 Memory Match card decks.',
           badge: 'Dominoes',
+        },
+        {
+          href: '/tools/sentence-builder-maker',
+          title: 'Cut & Paste Sentence Builder',
+          subtitle: 'Cut, glue, and write beginner illustrated sentences with shuffled tiles.',
+          badge: 'Sentences',
         },
       ];
     case 'matching':
@@ -916,6 +958,12 @@ export function getRelatedToolsForActivity(activitySlug: string): RelatedToolLin
           title: 'ESL Picture & Word Bingo Maker',
           subtitle: 'Build visual recognition in small groups up to 30 unique boards.',
           badge: 'Bingo',
+        },
+        {
+          href: '/tools/roll-and-graph-maker',
+          title: 'Roll & Graph Worksheet Maker',
+          subtitle: 'Combine dice counting with vocabulary bar graphs and Most/Least prompts.',
+          badge: 'Roll & Graph',
         },
       ];
     case 'odd-one-out':
