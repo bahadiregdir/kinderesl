@@ -417,7 +417,7 @@ export function AdminSettingsTab({ settings, storage, onSaved }: AdminSettingsTa
                   Duyuru Kartı (What&apos;s New Köşe Popup)
                 </h2>
                 <p className="text-xs text-slate-500">
-                  Ziyaretçilere sayfa açıldıktan 1.2 sn sonra sağ alt köşede görünür (/games* ve /admin* hariç).
+                  Ziyaretçilere sayfa açıldıktan 2 sn sonra sağ alt köşede görünür (/games* ve /admin* hariç).
                 </p>
               </div>
             </div>

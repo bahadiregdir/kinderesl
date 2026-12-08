@@ -54,7 +54,7 @@ export function WhatsNewToast({ config }: WhatsNewToastProps) {
 
     const timer = window.setTimeout(() => {
       setVisible(true);
-    }, 1200);
+    }, 2000);
 
     return () => window.clearTimeout(timer);
   }, [item.enabled, item.id, isSuppressedRoute]);
