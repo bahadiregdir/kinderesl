@@ -1,10 +1,23 @@
 import type { Metadata } from 'next';
 import { SingleGamePlayer } from '@/components/games/SingleGamePlayer';
+import { getSiteUrl } from '@/config/site';
+
+const siteUrl = getSiteUrl();
+const pageUrl = `${siteUrl}/games/bingo-caller`;
 
 export const metadata: Metadata = {
-  title: 'Smartboard Bingo Caller — Classroom Bingo Tool',
-  description: 'Interactive Smartboard Bingo Caller with Native Audio & Live Calling Board.',
-  robots: { index: false, follow: false },
+  title: 'Smartboard Bingo Caller — Free Classroom ESL Bingo Tool',
+  description:
+    'Free ad-free HTML5 Smartboard Bingo Caller with native audio, Listening Challenge mode, and a live called-words board for preschool & kindergarten ESL.',
+  alternates: { canonical: pageUrl },
+  openGraph: {
+    title: 'Smartboard Bingo Caller — Classroom Bingo Tool',
+    description:
+      'Draw vocabulary cards on the Smartboard with native audio and a live called-words board.',
+    url: pageUrl,
+    type: 'website',
+  },
+  robots: { index: true, follow: true },
 };
 
 export default function BingoCallerPage() {

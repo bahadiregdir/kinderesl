@@ -1,10 +1,23 @@
 import type { Metadata } from 'next';
 import { SingleGamePlayer } from '@/components/games/SingleGamePlayer';
+import { getSiteUrl } from '@/config/site';
+
+const siteUrl = getSiteUrl();
+const pageUrl = `${siteUrl}/games/i-spy-hunt`;
 
 export const metadata: Metadata = {
-  title: 'Smartboard I Spy Hunt — Visual Search Game',
-  description: 'Interactive I Spy Picture Hunt Smartboard Game for Preschool & ESL.',
-  robots: { index: false, follow: false },
+  title: 'Smartboard I Spy Hunt — Free Preschool Visual Search Game',
+  description:
+    'Free ad-free HTML5 I Spy Picture Hunt Smartboard Game for preschool & ESL. Scan 15 or 20 illustrations in Word + Voice or Listening-Only mode.',
+  alternates: { canonical: pageUrl },
+  openGraph: {
+    title: 'Smartboard I Spy Hunt — Visual Search Game',
+    description:
+      'Interactive I Spy Picture Hunt Smartboard Game for Preschool & ESL.',
+    url: pageUrl,
+    type: 'website',
+  },
+  robots: { index: true, follow: true },
 };
 
 export default function ISpyHuntPage() {

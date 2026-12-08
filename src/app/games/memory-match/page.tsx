@@ -1,10 +1,23 @@
 import type { Metadata } from 'next';
 import { SingleGamePlayer } from '@/components/games/SingleGamePlayer';
+import { getSiteUrl } from '@/config/site';
+
+const siteUrl = getSiteUrl();
+const pageUrl = `${siteUrl}/games/memory-match`;
 
 export const metadata: Metadata = {
-  title: 'Classroom Memory Match — Smartboard Card Game',
-  description: '2 to 4 Team 3D Flipping Memory Match Game for Preschool & ESL Smartboards.',
-  robots: { index: false, follow: false },
+  title: 'Classroom Memory Match — Free Smartboard ESL Card Game',
+  description:
+    'Free ad-free 2 to 4 Team 3D Flipping Memory Match Game for preschool & ESL smartboards. Play Picture + Picture or Picture + Word with native audio.',
+  alternates: { canonical: pageUrl },
+  openGraph: {
+    title: 'Classroom Memory Match — Smartboard Card Game',
+    description:
+      '2 to 4 Team 3D Flipping Memory Match Game for Preschool & ESL Smartboards.',
+    url: pageUrl,
+    type: 'website',
+  },
+  robots: { index: true, follow: true },
 };
 
 export default function MemoryMatchPage() {

@@ -16,6 +16,7 @@ import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { getSiteUrl } from '@/config/site';
 import { useMyClasses } from '@/context/MyClassesContext';
 import { RotateLandscapePrompt } from '@/components/games/RotateLandscapePrompt';
+import { trackInteraction } from '@/lib/analytics';
 
 export interface CompanionWorksheetLink {
   title: string;
@@ -89,7 +90,22 @@ export function SingleGamePlayer({
 
   const siteUrl = getSiteUrl();
   const slugMatch = /^\/games\/([^/]+)\//i.exec(iframeSrc);
-  const gameUrl = slugMatch ? `${siteUrl}/games/${slugMatch[1]}` : `${siteUrl}/games`;
+  const gameSlug = slugMatch ? slugMatch[1] : 'unknown';
+  const gameUrl = slugMatch ? `${siteUrl}/games/${gameSlug}` : `${siteUrl}/games`;
+
+  useEffect(() => {
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin !== window.location.origin) return;
+      if (e.data && typeof e.data === 'object' && e.data.type === 'kinderesl-game-start') {
+        const slug = typeof e.data.slug === 'string' && e.data.slug ? e.data.slug : gameSlug;
+        if (slug === gameSlug) {
+          trackInteraction('game', 'game_start', gameSlug);
+        }
+      }
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, [gameSlug]);
 
   const gameSchema = {
     '@context': 'https://schema.org',

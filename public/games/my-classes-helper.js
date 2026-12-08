@@ -178,9 +178,51 @@
     window.addEventListener('orientationchange', check);
   }
 
+  function initGameAnalytics() {
+    var m = /^\/games\/([^/]+)\//i.exec(window.location.pathname || '');
+    var slug = m ? m[1] : 'unknown';
+    var lastSentAt = 0;
+
+    document.addEventListener('click', function (e) {
+      var target = e.target && e.target.closest ? e.target.closest('#btn-start-game, #btn-play-again, #btn-spin, .play-arcade-btn') : null;
+      if (!target) return;
+      var now = Date.now();
+      if (now - lastSentAt < 2000) return;
+      lastSentAt = now;
+
+      try {
+        if (window.self !== window.top && window.parent) {
+          window.parent.postMessage({ type: 'kinderesl-game-start', slug: slug }, window.location.origin);
+          return;
+        }
+      } catch (_) {}
+
+      try {
+        var payload = JSON.stringify({
+          type: 'interaction',
+          category: 'game',
+          action: 'game_start',
+          target: slug,
+        });
+        if (navigator.sendBeacon) {
+          var blob = new Blob([payload], { type: 'text/plain;charset=UTF-8' });
+          navigator.sendBeacon('/api/analytics/event', blob);
+        } else {
+          fetch('/api/analytics/event', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: payload,
+            keepalive: true,
+          }).catch(function () {});
+        }
+      } catch (_) {}
+    });
+  }
+
   function init() {
     injectStyles();
     initPortraitWarning();
+    initGameAnalytics();
 
     var rosterInput = document.getElementById('input-class-roster');
     if (rosterInput && rosterInput.parentNode) {

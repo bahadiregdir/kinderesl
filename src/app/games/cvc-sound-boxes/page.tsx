@@ -1,10 +1,23 @@
 import type { Metadata } from 'next';
 import { SingleGamePlayer } from '@/components/games/SingleGamePlayer';
+import { getSiteUrl } from '@/config/site';
+
+const siteUrl = getSiteUrl();
+const pageUrl = `${siteUrl}/games/cvc-sound-boxes`;
 
 export const metadata: Metadata = {
-  title: 'CVC Sound Boxes Builder — Smartboard Phonics Game',
-  description: 'Interactive Elkonin Sound Boxes CVC Word Builder for Preschool & Kindergarten Smartboards.',
-  robots: { index: false, follow: false },
+  title: 'CVC Sound Boxes Builder — Free Smartboard Phonics Game',
+  description:
+    'Free ad-free HTML5 Elkonin Sound Boxes CVC Word Builder for preschool & kindergarten smartboards. Tap letter tiles to spell 35 real CVC words with native audio.',
+  alternates: { canonical: pageUrl },
+  openGraph: {
+    title: 'CVC Sound Boxes Builder — Smartboard Phonics Game',
+    description:
+      'Interactive Elkonin Sound Boxes CVC Word Builder for Preschool & Kindergarten Smartboards.',
+    url: pageUrl,
+    type: 'website',
+  },
+  robots: { index: true, follow: true },
 };
 
 export default function CvcSoundBoxesPage() {
