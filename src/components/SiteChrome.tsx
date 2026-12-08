@@ -9,6 +9,7 @@ import { Footer } from '@/components/Footer';
 import { LessonPackDrawer } from '@/components/LessonPackDrawer';
 import { MyClassesDrawer } from '@/components/MyClassesDrawer';
 import { AdPreviewBanner } from '@/components/AdPreviewBanner';
+import { WhatsNewToast } from '@/components/WhatsNewToast';
 import { SiteAnalyticsTracker } from '@/components/SiteAnalyticsTracker';
 
 export function SiteChrome({ children }: { children: React.ReactNode }) {
@@ -34,6 +35,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             <Footer />
             <LessonPackDrawer />
             <MyClassesDrawer />
+            <WhatsNewToast />
             <AdPreviewBanner />
           </>
         )}
