@@ -11,8 +11,9 @@ export interface WelcomeEmailContent {
 /**
  * Builds the illustrated HTML + plain-text welcome email for new KinderESL subscribers.
  */
-export function buildWelcomeEmail(): WelcomeEmailContent {
+export function buildWelcomeEmail(options?: { unsubscribeUrl?: string }): WelcomeEmailContent {
   const subject = 'Welcome to KinderESL!';
+  const unsubscribeUrl = options?.unsubscribeUrl;
 
   const html = `<!DOCTYPE html>
 <html lang="en">
@@ -174,7 +175,11 @@ export function buildWelcomeEmail(): WelcomeEmailContent {
           <tr>
             <td class="email-pad" style="background-color:#f1f5f9; padding:14px 28px; font-size:11px; line-height:1.5; color:#64748b; text-align:center;">
               You received this welcome note because you subscribed at kinderesl.com.<br />
-              Need a break? Reply &ldquo;unsubscribe&rdquo; anytime to opt out.
+              ${
+                unsubscribeUrl
+                  ? `Need a break? <a href="${unsubscribeUrl}" style="color:#2E6B6B; text-decoration:underline;">Unsubscribe with one click</a>.`
+                  : 'Need a break? Reply &ldquo;unsubscribe&rdquo; anytime to opt out.'
+              }
             </td>
           </tr>
 
@@ -204,7 +209,9 @@ export function buildWelcomeEmail(): WelcomeEmailContent {
     'KinderESL Team',
     'https://kinderesl.com',
     '',
-    '(Reply "unsubscribe" anytime to opt out.)',
+    unsubscribeUrl
+      ? `Unsubscribe anytime: ${unsubscribeUrl}`
+      : '(Reply "unsubscribe" anytime to opt out.)',
   ].join('\n');
 
   return { subject, html, text };

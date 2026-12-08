@@ -1,12 +1,59 @@
+import { createHmac, timingSafeEqual } from 'crypto';
 import { buildWelcomeEmail } from '@/lib/email-templates';
 
 const DEFAULT_FROM_EMAIL = 'KinderESL — Free ESL & Pre-K Resources <hello@kinderesl.com>';
 const DEFAULT_REPLY_TO = 'hello@kinderesl.com';
+const SITE_URL = 'https://kinderesl.com';
 
 export interface SendEmailResult {
   sent: boolean;
   id?: string;
   error?: string;
+}
+
+function getUnsubscribeSecret(): string {
+  return (
+    process.env.UNSUBSCRIBE_SECRET?.trim() ||
+    process.env.ADMIN_SESSION_SECRET?.trim() ||
+    process.env.ADMIN_PASSWORD?.trim() ||
+    process.env.RESEND_API_KEY?.trim() ||
+    'kinderesl-unsub-fallback'
+  );
+}
+
+/**
+ * Generates an HMAC-SHA256 signature token for a subscriber email address.
+ */
+export function createUnsubscribeToken(email: string): string {
+  const cleanEmail = email.trim().toLowerCase();
+  return createHmac('sha256', getUnsubscribeSecret())
+    .update(cleanEmail)
+    .digest('hex')
+    .slice(0, 32);
+}
+
+/**
+ * Constant-time verification of an unsubscribe token.
+ */
+export function verifyUnsubscribeToken(email: string, token: string): boolean {
+  const cleanEmail = email.trim().toLowerCase();
+  const cleanToken = token.trim().toLowerCase();
+  if (!cleanEmail || !cleanToken) return false;
+
+  const expected = createUnsubscribeToken(cleanEmail);
+  if (expected.length !== cleanToken.length) return false;
+
+  return timingSafeEqual(Buffer.from(expected, 'utf8'), Buffer.from(cleanToken, 'utf8'));
+}
+
+/**
+ * Builds the signed one-click unsubscribe URL for a subscriber.
+ */
+export function buildUnsubscribeUrl(email: string): string {
+  const cleanEmail = email.trim().toLowerCase();
+  const token = createUnsubscribeToken(cleanEmail);
+  const params = new URLSearchParams({ email: cleanEmail, token });
+  return `${SITE_URL}/api/newsletter/unsubscribe?${params.toString()}`;
 }
 
 /**
@@ -20,7 +67,8 @@ export async function sendWelcomeEmail(to: string): Promise<SendEmailResult> {
   }
 
   const from = process.env.RESEND_FROM_EMAIL?.trim() || DEFAULT_FROM_EMAIL;
-  const { subject, html, text } = buildWelcomeEmail();
+  const unsubscribeUrl = buildUnsubscribeUrl(to);
+  const { subject, html, text } = buildWelcomeEmail({ unsubscribeUrl });
 
   try {
     const res = await fetch('https://api.resend.com/emails', {
@@ -36,6 +84,10 @@ export async function sendWelcomeEmail(to: string): Promise<SendEmailResult> {
         subject,
         html,
         text,
+        headers: {
+          'List-Unsubscribe': `<${unsubscribeUrl}>`,
+          'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+        },
       }),
     });
 

@@ -761,6 +761,19 @@ export async function dbCountSubscribers(): Promise<number> {
   return Number(rows[0]?.total ?? 0);
 }
 
+export async function dbDeleteSubscriber(email: string): Promise<boolean> {
+  const cleanEmail = email.trim().toLowerCase().slice(0, 160);
+  if (!cleanEmail) return false;
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const rows = await sql`
+    DELETE FROM newsletter_subscribers
+    WHERE email = ${cleanEmail}
+    RETURNING email
+  `;
+  return rows.length > 0;
+}
+
 const SECTION_LABELS: Record<string, string> = {
   home: 'Ana Sayfa',
   tools: 'Öğretmen Araçları',
