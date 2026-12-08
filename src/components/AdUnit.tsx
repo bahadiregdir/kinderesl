@@ -64,7 +64,6 @@ export function AdUnit({ slotType, className = '' }: AdUnitProps) {
   useEffect(() => {
     if (!shouldRenderLiveAd || typeof window === 'undefined') return;
     try {
-      // @ts-expect-error AdSense adsbygoogle global array
       (window.adsbygoogle = window.adsbygoogle || []).push({});
     } catch (e) {
       console.error('AdSense push error:', e);

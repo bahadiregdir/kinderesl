@@ -11,6 +11,7 @@ import { MyClassesDrawer } from '@/components/MyClassesDrawer';
 import { AdPreviewBanner } from '@/components/AdPreviewBanner';
 import { WhatsNewToast } from '@/components/WhatsNewToast';
 import { SiteAnalyticsTracker } from '@/components/SiteAnalyticsTracker';
+import { CookieConsentBanner } from '@/components/CookieConsentBanner';
 import type { SiteSettings } from '@/types/worksheet';
 
 export function SiteChrome({
@@ -43,6 +44,7 @@ export function SiteChrome({
             <LessonPackDrawer />
             <MyClassesDrawer />
             <WhatsNewToast config={whatsNew} />
+            <CookieConsentBanner />
             <AdPreviewBanner />
           </>
         )}

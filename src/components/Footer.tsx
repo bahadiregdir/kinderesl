@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import Link from 'next/link';
 import { BookOpen, Heart, Sparkles } from 'lucide-react';
@@ -136,6 +138,20 @@ export function Footer() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link href="/privacy-request" className="text-slate-400 hover:text-teal-300 transition-colors">
+                  Delete My Data
+                </Link>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new Event('kinderesl:open-cookie-settings'))}
+                  className="text-slate-400 hover:text-teal-300 transition-colors text-left"
+                >
+                  Cookie Preferences
+                </button>
+              </li>
             </ul>
           </div>
         </div>

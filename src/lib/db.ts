@@ -774,6 +774,30 @@ export async function dbDeleteSubscriber(email: string): Promise<boolean> {
   return rows.length > 0;
 }
 
+export async function dbDeleteUserDataByEmail(email: string): Promise<{
+  subscriberRemoved: boolean;
+  requestsRemoved: number;
+}> {
+  const cleanEmail = email.trim().toLowerCase().slice(0, 160);
+  if (!cleanEmail) return { subscriberRemoved: false, requestsRemoved: 0 };
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const subRows = await sql`
+    DELETE FROM newsletter_subscribers
+    WHERE email = ${cleanEmail}
+    RETURNING email
+  `;
+  const reqRows = await sql`
+    DELETE FROM worksheet_requests
+    WHERE LOWER(email) = ${cleanEmail}
+    RETURNING id
+  `;
+  return {
+    subscriberRemoved: subRows.length > 0,
+    requestsRemoved: reqRows.length,
+  };
+}
+
 const SECTION_LABELS: Record<string, string> = {
   home: 'Ana Sayfa',
   tools: 'Öğretmen Araçları',

@@ -141,6 +141,12 @@ export default async function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
         />
+        {/* Google Consent Mode v2 defaults (runs before GTM, GA4, and AdSense) */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=window.gtag||gtag;var c=null;try{c=localStorage.getItem('kinderesl_cookie_consent');}catch(e){}var granted=c==='accepted';gtag('consent','default',{ad_storage:granted?'granted':'denied',ad_user_data:granted?'granted':'denied',ad_personalization:granted?'granted':'denied',analytics_storage:granted?'granted':'denied',functionality_storage:'granted',security_storage:'granted',wait_for_update:500});window.adsbygoogle=window.adsbygoogle||[];window.adsbygoogle.requestNonPersonalizedAds=granted?0:1;}catch(e){}})();`,
+          }}
+        />
         {/* Google Tag Manager (disabled on /admin) */}
         {isRealGtm && (
           <script

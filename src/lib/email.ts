@@ -107,3 +107,93 @@ export async function sendWelcomeEmail(to: string): Promise<SendEmailResult> {
     };
   }
 }
+
+export function createDeletionToken(email: string): string {
+  const cleanEmail = email.trim().toLowerCase();
+  return createHmac('sha256', getUnsubscribeSecret())
+    .update(`delete:${cleanEmail}`)
+    .digest('hex')
+    .slice(0, 32);
+}
+
+export function verifyDeletionToken(email: string, token: string): boolean {
+  const cleanEmail = email.trim().toLowerCase();
+  const cleanToken = token.trim().toLowerCase();
+  if (!cleanEmail || !cleanToken) return false;
+
+  const expected = createDeletionToken(cleanEmail);
+  if (expected.length !== cleanToken.length) return false;
+
+  return timingSafeEqual(Buffer.from(expected, 'utf8'), Buffer.from(cleanToken, 'utf8'));
+}
+
+export async function sendDataDeletionVerificationEmail(to: string): Promise<SendEmailResult> {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  if (!apiKey) {
+    return { sent: false, error: 'RESEND_API_KEY is not configured' };
+  }
+
+  const from = process.env.RESEND_FROM_EMAIL?.trim() || DEFAULT_FROM_EMAIL;
+  const cleanEmail = to.trim().toLowerCase();
+  const token = createDeletionToken(cleanEmail);
+  const params = new URLSearchParams({ email: cleanEmail, token });
+  const confirmUrl = `${SITE_URL}/api/privacy/delete?${params.toString()}`;
+
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8" /><title>Confirm Data Deletion — KinderESL</title></head>
+<body style="margin:0; padding:24px; background-color:#FAF8F3; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color:#0f172a;">
+  <div style="max-width:520px; margin:0 auto; background:#ffffff; border:1px solid #d0e3e3; border-radius:18px; padding:28px;">
+    <h1 style="margin:0 0 12px; font-size:20px; color:#0f172a;">Confirm your KinderESL data deletion request</h1>
+    <p style="margin:0 0 16px; font-size:14px; line-height:1.6; color:#475569;">
+      We received a request to permanently delete any newsletter subscription or printable request records associated with <strong>${cleanEmail}</strong>.
+    </p>
+    <p style="margin:0 0 22px;">
+      <a href="${confirmUrl}" style="display:inline-block; background-color:#2E6B6B; color:#ffffff; font-size:14px; font-weight:700; text-decoration:none; padding:11px 20px; border-radius:10px;">
+        Confirm Permanent Data Deletion
+      </a>
+    </p>
+    <p style="margin:0; font-size:12px; line-height:1.5; color:#64748b;">
+      If you did not request this, you can safely ignore this email and no changes will be made.
+    </p>
+  </div>
+</body>
+</html>`;
+
+  const text = [
+    'Confirm your KinderESL data deletion request',
+    '',
+    `Click the link below to permanently delete any newsletter subscription or printable request records for ${cleanEmail}:`,
+    confirmUrl,
+    '',
+    'If you did not request this, you can safely ignore this email.',
+  ].join('\n');
+
+  try {
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from,
+        to: [cleanEmail],
+        reply_to: DEFAULT_REPLY_TO,
+        subject: 'Confirm your KinderESL data deletion request',
+        html,
+        text,
+      }),
+    });
+    const data = (await res.json()) as { id?: string; message?: string };
+    if (!res.ok) {
+      return { sent: false, error: data.message || `Resend HTTP ${res.status}` };
+    }
+    return { sent: true, id: data.id };
+  } catch (err) {
+    return {
+      sent: false,
+      error: err instanceof Error ? err.message : 'Failed to send verification email',
+    };
+  }
+}
