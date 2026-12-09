@@ -1,8 +1,6 @@
 import React, { Suspense } from 'react';
 import { AdminSessionDetailClient } from '@/components/admin/AdminSessionDetailClient';
 
-export const instant = false;
-
 export default function AdminSessionDetailPage() {
   return (
     <Suspense

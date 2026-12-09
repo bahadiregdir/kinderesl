@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import {
   ArrowLeft,
   Check,
@@ -131,9 +131,9 @@ function describeInteraction(ev: SessionDetailTimelineEvent): {
 }
 
 export function AdminSessionDetailClient({ sessionId: propSessionId }: { sessionId?: string }) {
-  const params = useParams<{ sessionId?: string }>();
-  const rawSessionId = propSessionId ?? params?.sessionId ?? '';
-  const sessionId = decodeURIComponent(Array.isArray(rawSessionId) ? rawSessionId[0] || '' : rawSessionId);
+  const searchParams = useSearchParams();
+  const rawSessionId = propSessionId ?? searchParams.get('id') ?? '';
+  const sessionId = rawSessionId.trim();
   const [data, setData] = useState<SessionDetailPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

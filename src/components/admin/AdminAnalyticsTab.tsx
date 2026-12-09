@@ -1766,7 +1766,7 @@ export function AdminAnalyticsTab({
                             {formatShortTime(ses.lastSeenAt)}
                           </p>
                           <Link
-                            href={`/admin/sessions/${encodeURIComponent(ses.sessionId)}`}
+                            href={`/admin/session?id=${encodeURIComponent(ses.sessionId)}`}
                             className="inline-flex items-center gap-1 text-[10px] font-mono text-[#2E6B6B] hover:text-[#225151] underline underline-offset-2"
                             title={`Oturum detayını aç: ${ses.sessionId}`}
                           >
