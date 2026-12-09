@@ -78,6 +78,11 @@ export async function POST(request: Request) {
       typeof body.utmSource === 'string' && body.utmSource.trim().toLowerCase() === 'test';
     const isInternalRequest = hasInternalCookie(request) || isTestTraffic;
 
+    const cleanSessionId =
+      typeof body.sessionId === 'string' && body.sessionId.trim()
+        ? body.sessionId.trim().slice(0, 64)
+        : null;
+
     if (
       body.type === 'interaction' &&
       (body.category === 'listen' ||
@@ -92,6 +97,7 @@ export async function POST(request: Request) {
         action: body.action,
         target: body.target,
         meta: body.meta ?? null,
+        sessionId: cleanSessionId,
         isInternal: isInternalRequest,
       });
       return NextResponse.json({ ok: true, persisted: true });
@@ -111,6 +117,7 @@ export async function POST(request: Request) {
           action: cleanSource,
           target: cleanSlug,
           meta: { paper: cleanPaper, color: cleanColor },
+          sessionId: cleanSessionId,
           isInternal: isInternalRequest,
         });
       }
@@ -134,6 +141,7 @@ export async function POST(request: Request) {
             variant: cleanColor,
             source: cleanSource,
             country: requestCountry,
+            sessionId: cleanSessionId,
             isDirectCdn: false,
             isInternal: isInternalRequest,
           }),
@@ -161,6 +169,7 @@ export async function POST(request: Request) {
           variant: cleanVariant,
           source: 'direct_cdn',
           country: cleanCountry,
+          sessionId: cleanSessionId,
           isDirectCdn: true,
           isInternal: isInternalRequest,
         });
@@ -177,6 +186,7 @@ export async function POST(request: Request) {
             category: 'tool_download',
             action: 'download',
             target: cleanSlug,
+            sessionId: cleanSessionId,
             isInternal: hasInternalCookie(request),
           }),
         ]);

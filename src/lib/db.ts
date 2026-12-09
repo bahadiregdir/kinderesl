@@ -162,7 +162,11 @@ export async function ensureDatabaseSchema(): Promise<void> {
       await sql`
         ALTER TABLE interaction_events
           ADD COLUMN IF NOT EXISTS is_suspect BOOLEAN NOT NULL DEFAULT FALSE,
-          ADD COLUMN IF NOT EXISTS is_internal BOOLEAN NOT NULL DEFAULT FALSE
+          ADD COLUMN IF NOT EXISTS is_internal BOOLEAN NOT NULL DEFAULT FALSE,
+          ADD COLUMN IF NOT EXISTS session_id TEXT
+      `;
+      await sql`
+        CREATE INDEX IF NOT EXISTS idx_interaction_events_session ON interaction_events (session_id, created_at ASC)
       `;
       await sql`
         CREATE TABLE IF NOT EXISTS download_events (
@@ -172,6 +176,7 @@ export async function ensureDatabaseSchema(): Promise<void> {
           variant TEXT NOT NULL DEFAULT 'bw',
           source TEXT NOT NULL DEFAULT 'page',
           country TEXT,
+          session_id TEXT,
           is_direct_cdn BOOLEAN NOT NULL DEFAULT FALSE,
           is_suspect BOOLEAN NOT NULL DEFAULT FALSE,
           is_internal BOOLEAN NOT NULL DEFAULT FALSE,
@@ -179,10 +184,17 @@ export async function ensureDatabaseSchema(): Promise<void> {
         )
       `;
       await sql`
+        ALTER TABLE download_events
+          ADD COLUMN IF NOT EXISTS session_id TEXT
+      `;
+      await sql`
         CREATE INDEX IF NOT EXISTS idx_download_events_created ON download_events (created_at DESC)
       `;
       await sql`
         CREATE INDEX IF NOT EXISTS idx_download_events_slug ON download_events (slug)
+      `;
+      await sql`
+        CREATE INDEX IF NOT EXISTS idx_download_events_session ON download_events (session_id, created_at ASC)
       `;
     })().catch((err) => {
       schemaReadyPromise = null;
@@ -401,6 +413,7 @@ export async function dbRecordDownloadEvent(input: {
   variant?: string | null;
   source?: string | null;
   country?: string | null;
+  sessionId?: string | null;
   isDirectCdn?: boolean;
   isSuspect?: boolean;
   isInternal?: boolean;
@@ -411,6 +424,7 @@ export async function dbRecordDownloadEvent(input: {
   const cleanVariant = input.variant === 'color' ? 'color' : 'bw';
   const cleanSource = (input.source || 'page').trim().toLowerCase().slice(0, 32) || 'page';
   const cleanCountry = input.country ? input.country.trim().toUpperCase().slice(0, 8) || null : null;
+  const cleanSessionId = input.sessionId ? input.sessionId.trim().slice(0, 64) || null : null;
   const isDirectCdn = Boolean(input.isDirectCdn);
   const isSuspect = Boolean(input.isSuspect);
   const isInternal = Boolean(input.isInternal);
@@ -419,10 +433,10 @@ export async function dbRecordDownloadEvent(input: {
   const sql = getSql();
   await sql`
     INSERT INTO download_events (
-      slug, paper, variant, source, country, is_direct_cdn, is_suspect, is_internal, created_at
+      slug, paper, variant, source, country, session_id, is_direct_cdn, is_suspect, is_internal, created_at
     )
     VALUES (
-      ${cleanSlug}, ${cleanPaper}, ${cleanVariant}, ${cleanSource}, ${cleanCountry},
+      ${cleanSlug}, ${cleanPaper}, ${cleanVariant}, ${cleanSource}, ${cleanCountry}, ${cleanSessionId},
       ${isDirectCdn}, ${isSuspect}, ${isInternal}, NOW()
     )
   `;
@@ -814,6 +828,7 @@ export async function dbRecordInteraction(input: {
   action: string;
   target: string;
   meta?: Record<string, unknown> | null;
+  sessionId?: string | null;
   isSuspect?: boolean;
   isInternal?: boolean;
 }): Promise<void> {
@@ -822,11 +837,12 @@ export async function dbRecordInteraction(input: {
   const cleanAction = input.action.trim().toLowerCase().slice(0, 48);
   const cleanTarget = input.target.trim().slice(0, 140) || '_unknown';
   const metaJson = input.meta ? JSON.stringify(input.meta) : null;
+  const cleanSessionId = input.sessionId ? input.sessionId.trim().slice(0, 64) || null : null;
   const isSuspect = Boolean(input.isSuspect);
   const isInternal = Boolean(input.isInternal);
   await sql`
-    INSERT INTO interaction_events (category, action, target, meta_json, is_suspect, is_internal, created_at)
-    VALUES (${input.category}, ${cleanAction}, ${cleanTarget}, ${metaJson}::jsonb, ${isSuspect}, ${isInternal}, NOW())
+    INSERT INTO interaction_events (category, action, target, meta_json, session_id, is_suspect, is_internal, created_at)
+    VALUES (${input.category}, ${cleanAction}, ${cleanTarget}, ${metaJson}::jsonb, ${cleanSessionId}, ${isSuspect}, ${isInternal}, NOW())
   `;
 }
 
@@ -1895,5 +1911,383 @@ export async function dbGetLiveAnalytics(): Promise<LiveAnalyticsPayload> {
     activePages,
     activeCountries,
     activeDevices: { desktop, mobile },
+  };
+}
+
+export interface SessionDetailTimelineEvent {
+  id: string;
+  type: 'page_view' | 'download' | 'tool_download' | 'interaction';
+  createdAt: string;
+  path?: string;
+  durationSec?: number;
+  isExit?: boolean;
+  slug?: string;
+  paper?: string;
+  variant?: string;
+  source?: string;
+  category?: string;
+  action?: string;
+  target?: string;
+  meta?: Record<string, unknown> | null;
+  inferred?: boolean;
+}
+
+export interface SessionDetailPayload {
+  found: boolean;
+  sessionId: string;
+  summary: {
+    startedAt: string;
+    lastSeenAt: string;
+    totalDurationSec: number;
+    pageCount: number;
+    uniquePageCount: number;
+    downloadCount: number;
+    interactionCount: number;
+    entryPath: string;
+    exitPath: string;
+    source: string;
+    referrerHost: string | null;
+    utmSource: string | null;
+    utmMedium: string | null;
+    deviceType: string;
+    country: string | null;
+    city: string | null;
+    browserFamily: string | null;
+    osFamily: string | null;
+    isOnline: boolean;
+    isSuspect: boolean;
+    isInternal: boolean;
+  } | null;
+  pageViews: Array<{
+    id: number;
+    path: string;
+    durationSec: number;
+    isExit: boolean;
+    referrerHost: string | null;
+    utmSource: string | null;
+    utmMedium: string | null;
+    createdAt: string;
+  }>;
+  downloads: Array<{
+    id: string;
+    kind: 'worksheet' | 'tool';
+    slug: string;
+    paper: string | null;
+    variant: string | null;
+    source: string;
+    inferred: boolean;
+    createdAt: string;
+  }>;
+  interactions: Array<{
+    id: number;
+    category: string;
+    action: string;
+    target: string;
+    meta: Record<string, unknown> | null;
+    createdAt: string;
+  }>;
+  timeline: SessionDetailTimelineEvent[];
+}
+
+export async function dbGetSessionDetail(sessionId: string): Promise<SessionDetailPayload> {
+  const cleanSession = sessionId.trim().slice(0, 64);
+  if (!cleanSession) {
+    return {
+      found: false,
+      sessionId: '',
+      summary: null,
+      pageViews: [],
+      downloads: [],
+      interactions: [],
+      timeline: [],
+    };
+  }
+
+  await ensureDatabaseSchema();
+  const sql = getSql();
+
+  const [pvRows, activeRows, exactDlRows, interactionRows] = await Promise.all([
+    sql`
+      SELECT
+        id,
+        path,
+        referrer_host,
+        device_type,
+        duration_ms,
+        is_exit,
+        utm_source,
+        utm_medium,
+        country,
+        browser_family,
+        os_family,
+        is_suspect,
+        is_internal,
+        created_at
+      FROM page_views
+      WHERE session_id = ${cleanSession}
+      ORDER BY created_at ASC, id ASC
+      LIMIT 500
+    `,
+    sql`
+      SELECT
+        session_id,
+        current_path,
+        entry_path,
+        page_count,
+        device_type,
+        source,
+        country,
+        city,
+        browser_family,
+        os_family,
+        is_online,
+        is_suspect,
+        is_internal,
+        started_at,
+        last_seen_at
+      FROM active_sessions
+      WHERE session_id = ${cleanSession}
+      LIMIT 1
+    `,
+    sql`
+      SELECT
+        id,
+        slug,
+        paper,
+        variant,
+        source,
+        created_at
+      FROM download_events
+      WHERE session_id = ${cleanSession}
+      ORDER BY created_at ASC, id ASC
+      LIMIT 200
+    `,
+    sql`
+      SELECT
+        id,
+        category,
+        action,
+        target,
+        meta_json,
+        created_at
+      FROM interaction_events
+      WHERE session_id = ${cleanSession}
+      ORDER BY created_at ASC, id ASC
+      LIMIT 300
+    `,
+  ]);
+
+  if (pvRows.length === 0 && activeRows.length === 0 && exactDlRows.length === 0 && interactionRows.length === 0) {
+    return {
+      found: false,
+      sessionId: cleanSession,
+      summary: null,
+      pageViews: [],
+      downloads: [],
+      interactions: [],
+      timeline: [],
+    };
+  }
+
+  const active = activeRows[0] as Record<string, unknown> | undefined;
+  const firstPv = pvRows[0] as Record<string, unknown> | undefined;
+  const lastPv = pvRows[pvRows.length - 1] as Record<string, unknown> | undefined;
+
+  const startedAt = firstPv?.created_at
+    ? new Date(String(firstPv.created_at)).toISOString()
+    : active?.started_at
+      ? new Date(String(active.started_at)).toISOString()
+      : new Date().toISOString();
+  const lastSeenAt = lastPv?.created_at
+    ? new Date(String(lastPv.created_at)).toISOString()
+    : active?.last_seen_at
+      ? new Date(String(active.last_seen_at)).toISOString()
+      : startedAt;
+
+  const pageViews = pvRows.map((r) => ({
+    id: Number(r.id),
+    path: String(r.path || '/'),
+    durationSec: Math.round(Number(r.duration_ms ?? 0) / 1000),
+    isExit: Boolean(r.is_exit),
+    referrerHost: r.referrer_host ? String(r.referrer_host) : null,
+    utmSource: r.utm_source ? String(r.utm_source) : null,
+    utmMedium: r.utm_medium ? String(r.utm_medium) : null,
+    createdAt: new Date(String(r.created_at)).toISOString(),
+  }));
+
+  const firstCountryRow = pvRows.find((r) => r.country);
+  const country = firstCountryRow?.country
+    ? String(firstCountryRow.country)
+    : active?.country
+      ? String(active.country)
+      : null;
+
+  // For legacy sessions recorded before session_id was attached to download_events,
+  // infer matching worksheet downloads that occurred on visited worksheet slugs during the session window.
+  let inferredDlRows: Array<Record<string, unknown>> = [];
+  if (exactDlRows.length === 0 && pageViews.length > 0) {
+    const visitedWorksheetSlugs = Array.from(
+      new Set(
+        pageViews
+          .map((pv) => {
+            const m = /^\/worksheets\/([a-z0-9-]+)$/i.exec(pv.path);
+            return m ? m[1].toLowerCase() : null;
+          })
+          .filter((s): s is string => Boolean(s))
+      )
+    );
+    if (visitedWorksheetSlugs.length > 0) {
+      const windowStart = new Date(new Date(startedAt).getTime() - 2000).toISOString();
+      const windowEnd = new Date(new Date(lastSeenAt).getTime() + 30000).toISOString();
+      inferredDlRows = await sql`
+        SELECT id, slug, paper, variant, source, created_at
+        FROM download_events
+        WHERE session_id IS NULL
+          AND is_direct_cdn = FALSE
+          AND slug = ANY(${visitedWorksheetSlugs}::text[])
+          AND created_at >= ${windowStart}::timestamptz
+          AND created_at <= ${windowEnd}::timestamptz
+          AND (${country === null} OR country = ${country})
+        ORDER BY created_at ASC, id ASC
+        LIMIT 50
+      `;
+    }
+  }
+
+  const worksheetDownloads = [
+    ...exactDlRows.map((r) => ({
+      id: `dl-${String(r.id)}`,
+      kind: 'worksheet' as const,
+      slug: String(r.slug),
+      paper: r.paper ? String(r.paper) : 'letter',
+      variant: r.variant ? String(r.variant) : 'bw',
+      source: String(r.source || 'page'),
+      inferred: false,
+      createdAt: new Date(String(r.created_at)).toISOString(),
+    })),
+    ...inferredDlRows.map((r) => ({
+      id: `dl-inf-${String(r.id)}`,
+      kind: 'worksheet' as const,
+      slug: String(r.slug),
+      paper: r.paper ? String(r.paper) : 'letter',
+      variant: r.variant ? String(r.variant) : 'bw',
+      source: String(r.source || 'page'),
+      inferred: true,
+      createdAt: new Date(String(r.created_at)).toISOString(),
+    })),
+  ];
+
+  const interactions = interactionRows.map((r) => ({
+    id: Number(r.id),
+    category: String(r.category),
+    action: String(r.action),
+    target: String(r.target),
+    meta: (r.meta_json as Record<string, unknown> | null) ?? null,
+    createdAt: new Date(String(r.created_at)).toISOString(),
+  }));
+
+  const toolDownloads = interactions
+    .filter((i) => i.category === 'tool_download')
+    .map((i) => ({
+      id: `tool-${i.id}`,
+      kind: 'tool' as const,
+      slug: i.target,
+      paper: null,
+      variant: null,
+      source: 'tool',
+      inferred: false,
+      createdAt: i.createdAt,
+    }));
+
+  const downloads = [...worksheetDownloads, ...toolDownloads].sort(
+    (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+  );
+
+  const timeline: SessionDetailTimelineEvent[] = [
+    ...pageViews.map((pv) => ({
+      id: `pv-${pv.id}`,
+      type: 'page_view' as const,
+      createdAt: pv.createdAt,
+      path: pv.path,
+      durationSec: pv.durationSec,
+      isExit: pv.isExit,
+      source: pv.utmSource || pv.referrerHost || undefined,
+    })),
+    ...worksheetDownloads.map((dl) => ({
+      id: dl.id,
+      type: 'download' as const,
+      createdAt: dl.createdAt,
+      slug: dl.slug,
+      paper: dl.paper ?? undefined,
+      variant: dl.variant ?? undefined,
+      source: dl.source,
+      inferred: dl.inferred,
+    })),
+    ...interactions.map((ev) => ({
+      id: `int-${ev.id}`,
+      type: ev.category === 'tool_download' ? ('tool_download' as const) : ('interaction' as const),
+      createdAt: ev.createdAt,
+      category: ev.category,
+      action: ev.action,
+      target: ev.target,
+      meta: ev.meta,
+    })),
+  ].sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+
+  const firstSourceRow = pvRows.find((r) => r.utm_source || r.referrer_host);
+  const utmSource = firstSourceRow?.utm_source ? String(firstSourceRow.utm_source) : null;
+  const utmMedium = firstSourceRow?.utm_medium ? String(firstSourceRow.utm_medium) : null;
+  const referrerHost = firstSourceRow?.referrer_host ? String(firstSourceRow.referrer_host) : null;
+  const source = utmSource || referrerHost || (active?.source ? String(active.source) : 'Direct');
+
+  const totalDurationSec = pageViews.reduce((acc, pv) => acc + pv.durationSec, 0);
+  const uniquePageCount = new Set(pageViews.map((pv) => pv.path)).size;
+  const isOnline =
+    Boolean(active?.is_online) && Date.now() - new Date(lastSeenAt).getTime() <= 60 * 1000;
+
+  return {
+    found: true,
+    sessionId: cleanSession,
+    summary: {
+      startedAt,
+      lastSeenAt,
+      totalDurationSec,
+      pageCount: pageViews.length || Number(active?.page_count ?? 0),
+      uniquePageCount,
+      downloadCount: downloads.length,
+      interactionCount: interactions.length,
+      entryPath: pageViews[0]?.path || (active?.entry_path ? String(active.entry_path) : '/'),
+      exitPath:
+        pageViews[pageViews.length - 1]?.path ||
+        (active?.current_path ? String(active.current_path) : '/'),
+      source,
+      referrerHost,
+      utmSource,
+      utmMedium,
+      deviceType: firstPv?.device_type
+        ? String(firstPv.device_type)
+        : active?.device_type
+          ? String(active.device_type)
+          : 'desktop',
+      country,
+      city: active?.city ? String(active.city) : null,
+      browserFamily: firstPv?.browser_family
+        ? String(firstPv.browser_family)
+        : active?.browser_family
+          ? String(active.browser_family)
+          : null,
+      osFamily: firstPv?.os_family
+        ? String(firstPv.os_family)
+        : active?.os_family
+          ? String(active.os_family)
+          : null,
+      isOnline,
+      isSuspect: pvRows.some((r) => Boolean(r.is_suspect)) || Boolean(active?.is_suspect),
+      isInternal: pvRows.some((r) => Boolean(r.is_internal)) || Boolean(active?.is_internal),
+    },
+    pageViews,
+    downloads,
+    interactions,
+    timeline,
   };
 }

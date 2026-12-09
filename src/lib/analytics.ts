@@ -46,10 +46,23 @@ const TOOL_EVENT_TO_SLUG: Record<string, string> = {
   certificate_pdf_print: 'certificate-maker',
 };
 
+function getCurrentSessionId(): string | undefined {
+  if (typeof window === 'undefined') return undefined;
+  try {
+    return window.sessionStorage.getItem('kinderesl_sid') || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 function postAnalyticsEvent(payload: Record<string, unknown>): void {
   if (typeof window === 'undefined') return;
   try {
-    const json = JSON.stringify(payload);
+    const enrichedPayload =
+      payload.sessionId !== undefined
+        ? payload
+        : { ...payload, sessionId: getCurrentSessionId() };
+    const json = JSON.stringify(enrichedPayload);
     if (
       typeof navigator !== 'undefined' &&
       typeof navigator.sendBeacon === 'function'

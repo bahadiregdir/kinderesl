@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import {
   Activity,
   BarChart3,
@@ -1764,9 +1765,14 @@ export function AdminAnalyticsTab({
                           <p className="font-semibold text-slate-800">
                             {formatShortTime(ses.lastSeenAt)}
                           </p>
-                          <p className="text-[10px] font-mono text-slate-400">
-                            {ses.sessionId.slice(0, 12)}
-                          </p>
+                          <Link
+                            href={`/admin/sessions/${encodeURIComponent(ses.sessionId)}`}
+                            className="inline-flex items-center gap-1 text-[10px] font-mono text-[#2E6B6B] hover:text-[#225151] underline underline-offset-2"
+                            title={`Oturum detayını aç: ${ses.sessionId}`}
+                          >
+                            <span>{ses.sessionId.slice(0, 12)}</span>
+                            <span>→ Detay</span>
+                          </Link>
                         </td>
                         <td className="py-2 px-2 whitespace-nowrap">
                           <span className="inline-flex items-center gap-1 text-slate-700 font-medium">
