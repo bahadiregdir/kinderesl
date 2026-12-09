@@ -832,21 +832,32 @@ export async function dbRecordInteraction(input: {
 
 export async function dbGetDetailedAnalytics(
   days: number,
-  options: { hideSuspect?: boolean; showInternal?: boolean; date?: string; tzOffset?: number } = {}
+  options: {
+    hideSuspect?: boolean;
+    showInternal?: boolean;
+    date?: string;
+    tzOffset?: number;
+    since?: string;
+  } = {}
 ): Promise<DetailedAnalyticsPayload> {
   await ensureDatabaseSchema();
   const sql = getSql();
   const hideSuspect = options.hideSuspect !== false;
   const showInternal = options.showInternal === true;
+  const rawSince = options.since?.trim();
+  const parsedSinceMs = rawSince ? Date.parse(rawSince) : NaN;
+  const isValidSince = Number.isFinite(parsedSinceMs);
   const rawDate = options.date?.trim();
-  const isValidDate = Boolean(rawDate && /^\d{4}-\d{2}-\d{2}$/.test(rawDate));
+  const isValidDate = !isValidSince && Boolean(rawDate && /^\d{4}-\d{2}-\d{2}$/.test(rawDate));
   const tzOffsetMin = Number.isFinite(options.tzOffset) ? Number(options.tzOffset) : 0;
-  const safeDays = isValidDate ? 1 : days === 0 ? 0 : Math.min(Math.max(Math.floor(days) || 30, 1), 365);
+  const safeDays = isValidSince || isValidDate ? 1 : days === 0 ? 0 : Math.min(Math.max(Math.floor(days) || 30, 1), 365);
 
   let sinceIso: string;
   let untilIso = '2100-01-01T00:00:00.000Z';
 
-  if (isValidDate && rawDate) {
+  if (isValidSince) {
+    sinceIso = new Date(parsedSinceMs).toISOString();
+  } else if (isValidDate && rawDate) {
     const [y, m, d] = rawDate.split('-').map(Number);
     const startUtcMs = Date.UTC(y, m - 1, d, 0, 0, 0) + tzOffsetMin * 60_000;
     sinceIso = new Date(startUtcMs).toISOString();

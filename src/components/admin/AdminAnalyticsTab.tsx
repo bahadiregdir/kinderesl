@@ -91,6 +91,8 @@ export function AdminAnalyticsTab({
   const [subTab, setSubTab] = useState<'overview' | 'engagement' | 'live'>('overview');
   const [days, setDays] = useState<DayRange>(30);
   const [selectedDate, setSelectedDate] = useState<string>('');
+  const [lastVisitIso, setLastVisitIso] = useState<string | null>(null);
+  const [sinceLastVisit, setSinceLastVisit] = useState<boolean>(false);
   const [hideSuspect, setHideSuspect] = useState<boolean>(true);
   const [showInternal, setShowInternal] = useState<boolean>(false);
   const [aiExpanded, setAiExpanded] = useState<boolean>(false);
@@ -109,15 +111,39 @@ export function AdminAnalyticsTab({
     return map;
   }, []);
 
+  useEffect(() => {
+    try {
+      const key = 'kinderesl_admin_last_visit';
+      const prev = localStorage.getItem(key);
+      if (prev && Number.isFinite(Date.parse(prev))) {
+        setLastVisitIso(prev);
+      }
+      localStorage.setItem(key, new Date().toISOString());
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  const handleMarkVisitNow = () => {
+    const nowIso = new Date().toISOString();
+    try {
+      localStorage.setItem('kinderesl_admin_last_visit', nowIso);
+    } catch {
+      // Ignore storage errors
+    }
+    setLastVisitIso(nowIso);
+  };
+
   const loadAnalytics = useCallback(
     async (
       selectedDays: DayRange,
       signal?: AbortSignal,
-      opts: { hideSuspect?: boolean; showInternal?: boolean; date?: string } = {}
+      opts: { hideSuspect?: boolean; showInternal?: boolean; date?: string; since?: string | null } = {}
     ) => {
       const nextHideSuspect = opts.hideSuspect ?? hideSuspect;
       const nextShowInternal = opts.showInternal ?? showInternal;
       const nextDate = opts.date !== undefined ? opts.date : selectedDate;
+      const nextSince = opts.since !== undefined ? opts.since : (sinceLastVisit ? lastVisitIso : null);
       setLoading(true);
       setError(null);
       try {
@@ -127,7 +153,9 @@ export function AdminAnalyticsTab({
           showInternal: nextShowInternal ? '1' : '0',
           tzOffset: String(new Date().getTimezoneOffset()),
         });
-        if (nextDate) {
+        if (nextSince) {
+          params.set('since', nextSince);
+        } else if (nextDate) {
           params.set('date', nextDate);
         }
         const res = await fetch(`/api/admin/analytics?${params.toString()}`, {
@@ -149,7 +177,7 @@ export function AdminAnalyticsTab({
         }
       }
     },
-    [hideSuspect, showInternal, selectedDate]
+    [hideSuspect, showInternal, selectedDate, sinceLastVisit, lastVisitIso]
   );
 
   useEffect(() => {
@@ -183,9 +211,10 @@ export function AdminAnalyticsTab({
       hideSuspect,
       showInternal,
       date: selectedDate,
+      since: sinceLastVisit ? lastVisitIso : null,
     });
     return () => controller.abort();
-  }, [days, selectedDate, subTab, hideSuspect, showInternal, loadAnalytics]);
+  }, [days, selectedDate, sinceLastVisit, lastVisitIso, subTab, hideSuspect, showInternal, loadAnalytics]);
 
   const ctrInsights = useMemo(() => {
     const list = (data?.topWorksheets ?? [])
@@ -320,11 +349,12 @@ export function AdminAnalyticsTab({
                     key={opt.value}
                     type="button"
                     onClick={() => {
+                      setSinceLastVisit(false);
                       setSelectedDate('');
                       setDays(opt.value);
                     }}
                     className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                      !selectedDate && days === opt.value
+                      !sinceLastVisit && !selectedDate && days === opt.value
                         ? 'bg-white text-slate-900 shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
@@ -333,12 +363,36 @@ export function AdminAnalyticsTab({
                   </button>
                 ))}
               </div>
+              <button
+                type="button"
+                disabled={!lastVisitIso}
+                onClick={() => {
+                  setSelectedDate('');
+                  setSinceLastVisit((v) => !v);
+                }}
+                title={
+                  lastVisitIso
+                    ? `Son giriş: ${formatShortTime(lastVisitIso)}`
+                    : 'Bir sonraki girişinizden itibaren aktif olur'
+                }
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
+                  sinceLastVisit
+                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                }`}
+              >
+                <Clock className="w-3.5 h-3.5" />
+                <span>Son Girişten Beri</span>
+              </button>
               <div className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1">
                 <input
                   type="date"
                   value={selectedDate}
                   max={new Date().toLocaleDateString('en-CA')}
-                  onChange={(e) => setSelectedDate(e.target.value)}
+                  onChange={(e) => {
+                    setSinceLastVisit(false);
+                    setSelectedDate(e.target.value);
+                  }}
                   aria-label="Tek gün seç"
                   className="text-xs font-bold text-slate-700 bg-transparent focus:outline-none cursor-pointer"
                 />
@@ -774,12 +828,13 @@ export function AdminAnalyticsTab({
         <div className="flex flex-wrap items-center gap-2">
           <div className="inline-flex rounded-xl bg-slate-100 p-1">
             {DAY_OPTIONS.map((opt) => {
-              const active = !selectedDate && days === opt.value;
+              const active = !sinceLastVisit && !selectedDate && days === opt.value;
               return (
                 <button
                   key={opt.value}
                   type="button"
                   onClick={() => {
+                    setSinceLastVisit(false);
                     setSelectedDate('');
                     setDays(opt.value);
                   }}
@@ -795,12 +850,52 @@ export function AdminAnalyticsTab({
             })}
           </div>
 
+          <button
+            type="button"
+            disabled={!lastVisitIso}
+            onClick={() => {
+              setSelectedDate('');
+              setSinceLastVisit((v) => !v);
+            }}
+            title={
+              lastVisitIso
+                ? `Son giriş: ${formatShortTime(lastVisitIso)}`
+                : 'Bir sonraki girişinizden itibaren aktif olur'
+            }
+            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
+              sinceLastVisit
+                ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+            }`}
+          >
+            <Clock className="w-3.5 h-3.5" />
+            <span>
+              {sinceLastVisit && lastVisitIso
+                ? `${formatShortTime(lastVisitIso)}'den beri`
+                : 'Son Girişten Beri'}
+            </span>
+          </button>
+
+          {lastVisitIso && (
+            <button
+              type="button"
+              onClick={handleMarkVisitNow}
+              title="Son giriş işaretini şu ana çek"
+              className="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-bold text-slate-600 transition-colors cursor-pointer"
+            >
+              <span>Şimdiyi İşaretle</span>
+            </button>
+          )}
+
           <div className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5">
             <input
               type="date"
               value={selectedDate}
               max={new Date().toLocaleDateString('en-CA')}
-              onChange={(e) => setSelectedDate(e.target.value)}
+              onChange={(e) => {
+                setSinceLastVisit(false);
+                setSelectedDate(e.target.value);
+              }}
               aria-label="Tek gün seç"
               className="text-xs font-bold text-slate-700 bg-transparent focus:outline-none cursor-pointer"
             />
