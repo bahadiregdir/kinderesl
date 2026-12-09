@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo, useTransition, useEffect, useRef } from 'react';
+import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import {
   SubjectFilterOption,
@@ -11,7 +12,19 @@ import {
 import { WorksheetCard } from '@/components/WorksheetCard';
 import { trackEvent } from '@/lib/analytics';
 import { filterWorksheets } from '@/lib/worksheet-filter';
-import { Search, X, SlidersHorizontal, BookOpen } from 'lucide-react';
+import { smartSearch, type SearchIndexItem } from '@/lib/smart-search';
+import {
+  Search,
+  X,
+  SlidersHorizontal,
+  BookOpen,
+  Wrench,
+  Gamepad2,
+  Volume2,
+  Layers,
+  ArrowRight,
+  Sparkles,
+} from 'lucide-react';
 
 interface WorksheetsCatalogProps {
   worksheets: Array<Worksheet | WorksheetCatalogItem>;
@@ -113,6 +126,17 @@ export function WorksheetsCatalog({
     });
   };
 
+  const smartResult = useMemo(() => {
+    const trimmed = searchQuery.trim();
+    if (!trimmed) return null;
+    return smartSearch(trimmed, worksheets);
+  }, [searchQuery, worksheets]);
+
+  const matchingResources = useMemo(() => {
+    if (!smartResult || selectedSubject || selectedActivity || selectedAge) return [];
+    return smartResult.resources.slice(0, 6);
+  }, [smartResult, selectedSubject, selectedActivity, selectedAge]);
+
   const filteredWorksheets = useMemo(() => {
     return filterWorksheets(worksheets, {
       q: searchQuery,
@@ -122,7 +146,14 @@ export function WorksheetsCatalog({
     });
   }, [worksheets, searchQuery, selectedSubject, selectedActivity, selectedAge]);
 
-  filteredCountRef.current = filteredWorksheets.length;
+  filteredCountRef.current = filteredWorksheets.length + matchingResources.length;
+
+  const fallbackSuggestions = useMemo(() => {
+    if (filteredWorksheets.length > 0 || matchingResources.length > 0) return null;
+    if (smartResult?.fallback) return smartResult.fallback;
+    const emptyRes = smartSearch('__fallback_none__');
+    return emptyRes.fallback;
+  }, [filteredWorksheets.length, matchingResources.length, smartResult]);
 
   const hasActiveFilters = Boolean(
     searchQuery || selectedSubject || selectedActivity || selectedAge
@@ -259,6 +290,73 @@ export function WorksheetsCatalog({
         </div>
       </div>
 
+      {/* Matching Tools, Games, Audio & Categories */}
+      {matchingResources.length > 0 && (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between px-1">
+            <h2 className="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+              <Sparkles className="w-4 h-4 text-[#2E6B6B]" />
+              <span>Matching Tools, Games &amp; Hubs ({matchingResources.length})</span>
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {matchingResources.map(({ item }) => {
+              const kindMeta: Record<
+                Exclude<SearchIndexItem['kind'], 'worksheet'>,
+                { label: string; badgeClass: string; icon: React.ReactNode }
+              > = {
+                tool: {
+                  label: 'Free Tool',
+                  badgeClass: 'bg-teal-50 text-teal-800 border-teal-200',
+                  icon: <Wrench className="w-3.5 h-3.5 text-teal-700" />,
+                },
+                game: {
+                  label: 'Smartboard Game',
+                  badgeClass: 'bg-indigo-50 text-indigo-800 border-indigo-200',
+                  icon: <Gamepad2 className="w-3.5 h-3.5 text-indigo-700" />,
+                },
+                listen: {
+                  label: 'Audio Sound Board',
+                  badgeClass: 'bg-sky-50 text-sky-800 border-sky-200',
+                  icon: <Volume2 className="w-3.5 h-3.5 text-sky-700" />,
+                },
+                category: {
+                  label: item.category || 'Category',
+                  badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
+                  icon: <Layers className="w-3.5 h-3.5 text-amber-700" />,
+                },
+              };
+              const meta = kindMeta[item.kind as Exclude<SearchIndexItem['kind'], 'worksheet'>];
+              return (
+                <Link
+                  key={item.id}
+                  href={item.href}
+                  className="group flex flex-col justify-between bg-white border border-slate-200 hover:border-[#2E6B6B] rounded-2xl p-4 shadow-2xs hover:shadow-md transition-all"
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[11px] font-bold ${meta.badgeClass}`}
+                      >
+                        {meta.icon}
+                        <span>{meta.label}</span>
+                      </span>
+                      <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-[#2E6B6B] group-hover:translate-x-0.5 transition-all" />
+                    </div>
+                    <h3 className="text-sm font-extrabold text-slate-900 group-hover:text-[#2E6B6B] transition-colors">
+                      {item.title}
+                    </h3>
+                    <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                      {item.description}
+                    </p>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Results Count Bar */}
       <div className="flex items-center justify-between text-sm text-slate-600 px-1">
         <div>
@@ -273,21 +371,63 @@ export function WorksheetsCatalog({
             <WorksheetCard key={ws.slug} worksheet={ws} />
           ))}
         </div>
-      ) : (
-        <div className="text-center py-16 px-4 bg-white border border-dashed border-slate-300 rounded-2xl max-w-2xl mx-auto space-y-4">
-          <BookOpen className="w-12 h-12 text-slate-300 mx-auto" />
-          <h3 className="text-lg font-bold text-slate-900">
-            No worksheets found matching your filters
-          </h3>
-          <p className="text-sm text-slate-600">
-            Try adjusting your search terms or clearing one or more active filters.
-          </p>
-          <button
-            onClick={handleClearAll}
-            className="inline-flex items-center justify-center px-4 py-2 bg-[#2E6B6B] hover:bg-[#255757] text-white text-sm font-semibold rounded-lg transition-colors shadow-xs"
-          >
-            Reset All Filters
-          </button>
+      ) : matchingResources.length > 0 ? null : (
+        <div className="py-10 px-4 sm:px-6 bg-white border border-dashed border-slate-300 rounded-2xl max-w-4xl mx-auto space-y-6">
+          <div className="text-center space-y-3">
+            <BookOpen className="w-10 h-10 text-slate-300 mx-auto" />
+            <h3 className="text-lg font-bold text-slate-900">
+              No exact matches found{searchQuery ? ` for "${searchQuery}"` : ''}
+            </h3>
+            <p className="text-sm text-slate-600">
+              Try a different keyword, or explore these popular categories and worksheets instead:
+            </p>
+            <button
+              onClick={handleClearAll}
+              className="inline-flex items-center justify-center px-4 py-2 bg-[#2E6B6B] hover:bg-[#255757] text-white text-sm font-semibold rounded-lg transition-colors shadow-xs"
+            >
+              Reset All Filters
+            </button>
+          </div>
+
+          {fallbackSuggestions && (
+            <div className="space-y-5 pt-4 border-t border-slate-100">
+              <div>
+                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">
+                  Explore Popular Categories
+                </h4>
+                <div className="flex flex-wrap gap-2">
+                  {fallbackSuggestions.categories.map((cat) => (
+                    <Link
+                      key={cat.id}
+                      href={cat.href}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F0F7F7] hover:bg-[#dfeeee] text-[#2E6B6B] text-xs font-bold border border-[#cfe2e2] transition-colors"
+                    >
+                      <span>{cat.title}</span>
+                      <ArrowRight className="w-3 h-3" />
+                    </Link>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">
+                  Popular Printables
+                </h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {fallbackSuggestions.popularWorksheets.map((ws) => (
+                    <Link
+                      key={ws.id}
+                      href={ws.href}
+                      className="p-3 rounded-xl border border-slate-200 hover:border-[#2E6B6B] bg-slate-50/60 hover:bg-white transition-all"
+                    >
+                      <p className="text-xs font-bold text-slate-900 line-clamp-1">{ws.title}</p>
+                      <p className="text-[11px] text-slate-500 mt-0.5">{ws.category}</p>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>
