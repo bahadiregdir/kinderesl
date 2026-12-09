@@ -164,18 +164,18 @@ export function Navbar() {
         </span>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between gap-2 h-16">
           {/* Logo & Brand */}
-          <Link href="/" className="flex items-center gap-2.5 group shrink-0">
-            <div className="w-9 h-9 rounded-xl bg-[#2E6B6B] flex items-center justify-center text-white shadow-xs transition-transform group-hover:scale-105">
+          <Link href="/" className="flex items-center gap-2 sm:gap-2.5 group shrink-0 min-w-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#2E6B6B] flex items-center justify-center text-white shadow-xs transition-transform group-hover:scale-105 shrink-0">
               <BookOpen className="w-4 h-4 text-white" />
             </div>
-            <div className="flex flex-col">
-              <span className="text-lg font-bold tracking-tight text-slate-900 group-hover:text-[#2E6B6B] transition-colors font-heading leading-tight">
+            <div className="flex flex-col min-w-0">
+              <span className="text-base sm:text-lg font-bold tracking-tight text-slate-900 group-hover:text-[#2E6B6B] transition-colors font-heading leading-tight">
                 Kinder<span className="text-[#2E6B6B]">ESL</span>
               </span>
-              <span className="text-[10px] uppercase tracking-wider font-semibold text-slate-500 leading-none">
+              <span className="text-[9px] sm:text-[10px] uppercase tracking-tight sm:tracking-wider font-semibold text-slate-500 leading-none">
                 Teacher &amp; Parent Resource
               </span>
             </div>
@@ -465,12 +465,12 @@ export function Navbar() {
           </nav>
 
           {/* Right Action Icons: My Classes, Lesson Pack, Search & Mobile Menu Button */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             {/* My Classes Button */}
             <button
               type="button"
               onClick={openClassesDrawer}
-              className="relative inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-700 bg-slate-100/90 hover:bg-[#F0F7F7] hover:text-[#2E6B6B] border border-slate-200/90 transition-colors"
+              className="relative inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-700 bg-slate-100/90 hover:bg-[#F0F7F7] hover:text-[#2E6B6B] border border-slate-200/90 transition-colors"
               aria-label="Open My Classes"
               title="My Classes"
             >
@@ -487,7 +487,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={openDrawer}
-              className="relative inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold text-[#2E6B6B] bg-[#F0F7F7] hover:bg-[#e1efef] border border-[#d0e3e3] transition-colors"
+              className="relative inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-bold text-[#2E6B6B] bg-[#F0F7F7] hover:bg-[#e1efef] border border-[#d0e3e3] transition-colors"
               aria-label="Open My Lesson Pack"
               title="My Lesson Pack"
             >
@@ -505,7 +505,7 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={() => setSearchOpen(!searchOpen)}
-                className="p-2 rounded-lg text-slate-600 hover:text-[#2E6B6B] hover:bg-slate-100 transition-colors"
+                className="p-1.5 sm:p-2 rounded-lg text-slate-600 hover:text-[#2E6B6B] hover:bg-slate-100 transition-colors"
                 aria-label="Search worksheets"
                 title="Search worksheets"
               >
@@ -547,7 +547,7 @@ export function Navbar() {
                 setMobileOpen(!mobileOpen);
                 if (!mobileOpen) setSearchOpen(false);
               }}
-              className="lg:hidden p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors ml-1"
+              className="lg:hidden p-1.5 sm:p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors sm:ml-1"
               aria-label="Toggle navigation menu"
             >
               {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}

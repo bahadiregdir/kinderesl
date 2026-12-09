@@ -5,6 +5,10 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowRight, Sparkles, X } from 'lucide-react';
 import { ACTIVE_WHATS_NEW, type WhatsNewItem } from '@/config/whats-new';
+import {
+  COOKIE_CONSENT_STORAGE_KEY,
+  COOKIE_CONSENT_UPDATED_EVENT,
+} from '@/components/CookieConsentBanner';
 import { trackInteraction } from '@/lib/analytics';
 import type { SiteSettings } from '@/types/worksheet';
 
@@ -14,14 +18,26 @@ interface WhatsNewToastProps {
   config?: SiteSettings['whatsNew'];
 }
 
+function hasChosenConsent(): boolean {
+  try {
+    const saved = window.localStorage.getItem(COOKIE_CONSENT_STORAGE_KEY);
+    return saved === 'accepted' || saved === 'rejected';
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Polished, non-intrusive corner card announcing newly added games, tools, or activities.
- * Controlled via Admin Settings (`whatsNew.enabled`) and suppressed on /games*, /listen*, and /admin*.
+ * Controlled via Admin Settings (`whatsNew.enabled`) and suppressed on /games*, /listen*, /admin*,
+ * and on mobile (<768px) /tools* pages. Only displays after cookie consent has been chosen.
  */
 export function WhatsNewToast({ config }: WhatsNewToastProps) {
   const pathname = usePathname() || '/';
   const [mounted, setMounted] = useState(false);
   const [entered, setEntered] = useState(false);
+  const [consentChosen, setConsentChosen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
 
   const item: WhatsNewItem = {
     enabled: config ? config.enabled : ACTIVE_WHATS_NEW.enabled,
@@ -34,15 +50,42 @@ export function WhatsNewToast({ config }: WhatsNewToastProps) {
     imageUrl: config?.imageUrl || ACTIVE_WHATS_NEW.imageUrl,
   };
 
+  const isToolsRoute = pathname === '/tools' || pathname.startsWith('/tools/');
   const isSuppressedRoute =
     pathname.startsWith('/admin') ||
     pathname === '/games' ||
     pathname.startsWith('/games/') ||
     pathname === '/listen' ||
-    pathname.startsWith('/listen/');
+    pathname.startsWith('/listen/') ||
+    (isToolsRoute && isMobile);
 
   useEffect(() => {
-    if (!item.enabled || isSuppressedRoute) {
+    setConsentChosen(hasChosenConsent());
+
+    const mql = window.matchMedia('(max-width: 767px)');
+    const syncViewport = () => setIsMobile(mql.matches);
+    syncViewport();
+    mql.addEventListener('change', syncViewport);
+
+    const onConsentUpdated = () => setConsentChosen(true);
+    const onBannerReopened = () => {
+      setConsentChosen(false);
+      setEntered(false);
+      setMounted(false);
+    };
+
+    window.addEventListener(COOKIE_CONSENT_UPDATED_EVENT, onConsentUpdated);
+    window.addEventListener('kinderesl:open-cookie-settings', onBannerReopened);
+
+    return () => {
+      mql.removeEventListener('change', syncViewport);
+      window.removeEventListener(COOKIE_CONSENT_UPDATED_EVENT, onConsentUpdated);
+      window.removeEventListener('kinderesl:open-cookie-settings', onBannerReopened);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!item.enabled || isSuppressedRoute || !consentChosen) {
       setEntered(false);
       setMounted(false);
       return;
@@ -60,6 +103,11 @@ export function WhatsNewToast({ config }: WhatsNewToastProps) {
     let unmountTimer = 0;
 
     const timer = window.setTimeout(() => {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, item.id);
+      } catch {
+        // Ignore storage errors
+      }
       setMounted(true);
       rafId = window.requestAnimationFrame(() => {
         window.requestAnimationFrame(() => {
@@ -69,11 +117,6 @@ export function WhatsNewToast({ config }: WhatsNewToastProps) {
       trackInteraction('whats_new', 'shown', item.id);
 
       autoHideTimer = window.setTimeout(() => {
-        try {
-          window.localStorage.setItem(STORAGE_KEY, item.id);
-        } catch {
-          // Ignore storage errors
-        }
         setEntered(false);
         unmountTimer = window.setTimeout(() => setMounted(false), 700);
       }, 8000);
@@ -85,9 +128,9 @@ export function WhatsNewToast({ config }: WhatsNewToastProps) {
       if (unmountTimer) window.clearTimeout(unmountTimer);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, [item.enabled, item.id, isSuppressedRoute]);
+  }, [item.enabled, item.id, isSuppressedRoute, consentChosen]);
 
-  if (!item.enabled || isSuppressedRoute || !mounted) {
+  if (!item.enabled || isSuppressedRoute || !consentChosen || !mounted) {
     return null;
   }
 
@@ -107,11 +150,11 @@ export function WhatsNewToast({ config }: WhatsNewToastProps) {
   return (
     <aside
       aria-label="What's new on KinderESL"
-      className={`fixed z-30 right-3 left-3 sm:left-auto sm:right-5 sm:w-[360px] transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+      className={`fixed z-30 right-3 left-3 md:left-auto md:right-5 md:w-[360px] transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
         entered
           ? 'opacity-100 translate-y-0 pointer-events-auto'
           : 'opacity-0 translate-y-6 pointer-events-none'
-      } ${isWorksheetDetail ? 'bottom-20 sm:bottom-5' : 'bottom-3 sm:bottom-5'}`}
+      } ${isWorksheetDetail ? 'bottom-20 md:bottom-5' : 'bottom-3 md:bottom-5'}`}
     >
       <div className="relative overflow-hidden rounded-2xl bg-white border border-[#b9d4d4] shadow-[0_18px_45px_-12px_rgba(15,23,42,0.28)]">
         {/* Top Accent Header */}
@@ -124,7 +167,7 @@ export function WhatsNewToast({ config }: WhatsNewToastProps) {
             type="button"
             onClick={() => markSeen('dismiss')}
             aria-label="Dismiss announcement"
-            className="p-0.5 sm:p-1 rounded-lg text-white/75 hover:text-white hover:bg-white/15 transition-colors"
+            className="p-1.5 -mr-1 rounded-lg text-white/80 hover:text-white hover:bg-white/15 transition-colors"
           >
             <X className="w-3.5 h-3.5" />
           </button>
