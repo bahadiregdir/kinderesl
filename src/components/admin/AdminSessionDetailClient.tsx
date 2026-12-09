@@ -130,7 +130,15 @@ function describeInteraction(ev: SessionDetailTimelineEvent): {
   };
 }
 
-export function AdminSessionDetailClient({ sessionId: propSessionId }: { sessionId?: string }) {
+export function AdminSessionDetailClient({
+  sessionId: propSessionId,
+  embedded = false,
+  onBack,
+}: {
+  sessionId?: string;
+  embedded?: boolean;
+  onBack?: () => void;
+}) {
   const searchParams = useSearchParams();
   const rawSessionId = propSessionId ?? searchParams.get('id') ?? '';
   const sessionId = rawSessionId.trim();
@@ -179,18 +187,29 @@ export function AdminSessionDetailClient({ sessionId: propSessionId }: { session
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 py-8 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-5xl mx-auto space-y-6">
+    <div className={embedded ? 'text-slate-900' : 'min-h-screen bg-slate-50 text-slate-900 py-8 px-4 sm:px-6 lg:px-8'}>
+      <div className={embedded ? 'space-y-6' : 'max-w-5xl mx-auto space-y-6'}>
         {/* Header / Navigation */}
         <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs">
           <div className="flex items-center gap-3 min-w-0">
-            <Link
-              href="/admin"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors shrink-0"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Admin Paneline Dön</span>
-            </Link>
+            {onBack ? (
+              <button
+                type="button"
+                onClick={onBack}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors shrink-0"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Analitiğe Dön</span>
+              </button>
+            ) : (
+              <Link
+                href="/admin?tab=analytics"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors shrink-0"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Admin Paneline Dön</span>
+              </Link>
+            )}
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h1 className="text-base sm:text-lg font-extrabold text-slate-900 font-heading">

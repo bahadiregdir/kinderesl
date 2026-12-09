@@ -1,7 +1,29 @@
-import React, { Suspense } from 'react';
-import { AdminSessionDetailClient } from '@/components/admin/AdminSessionDetailClient';
+'use client';
 
-export default function AdminSessionDetailPage() {
+import React, { Suspense, useEffect } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+
+function AdminSessionRedirectInner() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const id = searchParams.get('id')?.trim() || '';
+
+  useEffect(() => {
+    if (id) {
+      router.replace(`/admin?tab=analytics&session=${encodeURIComponent(id)}`);
+    } else {
+      router.replace('/admin?tab=analytics');
+    }
+  }, [id, router]);
+
+  return (
+    <div className="min-h-screen bg-slate-50 flex items-center justify-center text-sm font-semibold text-slate-500">
+      Oturum detayı admin panelinde açılıyor...
+    </div>
+  );
+}
+
+export default function AdminSessionRedirectPage() {
   return (
     <Suspense
       fallback={
@@ -10,7 +32,7 @@ export default function AdminSessionDetailPage() {
         </div>
       }
     >
-      <AdminSessionDetailClient />
+      <AdminSessionRedirectInner />
     </Suspense>
   );
 }

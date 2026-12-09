@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
 import type { SiteSettings, Worksheet, WorksheetRequest } from '@/types/worksheet';
 import type { StorageInfo } from '@/lib/cms-storage';
 import type {
@@ -13,6 +14,7 @@ import type {
 } from './admin-types';
 import { AdminDashboardTab } from './AdminDashboardTab';
 import { AdminAnalyticsTab } from './AdminAnalyticsTab';
+import { AdminSessionDetailClient } from './AdminSessionDetailClient';
 import { AdminQaTab } from './AdminQaTab';
 import { AdminWorksheetsTab } from './AdminWorksheetsTab';
 import { AdminUploadForm } from './AdminUploadForm';
@@ -38,6 +40,8 @@ import {
 } from 'lucide-react';
 
 export function AdminStudio() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [authenticated, setAuthenticated] = useState(false);
   const [passwordConfigured, setPasswordConfigured] = useState(true);
@@ -47,6 +51,24 @@ export function AdminStudio() {
   const [loggingIn, setLoggingIn] = useState(false);
 
   const [activeTab, setActiveTab] = useState<AdminTabId>('dashboard');
+  const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const tabParam = searchParams.get('tab') as AdminTabId | null;
+    const sessionParam = searchParams.get('session');
+    if (sessionParam) {
+      setActiveTab('analytics');
+      setSelectedSessionId(sessionParam);
+    } else {
+      setSelectedSessionId(null);
+      if (
+        tabParam &&
+        ['dashboard', 'analytics', 'qa', 'worksheets', 'upload', 'requests', 'monetization', 'settings'].includes(tabParam)
+      ) {
+        setActiveTab(tabParam);
+      }
+    }
+  }, [searchParams]);
   const [loadingData, setLoadingData] = useState(false);
   const [toast, setToast] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
@@ -312,7 +334,11 @@ export function AdminStudio() {
                     setEditingWorksheet(null);
                     setPrefillDraft(null);
                   }
+                  setSelectedSessionId(null);
                   setActiveTab(item.id);
+                  if (searchParams.get('session') || searchParams.get('tab')) {
+                    router.replace('/admin', { scroll: false });
+                  }
                 }}
                 className={`flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-colors ${
                   active
@@ -445,9 +471,28 @@ export function AdminStudio() {
               />
             )}
 
-            {activeTab === 'analytics' && (
-              <AdminAnalyticsTab liveCount={liveCount} onLiveCountChange={setLiveCount} />
-            )}
+            {activeTab === 'analytics' &&
+              (selectedSessionId ? (
+                <AdminSessionDetailClient
+                  sessionId={selectedSessionId}
+                  embedded
+                  onBack={() => {
+                    setSelectedSessionId(null);
+                    router.push('/admin?tab=analytics', { scroll: false });
+                  }}
+                />
+              ) : (
+                <AdminAnalyticsTab
+                  liveCount={liveCount}
+                  onLiveCountChange={setLiveCount}
+                  onSelectSession={(sid) => {
+                    setSelectedSessionId(sid);
+                    router.push(`/admin?tab=analytics&session=${encodeURIComponent(sid)}`, {
+                      scroll: false,
+                    });
+                  }}
+                />
+              ))}
 
             {activeTab === 'qa' && <AdminQaTab />}
 

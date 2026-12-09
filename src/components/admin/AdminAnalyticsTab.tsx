@@ -83,11 +83,13 @@ function formatShortTime(iso: string): string {
 interface AdminAnalyticsTabProps {
   liveCount?: number | null;
   onLiveCountChange?: (count: number) => void;
+  onSelectSession?: (sessionId: string) => void;
 }
 
 export function AdminAnalyticsTab({
   liveCount,
   onLiveCountChange,
+  onSelectSession,
 }: AdminAnalyticsTabProps) {
   const [subTab, setSubTab] = useState<'overview' | 'engagement' | 'live'>('overview');
   const [days, setDays] = useState<DayRange>(30);
@@ -1765,14 +1767,26 @@ export function AdminAnalyticsTab({
                           <p className="font-semibold text-slate-800">
                             {formatShortTime(ses.lastSeenAt)}
                           </p>
-                          <Link
-                            href={`/admin/session?id=${encodeURIComponent(ses.sessionId)}`}
-                            className="inline-flex items-center gap-1 text-[10px] font-mono text-[#2E6B6B] hover:text-[#225151] underline underline-offset-2"
-                            title={`Oturum detayını aç: ${ses.sessionId}`}
-                          >
-                            <span>{ses.sessionId.slice(0, 12)}</span>
-                            <span>→ Detay</span>
-                          </Link>
+                          {onSelectSession ? (
+                            <button
+                              type="button"
+                              onClick={() => onSelectSession(ses.sessionId)}
+                              className="inline-flex items-center gap-1 text-[10px] font-mono text-[#2E6B6B] hover:text-[#225151] underline underline-offset-2"
+                              title={`Oturum detayını aç: ${ses.sessionId}`}
+                            >
+                              <span>{ses.sessionId.slice(0, 12)}</span>
+                              <span>→ Detay</span>
+                            </button>
+                          ) : (
+                            <Link
+                              href={`/admin?tab=analytics&session=${encodeURIComponent(ses.sessionId)}`}
+                              className="inline-flex items-center gap-1 text-[10px] font-mono text-[#2E6B6B] hover:text-[#225151] underline underline-offset-2"
+                              title={`Oturum detayını aç: ${ses.sessionId}`}
+                            >
+                              <span>{ses.sessionId.slice(0, 12)}</span>
+                              <span>→ Detay</span>
+                            </Link>
+                          )}
                         </td>
                         <td className="py-2 px-2 whitespace-nowrap">
                           <span className="inline-flex items-center gap-1 text-slate-700 font-medium">
