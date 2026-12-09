@@ -230,6 +230,23 @@ function buildQueryConcepts(rawQuery: string): {
   return { concepts, phraseSynonyms: Array.from(phraseSynonyms) };
 }
 
+const GENERIC_FORMAT_WORDS = new Set([
+  'game',
+  'games',
+  'activity',
+  'activities',
+  'word',
+  'words',
+  'card',
+  'cards',
+  'maker',
+  'tool',
+  'tools',
+  'board',
+  'interactive',
+  'pack',
+]);
+
 function scoreTokenInField(
   token: string,
   stem: string,
@@ -238,7 +255,8 @@ function scoreTokenInField(
   weight: number
 ): number {
   let best = 0;
-  const maxFuzzy = token.length >= 6 ? 2 : token.length >= 3 ? 1 : 0;
+  // Levenshtein only for 5+ char tokens, max distance 1
+  const maxFuzzy = token.length >= 5 ? 1 : 0;
 
   for (let i = 0; i < fieldTokens.length; i++) {
     const ft = fieldTokens[i];
@@ -248,16 +266,16 @@ function scoreTokenInField(
       return weight;
     }
     if (token.length >= 3 && (ft.startsWith(token) || fs.startsWith(stem))) {
-      best = Math.max(best, weight * 0.8);
+      best = Math.max(best, weight * 0.65);
       continue;
     }
-    if (maxFuzzy > 0 && ft.length >= 3) {
+    if (maxFuzzy > 0 && ft.length >= 5) {
       const dist = Math.min(
         levenshtein(token, ft, maxFuzzy),
         levenshtein(stem, fs, maxFuzzy)
       );
       if (dist <= maxFuzzy) {
-        best = Math.max(best, weight * (dist === 1 ? 0.6 : 0.45));
+        best = Math.max(best, weight * 0.45);
       }
     }
   }
@@ -273,30 +291,42 @@ function scoreEntry(
 ): SmartSearchResult | null {
   let totalScore = 0;
   let matchedConcepts = 0;
+  let directMatchedConcepts = 0;
+  const hasSpecificWord = concepts.some((c) => !GENERIC_FORMAT_WORDS.has(c.token));
 
   // Exact full-query phrase boost
   if (normQuery.length >= 3 && entry.fullNormalized.includes(normQuery)) {
     totalScore += 18;
   }
 
-  // Phrase-level synonym match (e.g. "connecting dots" -> "dot to dot")
+  // Phrase-level synonym match (weighted x0.7)
   let hasPhraseSynonym = false;
   for (const phrase of phraseSynonyms) {
     if (phrase.length >= 3 && entry.fullNormalized.includes(phrase)) {
-      totalScore += 12;
+      totalScore += 12 * 0.7;
       hasPhraseSynonym = true;
     }
   }
 
   for (const c of concepts) {
-    // 1. Direct token/stem/prefix/fuzzy match
-    const directScore =
-      scoreTokenInField(c.token, c.stem, entry.titleTokens, entry.titleStems, 10) +
-      scoreTokenInField(c.token, c.stem, entry.tagTokens, entry.tagStems, 6) +
-      scoreTokenInField(c.token, c.stem, entry.slugTokens, entry.slugStems, 5) +
-      scoreTokenInField(c.token, c.stem, entry.descTokens, entry.descStems, 2.5);
+    const isGeneric = hasSpecificWord && GENERIC_FORMAT_WORDS.has(c.token);
+    const conceptMult = isGeneric ? 0.55 : 1.0;
 
-    // 2. Synonym token match (weighted at 0.65x so direct matches outrank synonyms)
+    // 1. Direct token/stem/prefix/fuzzy match
+    const titleDirect = scoreTokenInField(c.token, c.stem, entry.titleTokens, entry.titleStems, 10);
+    const slugDirect = scoreTokenInField(c.token, c.stem, entry.slugTokens, entry.slugStems, 5);
+    const directScore =
+      (titleDirect +
+        scoreTokenInField(c.token, c.stem, entry.tagTokens, entry.tagStems, 6) +
+        slugDirect +
+        scoreTokenInField(c.token, c.stem, entry.descTokens, entry.descStems, 2.5)) *
+      conceptMult;
+
+    // Theme/specific word appearing in title or slug gets a strong priority boost in multi-word queries
+    const themeTitleBoost =
+      !isGeneric && concepts.length > 1 && (titleDirect >= 10 || slugDirect >= 5) ? 110 : 0;
+
+    // 2. Synonym token match (weighted at 0.7x so direct matches outrank synonyms)
     let synScore = 0;
     for (let i = 0; i < c.synonymTokens.length; i++) {
       const st = c.synonymTokens[i];
@@ -306,13 +336,15 @@ function scoreEntry(
           scoreTokenInField(st, ss, entry.tagTokens, entry.tagStems, 6) +
           scoreTokenInField(st, ss, entry.slugTokens, entry.slugStems, 5) +
           scoreTokenInField(st, ss, entry.descTokens, entry.descStems, 2.5)) *
-        0.65;
+        0.7 *
+        conceptMult;
       if (s > synScore) synScore = s;
     }
 
-    const conceptBest = Math.max(directScore, synScore);
+    const conceptBest = Math.max(directScore + themeTitleBoost, synScore);
     if (conceptBest > 0) {
       matchedConcepts += 1;
+      if (directScore > 0) directMatchedConcepts += 1;
       totalScore += conceptBest;
     }
   }
@@ -323,9 +355,9 @@ function scoreEntry(
 
   if (matchedConcepts === 0) return null;
 
-  // Strong boost when ALL query words/concepts match
+  // Boost when ALL query words/concepts match (stronger if directly matched)
   if (matchedConcepts === concepts.length && concepts.length > 1) {
-    totalScore += 50 * concepts.length;
+    totalScore += 35 * concepts.length + directMatchedConcepts * 15;
   }
 
   return {
@@ -396,19 +428,24 @@ export function smartSearch(
 
   scored.sort(
     (a, b) =>
-      b.matchedTerms - a.matchedTerms ||
       b.score - a.score ||
+      b.matchedTerms - a.matchedTerms ||
       a.item.title.localeCompare(b.item.title)
   );
 
-  const worksheets = scored.filter((r) => r.item.kind === 'worksheet');
-  const resources = scored.filter((r) => r.item.kind !== 'worksheet');
+  // Minimum score threshold: drop results below 35% of the top score
+  const topScore = scored[0]?.score ?? 0;
+  const minScore = topScore * 0.35;
+  const filtered = scored.filter((r) => r.score >= minScore);
+
+  const worksheets = filtered.filter((r) => r.item.kind === 'worksheet');
+  const resources = filtered.filter((r) => r.item.kind !== 'worksheet');
 
   return {
     query: rawQuery,
-    results: scored,
+    results: filtered,
     worksheets,
     resources,
-    fallback: scored.length === 0 ? buildFallback() : null,
+    fallback: filtered.length === 0 ? buildFallback() : null,
   };
 }

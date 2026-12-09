@@ -4,14 +4,14 @@
  * Multi-word phrases are normalized and matched across spaces/hyphens.
  */
 export const SYNONYM_GROUPS: string[][] = [
-  ['connecting dots', 'connect the dots', 'dot to dot', 'dots', 'dot', 'dot marker', 'tracing'],
-  ['finding letters', 'letter hunt', 'find the letter', 'letter recognition', 'alphabet hunt', 'alphabet'],
-  ['name tracing', 'name writing', 'trace my name', 'custom name', 'handwriting'],
+  ['connecting dots', 'connect the dots', 'dot to dot', 'dots', 'dot', 'dot marker', 'do a dot'],
+  ['finding letters', 'letter hunt', 'find the letter', 'letter recognition', 'alphabet hunt'],
+  ['name tracing', 'name writing', 'trace my name', 'custom name'],
   ['pets', 'pet', 'animals', 'animal', 'dog', 'cat', 'puppy', 'kitten', 'farm animals'],
   ['christmas', 'xmas', 'holiday', 'holidays', 'winter', 'santa', 'snowman', 'reindeer'],
   ['games', 'game', 'activities', 'activity', 'interactive', 'smartboard', 'play'],
   ['coloring', 'colouring', 'color', 'colour'],
-  ['tracing', 'trace', 'handwriting', 'writing', 'dotted', 'lines'],
+  ['tracing', 'trace', 'handwriting', 'writing', 'dotted'],
   ['cvc', 'cvc words', 'phonics', 'sound boxes', 'elkonin', 'blending', 'short vowel'],
   ['cut and paste', 'cutting', 'scissors', 'fine motor'],
   ['matching', 'match', 'memory'],
