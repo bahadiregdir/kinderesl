@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const siteUrl = getSiteUrl();
   const pageUrl = `${siteUrl}/activities/${meta.slug}`;
   const items = await fetchWorksheetsByActivityType(meta.slug);
-  const seoTitle = buildSeoTitle(meta.title);
+  const seoTitle = meta.slug === 'dot-to-dot' ? meta.title : buildSeoTitle(meta.title);
   const seoDescription = buildSeoDescription(meta.description);
 
   return {

@@ -164,6 +164,7 @@ export function WorksheetsCatalog({
     { value: 'coloring', label: 'Coloring' },
     { value: 'cut-and-paste', label: 'Cut & Paste' },
     { value: 'counting', label: 'Counting' },
+    { value: 'dot-to-dot', label: 'Dot to Dot' },
     { value: 'matching', label: 'Matching' },
     { value: 'odd-one-out', label: 'Odd One Out' },
   ];

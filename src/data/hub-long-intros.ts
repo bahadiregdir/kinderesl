@@ -540,6 +540,19 @@ const ACTIVITY_INTROS: Record<string, HubLongIntro> = {
     guideSlug: '15-free-esl-games-for-preschool-circle-time',
     guideLabel: '15 Free ESL Circle Time Games',
   },
+  'dot-to-dot': {
+    whatChildrenLearn:
+      'Connect-the-dots worksheets unite number sequencing (1–10 and 1–20), fine-motor pencil control, and spoken English counting as children reveal and color each hidden picture.',
+    vocabularyList: ['one', 'two', 'three', 'five', 'ten', 'twenty', 'dot', 'connect', 'star', 'cat'],
+    circleTimeIdeas: [
+      'Count Together First: Point and chant 1–10 or 1–20 in English before handing out pencils.',
+      'Guess the Picture: Pause halfway at number 5 or 10 and ask students to guess the hidden shape or animal.',
+      'Color & Name It: Finish with crayons and a quick partner show-and-tell using the English noun.',
+    ],
+    yearFit: 'Ideal for number warm-ups, morning tubs, and seasonal units like Christmas and Pets.',
+    guideSlug: 'esl-circle-time-routines-preschool',
+    guideLabel: 'Preschool ESL Circle Time Routines',
+  },
 };
 
 const AGE_INTROS: Record<string, HubLongIntro> = {

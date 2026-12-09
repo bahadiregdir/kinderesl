@@ -35,11 +35,26 @@ export function filterWorksheets<T extends Worksheet | WorksheetCatalogItem>(
       return false;
     }
 
-    if (
-      activity &&
-      !w.activityTypes.some((a) => a.toLowerCase() === activity)
-    ) {
-      return false;
+    if (activity) {
+      const hasActivity = w.activityTypes.some((a) => a.toLowerCase() === activity);
+      if (!hasActivity) {
+        if (activity === 'dot-to-dot') {
+          const hay =
+            'searchIndex' in w
+              ? w.searchIndex
+              : [w.slug, w.title, ...(w.keywords ?? [])].join(' ').toLowerCase();
+          if (
+            !hay.includes('dot-to-dot') &&
+            !hay.includes('dot to dot') &&
+            !hay.includes('connect-the-dots') &&
+            !hay.includes('connect the dots')
+          ) {
+            return false;
+          }
+        } else {
+          return false;
+        }
+      }
     }
 
     if (age && !w.ageBands.some((b) => b.toLowerCase() === age)) {

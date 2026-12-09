@@ -150,6 +150,7 @@ export function Navbar() {
     { title: 'Cut & Paste Worksheets', href: '/activities/cut-and-paste' },
     { title: 'Matching Activities', href: '/activities/matching' },
     { title: 'Counting Worksheets', href: '/activities/counting' },
+    { title: 'Dot to Dot Worksheets', href: '/activities/dot-to-dot' },
     { title: 'Odd One Out Logic', href: '/activities/odd-one-out' },
     { title: 'ESL Flashcards', href: '/activities/flashcards' },
   ];

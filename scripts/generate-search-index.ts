@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import dotenv from 'dotenv';
 import rawWorksheets from '../src/data/worksheets.json';
+import { dbListWorksheets, isDatabaseConfigured } from '../src/lib/db';
 import { subjects } from '../src/data/subjects';
 import { activitiesData } from '../src/data/activities';
 import { topics } from '../src/data/topics';
@@ -9,6 +11,9 @@ import { TOOL_REGISTRY } from '../src/data/tools';
 import { PORTAL_GAMES } from '../src/data/games';
 import { LISTEN_THEME_PACKS, LISTEN_WORD_COUNT } from '../src/lib/audio';
 import type { Worksheet } from '../src/types/worksheet';
+
+dotenv.config({ path: path.resolve(process.cwd(), '.env.local') });
+dotenv.config();
 
 export type SearchItemKind = 'worksheet' | 'category' | 'tool' | 'game' | 'listen';
 
@@ -26,7 +31,22 @@ export interface SearchIndexItem {
   previewImage?: string;
 }
 
-const worksheets = rawWorksheets as Worksheet[];
+const fallbackWorksheets = rawWorksheets as Worksheet[];
+
+async function loadPublishedWorksheets(): Promise<Worksheet[]> {
+  if (!isDatabaseConfigured()) {
+    return fallbackWorksheets;
+  }
+  try {
+    const dbRows = await dbListWorksheets();
+    if (dbRows.length > 0) {
+      return dbRows;
+    }
+  } catch (err) {
+    console.warn('Could not load DB worksheets for search index, falling back to worksheets.json:', err);
+  }
+  return fallbackWorksheets;
+}
 
 function dedupeStrings(arr: Array<string | undefined | null>): string[] {
   const seen = new Set<string>();
@@ -43,7 +63,8 @@ function dedupeStrings(arr: Array<string | undefined | null>): string[] {
   return out;
 }
 
-function buildSearchIndex(): SearchIndexItem[] {
+async function buildSearchIndex(): Promise<SearchIndexItem[]> {
+  const worksheets = await loadPublishedWorksheets();
   const items: SearchIndexItem[] = [];
 
   // 1. Worksheets
@@ -98,9 +119,20 @@ function buildSearchIndex(): SearchIndexItem[] {
       title: act.title,
       slug: act.slug,
       category: 'Activity Hub',
-      tags: dedupeStrings([act.shortTitle, act.slug, 'activity', 'printable']),
+      tags: dedupeStrings([
+        act.shortTitle,
+        act.slug,
+        'activity',
+        'printable',
+        act.slug === 'dot-to-dot' ? 'dot to dot connect the dots connecting dots dots' : '',
+      ]),
       description: act.description,
-      skillsThemes: dedupeStrings([act.slug, act.shortTitle, ...(act.skillsFocus ?? [])]),
+      skillsThemes: dedupeStrings([
+        act.slug,
+        act.shortTitle,
+        ...(act.skillsFocus ?? []),
+        act.slug === 'dot-to-dot' ? 'dots 1-10 1-20 numbers' : '',
+      ]),
       badge: act.shortTitle,
     });
   }
@@ -251,7 +283,13 @@ function buildSearchIndex(): SearchIndexItem[] {
   return items;
 }
 
-const indexItems = buildSearchIndex();
-const outPath = path.resolve(process.cwd(), 'src/data/search-index.json');
-fs.writeFileSync(outPath, JSON.stringify(indexItems, null, 2) + '\n', 'utf8');
-console.log(`Generated ${indexItems.length} search index items -> ${outPath}`);
+buildSearchIndex()
+  .then((indexItems) => {
+    const outPath = path.resolve(process.cwd(), 'src/data/search-index.json');
+    fs.writeFileSync(outPath, JSON.stringify(indexItems, null, 2) + '\n', 'utf8');
+    console.log(`Generated ${indexItems.length} search index items -> ${outPath}`);
+  })
+  .catch((err) => {
+    console.error('Failed to generate search index:', err);
+    process.exit(1);
+  });

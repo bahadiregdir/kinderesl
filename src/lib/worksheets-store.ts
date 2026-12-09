@@ -80,7 +80,19 @@ export async function fetchWorksheetsByActivityType(
   activity: ActivityType
 ): Promise<Worksheet[]> {
   const all = await fetchAllWorksheets();
-  return all.filter((w) => w.activityTypes.includes(activity));
+  return all.filter((w) => {
+    if (w.activityTypes.includes(activity)) return true;
+    if (activity === 'dot-to-dot') {
+      const hay = [w.slug, w.title, ...(w.keywords ?? [])].join(' ').toLowerCase();
+      return (
+        hay.includes('dot-to-dot') ||
+        hay.includes('dot to dot') ||
+        hay.includes('connect-the-dots') ||
+        hay.includes('connect the dots')
+      );
+    }
+    return false;
+  });
 }
 
 export async function fetchRelatedWorksheets(

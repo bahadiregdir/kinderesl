@@ -966,6 +966,21 @@ export function getRelatedToolsForActivity(activitySlug: string): RelatedToolLin
           badge: 'Roll & Graph',
         },
       ];
+    case 'dot-to-dot':
+      return [
+        {
+          href: '/tools/number-tracing',
+          title: 'Number Tracing 0–20 & Ten-Frames',
+          subtitle: 'Reinforce 1–10 and 1–20 numeral recognition alongside dot-to-dot sequencing.',
+          badge: 'Numbers 0–20',
+        },
+        {
+          href: '/tools/dot-marker-maker',
+          title: 'Free Do-A-Dot Worksheet Maker',
+          subtitle: 'Create instant bingo dauber and Q-tip dot sheets for fine-motor warm-ups.',
+          badge: 'Dot Marker',
+        },
+      ];
     case 'odd-one-out':
       return [
         {

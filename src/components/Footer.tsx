@@ -30,6 +30,7 @@ export function Footer() {
     { title: 'Farm Animals', href: '/topics/farm-animals' },
     { title: 'Monthly Themes', href: '/preschool-themes' },
     { title: 'Teaching Guides', href: '/guides' },
+    { title: 'Dot to Dot Worksheets', href: '/activities/dot-to-dot' },
     { title: 'Name Tracing Generator', href: '/tools/name-tracing' },
     { title: 'ESL Bingo Generator', href: '/tools/bingo-maker' },
   ];

@@ -228,6 +228,37 @@ export const activitiesData: ActivityMeta[] = [
       },
     ],
   },
+  {
+    slug: 'dot-to-dot',
+    title: 'Free Dot to Dot Worksheets for Preschool (1-10 & 1-20)',
+    shortTitle: 'Dot to Dot',
+    description:
+      'Free connect the dots worksheets (1-10 & 1-20) for preschool. Download printable PDF dot-to-dot pages for number order, fine motor, and ESL.',
+    skillsFocus: [
+      'Number sequencing from 1–10 and 1–20',
+      'Fine-motor pencil control & hand-eye coordination',
+      'ESL number vocabulary & spoken counting fluency',
+    ],
+    classroomTip:
+      'Have children say each English number aloud as they connect the dots from 1 to 10 or 1 to 20, then let them color the hidden picture and name the object in English.',
+    faqs: [
+      {
+        question: 'How do dot-to-dot worksheets help preschool and ESL learners?',
+        answer:
+          'Connecting numbered dots builds number order recognition, strengthens fine-motor pencil control, and gives ESL learners natural practice saying English numbers aloud before coloring the revealed picture.',
+      },
+      {
+        question: 'What number ranges are included in these connect the dots PDFs?',
+        answer:
+          'Our printable dot-to-dot collection covers beginner 1–10 sheets for preschool (ages 3–4) and 1–20 pages for pre-K and kindergarten learners (ages 4–6).',
+      },
+      {
+        question: 'Can I print these dot-to-dot worksheets in color and black-and-white?',
+        answer:
+          'Yes. Every printable PDF includes crisp, ink-friendly black-and-white line art for coloring as well as US Letter and A4 sizing options.',
+      },
+    ],
+  },
 ];
 
 export function getActivityBySlug(slug: string): ActivityMeta | undefined {
