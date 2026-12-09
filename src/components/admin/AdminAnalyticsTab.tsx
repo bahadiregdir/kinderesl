@@ -1757,6 +1757,7 @@ export function AdminAnalyticsTab({
                       <th className="py-2 px-2 font-bold">Kaynak</th>
                       <th className="py-2 px-2 font-bold">Giriş → Çıkış Sayfası</th>
                       <th className="py-2 px-2 font-bold text-right">Sayfa</th>
+                      <th className="py-2 px-2 font-bold text-right">İndirme</th>
                       <th className="py-2 pl-2 font-bold text-right">Süre</th>
                     </tr>
                   </thead>
@@ -1811,6 +1812,16 @@ export function AdminAnalyticsTab({
                         </td>
                         <td className="py-2 px-2 text-right font-bold text-slate-800 tabular-nums">
                           {ses.pageCount}
+                        </td>
+                        <td className="py-2 px-2 text-right tabular-nums whitespace-nowrap">
+                          {ses.downloadCount > 0 ? (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">
+                              <Download className="w-3 h-3" />
+                              {ses.downloadCount}
+                            </span>
+                          ) : (
+                            <span className="text-slate-300 font-medium">0</span>
+                          )}
                         </td>
                         <td className="py-2 pl-2 text-right font-semibold text-indigo-700 tabular-nums whitespace-nowrap">
                           {formatDuration(ses.durationSec)}

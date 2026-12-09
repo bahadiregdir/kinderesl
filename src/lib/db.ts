@@ -1129,6 +1129,7 @@ export async function dbGetDetailedAnalytics(
         COALESCE(ROUND(SUM(duration_ms) / 1000.0), 0)::int AS duration_sec,
         (ARRAY_AGG(path ORDER BY created_at ASC, id ASC))[1] AS entry_path,
         (ARRAY_AGG(path ORDER BY created_at DESC, id DESC))[1] AS exit_path,
+        ARRAY_AGG(DISTINCT path) AS visited_paths,
         COALESCE(
           (ARRAY_AGG(COALESCE(NULLIF(utm_source, ''), NULLIF(referrer_host, '')) ORDER BY created_at ASC, id ASC)
             FILTER (WHERE COALESCE(NULLIF(utm_source, ''), NULLIF(referrer_host, '')) IS NOT NULL))[1],
@@ -1597,20 +1598,115 @@ export async function dbGetDetailedAnalytics(
           ? r.last_searched_at.toISOString()
           : String(r.last_searched_at),
     })),
-    recentSessions: recentSessionRows.map((r) => ({
-      sessionId: String(r.session_id),
-      startedAt:
-        r.started_at instanceof Date ? r.started_at.toISOString() : String(r.started_at),
-      lastSeenAt:
-        r.last_seen_at instanceof Date ? r.last_seen_at.toISOString() : String(r.last_seen_at),
-      pageCount: Number(r.page_count ?? 0),
-      durationSec: Number(r.duration_sec ?? 0),
-      entryPath: String(r.entry_path ?? '/'),
-      exitPath: String(r.exit_path ?? '/'),
-      source: String(r.source ?? 'Direct'),
-      deviceType: String(r.device_type ?? 'desktop'),
-      country: r.country ? String(r.country) : null,
-    })),
+    recentSessions: await (async () => {
+      const sessionIds = recentSessionRows.map((r) => String(r.session_id));
+      const dlCountMap = new Map<string, number>();
+
+      if (sessionIds.length > 0) {
+        const [exactDlCounts, exactToolCounts] = await Promise.all([
+          sql`
+            SELECT session_id, COUNT(*)::int AS cnt
+            FROM download_events
+            WHERE session_id = ANY(${sessionIds}::text[])
+            GROUP BY session_id
+          `,
+          sql`
+            SELECT session_id, COUNT(*)::int AS cnt
+            FROM interaction_events
+            WHERE category = 'tool_download'
+              AND session_id = ANY(${sessionIds}::text[])
+            GROUP BY session_id
+          `,
+        ]);
+
+        for (const row of exactDlCounts) {
+          const sid = String(row.session_id);
+          dlCountMap.set(sid, (dlCountMap.get(sid) ?? 0) + Number(row.cnt ?? 0));
+        }
+        for (const row of exactToolCounts) {
+          const sid = String(row.session_id);
+          dlCountMap.set(sid, (dlCountMap.get(sid) ?? 0) + Number(row.cnt ?? 0));
+        }
+
+        // Legacy fallback for sessions without session_id-tagged downloads
+        const sessionsNeedingFallback = recentSessionRows.filter(
+          (r) => (dlCountMap.get(String(r.session_id)) ?? 0) === 0
+        );
+        if (sessionsNeedingFallback.length > 0) {
+          const allSlugs = new Set<string>();
+          let minTs = Infinity;
+          let maxTs = -Infinity;
+          for (const r of sessionsNeedingFallback) {
+            const sTs = new Date(String(r.started_at)).getTime();
+            const eTs = new Date(String(r.last_seen_at)).getTime();
+            if (Number.isFinite(sTs) && sTs < minTs) minTs = sTs;
+            if (Number.isFinite(eTs) && eTs > maxTs) maxTs = eTs;
+            const paths = Array.isArray(r.visited_paths) ? (r.visited_paths as string[]) : [];
+            for (const p of paths) {
+              const m = /^\/worksheets\/([a-z0-9-]+)$/i.exec(String(p));
+              if (m) allSlugs.add(m[1].toLowerCase());
+            }
+          }
+
+          if (allSlugs.size > 0 && Number.isFinite(minTs) && Number.isFinite(maxTs)) {
+            const winStart = new Date(minTs - 2000).toISOString();
+            const winEnd = new Date(maxTs + 30000).toISOString();
+            const legacyDls = await sql`
+              SELECT slug, country, created_at
+              FROM download_events
+              WHERE session_id IS NULL
+                AND is_direct_cdn = FALSE
+                AND slug = ANY(${Array.from(allSlugs)}::text[])
+                AND created_at >= ${winStart}::timestamptz
+                AND created_at <= ${winEnd}::timestamptz
+            `;
+            for (const r of sessionsNeedingFallback) {
+              const sid = String(r.session_id);
+              const sStart = new Date(String(r.started_at)).getTime() - 2000;
+              const sEnd = new Date(String(r.last_seen_at)).getTime() + 30000;
+              const sCountry = r.country ? String(r.country) : null;
+              const paths = Array.isArray(r.visited_paths) ? (r.visited_paths as string[]) : [];
+              const sSlugs = new Set(
+                paths
+                  .map((p) => /^\/worksheets\/([a-z0-9-]+)$/i.exec(String(p))?.[1]?.toLowerCase())
+                  .filter((s): s is string => Boolean(s))
+              );
+              let matched = 0;
+              for (const dl of legacyDls) {
+                const dlTs = new Date(String(dl.created_at)).getTime();
+                const dlSlug = String(dl.slug).toLowerCase();
+                const dlCountry = dl.country ? String(dl.country) : null;
+                if (
+                  sSlugs.has(dlSlug) &&
+                  dlTs >= sStart &&
+                  dlTs <= sEnd &&
+                  (!sCountry || !dlCountry || sCountry === dlCountry)
+                ) {
+                  matched += 1;
+                }
+              }
+              if (matched > 0) dlCountMap.set(sid, matched);
+            }
+          }
+        }
+      }
+
+      return recentSessionRows.map((r) => ({
+        sessionId: String(r.session_id),
+        startedAt:
+          r.started_at instanceof Date ? r.started_at.toISOString() : String(r.started_at),
+        lastSeenAt:
+          r.last_seen_at instanceof Date ? r.last_seen_at.toISOString() : String(r.last_seen_at),
+        pageCount: Number(r.page_count ?? 0),
+        downloadCount: dlCountMap.get(String(r.session_id)) ?? 0,
+        durationSec: Number(r.duration_sec ?? 0),
+        entryPath: String(r.entry_path ?? '/'),
+        exitPath: String(r.exit_path ?? '/'),
+        source: String(r.source ?? 'Direct'),
+        deviceType: String(r.device_type ?? 'desktop'),
+        country: r.country ? String(r.country) : null,
+      }));
+    })(),
     engagement: (() => {
       const listenViews = listenPageRows.reduce((s, r) => s + Number(r.views ?? 0), 0);
       const listenSessions = listenPageRows.reduce((s, r) => s + Number(r.sessions ?? 0), 0);

@@ -200,6 +200,7 @@ export interface DetailedAnalyticsPayload {
     startedAt: string;
     lastSeenAt: string;
     pageCount: number;
+    downloadCount: number;
     durationSec: number;
     entryPath: string;
     exitPath: string;
