@@ -846,7 +846,9 @@ export async function dbRecordInteraction(input: {
   `;
 }
 
-export async function dbGetDetailedAnalytics(
+type RecentSessionItem = DetailedAnalyticsPayload['recentSessions'][number];
+
+function resolveAnalyticsWindow(
   days: number,
   options: {
     hideSuspect?: boolean;
@@ -855,9 +857,7 @@ export async function dbGetDetailedAnalytics(
     tzOffset?: number;
     since?: string;
   } = {}
-): Promise<DetailedAnalyticsPayload> {
-  await ensureDatabaseSchema();
-  const sql = getSql();
+) {
   const hideSuspect = options.hideSuspect !== false;
   const showInternal = options.showInternal === true;
   const rawSince = options.since?.trim();
@@ -866,7 +866,8 @@ export async function dbGetDetailedAnalytics(
   const rawDate = options.date?.trim();
   const isValidDate = !isValidSince && Boolean(rawDate && /^\d{4}-\d{2}-\d{2}$/.test(rawDate));
   const tzOffsetMin = Number.isFinite(options.tzOffset) ? Number(options.tzOffset) : 0;
-  const safeDays = isValidSince || isValidDate ? 1 : days === 0 ? 0 : Math.min(Math.max(Math.floor(days) || 30, 1), 365);
+  const safeDays =
+    isValidSince || isValidDate ? 1 : days === 0 ? 0 : Math.min(Math.max(Math.floor(days) || 30, 1), 365);
 
   let sinceIso: string;
   let untilIso = '2100-01-01T00:00:00.000Z';
@@ -892,6 +893,155 @@ export async function dbGetDetailedAnalytics(
         ? '1970-01-01T00:00:00.000Z'
         : new Date(Date.now() - safeDays * 86_400_000).toISOString();
   }
+
+  return {
+    hideSuspect,
+    showInternal,
+    isValidSince,
+    isValidDate,
+    rawDate,
+    tzOffsetMin,
+    safeDays,
+    sinceIso,
+    untilIso,
+  };
+}
+
+async function enrichSessionRowsWithDownloads(
+  sql: ReturnType<typeof getSql>,
+  sessionRows: Array<Record<string, unknown>>
+): Promise<RecentSessionItem[]> {
+  const sessionIds = sessionRows.map((r) => String(r.session_id));
+  const dlCountMap = new Map<string, number>();
+
+  if (sessionIds.length > 0) {
+    const [exactDlCounts, exactToolCounts] = await Promise.all([
+      sql`
+        SELECT session_id, COUNT(*)::int AS cnt
+        FROM download_events
+        WHERE session_id = ANY(${sessionIds}::text[])
+        GROUP BY session_id
+      `,
+      sql`
+        SELECT session_id, COUNT(*)::int AS cnt
+        FROM interaction_events
+        WHERE category = 'tool_download'
+          AND session_id = ANY(${sessionIds}::text[])
+        GROUP BY session_id
+      `,
+    ]);
+
+    for (const row of exactDlCounts) {
+      const sid = String(row.session_id);
+      dlCountMap.set(sid, (dlCountMap.get(sid) ?? 0) + Number(row.cnt ?? 0));
+    }
+    for (const row of exactToolCounts) {
+      const sid = String(row.session_id);
+      dlCountMap.set(sid, (dlCountMap.get(sid) ?? 0) + Number(row.cnt ?? 0));
+    }
+
+    const sessionsNeedingFallback = sessionRows.filter(
+      (r) => (dlCountMap.get(String(r.session_id)) ?? 0) === 0
+    );
+    if (sessionsNeedingFallback.length > 0) {
+      const allSlugs = new Set<string>();
+      let minTs = Infinity;
+      let maxTs = -Infinity;
+      for (const r of sessionsNeedingFallback) {
+        const sTs = new Date(String(r.started_at)).getTime();
+        const eTs = new Date(String(r.last_seen_at)).getTime();
+        if (Number.isFinite(sTs) && sTs < minTs) minTs = sTs;
+        if (Number.isFinite(eTs) && eTs > maxTs) maxTs = eTs;
+        const paths = Array.isArray(r.visited_paths) ? (r.visited_paths as string[]) : [];
+        for (const p of paths) {
+          const m = /^\/worksheets\/([a-z0-9-]+)$/i.exec(String(p));
+          if (m) allSlugs.add(m[1].toLowerCase());
+        }
+      }
+
+      if (allSlugs.size > 0 && Number.isFinite(minTs) && Number.isFinite(maxTs)) {
+        const winStart = new Date(minTs - 2000).toISOString();
+        const winEnd = new Date(maxTs + 30000).toISOString();
+        const legacyDls = await sql`
+          SELECT slug, country, created_at
+          FROM download_events
+          WHERE session_id IS NULL
+            AND is_direct_cdn = FALSE
+            AND slug = ANY(${Array.from(allSlugs)}::text[])
+            AND created_at >= ${winStart}::timestamptz
+            AND created_at <= ${winEnd}::timestamptz
+        `;
+        for (const r of sessionsNeedingFallback) {
+          const sid = String(r.session_id);
+          const sStart = new Date(String(r.started_at)).getTime() - 2000;
+          const sEnd = new Date(String(r.last_seen_at)).getTime() + 30000;
+          const sCountry = r.country ? String(r.country) : null;
+          const paths = Array.isArray(r.visited_paths) ? (r.visited_paths as string[]) : [];
+          const sSlugs = new Set(
+            paths
+              .map((p) => /^\/worksheets\/([a-z0-9-]+)$/i.exec(String(p))?.[1]?.toLowerCase())
+              .filter((s): s is string => Boolean(s))
+          );
+          let matched = 0;
+          for (const dl of legacyDls) {
+            const dlTs = new Date(String(dl.created_at)).getTime();
+            const dlSlug = String(dl.slug).toLowerCase();
+            const dlCountry = dl.country ? String(dl.country) : null;
+            if (
+              sSlugs.has(dlSlug) &&
+              dlTs >= sStart &&
+              dlTs <= sEnd &&
+              (!sCountry || !dlCountry || sCountry === dlCountry)
+            ) {
+              matched += 1;
+            }
+          }
+          if (matched > 0) dlCountMap.set(sid, matched);
+        }
+      }
+    }
+  }
+
+  return sessionRows.map((r) => ({
+    sessionId: String(r.session_id),
+    startedAt:
+      r.started_at instanceof Date ? r.started_at.toISOString() : String(r.started_at),
+    lastSeenAt:
+      r.last_seen_at instanceof Date ? r.last_seen_at.toISOString() : String(r.last_seen_at),
+    pageCount: Number(r.page_count ?? 0),
+    downloadCount: dlCountMap.get(String(r.session_id)) ?? 0,
+    durationSec: Number(r.duration_sec ?? 0),
+    entryPath: String(r.entry_path ?? '/'),
+    exitPath: String(r.exit_path ?? '/'),
+    source: String(r.source ?? 'Direct'),
+    deviceType: String(r.device_type ?? 'desktop'),
+    country: r.country ? String(r.country) : null,
+  }));
+}
+
+export async function dbGetDetailedAnalytics(
+  days: number,
+  options: {
+    hideSuspect?: boolean;
+    showInternal?: boolean;
+    date?: string;
+    tzOffset?: number;
+    since?: string;
+  } = {}
+): Promise<DetailedAnalyticsPayload> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const {
+    hideSuspect,
+    showInternal,
+    isValidSince,
+    isValidDate,
+    rawDate,
+    tzOffsetMin,
+    safeDays,
+    sinceIso,
+    untilIso,
+  } = resolveAnalyticsWindow(days, options);
 
   const [
     overviewRows,
@@ -1598,115 +1748,7 @@ export async function dbGetDetailedAnalytics(
           ? r.last_searched_at.toISOString()
           : String(r.last_searched_at),
     })),
-    recentSessions: await (async () => {
-      const sessionIds = recentSessionRows.map((r) => String(r.session_id));
-      const dlCountMap = new Map<string, number>();
-
-      if (sessionIds.length > 0) {
-        const [exactDlCounts, exactToolCounts] = await Promise.all([
-          sql`
-            SELECT session_id, COUNT(*)::int AS cnt
-            FROM download_events
-            WHERE session_id = ANY(${sessionIds}::text[])
-            GROUP BY session_id
-          `,
-          sql`
-            SELECT session_id, COUNT(*)::int AS cnt
-            FROM interaction_events
-            WHERE category = 'tool_download'
-              AND session_id = ANY(${sessionIds}::text[])
-            GROUP BY session_id
-          `,
-        ]);
-
-        for (const row of exactDlCounts) {
-          const sid = String(row.session_id);
-          dlCountMap.set(sid, (dlCountMap.get(sid) ?? 0) + Number(row.cnt ?? 0));
-        }
-        for (const row of exactToolCounts) {
-          const sid = String(row.session_id);
-          dlCountMap.set(sid, (dlCountMap.get(sid) ?? 0) + Number(row.cnt ?? 0));
-        }
-
-        // Legacy fallback for sessions without session_id-tagged downloads
-        const sessionsNeedingFallback = recentSessionRows.filter(
-          (r) => (dlCountMap.get(String(r.session_id)) ?? 0) === 0
-        );
-        if (sessionsNeedingFallback.length > 0) {
-          const allSlugs = new Set<string>();
-          let minTs = Infinity;
-          let maxTs = -Infinity;
-          for (const r of sessionsNeedingFallback) {
-            const sTs = new Date(String(r.started_at)).getTime();
-            const eTs = new Date(String(r.last_seen_at)).getTime();
-            if (Number.isFinite(sTs) && sTs < minTs) minTs = sTs;
-            if (Number.isFinite(eTs) && eTs > maxTs) maxTs = eTs;
-            const paths = Array.isArray(r.visited_paths) ? (r.visited_paths as string[]) : [];
-            for (const p of paths) {
-              const m = /^\/worksheets\/([a-z0-9-]+)$/i.exec(String(p));
-              if (m) allSlugs.add(m[1].toLowerCase());
-            }
-          }
-
-          if (allSlugs.size > 0 && Number.isFinite(minTs) && Number.isFinite(maxTs)) {
-            const winStart = new Date(minTs - 2000).toISOString();
-            const winEnd = new Date(maxTs + 30000).toISOString();
-            const legacyDls = await sql`
-              SELECT slug, country, created_at
-              FROM download_events
-              WHERE session_id IS NULL
-                AND is_direct_cdn = FALSE
-                AND slug = ANY(${Array.from(allSlugs)}::text[])
-                AND created_at >= ${winStart}::timestamptz
-                AND created_at <= ${winEnd}::timestamptz
-            `;
-            for (const r of sessionsNeedingFallback) {
-              const sid = String(r.session_id);
-              const sStart = new Date(String(r.started_at)).getTime() - 2000;
-              const sEnd = new Date(String(r.last_seen_at)).getTime() + 30000;
-              const sCountry = r.country ? String(r.country) : null;
-              const paths = Array.isArray(r.visited_paths) ? (r.visited_paths as string[]) : [];
-              const sSlugs = new Set(
-                paths
-                  .map((p) => /^\/worksheets\/([a-z0-9-]+)$/i.exec(String(p))?.[1]?.toLowerCase())
-                  .filter((s): s is string => Boolean(s))
-              );
-              let matched = 0;
-              for (const dl of legacyDls) {
-                const dlTs = new Date(String(dl.created_at)).getTime();
-                const dlSlug = String(dl.slug).toLowerCase();
-                const dlCountry = dl.country ? String(dl.country) : null;
-                if (
-                  sSlugs.has(dlSlug) &&
-                  dlTs >= sStart &&
-                  dlTs <= sEnd &&
-                  (!sCountry || !dlCountry || sCountry === dlCountry)
-                ) {
-                  matched += 1;
-                }
-              }
-              if (matched > 0) dlCountMap.set(sid, matched);
-            }
-          }
-        }
-      }
-
-      return recentSessionRows.map((r) => ({
-        sessionId: String(r.session_id),
-        startedAt:
-          r.started_at instanceof Date ? r.started_at.toISOString() : String(r.started_at),
-        lastSeenAt:
-          r.last_seen_at instanceof Date ? r.last_seen_at.toISOString() : String(r.last_seen_at),
-        pageCount: Number(r.page_count ?? 0),
-        downloadCount: dlCountMap.get(String(r.session_id)) ?? 0,
-        durationSec: Number(r.duration_sec ?? 0),
-        entryPath: String(r.entry_path ?? '/'),
-        exitPath: String(r.exit_path ?? '/'),
-        source: String(r.source ?? 'Direct'),
-        deviceType: String(r.device_type ?? 'desktop'),
-        country: r.country ? String(r.country) : null,
-      }));
-    })(),
+    recentSessions: await enrichSessionRowsWithDownloads(sql, recentSessionRows),
     engagement: (() => {
       const listenViews = listenPageRows.reduce((s, r) => s + Number(r.views ?? 0), 0);
       const listenSessions = listenPageRows.reduce((s, r) => s + Number(r.sessions ?? 0), 0);
@@ -2083,6 +2125,168 @@ export interface SessionDetailPayload {
     createdAt: string;
   }>;
   timeline: SessionDetailTimelineEvent[];
+}
+
+export interface PaginatedSessionsPayload {
+  sessions: RecentSessionItem[];
+  total: number;
+  page: number;
+  totalPages: number;
+  limit: number;
+  onlyDownloads: boolean;
+}
+
+export async function dbGetPaginatedSessions(
+  days: number,
+  options: {
+    hideSuspect?: boolean;
+    showInternal?: boolean;
+    date?: string;
+    tzOffset?: number;
+    since?: string;
+    page?: number;
+    limit?: number;
+    onlyDownloads?: boolean;
+  } = {}
+): Promise<PaginatedSessionsPayload> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const { hideSuspect, showInternal, sinceIso, untilIso } = resolveAnalyticsWindow(days, options);
+  const limit = Math.min(Math.max(Math.floor(options.limit || 25), 1), 100);
+  const page = Math.max(Math.floor(options.page || 1), 1);
+  const offset = (page - 1) * limit;
+  const onlyDownloads = options.onlyDownloads === true;
+
+  const [countRows, rows] = onlyDownloads
+    ? await Promise.all([
+        sql`
+          WITH grouped AS (
+            SELECT
+              session_id,
+              MIN(created_at) AS started_at,
+              MAX(created_at) AS last_seen_at,
+              ARRAY_AGG(DISTINCT path) AS visited_paths,
+              (ARRAY_AGG(country ORDER BY created_at ASC, id ASC) FILTER (WHERE country IS NOT NULL))[1] AS country
+            FROM page_views
+            WHERE created_at >= ${sinceIso}::timestamptz AND created_at < ${untilIso}::timestamptz
+              AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
+              AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
+            GROUP BY session_id
+          )
+          SELECT COUNT(*)::int AS total
+          FROM grouped g
+          WHERE EXISTS (
+            SELECT 1 FROM download_events d
+            WHERE d.session_id = g.session_id
+          )
+          OR EXISTS (
+            SELECT 1 FROM interaction_events ie
+            WHERE ie.category = 'tool_download' AND ie.session_id = g.session_id
+          )
+          OR EXISTS (
+            SELECT 1 FROM download_events d
+            WHERE d.session_id IS NULL
+              AND d.is_direct_cdn = FALSE
+              AND d.created_at >= g.started_at - INTERVAL '2 seconds'
+              AND d.created_at <= g.last_seen_at + INTERVAL '30 seconds'
+              AND ('/worksheets/' || d.slug) = ANY(g.visited_paths)
+              AND (g.country IS NULL OR d.country IS NULL OR g.country = d.country)
+          )
+        `,
+        sql`
+          WITH grouped AS (
+            SELECT
+              session_id,
+              MIN(created_at) AS started_at,
+              MAX(created_at) AS last_seen_at,
+              COUNT(*)::int AS page_count,
+              COALESCE(ROUND(SUM(duration_ms) / 1000.0), 0)::int AS duration_sec,
+              (ARRAY_AGG(path ORDER BY created_at ASC, id ASC))[1] AS entry_path,
+              (ARRAY_AGG(path ORDER BY created_at DESC, id DESC))[1] AS exit_path,
+              ARRAY_AGG(DISTINCT path) AS visited_paths,
+              COALESCE(
+                (ARRAY_AGG(COALESCE(NULLIF(utm_source, ''), NULLIF(referrer_host, '')) ORDER BY created_at ASC, id ASC)
+                  FILTER (WHERE COALESCE(NULLIF(utm_source, ''), NULLIF(referrer_host, '')) IS NOT NULL))[1],
+                'Direct'
+              ) AS source,
+              COALESCE((ARRAY_AGG(device_type ORDER BY created_at ASC, id ASC))[1], 'desktop') AS device_type,
+              (ARRAY_AGG(country ORDER BY created_at ASC, id ASC) FILTER (WHERE country IS NOT NULL))[1] AS country
+            FROM page_views
+            WHERE created_at >= ${sinceIso}::timestamptz AND created_at < ${untilIso}::timestamptz
+              AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
+              AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
+            GROUP BY session_id
+          )
+          SELECT *
+          FROM grouped g
+          WHERE EXISTS (
+            SELECT 1 FROM download_events d
+            WHERE d.session_id = g.session_id
+          )
+          OR EXISTS (
+            SELECT 1 FROM interaction_events ie
+            WHERE ie.category = 'tool_download' AND ie.session_id = g.session_id
+          )
+          OR EXISTS (
+            SELECT 1 FROM download_events d
+            WHERE d.session_id IS NULL
+              AND d.is_direct_cdn = FALSE
+              AND d.created_at >= g.started_at - INTERVAL '2 seconds'
+              AND d.created_at <= g.last_seen_at + INTERVAL '30 seconds'
+              AND ('/worksheets/' || d.slug) = ANY(g.visited_paths)
+              AND (g.country IS NULL OR d.country IS NULL OR g.country = d.country)
+          )
+          ORDER BY g.last_seen_at DESC
+          LIMIT ${limit} OFFSET ${offset}
+        `,
+      ])
+    : await Promise.all([
+        sql`
+          SELECT COUNT(DISTINCT session_id)::int AS total
+          FROM page_views
+          WHERE created_at >= ${sinceIso}::timestamptz AND created_at < ${untilIso}::timestamptz
+            AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
+            AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
+        `,
+        sql`
+          SELECT
+            session_id,
+            MIN(created_at) AS started_at,
+            MAX(created_at) AS last_seen_at,
+            COUNT(*)::int AS page_count,
+            COALESCE(ROUND(SUM(duration_ms) / 1000.0), 0)::int AS duration_sec,
+            (ARRAY_AGG(path ORDER BY created_at ASC, id ASC))[1] AS entry_path,
+            (ARRAY_AGG(path ORDER BY created_at DESC, id DESC))[1] AS exit_path,
+            ARRAY_AGG(DISTINCT path) AS visited_paths,
+            COALESCE(
+              (ARRAY_AGG(COALESCE(NULLIF(utm_source, ''), NULLIF(referrer_host, '')) ORDER BY created_at ASC, id ASC)
+                FILTER (WHERE COALESCE(NULLIF(utm_source, ''), NULLIF(referrer_host, '')) IS NOT NULL))[1],
+              'Direct'
+            ) AS source,
+            COALESCE((ARRAY_AGG(device_type ORDER BY created_at ASC, id ASC))[1], 'desktop') AS device_type,
+            (ARRAY_AGG(country ORDER BY created_at ASC, id ASC) FILTER (WHERE country IS NOT NULL))[1] AS country
+          FROM page_views
+          WHERE created_at >= ${sinceIso}::timestamptz AND created_at < ${untilIso}::timestamptz
+            AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
+            AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
+          GROUP BY session_id
+          ORDER BY MAX(created_at) DESC
+          LIMIT ${limit} OFFSET ${offset}
+        `,
+      ]);
+
+  const total = Number(countRows[0]?.total ?? 0);
+  const totalPages = Math.max(1, Math.ceil(total / limit));
+  const sessions = await enrichSessionRowsWithDownloads(sql, rows);
+
+  return {
+    sessions,
+    total,
+    page,
+    totalPages,
+    limit,
+    onlyDownloads,
+  };
 }
 
 export async function dbGetSessionDetail(sessionId: string): Promise<SessionDetailPayload> {

@@ -104,6 +104,72 @@ export function AdminAnalyticsTab({
   const [data, setData] = useState<DetailedAnalyticsPayload | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [sessionsList, setSessionsList] = useState<DetailedAnalyticsPayload['recentSessions']>([]);
+  const [sessionsPage, setSessionsPage] = useState<number>(1);
+  const [sessionsTotal, setSessionsTotal] = useState<number>(0);
+  const [sessionsTotalPages, setSessionsTotalPages] = useState<number>(1);
+  const [onlyDownloadSessions, setOnlyDownloadSessions] = useState<boolean>(false);
+  const [sessionsLoading, setSessionsLoading] = useState<boolean>(false);
+
+  const loadSessionsPage = useCallback(
+    async (
+      nextPage: number,
+      nextOnlyDownloads: boolean,
+      overrides?: {
+        days?: DayRange;
+        date?: string;
+        since?: string | null;
+        hideSuspect?: boolean;
+        showInternal?: boolean;
+      }
+    ) => {
+      setSessionsLoading(true);
+      try {
+        const useDays = overrides?.days ?? days;
+        const useDate = overrides?.date ?? selectedDate;
+        const useSince =
+          overrides?.since !== undefined
+            ? overrides.since
+            : sinceLastVisit
+              ? lastVisitIso
+              : null;
+        const useHideSuspect = overrides?.hideSuspect ?? hideSuspect;
+        const useShowInternal = overrides?.showInternal ?? showInternal;
+
+        const params = new URLSearchParams({
+          days: String(useDays),
+          hideSuspect: useHideSuspect ? '1' : '0',
+          showInternal: useShowInternal ? '1' : '0',
+          tzOffset: String(new Date().getTimezoneOffset()),
+          page: String(nextPage),
+          limit: '25',
+          onlyDownloads: nextOnlyDownloads ? '1' : '0',
+        });
+        if (useSince) {
+          params.set('since', useSince);
+        } else if (useDate) {
+          params.set('date', useDate);
+        }
+        const res = await fetch(`/api/admin/sessions?${params.toString()}`, {
+          cache: 'no-store',
+        });
+        if (!res.ok) return;
+        const json = (await res.json()) as {
+          sessions: DetailedAnalyticsPayload['recentSessions'];
+          total: number;
+          page: number;
+          totalPages: number;
+        };
+        setSessionsList(json.sessions);
+        setSessionsTotal(json.total);
+        setSessionsPage(json.page);
+        setSessionsTotalPages(json.totalPages);
+      } finally {
+        setSessionsLoading(false);
+      }
+    },
+    [days, selectedDate, sinceLastVisit, lastVisitIso, hideSuspect, showInternal]
+  );
 
   const toolTitleMap = useMemo(() => {
     const map = new Map<string, string>();
@@ -171,6 +237,19 @@ export function AdminAnalyticsTab({
         }
         const json = (await res.json()) as { analytics: DetailedAnalyticsPayload };
         setData(json.analytics);
+        setSessionsList(json.analytics.recentSessions);
+        setSessionsPage(1);
+        setSessionsTotal(json.analytics.overview.uniqueSessions);
+        setSessionsTotalPages(Math.max(1, Math.ceil(json.analytics.overview.uniqueSessions / 25)));
+        if (onlyDownloadSessions) {
+          void loadSessionsPage(1, true, {
+            days: selectedDays,
+            date: nextDate,
+            since: nextSince,
+            hideSuspect: nextHideSuspect,
+            showInternal: nextShowInternal,
+          });
+        }
       } catch (err) {
         if ((err as Error).name === 'AbortError') return;
         setError((err as Error).message || 'Analitik verileri yüklenemedi.');
@@ -1731,38 +1810,67 @@ export function AdminAnalyticsTab({
             </section>
           </div>
 
-          {/* Son 25 Ziyaretçi Oturumu */}
+          {/* Ziyaretçi Oturumları (Sayfalı + İndirme Filtreli) */}
           <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
               <div>
-                <h3 className="text-sm font-bold text-slate-900 font-heading">
-                  Son 25 Ziyaretçi Oturumu
-                </h3>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h3 className="text-sm font-bold text-slate-900 font-heading">
+                    Ziyaretçi Oturumları
+                  </h3>
+                  <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">
+                    {sessionsTotal} oturum
+                  </span>
+                </div>
                 <p className="text-[11px] text-slate-500">
-                  Her ziyaretçinin giriş yaptığı sayfa, gezdiği sayfa sayısı, kalış süresi ve çıkış sayfası
+                  Her ziyaretçinin giriş yaptığı sayfa, gezdiği sayfa sayısı, indirme sayısı ve kalış süresi
                 </p>
               </div>
-              <span className="text-[10px] text-slate-400">
-                Güncelleme: {formatShortTime(data.generatedAt)}
-              </span>
+              <div className="flex items-center gap-2 flex-wrap">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = !onlyDownloadSessions;
+                    setOnlyDownloadSessions(next);
+                    void loadSessionsPage(1, next);
+                  }}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors ${
+                    onlyDownloadSessions
+                      ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                      : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                  }`}
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Sadece İndirme Yapanlar</span>
+                </button>
+                <span className="text-[10px] text-slate-400">
+                  Güncelleme: {formatShortTime(data.generatedAt)}
+                </span>
+              </div>
             </div>
 
-            {data.recentSessions.length > 0 ? (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="text-[10px] uppercase text-slate-400 border-b border-slate-100">
-                    <tr>
-                      <th className="py-2 pr-3 font-bold">Zaman</th>
-                      <th className="py-2 px-2 font-bold">Ülke / Cihaz</th>
-                      <th className="py-2 px-2 font-bold">Kaynak</th>
-                      <th className="py-2 px-2 font-bold">Giriş → Çıkış Sayfası</th>
-                      <th className="py-2 px-2 font-bold text-right">Sayfa</th>
-                      <th className="py-2 px-2 font-bold text-right">İndirme</th>
-                      <th className="py-2 pl-2 font-bold text-right">Süre</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {data.recentSessions.map((ses) => (
+            {sessionsLoading ? (
+              <div className="py-8 text-center text-xs text-slate-500 inline-flex items-center justify-center gap-2 w-full">
+                <Loader2 className="w-4 h-4 animate-spin text-[#2E6B6B]" />
+                <span>Oturumlar yükleniyor...</span>
+              </div>
+            ) : sessionsList.length > 0 ? (
+              <>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="text-[10px] uppercase text-slate-400 border-b border-slate-100">
+                      <tr>
+                        <th className="py-2 pr-3 font-bold">Zaman</th>
+                        <th className="py-2 px-2 font-bold">Ülke / Cihaz</th>
+                        <th className="py-2 px-2 font-bold">Kaynak</th>
+                        <th className="py-2 px-2 font-bold">Giriş → Çıkış Sayfası</th>
+                        <th className="py-2 px-2 font-bold text-right">Sayfa</th>
+                        <th className="py-2 px-2 font-bold text-right">İndirme</th>
+                        <th className="py-2 pl-2 font-bold text-right">Süre</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {sessionsList.map((ses) => (
                       <tr key={ses.sessionId} className="hover:bg-slate-50">
                         <td className="py-2 pr-3 whitespace-nowrap">
                           <p className="font-semibold text-slate-800">
@@ -1827,13 +1935,42 @@ export function AdminAnalyticsTab({
                           {formatDuration(ses.durationSec)}
                         </td>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Pagination Bar */}
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 text-xs">
+                  <span className="text-slate-500">
+                    Sayfa <strong className="text-slate-800">{sessionsPage}</strong> / {sessionsTotalPages}
+                    <span className="text-slate-400 ml-1.5">({sessionsTotal} oturum)</span>
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={sessionsPage <= 1 || sessionsLoading}
+                      onClick={() => void loadSessionsPage(sessionsPage - 1, onlyDownloadSessions)}
+                      className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold disabled:opacity-40 disabled:pointer-events-none transition-colors"
+                    >
+                      ← Önceki
+                    </button>
+                    <button
+                      type="button"
+                      disabled={sessionsPage >= sessionsTotalPages || sessionsLoading}
+                      onClick={() => void loadSessionsPage(sessionsPage + 1, onlyDownloadSessions)}
+                      className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold disabled:opacity-40 disabled:pointer-events-none transition-colors"
+                    >
+                      Sonraki →
+                    </button>
+                  </div>
+                </div>
+              </>
             ) : (
               <p className="text-xs text-slate-500 py-6 text-center">
-                Seçili dönemde oturum kaydı bulunamadı.
+                {onlyDownloadSessions
+                  ? 'Seçili dönemde indirme yapan oturum kaydı bulunamadı.'
+                  : 'Seçili dönemde oturum kaydı bulunamadı.'}
               </p>
             )}
           </section>
