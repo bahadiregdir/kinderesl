@@ -22,12 +22,10 @@ export function HomeHeroCards({
   gameCount,
   toolCount,
 }: HomeHeroCardsProps) {
-  const { classes, openDrawer } = useMyClasses();
+  const { openDrawer } = useMyClasses();
 
   const myClassesSubtitle =
-    classes.length > 0
-      ? `${classes.length} ${classes.length === 1 ? 'class' : 'classes'} saved · Roster, teams & picker`
-      : 'Student roster, team builder & picker (no login)';
+    'Organize students, create teams & prepare classroom activities.';
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
@@ -123,7 +121,7 @@ export function HomeHeroCards({
           </div>
         </div>
         <div className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-indigo-700">
-          <span>{classes.length > 0 ? 'Open workspace' : 'Get started'}</span>
+          <span>Get started</span>
           <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
         </div>
       </button>

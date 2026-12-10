@@ -155,8 +155,8 @@ export default async function HomePage() {
               </div>
 
               <h1 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-[1.12] font-heading">
-                Free Worksheets,{' '}
-                <span className="text-[#2E6B6B]">Smartboard Games</span> &amp; Teaching Tools
+                Everything You Need to Teach English to{' '}
+                <span className="text-[#2E6B6B]">Young Learners.</span>
               </h1>
 
               <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl font-normal">
