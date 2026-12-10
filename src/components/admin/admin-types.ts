@@ -8,6 +8,7 @@ export type AdminTabId =
   | 'worksheets'
   | 'upload'
   | 'requests'
+  | 'email'
   | 'monetization'
   | 'settings';
 

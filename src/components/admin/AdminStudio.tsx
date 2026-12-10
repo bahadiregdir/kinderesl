@@ -19,6 +19,7 @@ import { AdminQaTab } from './AdminQaTab';
 import { AdminWorksheetsTab } from './AdminWorksheetsTab';
 import { AdminUploadForm } from './AdminUploadForm';
 import { AdminRequestsTab } from './AdminRequestsTab';
+import { AdminEmailTab } from './AdminEmailTab';
 import { AdminMonetizationTab } from './AdminMonetizationTab';
 import { AdminSettingsTab } from './AdminSettingsTab';
 import {
@@ -28,6 +29,7 @@ import {
   Upload,
   Inbox,
   Megaphone,
+  Mail,
   Settings,
   LogOut,
   Lock,
@@ -63,7 +65,7 @@ export function AdminStudio() {
       setSelectedSessionId(null);
       if (
         tabParam &&
-        ['dashboard', 'analytics', 'qa', 'worksheets', 'upload', 'requests', 'monetization', 'settings'].includes(tabParam)
+        ['dashboard', 'analytics', 'qa', 'worksheets', 'upload', 'requests', 'email', 'monetization', 'settings'].includes(tabParam)
       ) {
         setActiveTab(tabParam);
       }
@@ -287,6 +289,7 @@ export function AdminStudio() {
     { id: 'worksheets', label: 'Çalışma Kağıtları', icon: FileText, badge: worksheets.length },
     { id: 'upload', label: editingWorksheet ? 'Çalışmayı Düzenle' : '+ PDF Yükle', icon: Upload },
     { id: 'requests', label: 'İstekler', icon: Inbox, badge: newReqCount || undefined },
+    { id: 'email', label: 'Mail & Sunday Pack', icon: Mail },
     { id: 'monetization', label: 'Reklam / AdSense', icon: Megaphone },
     { id: 'settings', label: 'Ayarlar', icon: Settings },
   ];
@@ -555,6 +558,8 @@ export function AdminStudio() {
                 }}
               />
             )}
+
+            {activeTab === 'email' && <AdminEmailTab onToast={showToast} />}
 
             {activeTab === 'monetization' && settings && (
               <AdminMonetizationTab

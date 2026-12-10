@@ -196,6 +196,41 @@ export async function ensureDatabaseSchema(): Promise<void> {
       await sql`
         CREATE INDEX IF NOT EXISTS idx_download_events_session ON download_events (session_id, created_at ASC)
       `;
+      await sql`
+        CREATE TABLE IF NOT EXISTS sunday_packs (
+          id BIGSERIAL PRIMARY KEY,
+          slug TEXT UNIQUE NOT NULL,
+          title TEXT NOT NULL,
+          subtitle TEXT,
+          description TEXT NOT NULL,
+          theme TEXT,
+          pdf_url TEXT NOT NULL,
+          cover_image_url TEXT,
+          pages INTEGER NOT NULL DEFAULT 1,
+          ages TEXT NOT NULL DEFAULT 'Ages 3–6',
+          publish_at TIMESTAMPTZ NOT NULL,
+          status TEXT NOT NULL DEFAULT 'scheduled',
+          emailed_at TIMESTAMPTZ,
+          email_sent_count INTEGER NOT NULL DEFAULT 0,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `;
+      await sql`
+        CREATE INDEX IF NOT EXISTS idx_sunday_packs_publish_at ON sunday_packs (publish_at DESC)
+      `;
+      await sql`
+        CREATE TABLE IF NOT EXISTS email_campaigns (
+          id BIGSERIAL PRIMARY KEY,
+          mode TEXT NOT NULL,
+          subject TEXT NOT NULL,
+          recipient_count INTEGER NOT NULL DEFAULT 0,
+          sent_count INTEGER NOT NULL DEFAULT 0,
+          failed_count INTEGER NOT NULL DEFAULT 0,
+          pack_slug TEXT,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `;
     })().catch((err) => {
       schemaReadyPromise = null;
       throw err;
@@ -2590,4 +2625,226 @@ export async function dbGetSessionDetail(sessionId: string): Promise<SessionDeta
     interactions,
     timeline,
   };
+}
+
+export type SundayPackStatus = 'draft' | 'scheduled' | 'emailed' | 'published';
+
+export interface SundayPackRecord {
+  id: number;
+  slug: string;
+  title: string;
+  subtitle: string | null;
+  description: string;
+  theme: string | null;
+  pdfUrl: string;
+  coverImageUrl: string | null;
+  pages: number;
+  ages: string;
+  publishAt: string;
+  status: SundayPackStatus;
+  emailedAt: string | null;
+  emailSentCount: number;
+  isLiveOnSite: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export function getNextMondayMidnightIso(fromDate = new Date()): string {
+  const d = new Date(fromDate);
+  const day = d.getUTCDay(); // 0 = Sun, 1 = Mon, ...
+  const daysUntilMon = day === 0 ? 1 : (8 - day);
+  d.setUTCDate(d.getUTCDate() + daysUntilMon);
+  d.setUTCHours(0, 0, 0, 0);
+  return d.toISOString();
+}
+
+function mapSundayPackRow(r: Record<string, unknown>): SundayPackRecord {
+  const publishAt =
+    r.publish_at instanceof Date ? r.publish_at.toISOString() : String(r.publish_at);
+  const status = String(r.status || 'scheduled') as SundayPackStatus;
+  const isLiveOnSite =
+    status === 'published' ||
+    ((status === 'scheduled' || status === 'emailed') &&
+      new Date(publishAt).getTime() <= Date.now());
+
+  return {
+    id: Number(r.id),
+    slug: String(r.slug),
+    title: String(r.title),
+    subtitle: r.subtitle ? String(r.subtitle) : null,
+    description: String(r.description),
+    theme: r.theme ? String(r.theme) : null,
+    pdfUrl: String(r.pdf_url),
+    coverImageUrl: r.cover_image_url ? String(r.cover_image_url) : null,
+    pages: Number(r.pages ?? 1),
+    ages: String(r.ages || 'Ages 3–6'),
+    publishAt,
+    status,
+    emailedAt: r.emailed_at
+      ? r.emailed_at instanceof Date
+        ? r.emailed_at.toISOString()
+        : String(r.emailed_at)
+      : null,
+    emailSentCount: Number(r.email_sent_count ?? 0),
+    isLiveOnSite,
+    createdAt: r.created_at instanceof Date ? r.created_at.toISOString() : String(r.created_at),
+    updatedAt: r.updated_at instanceof Date ? r.updated_at.toISOString() : String(r.updated_at),
+  };
+}
+
+export async function dbUpsertSundayPack(input: {
+  slug: string;
+  title: string;
+  subtitle?: string | null;
+  description: string;
+  theme?: string | null;
+  pdfUrl: string;
+  coverImageUrl?: string | null;
+  pages?: number;
+  ages?: string;
+  publishAt?: string | null;
+  status?: SundayPackStatus;
+}): Promise<SundayPackRecord> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const cleanSlug = input.slug
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 120);
+  const publishAtIso =
+    input.publishAt && Number.isFinite(Date.parse(input.publishAt))
+      ? new Date(input.publishAt).toISOString()
+      : getNextMondayMidnightIso();
+  const status: SundayPackStatus = input.status || 'scheduled';
+  const pages = Math.max(1, Math.floor(Number(input.pages) || 1));
+  const ages = (input.ages || 'Ages 3–6').trim().slice(0, 60);
+
+  const rows = await sql`
+    INSERT INTO sunday_packs (
+      slug, title, subtitle, description, theme, pdf_url, cover_image_url,
+      pages, ages, publish_at, status, updated_at
+    )
+    VALUES (
+      ${cleanSlug}, ${input.title.trim()}, ${input.subtitle?.trim() || null},
+      ${input.description.trim()}, ${input.theme?.trim() || null}, ${input.pdfUrl.trim()},
+      ${input.coverImageUrl?.trim() || null}, ${pages}, ${ages},
+      ${publishAtIso}::timestamptz, ${status}, NOW()
+    )
+    ON CONFLICT (slug) DO UPDATE SET
+      title = EXCLUDED.title,
+      subtitle = EXCLUDED.subtitle,
+      description = EXCLUDED.description,
+      theme = EXCLUDED.theme,
+      pdf_url = EXCLUDED.pdf_url,
+      cover_image_url = COALESCE(EXCLUDED.cover_image_url, sunday_packs.cover_image_url),
+      pages = EXCLUDED.pages,
+      ages = EXCLUDED.ages,
+      publish_at = EXCLUDED.publish_at,
+      status = EXCLUDED.status,
+      updated_at = NOW()
+    RETURNING *
+  `;
+  return mapSundayPackRow(rows[0] as Record<string, unknown>);
+}
+
+export async function dbListSundayPacks(
+  options: { publishedOnly?: boolean } = {}
+): Promise<SundayPackRecord[]> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const rows = options.publishedOnly
+    ? await sql`
+        SELECT * FROM sunday_packs
+        WHERE status = 'published'
+           OR (status IN ('scheduled', 'emailed') AND publish_at <= NOW())
+        ORDER BY publish_at DESC, created_at DESC
+        LIMIT 100
+      `
+    : await sql`
+        SELECT * FROM sunday_packs
+        ORDER BY publish_at DESC, created_at DESC
+        LIMIT 100
+      `;
+  return rows.map((r) => mapSundayPackRow(r as Record<string, unknown>));
+}
+
+export async function dbGetSundayPackBySlug(slug: string): Promise<SundayPackRecord | null> {
+  const cleanSlug = slug.trim().toLowerCase().slice(0, 120);
+  if (!cleanSlug) return null;
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const rows = await sql`
+    SELECT * FROM sunday_packs WHERE slug = ${cleanSlug} LIMIT 1
+  `;
+  return rows[0] ? mapSundayPackRow(rows[0] as Record<string, unknown>) : null;
+}
+
+export async function dbMarkSundayPackEmailed(slug: string, sentCount: number): Promise<void> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  await sql`
+    UPDATE sunday_packs
+    SET
+      emailed_at = NOW(),
+      email_sent_count = email_sent_count + ${Math.max(0, sentCount)},
+      status = CASE WHEN status = 'draft' OR status = 'scheduled' THEN 'emailed' ELSE status END,
+      updated_at = NOW()
+    WHERE slug = ${slug}
+  `;
+}
+
+export async function dbRecordEmailCampaign(input: {
+  mode: 'single' | 'broadcast' | 'sunday_pack';
+  subject: string;
+  recipientCount: number;
+  sentCount: number;
+  failedCount: number;
+  packSlug?: string | null;
+}): Promise<void> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  await sql`
+    INSERT INTO email_campaigns (mode, subject, recipient_count, sent_count, failed_count, pack_slug)
+    VALUES (
+      ${input.mode},
+      ${input.subject.slice(0, 200)},
+      ${input.recipientCount},
+      ${input.sentCount},
+      ${input.failedCount},
+      ${input.packSlug || null}
+    )
+  `;
+}
+
+export async function dbListEmailCampaigns(limit = 20): Promise<
+  Array<{
+    id: number;
+    mode: string;
+    subject: string;
+    recipientCount: number;
+    sentCount: number;
+    failedCount: number;
+    packSlug: string | null;
+    createdAt: string;
+  }>
+> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const rows = await sql`
+    SELECT * FROM email_campaigns
+    ORDER BY created_at DESC
+    LIMIT ${Math.min(Math.max(1, limit), 100)}
+  `;
+  return rows.map((r) => ({
+    id: Number(r.id),
+    mode: String(r.mode),
+    subject: String(r.subject),
+    recipientCount: Number(r.recipient_count ?? 0),
+    sentCount: Number(r.sent_count ?? 0),
+    failedCount: Number(r.failed_count ?? 0),
+    packSlug: r.pack_slug ? String(r.pack_slug) : null,
+    createdAt: r.created_at instanceof Date ? r.created_at.toISOString() : String(r.created_at),
+  }));
 }

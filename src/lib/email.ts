@@ -197,3 +197,106 @@ export async function sendDataDeletionVerificationEmail(to: string): Promise<Sen
     };
   }
 }
+
+export async function sendCustomEmail(input: {
+  to: string;
+  subject: string;
+  html: string;
+  text?: string;
+  unsubscribeUrl?: string;
+}): Promise<SendEmailResult> {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  if (!apiKey) {
+    return { sent: false, error: 'RESEND_API_KEY is not configured' };
+  }
+
+  const from = process.env.RESEND_FROM_EMAIL?.trim() || DEFAULT_FROM_EMAIL;
+  const headers: Record<string, string> = {};
+  if (input.unsubscribeUrl) {
+    headers['List-Unsubscribe'] = `<${input.unsubscribeUrl}>`;
+    headers['List-Unsubscribe-Post'] = 'List-Unsubscribe=One-Click';
+  }
+
+  try {
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from,
+        to: [input.to.trim()],
+        reply_to: DEFAULT_REPLY_TO,
+        subject: input.subject.trim(),
+        html: input.html,
+        ...(input.text ? { text: input.text } : {}),
+        ...(Object.keys(headers).length > 0 ? { headers } : {}),
+      }),
+    });
+
+    const data = (await res.json()) as { id?: string; message?: string };
+    if (!res.ok) {
+      return {
+        sent: false,
+        error: data.message || `Resend HTTP ${res.status}`,
+      };
+    }
+
+    return { sent: true, id: data.id };
+  } catch (err) {
+    return {
+      sent: false,
+      error: err instanceof Error ? err.message : 'Failed to send email',
+    };
+  }
+}
+
+export async function sendBroadcastEmail(input: {
+  recipients: string[];
+  buildForRecipient: (email: string, unsubscribeUrl: string) => {
+    subject: string;
+    html: string;
+    text?: string;
+  };
+}): Promise<{
+  total: number;
+  sent: number;
+  failed: number;
+  errors: Array<{ email: string; error: string }>;
+}> {
+  let sent = 0;
+  let failed = 0;
+  const errors: Array<{ email: string; error: string }> = [];
+
+  for (let i = 0; i < input.recipients.length; i++) {
+    const email = input.recipients[i].trim().toLowerCase();
+    if (!email) continue;
+    const unsubscribeUrl = buildUnsubscribeUrl(email);
+    const content = input.buildForRecipient(email, unsubscribeUrl);
+    const result = await sendCustomEmail({
+      to: email,
+      subject: content.subject,
+      html: content.html,
+      text: content.text,
+      unsubscribeUrl,
+    });
+    if (result.sent) {
+      sent += 1;
+    } else {
+      failed += 1;
+      errors.push({ email, error: result.error || 'Unknown error' });
+    }
+    // Brief pause between sends to respect Resend rate limits
+    if (i < input.recipients.length - 1) {
+      await new Promise((r) => setTimeout(r, 150));
+    }
+  }
+
+  return {
+    total: input.recipients.length,
+    sent,
+    failed,
+    errors: errors.slice(0, 20),
+  };
+}

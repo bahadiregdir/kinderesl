@@ -216,3 +216,154 @@ export function buildWelcomeEmail(options?: { unsubscribeUrl?: string }): Welcom
 
   return { subject, html, text };
 }
+
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+export function buildCustomNewsletterEmail(input: {
+  subject: string;
+  heading?: string;
+  body: string;
+  badgeText?: string;
+  ctaLabel?: string;
+  ctaUrl?: string;
+  imageUrl?: string | null;
+  secondaryNote?: string | null;
+  unsubscribeUrl?: string;
+}): WelcomeEmailContent {
+  const subject = input.subject.trim() || 'KinderESL Update';
+  const heading = (input.heading || input.subject).trim();
+  const badgeText = (input.badgeText || 'KinderESL').trim();
+  const paragraphs = input.body
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  const bodyHtml = paragraphs
+    .map(
+      (p) =>
+        `<p style="margin:0 0 14px; font-size:15px; line-height:1.65; color:#334155;">${escapeHtml(p).replace(/\n/g, '<br />')}</p>`
+    )
+    .join('');
+
+  const imageHtml = input.imageUrl
+    ? `<div style="margin:0 0 18px; border-radius:14px; overflow:hidden; border:1px solid #d0e3e3;"><img src="${escapeHtml(input.imageUrl)}" alt="${escapeHtml(heading)}" style="display:block; width:100%; height:auto;" /></div>`
+    : '';
+
+  const ctaHtml =
+    input.ctaLabel && input.ctaUrl
+      ? `<div style="margin:20px 0 16px;"><a href="${escapeHtml(input.ctaUrl)}" style="display:inline-block; background-color:#F2B544; color:#0f172a; font-size:15px; font-weight:800; text-decoration:none; padding:13px 24px; border-radius:12px;">${escapeHtml(input.ctaLabel)} &rarr;</a></div>`
+      : '';
+
+  const noteHtml = input.secondaryNote
+    ? `<p style="margin:12px 0 0; font-size:13px; line-height:1.55; color:#64748b; background:#F0F7F7; border:1px solid #d0e3e3; border-radius:10px; padding:10px 14px;">${escapeHtml(input.secondaryNote)}</p>`
+    : '';
+
+  const unsubHtml = input.unsubscribeUrl
+    ? `<p style="margin:10px 0 0; font-size:12px; color:#94a3b8;">Don't want weekly packs? <a href="${escapeHtml(input.unsubscribeUrl)}" style="color:#2E6B6B; text-decoration:underline;">Unsubscribe with one click</a>.</p>`
+    : '';
+
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(subject)}</title>
+  <style>
+    body, table, td { box-sizing: border-box; overflow-wrap: break-word; word-wrap: break-word; }
+    img { max-width: 100%; height: auto; }
+    table { border-collapse: collapse; }
+  </style>
+</head>
+<body style="margin:0; padding:0; background-color:#FAF8F3; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color:#0f172a;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%; background-color:#FAF8F3;">
+    <tr>
+      <td align="center" style="padding:28px 12px;">
+        <div style="max-width:600px; width:100%; margin:0 auto;">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:600px; width:100%; background-color:#ffffff; border:1px solid #d0e3e3; border-radius:20px; overflow:hidden;">
+            <tr>
+              <td style="background:linear-gradient(135deg, #2E6B6B 0%, #225151 100%); background-color:#2E6B6B; padding:24px 28px;">
+                <span style="display:inline-block; background-color:#F2B544; color:#0f172a; font-size:11px; font-weight:800; letter-spacing:0.6px; text-transform:uppercase; padding:4px 10px; border-radius:999px; margin-bottom:10px;">
+                  ${escapeHtml(badgeText)}
+                </span>
+                <h1 style="margin:0; font-size:22px; line-height:1.3; font-weight:800; color:#ffffff;">
+                  ${escapeHtml(heading)}
+                </h1>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:26px 28px;">
+                ${imageHtml}
+                ${bodyHtml}
+                ${ctaHtml}
+                ${noteHtml}
+                <div style="margin-top:24px; padding-top:18px; border-top:1px solid #e2e8f0;">
+                  <p style="margin:0; font-size:13px; color:#475569;">
+                    Warmly,<br />
+                    <strong style="color:#0f172a;">KinderESL Team</strong> · <a href="https://kinderesl.com" style="color:#2E6B6B; text-decoration:none;">kinderesl.com</a>
+                  </p>
+                  ${unsubHtml}
+                </div>
+              </td>
+            </tr>
+          </table>
+        </div>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+
+  const text = [
+    heading,
+    '',
+    ...paragraphs,
+    ...(input.ctaLabel && input.ctaUrl ? ['', `${input.ctaLabel}: ${input.ctaUrl}`] : []),
+    ...(input.secondaryNote ? ['', input.secondaryNote] : []),
+    '',
+    'Warmly,',
+    'KinderESL Team',
+    'https://kinderesl.com',
+    ...(input.unsubscribeUrl ? ['', `Unsubscribe anytime: ${input.unsubscribeUrl}`] : []),
+  ].join('\n');
+
+  return { subject, html, text };
+}
+
+export function buildSundayPackEmail(
+  pack: {
+    title: string;
+    subtitle?: string | null;
+    description: string;
+    theme?: string | null;
+    pdfUrl: string;
+    coverImageUrl?: string | null;
+    pages?: number;
+    ages?: string;
+  },
+  unsubscribeUrl?: string
+): WelcomeEmailContent {
+  const subject = `Sunday Pack: ${pack.title} (Free Printable PDF)`;
+  const bodyLines = [
+    pack.subtitle ? `${pack.subtitle}\n\n${pack.description}` : pack.description,
+    `Included in this pack: ${pack.pages || 1} printable ${(pack.pages || 1) === 1 ? 'page' : 'pages'} (${pack.ages || 'Ages 3–6'}), ready for US Letter or A4 printing.`,
+  ].join('\n\n');
+
+  return buildCustomNewsletterEmail({
+    subject,
+    heading: pack.title,
+    badgeText: pack.theme ? `Sunday Pack · ${pack.theme}` : 'Weekly Sunday Pack',
+    body: bodyLines,
+    imageUrl: pack.coverImageUrl,
+    ctaLabel: 'Download Sunday Pack PDF',
+    ctaUrl: pack.pdfUrl,
+    secondaryNote:
+      'Subscribers get early access every Sunday! This pack also goes live on kinderesl.com/sunday-packs on Monday.',
+    unsubscribeUrl,
+  });
+}
