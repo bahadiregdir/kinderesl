@@ -79,12 +79,16 @@ export function AdminDashboardTab({
     !settings?.contactEmail.includes('BURAYA') &&
     settings?.contactEmail.includes('@');
   const hasAdsenseClient = Boolean(settings?.adsense?.client?.startsWith('ca-pub-'));
-  const hasMinimumLibrary = worksheets.length >= 15;
+  const scheduledWorksheetsCount = worksheets.filter(
+    (w) => w.publishStatus === 'scheduled' || (!w.publishedAt && Boolean(w.publishAt))
+  ).length;
+  const publishedWorksheetsCount = worksheets.length - scheduledWorksheetsCount;
+  const hasMinimumLibrary = publishedWorksheetsCount >= 15;
 
   const readinessChecks = [
     {
       label: '15+ Özgün PDF Çalışma Kağıdı Yayında',
-      detail: `${worksheets.length} / 15 yayınlandı (AdSense başvurusu öncesi önerilen: ${Math.max(0, 15 - worksheets.length)} adet kaldı)`,
+      detail: `${publishedWorksheetsCount} / 15 yayınlandı (AdSense başvurusu öncesi önerilen: ${Math.max(0, 15 - publishedWorksheetsCount)} adet kaldı)`,
       ok: hasMinimumLibrary,
       actionTab: 'upload' as AdminTabId,
       actionLabel: 'PDF Ekle',
@@ -214,8 +218,15 @@ export function AdminDashboardTab({
             <span>Çalışma Kağıtları</span>
             <FileText className="w-4 h-4 text-[#2E6B6B]" />
           </div>
-          <p className="text-3xl font-extrabold text-slate-900">{stats?.totalWorksheets ?? worksheets.length}</p>
-          <p className="text-[11px] text-slate-500">{stats?.totalPages ?? 0} toplam yazdırılabilir sayfa</p>
+          <p className="text-3xl font-extrabold text-slate-900">{publishedWorksheetsCount}</p>
+          <p className="text-[11px] text-slate-500">
+            {stats?.totalPages ?? 0} toplam sayfa
+            {scheduledWorksheetsCount > 0 && (
+              <span className="text-amber-700 font-semibold">
+                {' '}· {scheduledWorksheetsCount} planlanan
+              </span>
+            )}
+          </p>
         </div>
 
         <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-1.5">
