@@ -213,6 +213,9 @@ export async function ensureDatabaseSchema(): Promise<void> {
           pages INTEGER NOT NULL DEFAULT 1,
           ages TEXT NOT NULL DEFAULT 'Ages 3–6',
           publish_at TIMESTAMPTZ NOT NULL,
+          send_at TIMESTAMPTZ,
+          sent_at TIMESTAMPTZ,
+          sending_started_at TIMESTAMPTZ,
           status TEXT NOT NULL DEFAULT 'scheduled',
           emailed_at TIMESTAMPTZ,
           email_sent_count INTEGER NOT NULL DEFAULT 0,
@@ -225,7 +228,10 @@ export async function ensureDatabaseSchema(): Promise<void> {
           ADD COLUMN IF NOT EXISTS items JSONB NOT NULL DEFAULT '[]'::jsonb,
           ADD COLUMN IF NOT EXISTS intro TEXT,
           ADD COLUMN IF NOT EXISTS thank_you_note TEXT,
-          ADD COLUMN IF NOT EXISTS pdf_url_a4 TEXT
+          ADD COLUMN IF NOT EXISTS pdf_url_a4 TEXT,
+          ADD COLUMN IF NOT EXISTS send_at TIMESTAMPTZ,
+          ADD COLUMN IF NOT EXISTS sent_at TIMESTAMPTZ,
+          ADD COLUMN IF NOT EXISTS sending_started_at TIMESTAMPTZ
       `;
       await sql`
         CREATE INDEX IF NOT EXISTS idx_sunday_packs_publish_at ON sunday_packs (publish_at DESC)
@@ -2668,6 +2674,8 @@ export interface SundayPackRecord {
   pages: number;
   ages: string;
   publishAt: string;
+  sendAt: string | null;
+  sentAt: string | null;
   status: SundayPackStatus;
   emailedAt: string | null;
   emailSentCount: number;
@@ -2682,6 +2690,15 @@ export function getNextMonday14UtcIso(fromDate = new Date()): string {
   const daysUntilMon = day === 0 ? 1 : 8 - day;
   d.setUTCDate(d.getUTCDate() + daysUntilMon);
   d.setUTCHours(14, 0, 0, 0);
+  return d.toISOString();
+}
+
+export function computeDefaultSendAtIso(publishAtIso: string): string {
+  const d = new Date(publishAtIso);
+  const day = d.getUTCDay(); // 0 = Sun, 1 = Mon, ...
+  const daysBack = day === 0 ? 7 : day;
+  d.setUTCDate(d.getUTCDate() - daysBack);
+  d.setUTCHours(13, 0, 0, 0);
   return d.toISOString();
 }
 
@@ -2746,6 +2763,16 @@ function mapSundayPackRow(r: Record<string, unknown>): SundayPackRecord {
     pages: Number(r.pages ?? 1),
     ages: String(r.ages || 'Ages 3–6'),
     publishAt,
+    sendAt: r.send_at
+      ? r.send_at instanceof Date
+        ? r.send_at.toISOString()
+        : String(r.send_at)
+      : null,
+    sentAt: r.sent_at
+      ? r.sent_at instanceof Date
+        ? r.sent_at.toISOString()
+        : String(r.sent_at)
+      : null,
     status,
     emailedAt: r.emailed_at
       ? r.emailed_at instanceof Date
@@ -2774,6 +2801,7 @@ export async function dbUpsertSundayPack(input: {
   pages?: number;
   ages?: string;
   publishAt?: string | null;
+  sendAt?: string | null;
   status?: SundayPackStatus;
 }): Promise<SundayPackRecord> {
   await ensureDatabaseSchema();
@@ -2788,6 +2816,10 @@ export async function dbUpsertSundayPack(input: {
     input.publishAt && Number.isFinite(Date.parse(input.publishAt))
       ? new Date(input.publishAt).toISOString()
       : getNextMonday14UtcIso();
+  const sendAtIso =
+    input.sendAt && Number.isFinite(Date.parse(input.sendAt))
+      ? new Date(input.sendAt).toISOString()
+      : computeDefaultSendAtIso(publishAtIso);
   const status: SundayPackStatus = input.status || 'scheduled';
   const pages = Math.max(1, Math.floor(Number(input.pages) || 1));
   const ages = (input.ages || 'Ages 3–6').trim().slice(0, 60);
@@ -2796,14 +2828,14 @@ export async function dbUpsertSundayPack(input: {
   const rows = await sql`
     INSERT INTO sunday_packs (
       slug, title, subtitle, description, intro, thank_you_note, theme, pdf_url, pdf_url_a4, cover_image_url,
-      items, pages, ages, publish_at, status, updated_at
+      items, pages, ages, publish_at, send_at, status, updated_at
     )
     VALUES (
       ${cleanSlug}, ${input.title.trim()}, ${input.subtitle?.trim() || null},
       ${input.description.trim()}, ${input.intro?.trim() || null}, ${input.thankYouNote?.trim() || null},
       ${input.theme?.trim() || null}, ${input.pdfUrl.trim()}, ${input.pdfUrlA4?.trim() || null},
       ${input.coverImageUrl?.trim() || null}, ${itemsJson}::jsonb, ${pages}, ${ages},
-      ${publishAtIso}::timestamptz, ${status}, NOW()
+      ${publishAtIso}::timestamptz, ${sendAtIso}::timestamptz, ${status}, NOW()
     )
     ON CONFLICT (slug) DO UPDATE SET
       title = EXCLUDED.title,
@@ -2819,6 +2851,7 @@ export async function dbUpsertSundayPack(input: {
       pages = EXCLUDED.pages,
       ages = EXCLUDED.ages,
       publish_at = EXCLUDED.publish_at,
+      send_at = EXCLUDED.send_at,
       status = EXCLUDED.status,
       updated_at = NOW()
     RETURNING *
@@ -2865,10 +2898,71 @@ export async function dbMarkSundayPackEmailed(slug: string, sentCount: number): 
     UPDATE sunday_packs
     SET
       emailed_at = NOW(),
+      sent_at = COALESCE(sent_at, NOW()),
       email_sent_count = email_sent_count + ${Math.max(0, sentCount)},
       status = CASE WHEN status = 'draft' OR status = 'scheduled' THEN 'emailed' ELSE status END,
       updated_at = NOW()
     WHERE slug = ${slug}
+  `;
+}
+
+export async function dbUpdateSundayPackSendAt(
+  slug: string,
+  sendAtIso: string
+): Promise<SundayPackRecord | null> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const rows = await sql`
+    UPDATE sunday_packs
+    SET send_at = ${sendAtIso}::timestamptz, updated_at = NOW()
+    WHERE slug = ${slug.trim().toLowerCase()}
+    RETURNING *
+  `;
+  return rows[0] ? mapSundayPackRow(rows[0] as Record<string, unknown>) : null;
+}
+
+export async function dbFindDueSundayPacks(): Promise<SundayPackRecord[]> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const rows = await sql`
+    SELECT *
+    FROM sunday_packs
+    WHERE send_at IS NOT NULL
+      AND send_at <= NOW()
+      AND sent_at IS NULL
+      AND status IN ('scheduled', 'published')
+    ORDER BY send_at ASC
+    LIMIT 20
+  `;
+  return rows.map((r) => mapSundayPackRow(r as Record<string, unknown>));
+}
+
+export async function dbAcquireSundayPackSendLock(id: number): Promise<boolean> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const rows = await sql`
+    UPDATE sunday_packs
+    SET sending_started_at = NOW(), updated_at = NOW()
+    WHERE id = ${id}
+      AND sent_at IS NULL
+      AND (sending_started_at IS NULL OR sending_started_at < NOW() - INTERVAL '30 minutes')
+    RETURNING id
+  `;
+  return rows.length > 0;
+}
+
+export async function dbMarkSundayPackSent(id: number, sentCount: number): Promise<void> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  await sql`
+    UPDATE sunday_packs
+    SET
+      sent_at = NOW(),
+      emailed_at = COALESCE(emailed_at, NOW()),
+      email_sent_count = email_sent_count + ${Math.max(0, sentCount)},
+      status = CASE WHEN status = 'scheduled' THEN 'emailed' ELSE status END,
+      updated_at = NOW()
+    WHERE id = ${id}
   `;
 }
 

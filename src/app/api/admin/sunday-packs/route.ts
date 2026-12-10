@@ -3,6 +3,7 @@ import { revalidatePath, revalidateTag } from 'next/cache';
 import { requireAdminApiAccess } from '@/lib/admin-api-guard';
 import {
   dbListSundayPacks,
+  dbUpdateSundayPackSendAt,
   dbUpsertSundayPack,
   isDatabaseConfigured,
   type SundayPackItem,
@@ -92,6 +93,7 @@ export async function POST(request: Request) {
       pages: Number(body.pages) || 1,
       ages: typeof body.ages === 'string' ? body.ages : 'Ages 3–6',
       publishAt: typeof body.publishAt === 'string' ? body.publishAt : null,
+      sendAt: typeof body.sendAt === 'string' ? body.sendAt : null,
       status,
     });
 
@@ -103,6 +105,54 @@ export async function POST(request: Request) {
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : 'Sunday Pack kaydedilemedi.' },
+      { status: 500, headers: access.headers }
+    );
+  }
+}
+
+export async function PATCH(request: Request) {
+  const access = await requireAdminApiAccess(request);
+  if (!access.authorized) return access.response;
+
+  if (!isDatabaseConfigured()) {
+    return NextResponse.json(
+      { error: 'Veritabanı bağlantısı yapılandırılmamış.' },
+      { status: 503, headers: access.headers }
+    );
+  }
+
+  let body: Record<string, unknown>;
+  try {
+    body = (await request.json()) as Record<string, unknown>;
+  } catch {
+    return NextResponse.json(
+      { error: 'Geçersiz JSON gövdesi.' },
+      { status: 400, headers: access.headers }
+    );
+  }
+
+  const slug = typeof body.slug === 'string' ? body.slug.trim() : '';
+  const sendAt = typeof body.sendAt === 'string' ? body.sendAt.trim() : '';
+  if (!slug || !sendAt || !Number.isFinite(Date.parse(sendAt))) {
+    return NextResponse.json(
+      { error: 'Geçerli slug ve sendAt ISO tarihi zorunludur.' },
+      { status: 400, headers: access.headers }
+    );
+  }
+
+  try {
+    const pack = await dbUpdateSundayPackSendAt(slug, new Date(sendAt).toISOString());
+    if (!pack) {
+      return NextResponse.json(
+        { error: 'Sunday Pack bulunamadı.' },
+        { status: 404, headers: access.headers }
+      );
+    }
+    revalidateTag('sunday-packs', 'max');
+    return NextResponse.json({ ok: true, pack }, { headers: access.headers });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : 'send_at güncellenemedi.' },
       { status: 500, headers: access.headers }
     );
   }

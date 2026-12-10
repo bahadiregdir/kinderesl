@@ -66,7 +66,9 @@ export function AdminEmailTab({
   const [packPdfUrl, setPackPdfUrl] = useState('');
   const [packCoverUrl, setPackCoverUrl] = useState('');
   const [packPublishAt, setPackPublishAt] = useState('');
+  const [packSendAt, setPackSendAt] = useState('');
   const [packStatus, setPackStatus] = useState<'scheduled' | 'published' | 'draft'>('scheduled');
+  const [editingSendAt, setEditingSendAt] = useState<Record<string, string>>({});
   const [uploadingPdf, setUploadingPdf] = useState(false);
   const [savingPack, setSavingPack] = useState(false);
 
@@ -195,6 +197,7 @@ export function AdminEmailTab({
           pages: packPages,
           ages: packAges,
           publishAt: packPublishAt ? new Date(packPublishAt).toISOString() : null,
+          sendAt: packSendAt ? new Date(packSendAt).toISOString() : null,
           status: packStatus,
         }),
       });
@@ -268,6 +271,22 @@ export function AdminEmailTab({
     if (res.ok) {
       onToast('ok', `${pack.title} sitede yayınlandı (/sunday-packs)!`);
       await loadAll();
+    }
+  }
+
+  async function handleSaveSendAt(slug: string) {
+    const val = editingSendAt[slug];
+    if (!val) return;
+    const res = await fetch('/api/admin/sunday-packs', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ slug, sendAt: new Date(val).toISOString() }),
+    });
+    if (res.ok) {
+      onToast('ok', `Otomatik mail gönderim saati güncellendi (${slug}).`);
+      await loadAll();
+    } else {
+      onToast('err', 'send_at güncellenemedi.');
     }
   }
 
@@ -624,10 +643,22 @@ export function AdminEmailTab({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <div>
                 <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                  Pazartesi Yayın Tarihi
+                  Mail Gönderim (send_at)
+                </label>
+                <input
+                  type="datetime-local"
+                  value={packSendAt}
+                  onChange={(e) => setPackSendAt(e.target.value)}
+                  className="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-[11px]"
+                />
+                <span className="text-[10px] text-slate-400">Boşsa Pazar 13:00 UTC</span>
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                  Site Yayını (publish_at)
                 </label>
                 <input
                   type="datetime-local"
@@ -635,7 +666,7 @@ export function AdminEmailTab({
                   onChange={(e) => setPackPublishAt(e.target.value)}
                   className="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-[11px]"
                 />
-                <span className="text-[10px] text-slate-400">Boşsa sonraki Pazartesi 00:00 UTC</span>
+                <span className="text-[10px] text-slate-400">Boşsa Pzt 14:00 UTC</span>
               </div>
               <div>
                 <label className="block text-[11px] font-bold text-slate-700 mb-1">Durum</label>
@@ -702,10 +733,47 @@ export function AdminEmailTab({
                     <p className="text-xs text-slate-600">{pack.description}</p>
 
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/70 text-[11px] text-slate-500">
-                      <span className="inline-flex items-center gap-1">
-                        <Calendar className="w-3.5 h-3.5" />
-                        Yayın: {new Date(pack.publishAt).toLocaleString('tr-TR')} · Gönderim: {pack.emailSentCount}
-                      </span>
+                      <div className="space-y-1">
+                        <span className="inline-flex items-center gap-1">
+                          <Calendar className="w-3.5 h-3.5" />
+                          Site Yayını: {new Date(pack.publishAt).toLocaleString('tr-TR')} · Gönderim: {pack.emailSentCount}
+                        </span>
+                        <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                          <span>
+                            Planlı Mail (send_at):{' '}
+                            <strong>{pack.sendAt ? new Date(pack.sendAt).toLocaleString('tr-TR') : '—'}</strong>
+                          </span>
+                          <span>·</span>
+                          <span>
+                            Gönderildi (sent_at):{' '}
+                            <strong className={pack.sentAt ? 'text-emerald-700' : 'text-amber-700'}>
+                              {pack.sentAt ? new Date(pack.sentAt).toLocaleString('tr-TR') : 'Bekliyor'}
+                            </strong>
+                          </span>
+                        </div>
+                        {!pack.sentAt && (
+                          <div className="flex items-center gap-1.5 pt-0.5">
+                            <input
+                              type="datetime-local"
+                              value={
+                                editingSendAt[pack.slug] ??
+                                (pack.sendAt ? new Date(pack.sendAt).toISOString().slice(0, 16) : '')
+                              }
+                              onChange={(e) =>
+                                setEditingSendAt((prev) => ({ ...prev, [pack.slug]: e.target.value }))
+                              }
+                              className="px-2 py-0.5 rounded border border-slate-200 bg-white text-[11px]"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => void handleSaveSendAt(pack.slug)}
+                              className="px-2 py-0.5 rounded bg-slate-800 text-white text-[10px] font-bold hover:bg-slate-900"
+                            >
+                              send_at Kaydet
+                            </button>
+                          </div>
+                        )}
+                      </div>
                       <div className="flex items-center gap-2 flex-wrap">
                         <button
                           type="button"
