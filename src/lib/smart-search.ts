@@ -399,17 +399,20 @@ export function smartSearch(
     const additions: PreparedEntry[] = [];
     for (const ws of extraWorksheets) {
       if (existingSlugs.has(ws.slug)) continue;
+      const seoTitle = 'seoTitle' in ws && ws.seoTitle ? ws.seoTitle : '';
+      const topics = 'topics' in ws && Array.isArray(ws.topics) ? ws.topics : [];
+      const keywords = 'keywords' in ws && Array.isArray(ws.keywords) ? ws.keywords : [];
       additions.push(
         prepareEntry({
           id: `ws:${ws.slug}`,
           kind: 'worksheet',
           href: `/worksheets/${ws.slug}`,
-          title: ws.title,
+          title: [ws.title, seoTitle].filter(Boolean).join(' '),
           slug: ws.slug,
           category: ws.categoryName || ws.subjectName || ws.subject,
-          tags: [ws.ages, ...(ws.activityTypes ?? [])],
+          tags: [ws.ages, ...(ws.activityTypes ?? []), ...keywords],
           description: 'searchIndex' in ws ? ws.searchIndex : ws.description,
-          skillsThemes: [ws.subject, ws.subjectName, ...(ws.activityTypes ?? [])],
+          skillsThemes: [ws.subject, ws.subjectName, ...(ws.activityTypes ?? []), ...topics],
           badge: `${ws.pages} ${ws.pages === 1 ? 'Page' : 'Pages'} · ${ws.ages}`,
           previewImage: ws.previewImages?.[0],
         })
