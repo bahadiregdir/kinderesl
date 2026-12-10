@@ -67,7 +67,7 @@ export function AdminStudio() {
       setSelectedSessionId(null);
       if (
         tabParam &&
-        ['dashboard', 'analytics', 'qa', 'worksheets', 'upload', 'requests', 'email', 'monetization', 'settings'].includes(tabParam)
+        ['dashboard', 'analytics', 'qa', 'worksheets', 'upload', 'requests', 'feedback', 'email', 'monetization', 'settings'].includes(tabParam)
       ) {
         setActiveTab(tabParam);
       }
@@ -87,11 +87,12 @@ export function AdminStudio() {
 
   const [editingWorksheet, setEditingWorksheet] = useState<Worksheet | null>(null);
   const [prefillDraft, setPrefillDraft] = useState<RequestPrefillDraft | null>(null);
+  const [unresolvedFeedbackCount, setUnresolvedFeedbackCount] = useState(0);
 
-  const showToast = (type: 'ok' | 'err', text: string) => {
+  const showToast = useCallback((type: 'ok' | 'err', text: string) => {
     setToast({ type, text });
     setTimeout(() => setToast(null), 6000);
-  };
+  }, []);
 
   const loadAllCmsData = useCallback(async () => {
     setLoadingData(true);
@@ -271,7 +272,6 @@ export function AdminStudio() {
   }
 
   const newReqCount = requests.filter((r) => r.status === 'new').length;
-  const [unresolvedFeedbackCount, setUnresolvedFeedbackCount] = useState(0);
 
   const navItems: Array<{
     id: AdminTabId;
