@@ -17,6 +17,7 @@ import { AuthorBox } from '@/components/AuthorBox';
 import { FAQAccordion } from '@/components/FAQAccordion';
 import { NewsletterBox } from '@/components/NewsletterBox';
 import { AdUnit } from '@/components/AdUnit';
+import { HomeHeroCards } from '@/components/HomeHeroCards';
 
 const siteUrl = getSiteUrl();
 const homeTitle = `${siteConfig.name} – Free Printable Preschool & ESL Worksheets`;
@@ -57,7 +58,7 @@ import {
   CheckCircle2,
   Calendar,
   Layers,
-  FileDown,
+  Volume2,
 } from 'lucide-react';
 
 export default async function HomePage() {
@@ -143,23 +144,23 @@ export default async function HomePage() {
   return (
     <div className="space-y-16 lg:space-y-24">
       {/* Hero Section */}
-      <section className="bg-gradient-to-b from-[#F0F7F7] via-[#F8FAFC] to-white border-b border-slate-200/80 pt-12 pb-16 lg:pt-16 lg:pb-20">
+      <section className="bg-gradient-to-b from-[#F0F7F7] via-[#F8FAFC] to-white border-b border-slate-200/80 pt-10 pb-14 lg:pt-14 lg:pb-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            {/* Left Content Column (7 cols) */}
-            <div className="lg:col-span-7 space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            {/* Left Content Column (6 cols) */}
+            <div className="lg:col-span-6 space-y-5">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-white text-[#2E6B6B] border border-[#d0e3e3] shadow-2xs">
                 <Sparkles className="w-3.5 h-3.5 text-[#F2B544]" />
-                <span>Free Printables for Teachers &amp; Parents</span>
+                <span>100% Free · No Sign-Up Required</span>
               </div>
 
-              <h1 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-tight font-heading">
-                Printable Worksheets for{' '}
-                <span className="text-[#2E6B6B]">Early Learners</span>
+              <h1 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-[1.12] font-heading">
+                Free Worksheets,{' '}
+                <span className="text-[#2E6B6B]">Smartboard Games</span> &amp; Teaching Tools
               </h1>
 
               <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl font-normal">
-                High-contrast, stroke-guided PDF printables designed for preschool, kindergarten, and early ESL classrooms. Always 100% free with no sign-up or paywalls.
+                Print-ready PDFs, ad-free interactive classroom games, custom worksheet makers, and instant class management—built for preschool, kindergarten, and early ESL teachers.
               </p>
 
               {/* Search Box */}
@@ -169,8 +170,8 @@ export default async function HomePage() {
                   <input
                     type="text"
                     name="q"
-                    aria-label="Search printable worksheets"
-                    placeholder="Search by letter, skill, or theme (e.g. Letter A, counting 1-5, farm animals)..."
+                    aria-label="Search printable worksheets, games, and tools"
+                    placeholder="Search worksheets, games, or tools (e.g. Letter A, dot to dot, pets)..."
                     className="w-full pl-11 pr-28 py-3.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#2E6B6B] focus:border-[#2E6B6B] shadow-xs text-slate-800"
                   />
                   <button
@@ -182,33 +183,33 @@ export default async function HomePage() {
                 </div>
               </form>
 
-              {/* Direct Link Button */}
-              <div className="flex flex-wrap items-center gap-4 pt-1">
+              {/* Quick Discovery Pills: Listen & Learn, Sunday Packs, Topics */}
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
                 <Link
-                  href="/worksheets"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#2E6B6B] hover:bg-[#225151] text-white font-bold text-sm shadow-sm transition-all"
+                  href="/listen"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-[#F0F7F7] text-slate-700 hover:text-[#2E6B6B] font-bold text-xs border border-slate-200 hover:border-[#2E6B6B]/40 shadow-2xs transition-colors"
                 >
-                  <FileDown className="w-4 h-4" />
-                  <span>Browse worksheets</span>
+                  <Volume2 className="w-3.5 h-3.5 text-[#2E6B6B]" />
+                  <span>Listen &amp; Learn ({LISTEN_WORD_COUNT} Audio Words)</span>
+                </Link>
+                <Link
+                  href="/sunday-packs"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-amber-50 text-slate-700 hover:text-amber-800 font-bold text-xs border border-slate-200 hover:border-amber-300 shadow-2xs transition-colors"
+                >
+                  <Calendar className="w-3.5 h-3.5 text-amber-500" />
+                  <span>Sunday Packs</span>
                 </Link>
                 <Link
                   href="/topics"
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm border border-slate-200 shadow-2xs transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs border border-slate-200 shadow-2xs transition-colors"
                 >
-                  <span>Explore topics</span>
-                  <ArrowRight className="w-4 h-4 text-slate-400" />
-                </Link>
-                <Link
-                  href="/games"
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#F0F7F7] hover:bg-[#e1efef] text-[#2E6B6B] font-bold text-sm border border-[#d0e3e3] shadow-2xs transition-colors"
-                >
-                  <Sparkles className="w-4 h-4 text-[#F2B544]" />
-                  <span>Smartboard Games</span>
+                  <span>Browse Topics</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
                 </Link>
               </div>
 
               {/* Key Trust Signals */}
-              <div className="flex flex-wrap items-center gap-y-2 gap-x-6 text-xs text-slate-500 font-medium pt-2">
+              <div className="flex flex-wrap items-center gap-y-2 gap-x-5 text-xs text-slate-500 font-medium pt-1">
                 <span className="flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                   <span>100% Free PDF downloads</span>
@@ -219,51 +220,18 @@ export default async function HomePage() {
                 </span>
                 <span className="flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                  <span>No login or account needed</span>
+                  <span>Browser-private, no login</span>
                 </span>
               </div>
             </div>
 
-            {/* Right Collage Column (5 cols) - 3 tilted printable paper preview sheets */}
-            <div className="lg:col-span-5 relative flex items-center justify-center pt-6 lg:pt-0">
-              <div className="relative w-[300px] sm:w-[360px] h-[400px] sm:h-[460px]">
-                {/* Sheet 1 (back left, rotated -6deg) */}
-                <div className="absolute top-4 left-0 w-[210px] sm:w-[250px] aspect-[1224/1584] rounded-xl overflow-hidden shadow-lg border border-slate-200/90 -rotate-6 transition-transform hover:rotate-0 duration-300 bg-white">
-                  <Image
-                    src="https://cdn.kinderesl.com/worksheets/ten-frame-ladybugs-cut-and-paste-1-5/preview-page-3.png"
-                    alt="Ten-Frame Ladybugs Cut & Paste Counting 1–5 colorful worksheet preview"
-                    fill
-                    sizes="(max-width: 640px) 210px, 250px"
-                    className="object-contain p-2"
-                    priority
-                  />
-                </div>
-
-                {/* Sheet 2 (back right, rotated +5deg) */}
-                <div className="absolute top-6 right-0 w-[210px] sm:w-[250px] aspect-[1224/1584] rounded-xl overflow-hidden shadow-lg border border-slate-200/90 rotate-6 transition-transform hover:rotate-0 duration-300 bg-white">
-                  <Image
-                    src="https://cdn.kinderesl.com/worksheets/farm-animals-strip-puzzle-1-5/preview-page-3.png"
-                    alt="Farm Animals Cut & Paste Strip Puzzle colorful worksheet preview"
-                    fill
-                    sizes="(max-width: 640px) 210px, 250px"
-                    className="object-contain p-2"
-                    priority
-                  />
-                </div>
-
-                {/* Sheet 3 (front center, subtle shadow-2xl, centered) */}
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[220px] sm:w-[260px] aspect-[1224/1584] rounded-xl overflow-hidden shadow-2xl border-2 border-slate-300/80 bg-white z-10 transition-transform hover:scale-105 duration-300">
-                  <Image
-                    src="https://cdn.kinderesl.com/worksheets/short-a-at-an-word-family-sort/preview-page-3.png"
-                    alt="Short A (-at / -an) Word Family Sort colorful worksheet preview"
-                    fill
-                    sizes="(max-width: 640px) 220px, 260px"
-                    className="object-contain p-2"
-                    priority
-                    fetchPriority="high"
-                  />
-                </div>
-              </div>
+            {/* Right Feature Cards Column (6 cols) */}
+            <div className="lg:col-span-6">
+              <HomeHeroCards
+                worksheetCount={worksheets.length}
+                gameCount={GAME_COUNT}
+                toolCount={TOOL_COUNT}
+              />
             </div>
           </div>
 
