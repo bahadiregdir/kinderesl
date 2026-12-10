@@ -62,7 +62,7 @@ export function SingleGamePlayer({
       const vh = window.innerHeight;
       const isFullscreen = Boolean(document.fullscreenElement);
 
-      if (!isFullscreen && vh > 0 && vh < 560 && vw > vh) {
+      if (!isFullscreen && !smartboardMode && vh > 0 && vh < 560 && vw > vh) {
         // Reserve ~108px for sticky navbar + spacing so the entire 16:9 stage fits below it
         const targetH = Math.max(200, vh - 108);
         setMaxFrameWidth(Math.floor((targetH * 16) / 9));
@@ -96,7 +96,7 @@ export function SingleGamePlayer({
       window.removeEventListener('orientationchange', updateScale);
       document.removeEventListener('fullscreenchange', updateScale);
     };
-  }, []);
+  }, [smartboardMode]);
 
   useEffect(() => {
     try {
@@ -250,7 +250,7 @@ export function SingleGamePlayer({
         <div
           className={
             smartboardMode
-              ? 'fixed inset-0 z-50 bg-slate-950 p-3 sm:p-5 overflow-y-auto flex flex-col gap-3'
+              ? 'fixed inset-0 z-50 bg-slate-950 p-2 sm:p-3 overflow-hidden flex flex-col gap-2'
               : 'space-y-4'
           }
         >
@@ -260,12 +260,14 @@ export function SingleGamePlayer({
             onToggleSmartboard={handleToggleSmartboard}
           />
 
-          {/* Fixed 16:9 Game Player Container (scales 1024x576 stage to fit mobile portrait, landscape & short screens) */}
+          {/* Game Player Container (fills full available viewport in Smartboard Mode; 16:9 responsive otherwise) */}
           <div
             ref={frameWrapRef}
-            style={maxFrameWidth !== null ? { maxWidth: `${maxFrameWidth}px` } : undefined}
-            className={`relative w-full mx-auto scroll-mt-24 aspect-video rounded-2xl overflow-hidden border-4 border-slate-900 shadow-2xl bg-slate-950 ${
-              smartboardMode ? 'max-w-7xl' : ''
+            style={!smartboardMode && maxFrameWidth !== null ? { maxWidth: `${maxFrameWidth}px` } : undefined}
+            className={`relative w-full mx-auto scroll-mt-24 overflow-hidden bg-slate-950 ${
+              smartboardMode
+                ? 'flex-1 min-h-0 rounded-xl border-2 border-slate-800 shadow-2xl'
+                : 'aspect-video rounded-2xl border-4 border-slate-900 shadow-2xl'
             }`}
           >
           <RotateLandscapePrompt />
