@@ -548,9 +548,13 @@ export function AdminWorksheetsTab({
                   </div>
 
                   <h3 className="text-sm font-bold text-slate-900 truncate">{ws.title}</h3>
-                  <p className="text-[11px] font-mono text-slate-400 truncate">
-                    /worksheets/{ws.slug}
-                  </p>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-slate-400">
+                    <span className="font-mono truncate">/worksheets/{ws.slug}</span>
+                    <span className="inline-flex items-center gap-1 text-slate-500 shrink-0">
+                      <Calendar className="w-3 h-3 text-slate-400" />
+                      <span>Yüklendi: {formatIstanbulDate(ws.createdAt || ws.datePublished)}</span>
+                    </span>
+                  </div>
                 </div>
               </div>
 

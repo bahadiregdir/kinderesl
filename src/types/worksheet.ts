@@ -74,6 +74,7 @@ export interface Worksheet {
   keywords: string[];
   datePublished: string;
   dateModified: string;
+  createdAt?: string;
   updatedAt?: string;
   downloadCount?: number;
   viewCount?: number;

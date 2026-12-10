@@ -291,6 +291,7 @@ export async function dbListWorksheets(): Promise<
     SELECT
       w.data,
       w.download_count,
+      w.created_at,
       w.updated_at,
       w.publish_at,
       w.published_at,
@@ -308,6 +309,7 @@ export async function dbListWorksheets(): Promise<
     ...(row.data as Worksheet),
     downloadCount: Number(row.download_count || 0),
     viewCount: Number(row.view_count || 0),
+    createdAt: row.created_at ? new Date(row.created_at as string | Date).toISOString() : undefined,
     updatedAt: row.updated_at ? new Date(row.updated_at as string | Date).toISOString() : undefined,
     publishAt: row.publish_at ? new Date(row.publish_at as string | Date).toISOString() : null,
     publishedAt: row.published_at ? new Date(row.published_at as string | Date).toISOString() : null,
