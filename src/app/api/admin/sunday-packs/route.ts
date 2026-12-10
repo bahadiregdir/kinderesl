@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { requireAdminApiAccess } from '@/lib/admin-api-guard';
 import {
   dbListSundayPacks,
   dbUpsertSundayPack,
   isDatabaseConfigured,
+  type SundayPackItem,
   type SundayPackStatus,
 } from '@/lib/db';
 
@@ -81,16 +82,22 @@ export async function POST(request: Request) {
       title,
       subtitle: typeof body.subtitle === 'string' ? body.subtitle : null,
       description,
+      intro: typeof body.intro === 'string' ? body.intro : null,
+      thankYouNote: typeof body.thankYouNote === 'string' ? body.thankYouNote : null,
       theme: typeof body.theme === 'string' ? body.theme : null,
       pdfUrl,
       coverImageUrl: typeof body.coverImageUrl === 'string' ? body.coverImageUrl : null,
+      items: Array.isArray(body.items) ? (body.items as SundayPackItem[]) : [],
       pages: Number(body.pages) || 1,
       ages: typeof body.ages === 'string' ? body.ages : 'Ages 3–6',
       publishAt: typeof body.publishAt === 'string' ? body.publishAt : null,
       status,
     });
 
+    revalidateTag('sunday-packs', 'max');
     revalidatePath('/sunday-packs');
+    revalidatePath(`/sunday-packs/${pack.slug}`);
+    revalidatePath('/sitemap.xml');
     return NextResponse.json({ ok: true, pack }, { headers: access.headers });
   } catch (err) {
     return NextResponse.json(

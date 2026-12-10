@@ -203,9 +203,12 @@ export async function ensureDatabaseSchema(): Promise<void> {
           title TEXT NOT NULL,
           subtitle TEXT,
           description TEXT NOT NULL,
+          intro TEXT,
+          thank_you_note TEXT,
           theme TEXT,
           pdf_url TEXT NOT NULL,
           cover_image_url TEXT,
+          items JSONB NOT NULL DEFAULT '[]'::jsonb,
           pages INTEGER NOT NULL DEFAULT 1,
           ages TEXT NOT NULL DEFAULT 'Ages 3–6',
           publish_at TIMESTAMPTZ NOT NULL,
@@ -215,6 +218,12 @@ export async function ensureDatabaseSchema(): Promise<void> {
           created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
           updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         )
+      `;
+      await sql`
+        ALTER TABLE sunday_packs
+          ADD COLUMN IF NOT EXISTS items JSONB NOT NULL DEFAULT '[]'::jsonb,
+          ADD COLUMN IF NOT EXISTS intro TEXT,
+          ADD COLUMN IF NOT EXISTS thank_you_note TEXT
       `;
       await sql`
         CREATE INDEX IF NOT EXISTS idx_sunday_packs_publish_at ON sunday_packs (publish_at DESC)
@@ -2629,15 +2638,29 @@ export async function dbGetSessionDetail(sessionId: string): Promise<SessionDeta
 
 export type SundayPackStatus = 'draft' | 'scheduled' | 'emailed' | 'published';
 
+export interface SundayPackItem {
+  slug: string;
+  title: string;
+  description: string;
+  howTo: string;
+  skills: string[];
+  tip: string;
+  pdfUrl: string;
+  thumbUrl?: string | null;
+}
+
 export interface SundayPackRecord {
   id: number;
   slug: string;
   title: string;
   subtitle: string | null;
   description: string;
+  intro: string | null;
+  thankYouNote: string | null;
   theme: string | null;
   pdfUrl: string;
   coverImageUrl: string | null;
+  items: SundayPackItem[];
   pages: number;
   ages: string;
   publishAt: string;
@@ -2649,13 +2672,48 @@ export interface SundayPackRecord {
   updatedAt: string;
 }
 
-export function getNextMondayMidnightIso(fromDate = new Date()): string {
+export function getNextMonday14UtcIso(fromDate = new Date()): string {
   const d = new Date(fromDate);
   const day = d.getUTCDay(); // 0 = Sun, 1 = Mon, ...
-  const daysUntilMon = day === 0 ? 1 : (8 - day);
+  const daysUntilMon = day === 0 ? 1 : 8 - day;
   d.setUTCDate(d.getUTCDate() + daysUntilMon);
-  d.setUTCHours(0, 0, 0, 0);
+  d.setUTCHours(14, 0, 0, 0);
   return d.toISOString();
+}
+
+export const getNextMondayMidnightIso = getNextMonday14UtcIso;
+
+function sanitizeSundayPackItems(raw: unknown): SundayPackItem[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map((entry): SundayPackItem | null => {
+      if (!entry || typeof entry !== 'object') return null;
+      const obj = entry as Record<string, unknown>;
+      const title = typeof obj.title === 'string' ? obj.title.trim() : '';
+      const pdfUrl = typeof obj.pdfUrl === 'string' ? obj.pdfUrl.trim() : '';
+      if (!title || !pdfUrl) return null;
+      const rawSlug =
+        typeof obj.slug === 'string' && obj.slug.trim()
+          ? obj.slug.trim()
+          : title
+              .toLowerCase()
+              .replace(/[^a-z0-9-]+/g, '-')
+              .replace(/^-+|-+$/g, '');
+      const skills = Array.isArray(obj.skills)
+        ? obj.skills.map((s) => String(s).trim()).filter(Boolean)
+        : [];
+      return {
+        slug: rawSlug,
+        title,
+        description: typeof obj.description === 'string' ? obj.description.trim() : '',
+        howTo: typeof obj.howTo === 'string' ? obj.howTo.trim() : '',
+        skills,
+        tip: typeof obj.tip === 'string' ? obj.tip.trim() : '',
+        pdfUrl,
+        thumbUrl: typeof obj.thumbUrl === 'string' && obj.thumbUrl.trim() ? obj.thumbUrl.trim() : null,
+      };
+    })
+    .filter((item): item is SundayPackItem => item !== null);
 }
 
 function mapSundayPackRow(r: Record<string, unknown>): SundayPackRecord {
@@ -2673,9 +2731,12 @@ function mapSundayPackRow(r: Record<string, unknown>): SundayPackRecord {
     title: String(r.title),
     subtitle: r.subtitle ? String(r.subtitle) : null,
     description: String(r.description),
+    intro: r.intro ? String(r.intro) : null,
+    thankYouNote: r.thank_you_note ? String(r.thank_you_note) : null,
     theme: r.theme ? String(r.theme) : null,
     pdfUrl: String(r.pdf_url),
     coverImageUrl: r.cover_image_url ? String(r.cover_image_url) : null,
+    items: sanitizeSundayPackItems(r.items),
     pages: Number(r.pages ?? 1),
     ages: String(r.ages || 'Ages 3–6'),
     publishAt,
@@ -2697,9 +2758,12 @@ export async function dbUpsertSundayPack(input: {
   title: string;
   subtitle?: string | null;
   description: string;
+  intro?: string | null;
+  thankYouNote?: string | null;
   theme?: string | null;
   pdfUrl: string;
   coverImageUrl?: string | null;
+  items?: SundayPackItem[];
   pages?: number;
   ages?: string;
   publishAt?: string | null;
@@ -2716,29 +2780,34 @@ export async function dbUpsertSundayPack(input: {
   const publishAtIso =
     input.publishAt && Number.isFinite(Date.parse(input.publishAt))
       ? new Date(input.publishAt).toISOString()
-      : getNextMondayMidnightIso();
+      : getNextMonday14UtcIso();
   const status: SundayPackStatus = input.status || 'scheduled';
   const pages = Math.max(1, Math.floor(Number(input.pages) || 1));
   const ages = (input.ages || 'Ages 3–6').trim().slice(0, 60);
+  const itemsJson = JSON.stringify(sanitizeSundayPackItems(input.items ?? []));
 
   const rows = await sql`
     INSERT INTO sunday_packs (
-      slug, title, subtitle, description, theme, pdf_url, cover_image_url,
-      pages, ages, publish_at, status, updated_at
+      slug, title, subtitle, description, intro, thank_you_note, theme, pdf_url, cover_image_url,
+      items, pages, ages, publish_at, status, updated_at
     )
     VALUES (
       ${cleanSlug}, ${input.title.trim()}, ${input.subtitle?.trim() || null},
-      ${input.description.trim()}, ${input.theme?.trim() || null}, ${input.pdfUrl.trim()},
-      ${input.coverImageUrl?.trim() || null}, ${pages}, ${ages},
+      ${input.description.trim()}, ${input.intro?.trim() || null}, ${input.thankYouNote?.trim() || null},
+      ${input.theme?.trim() || null}, ${input.pdfUrl.trim()},
+      ${input.coverImageUrl?.trim() || null}, ${itemsJson}::jsonb, ${pages}, ${ages},
       ${publishAtIso}::timestamptz, ${status}, NOW()
     )
     ON CONFLICT (slug) DO UPDATE SET
       title = EXCLUDED.title,
       subtitle = EXCLUDED.subtitle,
       description = EXCLUDED.description,
+      intro = COALESCE(EXCLUDED.intro, sunday_packs.intro),
+      thank_you_note = COALESCE(EXCLUDED.thank_you_note, sunday_packs.thank_you_note),
       theme = EXCLUDED.theme,
       pdf_url = EXCLUDED.pdf_url,
       cover_image_url = COALESCE(EXCLUDED.cover_image_url, sunday_packs.cover_image_url),
+      items = EXCLUDED.items,
       pages = EXCLUDED.pages,
       ages = EXCLUDED.ages,
       publish_at = EXCLUDED.publish_at,
@@ -2847,4 +2916,20 @@ export async function dbListEmailCampaigns(limit = 20): Promise<
     packSlug: r.pack_slug ? String(r.pack_slug) : null,
     createdAt: r.created_at instanceof Date ? r.created_at.toISOString() : String(r.created_at),
   }));
+}
+
+export async function dbHasSuccessfulBroadcastForPack(packSlug: string): Promise<boolean> {
+  const cleanSlug = packSlug.trim().toLowerCase().slice(0, 120);
+  if (!cleanSlug) return false;
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const rows = await sql`
+    SELECT 1
+    FROM email_campaigns
+    WHERE pack_slug = ${cleanSlug}
+      AND mode = 'sunday_pack'
+      AND sent_count > 0
+    LIMIT 1
+  `;
+  return rows.length > 0;
 }

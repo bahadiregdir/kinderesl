@@ -2,6 +2,17 @@ import { NextResponse } from 'next/server';
 import { requireAdminApiAccess } from '@/lib/admin-api-guard';
 import { isR2Configured, uploadBufferToR2 } from '@/lib/r2-storage';
 
+function sanitizeSegment(raw: string, fallback: string): string {
+  const cleaned = raw
+    .trim()
+    .toLowerCase()
+    .replace(/\.[a-z0-9]+$/i, '')
+    .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 100);
+  return cleaned || fallback;
+}
+
 export async function POST(request: Request) {
   const access = await requireAdminApiAccess(request);
   if (!access.authorized) return access.response;
@@ -16,13 +27,11 @@ export async function POST(request: Request) {
   try {
     const formData = await request.formData();
     const file = formData.get('file');
-    const rawSlug = String(formData.get('slug') || 'weekly-pack')
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9-]+/g, '-')
-      .replace(/^-+|-+$/g, '')
-      .slice(0, 100);
-    const kind = String(formData.get('kind') || 'pdf').trim().toLowerCase();
+    const rawSlug = sanitizeSegment(String(formData.get('slug') || 'weekly-pack'), 'weekly-pack');
+    const rawKind = String(formData.get('kind') || 'pdf').trim().toLowerCase();
+    const kind: 'pdf' | 'cover' | 'thumb' =
+      rawKind === 'cover' ? 'cover' : rawKind === 'thumb' ? 'thumb' : 'pdf';
+    const rawName = String(formData.get('name') || '');
 
     if (!(file instanceof File)) {
       return NextResponse.json(
@@ -40,13 +49,15 @@ export async function POST(request: Request) {
       );
     }
 
-    const ext = kind === 'cover'
-      ? file.name.toLowerCase().endsWith('.png')
-        ? 'png'
-        : file.name.toLowerCase().endsWith('.webp')
-          ? 'webp'
-          : 'jpg'
-      : 'pdf';
+    const lowerFileName = file.name.toLowerCase();
+    const ext =
+      kind === 'pdf'
+        ? 'pdf'
+        : lowerFileName.endsWith('.png')
+          ? 'png'
+          : lowerFileName.endsWith('.webp')
+            ? 'webp'
+            : 'jpg';
     const contentType =
       ext === 'pdf'
         ? 'application/pdf'
@@ -56,14 +67,14 @@ export async function POST(request: Request) {
             ? 'image/webp'
             : 'image/jpeg';
 
-    const objectKey =
-      kind === 'cover'
-        ? `sunday-packs/${rawSlug}/cover.${ext}`
-        : `sunday-packs/${rawSlug}/${rawSlug}.pdf`;
+    const defaultName =
+      kind === 'cover' ? 'cover' : kind === 'thumb' ? sanitizeSegment(file.name, 'thumb') : rawSlug;
+    const fileBaseName = sanitizeSegment(rawName, defaultName);
+    const objectKey = `sunday-packs/${rawSlug}/${fileBaseName}.${ext}`;
 
     const publicUrl = await uploadBufferToR2(objectKey, buffer, contentType);
     return NextResponse.json(
-      { ok: true, url: publicUrl, objectKey, size: buffer.length },
+      { ok: true, url: publicUrl, objectKey, kind, size: buffer.length },
       { headers: access.headers }
     );
   } catch (err) {

@@ -8,6 +8,7 @@ import {
   fetchWorksheetsByAgeBand,
   fetchWorksheetsByActivityType,
 } from '@/lib/worksheets-store';
+import { fetchPublishedSundayPacks } from '@/lib/sunday-packs-store';
 import { subjects } from '@/data/subjects';
 import { topics } from '@/data/topics';
 import { months } from '@/data/months';
@@ -283,6 +284,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'weekly',
       priority: 0.9,
       ...(uniqueImages.length > 0 ? { images: uniqueImages } : {}),
+    });
+  }
+
+  // Sunday Packs (hub + published packs only)
+  const publishedPacks = await fetchPublishedSundayPacks();
+  routes.push({
+    url: `${baseUrl}/sunday-packs`,
+    lastModified: latestModDate,
+    changeFrequency: 'weekly',
+    priority: 0.7,
+  });
+  for (const pack of publishedPacks) {
+    routes.push({
+      url: `${baseUrl}/sunday-packs/${pack.slug}`,
+      lastModified: new Date(pack.updatedAt || pack.publishAt),
+      changeFrequency: 'weekly',
+      priority: 0.8,
+      ...(pack.coverImageUrl ? { images: [toAbsoluteAssetUrl(pack.coverImageUrl, baseUrl)] } : {}),
     });
   }
 

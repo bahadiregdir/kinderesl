@@ -2,7 +2,7 @@ import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Calendar, Download, Sparkles, ArrowRight } from 'lucide-react';
-import { dbListSundayPacks, isDatabaseConfigured } from '@/lib/db';
+import { fetchPublishedSundayPacks } from '@/lib/sunday-packs-store';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { NewsletterBox } from '@/components/NewsletterBox';
 import { getSiteUrl } from '@/config/site';
@@ -30,9 +30,7 @@ export const metadata: Metadata = {
 };
 
 async function SundayPacksList() {
-  const packs = isDatabaseConfigured()
-    ? await dbListSundayPacks({ publishedOnly: true }).catch(() => [])
-    : [];
+  const packs = await fetchPublishedSundayPacks();
 
   if (packs.length === 0) {
     return (
@@ -93,7 +91,9 @@ async function SundayPacksList() {
                 </span>
               </div>
               <h2 className="text-lg font-extrabold text-slate-900 font-heading leading-snug">
-                {pack.title}
+                <Link href={`/sunday-packs/${pack.slug}`} className="hover:text-[#2E6B6B] transition-colors">
+                  {pack.title}
+                </Link>
               </h2>
               {pack.subtitle && (
                 <p className="text-xs font-semibold text-[#2E6B6B]">{pack.subtitle}</p>
@@ -105,15 +105,22 @@ async function SundayPacksList() {
             </div>
           </div>
 
-          <div className="px-5 pb-5 pt-1">
+          <div className="px-5 pb-5 pt-1 flex items-center gap-2">
+            <Link
+              href={`/sunday-packs/${pack.slug}`}
+              className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-xs font-extrabold transition-colors"
+            >
+              <span>View Pack</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
             <a
               href={pack.pdfUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#F2B544] hover:bg-[#e5a635] text-slate-950 text-sm font-extrabold transition-colors"
+              className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-[#F2B544] hover:bg-[#e5a635] text-slate-950 text-xs font-extrabold transition-colors"
             >
-              <Download className="w-4 h-4" />
-              <span>Download Free Pack PDF</span>
+              <Download className="w-3.5 h-3.5" />
+              <span>Download PDF</span>
             </a>
           </div>
         </article>

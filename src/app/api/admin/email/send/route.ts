@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { requireAdminApiAccess } from '@/lib/admin-api-guard';
 import {
   dbGetSundayPackBySlug,
+  dbHasSuccessfulBroadcastForPack,
   dbListEmailCampaigns,
   dbListSubscribers,
   dbMarkSundayPackEmailed,
@@ -122,6 +123,19 @@ export async function POST(request: Request) {
         );
       }
 
+      const forceSend = body.force === true;
+      const alreadySent = await dbHasSuccessfulBroadcastForPack(pack.slug);
+      if (alreadySent && !forceSend) {
+        return NextResponse.json(
+          {
+            error:
+              'Bu Sunday Pack abonelere daha önce gönderildi. Tekrar göndermek için force: true parametresini ekleyin.',
+            alreadySent: true,
+          },
+          { status: 409, headers: access.headers }
+        );
+      }
+
       const subscribers = await dbListSubscribers();
       if (subscribers.length === 0) {
         return NextResponse.json(
@@ -176,6 +190,7 @@ export async function POST(request: Request) {
           { status: 503, headers: access.headers }
         );
       }
+
       const subscribers = await dbListSubscribers();
       if (subscribers.length === 0) {
         return NextResponse.json(

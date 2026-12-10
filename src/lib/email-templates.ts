@@ -337,22 +337,42 @@ export function buildCustomNewsletterEmail(input: {
 
 export function buildSundayPackEmail(
   pack: {
+    slug: string;
     title: string;
     subtitle?: string | null;
     description: string;
+    intro?: string | null;
     theme?: string | null;
     pdfUrl: string;
     coverImageUrl?: string | null;
+    items?: Array<{ title: string; description?: string }>;
     pages?: number;
     ages?: string;
   },
   unsubscribeUrl?: string
 ): WelcomeEmailContent {
   const subject = `Sunday Pack: ${pack.title} (Free Printable PDF)`;
+  const detailUrl = `https://kinderesl.com/sunday-packs/${encodeURIComponent(pack.slug)}?utm_source=newsletter&utm_medium=email&utm_campaign=${encodeURIComponent(pack.slug)}`;
+
+  const itemsList =
+    pack.items && pack.items.length > 0
+      ? `Inside this week's pack:\n${pack.items
+          .map((item, idx) =>
+            item.description
+              ? `${idx + 1}. ${item.title} — ${item.description}`
+              : `${idx + 1}. ${item.title}`
+          )
+          .join('\n')}`
+      : '';
+
   const bodyLines = [
-    pack.subtitle ? `${pack.subtitle}\n\n${pack.description}` : pack.description,
-    `Included in this pack: ${pack.pages || 1} printable ${(pack.pages || 1) === 1 ? 'page' : 'pages'} (${pack.ages || 'Ages 3–6'}), ready for US Letter or A4 printing.`,
-  ].join('\n\n');
+    pack.subtitle || '',
+    pack.intro || pack.description,
+    itemsList,
+    `Total: ${pack.pages || 1} printable ${(pack.pages || 1) === 1 ? 'page' : 'pages'} (${pack.ages || 'Ages 3–6'}), ready for US Letter or A4 printing.`,
+  ]
+    .filter(Boolean)
+    .join('\n\n');
 
   return buildCustomNewsletterEmail({
     subject,
@@ -360,10 +380,10 @@ export function buildSundayPackEmail(
     badgeText: pack.theme ? `Sunday Pack · ${pack.theme}` : 'Weekly Sunday Pack',
     body: bodyLines,
     imageUrl: pack.coverImageUrl,
-    ctaLabel: 'Download Sunday Pack PDF',
-    ctaUrl: pack.pdfUrl,
+    ctaLabel: 'Open Sunday Pack & Download PDFs',
+    ctaUrl: detailUrl,
     secondaryNote:
-      'Subscribers get early access every Sunday! This pack also goes live on kinderesl.com/sunday-packs on Monday.',
+      'Subscribers get early access every Sunday! This pack also unlocks publicly on kinderesl.com/sunday-packs on Monday.',
     unsubscribeUrl,
   });
 }
