@@ -94,8 +94,9 @@ html, body {
 }
 
 .mem-grid {
-  flex: 1; min-height: 0; display: grid; gap: clamp(8px, 1.3vh, 14px);
-  max-width: 1060px; width: 100%; margin: 0 auto; perspective: 1000px;
+  flex: 1; min-height: 0; display: grid; gap: clamp(10px, 1.5vh, 18px);
+  max-width: min(96vw, 1720px); width: 100%; margin: 0 auto; perspective: 1000px;
+  padding-top: clamp(4px, 1.5vh, 18px);
 }
 .mem-grid.size-12 { grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 1fr); }
 .mem-grid.size-16 { grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr); }

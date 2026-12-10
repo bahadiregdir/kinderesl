@@ -97,8 +97,8 @@ html, body {
 .spy-board {
   flex: 1; min-height: 0; background: rgba(255,255,255,0.88); backdrop-filter: blur(4px);
   border: 5px solid var(--ink); border-bottom-width: 10px; border-radius: 28px;
-  padding: clamp(10px, 1.6vh, 18px); display: grid; gap: clamp(6px, 1vh, 12px);
-  max-width: 1180px; width: 100%; margin: 0 auto;
+  padding: clamp(10px, 1.8vh, 22px); display: grid; gap: clamp(8px, 1.2vh, 16px);
+  max-width: min(96vw, 1740px); width: 100%; margin: 0 auto;
 }
 .spy-board.count-15 { grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(3, 1fr); }
 .spy-board.count-20 { grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(4, 1fr); }

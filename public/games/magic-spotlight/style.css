@@ -319,9 +319,9 @@ html, body {
 .reveal-frame {
   position: relative;
   width: 100%;
-  max-width: 720px;
+  max-width: min(82vw, 1280px);
   height: 100%;
-  max-height: 490px;
+  max-height: clamp(340px, 74vh, 780px);
   background: radial-gradient(circle at center, #ffffff 0%, #e0f2fe 100%);
   border: 6px solid var(--ink);
   border-bottom-width: 12px;

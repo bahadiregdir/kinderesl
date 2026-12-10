@@ -406,10 +406,11 @@ html, body {
   flex: 1;
   min-height: 0;
   display: grid;
-  gap: clamp(8px, 1.4vh, 16px);
-  max-width: 1120px;
+  gap: clamp(10px, 1.6vh, 20px);
+  max-width: min(96vw, 1720px);
   width: 100%;
   margin: 0 auto;
+  padding-top: clamp(4px, 1.2vh, 14px);
 }
 
 .chest-grid.grid-12 {

@@ -250,7 +250,7 @@ export function SingleGamePlayer({
         <div
           className={
             smartboardMode
-              ? 'fixed inset-0 z-50 bg-slate-950 p-2 sm:p-3 overflow-hidden flex flex-col gap-2'
+              ? 'fixed inset-0 w-screen h-dvh z-50 bg-slate-950 p-2 sm:p-3 overflow-hidden flex flex-col gap-2'
               : 'space-y-4'
           }
         >
