@@ -219,10 +219,34 @@
     });
   }
 
+  function publishSharedApi() {
+    var classes = loadClasses();
+    var activeId = localStorage.getItem(ACTIVE_KEY) || '';
+    var active = null;
+    for (var i = 0; i < classes.length; i++) {
+      if (classes[i].id === activeId) {
+        active = classes[i];
+        break;
+      }
+    }
+    if (!active && classes.length > 0) active = classes[0];
+    window.KinderESLClasses = {
+      getClasses: loadClasses,
+      getActiveClass: function () { return active; },
+      getStudents: function () { return active ? active.students : []; },
+      getTeams: function () {
+        return active && active.teamConfig && Array.isArray(active.teamConfig.teams)
+          ? active.teamConfig.teams
+          : [];
+      },
+    };
+  }
+
   function init() {
     injectStyles();
     initPortraitWarning();
     initGameAnalytics();
+    publishSharedApi();
 
     var rosterInput = document.getElementById('input-class-roster');
     if (rosterInput && rosterInput.parentNode) {

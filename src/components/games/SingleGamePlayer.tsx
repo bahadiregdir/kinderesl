@@ -16,6 +16,7 @@ import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { getSiteUrl } from '@/config/site';
 import { useMyClasses } from '@/context/MyClassesContext';
 import { RotateLandscapePrompt } from '@/components/games/RotateLandscapePrompt';
+import { ClassroomSessionBar } from '@/components/games/ClassroomSessionBar';
 import { trackInteraction } from '@/lib/analytics';
 
 export interface CompanionWorksheetLink {
@@ -49,7 +50,8 @@ export function SingleGamePlayer({
     left: 0,
     top: 0,
   });
-  const { classes, activeClass, activeClassId, openDrawer } = useMyClasses();
+  const { classes, activeClass, activeClassId, openDrawer, recordGamePlayed } = useMyClasses();
+  const [smartboardMode, setSmartboardMode] = useState(false);
 
   useEffect(() => {
     const el = frameWrapRef.current;
@@ -116,6 +118,18 @@ export function SingleGamePlayer({
     }
   };
 
+  const handleToggleSmartboard = () => {
+    setSmartboardMode((prev) => {
+      const next = !prev;
+      if (next) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else if (document.fullscreenElement) {
+        document.exitFullscreen?.().catch(() => {});
+      }
+      return next;
+    });
+  };
+
   const siteUrl = getSiteUrl();
   const slugMatch = /^\/games\/([^/]+)\//i.exec(iframeSrc);
   const gameSlug = slugMatch ? slugMatch[1] : 'unknown';
@@ -128,12 +142,13 @@ export function SingleGamePlayer({
         const slug = typeof e.data.slug === 'string' && e.data.slug ? e.data.slug : gameSlug;
         if (slug === gameSlug) {
           trackInteraction('game', 'game_start', gameSlug);
+          recordGamePlayed(gameSlug, activeClassId);
         }
       }
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [gameSlug]);
+  }, [gameSlug, activeClassId, recordGamePlayed]);
 
   const gameSchema = {
     '@context': 'https://schema.org',
@@ -196,7 +211,7 @@ export function SingleGamePlayer({
             </Link>
             <button
               type="button"
-              onClick={openDrawer}
+              onClick={() => openDrawer('overview')}
               className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold border transition-colors ${
                 activeClass
                   ? 'bg-[#F0F7F7] hover:bg-[#e1efef] border-[#2E6B6B]/40 text-[#2E6B6B]'
@@ -230,12 +245,28 @@ export function SingleGamePlayer({
           </div>
         </div>
 
-        {/* Fixed 16:9 Game Player Container (scales 1024x576 stage to fit mobile portrait, landscape & short screens) */}
+        {/* Classroom Session Bar + Smartboard Mode Wrapper */}
         <div
-          ref={frameWrapRef}
-          style={maxFrameWidth !== null ? { maxWidth: `${maxFrameWidth}px` } : undefined}
-          className="relative w-full mx-auto scroll-mt-24 aspect-video rounded-2xl overflow-hidden border-4 border-slate-900 shadow-2xl bg-slate-950"
+          className={
+            smartboardMode
+              ? 'fixed inset-0 z-50 bg-slate-950 p-3 sm:p-5 overflow-y-auto flex flex-col gap-3'
+              : 'space-y-4'
+          }
         >
+          <ClassroomSessionBar
+            gameSlug={gameSlug}
+            smartboardMode={smartboardMode}
+            onToggleSmartboard={handleToggleSmartboard}
+          />
+
+          {/* Fixed 16:9 Game Player Container (scales 1024x576 stage to fit mobile portrait, landscape & short screens) */}
+          <div
+            ref={frameWrapRef}
+            style={maxFrameWidth !== null ? { maxWidth: `${maxFrameWidth}px` } : undefined}
+            className={`relative w-full mx-auto scroll-mt-24 aspect-video rounded-2xl overflow-hidden border-4 border-slate-900 shadow-2xl bg-slate-950 ${
+              smartboardMode ? 'max-w-7xl' : ''
+            }`}
+          >
           <RotateLandscapePrompt />
           <iframe
             ref={iframeRef}
@@ -257,6 +288,7 @@ export function SingleGamePlayer({
             className={mobileScale !== null ? 'border-0 block' : 'w-full h-full border-0'}
             allow="autoplay; fullscreen"
           />
+          </div>
         </div>
 
         {/* Classroom Usage & Companion Worksheets */}
