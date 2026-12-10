@@ -1333,7 +1333,7 @@ export async function dbGetDetailedAnalytics(
       SELECT query, search_count, zero_result_count, last_searched_at
       FROM search_queries
       WHERE last_searched_at >= ${sinceIso}::timestamptz AND last_searched_at < ${untilIso}::timestamptz
-      ORDER BY search_count DESC, last_searched_at DESC
+      ORDER BY last_searched_at DESC, search_count DESC
       LIMIT 20
     `,
     sql`
