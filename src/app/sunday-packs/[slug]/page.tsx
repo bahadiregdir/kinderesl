@@ -19,6 +19,7 @@ import { toWorksheetCardItem } from '@/lib/worksheet-slim';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { NewsletterBox } from '@/components/NewsletterBox';
 import { SundayPackDownloadButton } from '@/components/SundayPackDownloadButton';
+import { FeedbackTrigger } from '@/components/FeedbackTrigger';
 import { WorksheetCard } from '@/components/WorksheetCard';
 import { getSiteUrl } from '@/config/site';
 import { DEFAULT_OG_IMAGE, buildSeoDescription, buildSeoTitle } from '@/lib/seo-meta';
@@ -276,9 +277,16 @@ async function SundayPackDetailContent({ params }: PageProps) {
         <p className="text-sm text-slate-700 leading-relaxed">
           {pack.thankYouNote || defaultThankYou}
         </p>
-        <p className="text-xs font-extrabold text-[#2E6B6B]">
-          — KinderESL Teaching Team
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <p className="text-xs font-extrabold text-[#2E6B6B]">
+            — KinderESL Teaching Team
+          </p>
+          <FeedbackTrigger
+            pagePath={`/sunday-packs/${pack.slug}`}
+            pageContext={`Sunday Pack: ${pack.title}`}
+            label="Share feedback on this pack"
+          />
+        </div>
       </section>
 
       {/* Weekly Newsletter */}

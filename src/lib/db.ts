@@ -248,6 +248,20 @@ export async function ensureDatabaseSchema(): Promise<void> {
           created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         )
       `;
+      await sql`
+        CREATE TABLE IF NOT EXISTS site_feedback (
+          id BIGSERIAL PRIMARY KEY,
+          message TEXT NOT NULL,
+          email TEXT,
+          page_path TEXT,
+          page_context TEXT,
+          status TEXT NOT NULL DEFAULT 'unresolved',
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `;
+      await sql`CREATE INDEX IF NOT EXISTS idx_site_feedback_created_at ON site_feedback (created_at DESC)`;
+      await sql`CREATE INDEX IF NOT EXISTS idx_site_feedback_status ON site_feedback (status, created_at DESC)`;
     })().catch((err) => {
       schemaReadyPromise = null;
       throw err;
@@ -3032,6 +3046,123 @@ export async function dbHasSuccessfulBroadcastForPack(packSlug: string): Promise
       AND mode = 'sunday_pack'
       AND sent_count > 0
     LIMIT 1
+  `;
+  return rows.length > 0;
+}
+
+export type FeedbackStatus = 'unresolved' | 'reviewed';
+
+export interface SiteFeedbackRecord {
+  id: number;
+  message: string;
+  email: string | null;
+  pagePath: string | null;
+  pageContext: string | null;
+  status: FeedbackStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export async function dbCreateFeedback(input: {
+  message: string;
+  email?: string | null;
+  pagePath?: string | null;
+  pageContext?: string | null;
+}): Promise<{ id: number; duplicate: boolean }> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const cleanMessage = input.message.trim().slice(0, 4000);
+  const cleanEmail = input.email ? input.email.trim().toLowerCase().slice(0, 200) : null;
+  const cleanPath = input.pagePath ? input.pagePath.trim().slice(0, 300) : null;
+  const cleanContext = input.pageContext ? input.pageContext.trim().slice(0, 200) : null;
+
+  // Prevent accidental double submissions with identical message + path within 2 minutes
+  const dupRows = await sql`
+    SELECT id FROM site_feedback
+    WHERE message = ${cleanMessage}
+      AND COALESCE(page_path, '') = ${cleanPath ?? ''}
+      AND created_at >= NOW() - INTERVAL '2 minutes'
+    LIMIT 1
+  `;
+  if (dupRows.length > 0) {
+    return { id: Number(dupRows[0].id), duplicate: true };
+  }
+
+  const rows = await sql`
+    INSERT INTO site_feedback (message, email, page_path, page_context, status)
+    VALUES (${cleanMessage}, ${cleanEmail}, ${cleanPath}, ${cleanContext}, 'unresolved')
+    RETURNING id
+  `;
+  return { id: Number(rows[0].id), duplicate: false };
+}
+
+export async function dbListFeedback(opts?: {
+  status?: 'all' | FeedbackStatus;
+  limit?: number;
+}): Promise<{ items: SiteFeedbackRecord[]; unresolvedCount: number; totalCount: number }> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const limit = Math.min(Math.max(1, opts?.limit ?? 200), 500);
+  const statusFilter = opts?.status && opts.status !== 'all' ? opts.status : null;
+
+  const [rows, countRows] = await Promise.all([
+    statusFilter
+      ? sql`
+          SELECT * FROM site_feedback
+          WHERE status = ${statusFilter}
+          ORDER BY created_at DESC
+          LIMIT ${limit}
+        `
+      : sql`
+          SELECT * FROM site_feedback
+          ORDER BY created_at DESC
+          LIMIT ${limit}
+        `,
+    sql`
+      SELECT
+        COUNT(*)::int AS total,
+        COUNT(*) FILTER (WHERE status = 'unresolved')::int AS unresolved
+      FROM site_feedback
+    `,
+  ]);
+
+  const items: SiteFeedbackRecord[] = rows.map((r) => ({
+    id: Number(r.id),
+    message: String(r.message ?? ''),
+    email: r.email ? String(r.email) : null,
+    pagePath: r.page_path ? String(r.page_path) : null,
+    pageContext: r.page_context ? String(r.page_context) : null,
+    status: r.status === 'reviewed' ? 'reviewed' : 'unresolved',
+    createdAt: r.created_at instanceof Date ? r.created_at.toISOString() : String(r.created_at),
+    updatedAt: r.updated_at instanceof Date ? r.updated_at.toISOString() : String(r.updated_at),
+  }));
+
+  return {
+    items,
+    unresolvedCount: Number(countRows[0]?.unresolved ?? 0),
+    totalCount: Number(countRows[0]?.total ?? 0),
+  };
+}
+
+export async function dbUpdateFeedbackStatus(id: number, status: FeedbackStatus): Promise<boolean> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const rows = await sql`
+    UPDATE site_feedback
+    SET status = ${status}, updated_at = NOW()
+    WHERE id = ${id}
+    RETURNING id
+  `;
+  return rows.length > 0;
+}
+
+export async function dbDeleteFeedback(id: number): Promise<boolean> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const rows = await sql`
+    DELETE FROM site_feedback
+    WHERE id = ${id}
+    RETURNING id
   `;
   return rows.length > 0;
 }

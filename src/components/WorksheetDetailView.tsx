@@ -10,6 +10,7 @@ import { FAQAccordion } from '@/components/FAQAccordion';
 import { AdUnit } from '@/components/AdUnit';
 import { WorksheetCard } from '@/components/WorksheetCard';
 import { PreDownloadModal } from '@/components/PreDownloadModal';
+import { FeedbackTrigger } from '@/components/FeedbackTrigger';
 import { NewsletterBox } from '@/components/NewsletterBox';
 import { useLessonPack } from '@/context/LessonPackContext';
 import {
@@ -821,6 +822,13 @@ export function WorksheetDetailView({
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-100">
                 {teacherNote.extensionActivity}
               </p>
+            </div>
+
+            <div className="pt-2 border-t border-slate-100 flex justify-end">
+              <FeedbackTrigger
+                pageContext={`Worksheet: ${title}`}
+                label="Share feedback on this worksheet"
+              />
             </div>
           </section>
 

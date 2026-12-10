@@ -19,6 +19,7 @@ import { AdminQaTab } from './AdminQaTab';
 import { AdminWorksheetsTab } from './AdminWorksheetsTab';
 import { AdminUploadForm } from './AdminUploadForm';
 import { AdminRequestsTab } from './AdminRequestsTab';
+import { AdminFeedbackTab } from './AdminFeedbackTab';
 import { AdminEmailTab } from './AdminEmailTab';
 import { AdminMonetizationTab } from './AdminMonetizationTab';
 import { AdminSettingsTab } from './AdminSettingsTab';
@@ -39,6 +40,7 @@ import {
   CheckCircle2,
   AlertCircle,
   ShieldAlert,
+  MessageSquareHeart,
 } from 'lucide-react';
 
 export function AdminStudio() {
@@ -269,6 +271,7 @@ export function AdminStudio() {
   }
 
   const newReqCount = requests.filter((r) => r.status === 'new').length;
+  const [unresolvedFeedbackCount, setUnresolvedFeedbackCount] = useState(0);
 
   const navItems: Array<{
     id: AdminTabId;
@@ -289,6 +292,12 @@ export function AdminStudio() {
     { id: 'worksheets', label: 'Çalışma Kağıtları', icon: FileText, badge: worksheets.length },
     { id: 'upload', label: editingWorksheet ? 'Çalışmayı Düzenle' : '+ PDF Yükle', icon: Upload },
     { id: 'requests', label: 'İstekler', icon: Inbox, badge: newReqCount || undefined },
+    {
+      id: 'feedback',
+      label: 'Geri Bildirimler',
+      icon: MessageSquareHeart,
+      badge: unresolvedFeedbackCount || undefined,
+    },
     { id: 'email', label: 'Mail & Sunday Pack', icon: Mail },
     { id: 'monetization', label: 'Reklam / AdSense', icon: Megaphone },
     { id: 'settings', label: 'Ayarlar', icon: Settings },
@@ -556,6 +565,13 @@ export function AdminStudio() {
                   setPrefillDraft(draft);
                   setActiveTab('upload');
                 }}
+              />
+            )}
+
+            {activeTab === 'feedback' && (
+              <AdminFeedbackTab
+                onToast={showToast}
+                onUnresolvedCountChange={setUnresolvedFeedbackCount}
               />
             )}
 

@@ -140,6 +140,11 @@ export function Footer() {
                 </li>
               ))}
               <li>
+                <Link href="/feedback" className="text-slate-400 hover:text-teal-300 transition-colors">
+                  Give Feedback
+                </Link>
+              </li>
+              <li>
                 <Link href="/privacy-request" className="text-slate-400 hover:text-teal-300 transition-colors">
                   Delete My Data
                 </Link>

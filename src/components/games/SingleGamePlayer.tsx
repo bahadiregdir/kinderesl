@@ -17,6 +17,7 @@ import { getSiteUrl } from '@/config/site';
 import { useMyClasses } from '@/context/MyClassesContext';
 import { RotateLandscapePrompt } from '@/components/games/RotateLandscapePrompt';
 import { ClassroomSessionBar } from '@/components/games/ClassroomSessionBar';
+import { FeedbackTrigger } from '@/components/FeedbackTrigger';
 import { trackInteraction } from '@/lib/analytics';
 
 export interface CompanionWorksheetLink {
@@ -341,6 +342,12 @@ export function SingleGamePlayer({
                   )}
                 </div>
               ))}
+            </div>
+            <div className="mt-4 pt-3 border-t border-slate-100 flex justify-end">
+              <FeedbackTrigger
+                pageContext={`Smartboard Game: ${title}`}
+                label="Share feedback on this game"
+              />
             </div>
           </div>
         </div>
