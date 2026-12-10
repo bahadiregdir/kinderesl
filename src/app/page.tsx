@@ -164,19 +164,19 @@ export default async function HomePage() {
               </p>
 
               {/* Search Box */}
-              <form action="/worksheets" method="GET" className="max-w-lg">
+              <form action="/worksheets" method="GET" className="max-w-xl">
                 <div className="relative flex items-center">
                   <Search className="w-5 h-5 text-slate-400 absolute left-4 pointer-events-none" />
                   <input
                     type="text"
                     name="q"
-                    aria-label="Search printable worksheets, games, and tools"
-                    placeholder="Search worksheets, games, or tools (e.g. Letter A, dot to dot, pets)..."
-                    className="w-full pl-11 pr-28 py-3.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#2E6B6B] focus:border-[#2E6B6B] shadow-xs text-slate-800"
+                    aria-label="What are you teaching today?"
+                    placeholder="What are you teaching today?"
+                    className="w-full h-14 pl-12 pr-28 text-sm sm:text-base bg-white border border-slate-300 rounded-2xl focus:outline-hidden focus:ring-2 focus:ring-[#2E6B6B] focus:border-[#2E6B6B] shadow-sm text-slate-800 placeholder:text-slate-400"
                   />
                   <button
                     type="submit"
-                    className="absolute right-2 px-4 py-2 text-xs font-bold bg-[#2E6B6B] hover:bg-[#225151] text-white rounded-lg transition-colors shadow-xs"
+                    className="absolute right-2 px-5 py-2.5 text-xs sm:text-sm font-bold bg-[#2E6B6B] hover:bg-[#225151] text-white rounded-xl transition-colors shadow-xs"
                   >
                     Search
                   </button>
