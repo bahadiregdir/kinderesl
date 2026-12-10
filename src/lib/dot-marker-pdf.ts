@@ -15,7 +15,7 @@ import {
   toWinAnsiSafe,
   type PaperSizeOption,
 } from '@/lib/pdf-stroke-utils';
-import { layoutNameStrokes, type StrokeCmd } from '@/lib/tracing-strokes';
+import { layoutNameStrokes, strokeCommandsToSvgPath, type StrokeCmd } from '@/lib/tracing-strokes';
 
 export type DotMarkerStyle = 'dauber' | 'qtip';
 
@@ -55,61 +55,103 @@ function sampleCubicBezier(
   return pts;
 }
 
+function buildArcLengthTable(pts: DotPoint[]): { pts: DotPoint[]; cum: number[]; total: number } {
+  const cum: number[] = [0];
+  let total = 0;
+  for (let i = 1; i < pts.length; i++) {
+    total += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+    cum.push(total);
+  }
+  return { pts, cum, total };
+}
+
+function sampleAtDistance(table: { pts: DotPoint[]; cum: number[]; total: number }, d: number): DotPoint {
+  if (d <= 0 || table.pts.length === 1) return table.pts[0];
+  if (d >= table.total) return table.pts[table.pts.length - 1];
+  for (let i = 1; i < table.cum.length; i++) {
+    if (table.cum[i] >= d) {
+      const prev = table.cum[i - 1];
+      const segLen = table.cum[i] - prev;
+      const t = segLen > 0 ? (d - prev) / segLen : 0;
+      return {
+        x: table.pts[i - 1].x + (table.pts[i].x - table.pts[i - 1].x) * t,
+        y: table.pts[i - 1].y + (table.pts[i].y - table.pts[i - 1].y) * t,
+      };
+    }
+  }
+  return table.pts[table.pts.length - 1];
+}
+
 /**
- * Samples evenly spaced dot-marker circle centers along vector stroke commands.
+ * Samples evenly spaced dot-marker circle centers along vector stroke commands,
+ * preserving start/end vertices and corners so letters remain crisp and recognizable.
  */
 export function sampleDotsFromStrokes(
   commands: StrokeCmd[],
   minSpacing: number
 ): DotPoint[] {
-  const raw: DotPoint[] = [];
+  const subpaths: DotPoint[][] = [];
+  let current: DotPoint[] = [];
   let cx = 0;
   let cy = 0;
 
   for (const cmd of commands) {
     if (cmd.type === 'M') {
+      if (current.length > 0) subpaths.push(current);
       cx = cmd.x;
       cy = cmd.y;
-      raw.push({ x: cx, y: cy });
+      current = [{ x: cx, y: cy }];
     } else if (cmd.type === 'L') {
       const dist = Math.hypot(cmd.x - cx, cmd.y - cy);
-      const steps = Math.max(2, Math.ceil(dist / 4));
-      for (let i = 1; i <= steps; i++) {
-        const t = i / steps;
-        raw.push({ x: cx + (cmd.x - cx) * t, y: cy + (cmd.y - cy) * t });
+      if (dist > 0.5) {
+        const count = Math.max(1, Math.round(dist / minSpacing));
+        for (let i = 1; i <= count; i++) {
+          const t = i / count;
+          current.push({ x: cx + (cmd.x - cx) * t, y: cy + (cmd.y - cy) * t });
+        }
+        // Flush segment evenly right away so sharp corners always land on a dot
+        subpaths.push(current);
+        current = [{ x: cmd.x, y: cmd.y }];
       }
       cx = cmd.x;
       cy = cmd.y;
     } else {
-      const pts = sampleCubicBezier(cx, cy, cmd.x1, cmd.y1, cmd.x2, cmd.y2, cmd.x, cmd.y, 20);
-      raw.push(...pts);
+      const curvePts = sampleCubicBezier(cx, cy, cmd.x1, cmd.y1, cmd.x2, cmd.y2, cmd.x, cmd.y, 24);
+      const table = buildArcLengthTable(curvePts);
+      const count = Math.max(1, Math.round(table.total / minSpacing));
+      for (let i = 1; i <= count; i++) {
+        current.push(sampleAtDistance(table, (table.total * i) / count));
+      }
       cx = cmd.x;
       cy = cmd.y;
     }
   }
+  if (current.length > 0) subpaths.push(current);
 
   const placed: DotPoint[] = [];
-  const minDistSq = minSpacing * minSpacing;
-  for (const p of raw) {
-    let ok = true;
-    for (const q of placed) {
-      const dx = p.x - q.x;
-      const dy = p.y - q.y;
-      if (dx * dx + dy * dy < minDistSq) {
-        ok = false;
-        break;
+  const mergeDistSq = (minSpacing * 0.62) ** 2;
+  for (const sp of subpaths) {
+    for (const p of sp) {
+      let tooClose = false;
+      for (const q of placed) {
+        const dx = p.x - q.x;
+        const dy = p.y - q.y;
+        if (dx * dx + dy * dy < mergeDistSq) {
+          tooClose = true;
+          break;
+        }
       }
+      if (!tooClose) placed.push(p);
     }
-    if (ok) placed.push(p);
   }
   return placed;
 }
 
-export function buildDotMarkerLayout(
+export function buildDotMarkerRenderData(
   token: string,
   box: { x: number; y: number; width: number; height: number },
   dotRadius: number
-): DotPoint[] {
+): { dots: DotPoint[]; guidePaths: string[]; strokeCommands: StrokeCmd[][] } {
   const res = layoutNameStrokes(token, {
     boxX: box.x,
     boxY: box.y,
@@ -118,8 +160,8 @@ export function buildDotMarkerLayout(
     align: 'center',
   });
   const dots: DotPoint[] = [];
-  const spacing = dotRadius * 2.35;
-  const minDistSq = (dotRadius * 2.05) ** 2;
+  const spacing = dotRadius * 2.15;
+  const minDistSq = (dotRadius * 1.5) ** 2;
 
   for (const sp of res.strokes) {
     const candidates = sampleDotsFromStrokes(sp.commands, spacing);
@@ -129,7 +171,19 @@ export function buildDotMarkerLayout(
       }
     }
   }
-  return dots;
+  return {
+    dots,
+    guidePaths: res.strokes.map((sp) => strokeCommandsToSvgPath(sp.commands)),
+    strokeCommands: res.strokes.map((sp) => sp.commands),
+  };
+}
+
+export function buildDotMarkerLayout(
+  token: string,
+  box: { x: number; y: number; width: number; height: number },
+  dotRadius: number
+): DotPoint[] {
+  return buildDotMarkerRenderData(token, box, dotRadius).dots;
 }
 
 export function normalizeDotTokens(raw: string): string[] {
@@ -150,7 +204,7 @@ export async function generateDotMarkerPdf(config: DotMarkerConfig): Promise<Uin
   const toY = (yTop: number) => pageH - yTop;
   const marginX = 36;
   const contentW = pageW - marginX * 2;
-  const dotRadius = config.dotStyle === 'dauber' ? 14 : 9.5;
+  const dotRadius = config.dotStyle === 'dauber' ? 12.5 : 8.5;
 
   const clipartItem = config.clipartId ? getClipart(config.clipartId) : undefined;
   let embeddedClipart = null;
@@ -238,7 +292,16 @@ export async function generateDotMarkerPdf(config: DotMarkerConfig): Promise<Uin
       width: embeddedClipart ? contentW - 130 : contentW - 48,
       height: canvasH - 72,
     };
-    const dots = buildDotMarkerLayout(token, dotBox, dotRadius);
+    const { dots, strokeCommands } = buildDotMarkerRenderData(token, dotBox, dotRadius);
+
+    // Subtle soft letter silhouette behind the Do-A-Dot circles for clear readability
+    for (const cmds of strokeCommands) {
+      drawStrokeCommandsPdf(page, pageH, cmds, {
+        lineWidth: dotRadius * 1.75,
+        color: rgb(0.91, 0.93, 0.96),
+        dashed: false,
+      });
+    }
 
     for (const d of dots) {
       page.drawCircle({

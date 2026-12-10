@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import {
-  buildDotMarkerLayout,
+  buildDotMarkerRenderData,
   generateDotMarkerPdf,
   normalizeDotTokens,
   type DotMarkerStyle,
@@ -40,15 +40,15 @@ export function DotMarkerGenerator() {
 
   const tokens = useMemo(() => normalizeDotTokens(tokensText), [tokensText]);
   const activeToken = tokens[Math.min(previewIdx, tokens.length - 1)] || tokens[0];
-  const dotRadius = dotStyle === 'dauber' ? 14 : 9.5;
+  const dotRadius = dotStyle === 'dauber' ? 10 : 6.8;
   const activeClipart = showClipart && clipartId ? getClipart(clipartId) : undefined;
   const filteredClipart = useMemo(() => searchClipart(searchQuery), [searchQuery]);
 
-  const previewDots = useMemo(
+  const previewData = useMemo(
     () =>
-      buildDotMarkerLayout(
+      buildDotMarkerRenderData(
         activeToken,
-        { x: 24, y: 24, width: showClipart ? 340 : 450, height: 250 },
+        { x: 20, y: 20, width: showClipart ? 360 : 460, height: 260 },
         dotRadius
       ),
     [activeToken, dotRadius, showClipart]
@@ -326,7 +326,18 @@ export function DotMarkerGenerator() {
               </div>
             )}
             <svg viewBox="0 0 500 300" className="w-full h-64">
-              {previewDots.map((d, i) => (
+              {previewData.guidePaths.map((d, i) => (
+                <path
+                  key={`g-${i}`}
+                  d={d}
+                  fill="none"
+                  stroke="#e2e8f0"
+                  strokeWidth={dotRadius * 1.75}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              ))}
+              {previewData.dots.map((d, i) => (
                 <circle
                   key={i}
                   cx={d.x}
@@ -334,7 +345,7 @@ export function DotMarkerGenerator() {
                   r={dotRadius}
                   fill="#ffffff"
                   stroke="#0f172a"
-                  strokeWidth="2"
+                  strokeWidth="1.8"
                 />
               ))}
             </svg>
