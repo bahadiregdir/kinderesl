@@ -46,6 +46,18 @@ export async function ensureDatabaseSchema(): Promise<void> {
       await sql`
         CREATE INDEX IF NOT EXISTS idx_worksheets_subject ON worksheets (subject)
       `;
+      await sql`ALTER TABLE worksheets ADD COLUMN IF NOT EXISTS publish_at TIMESTAMPTZ NULL`;
+      await sql`ALTER TABLE worksheets ADD COLUMN IF NOT EXISTS published_at TIMESTAMPTZ NULL`;
+      await sql`
+        UPDATE worksheets
+        SET published_at = created_at
+        WHERE published_at IS NULL AND publish_at IS NULL
+      `;
+      await sql`
+        CREATE INDEX IF NOT EXISTS idx_worksheets_publish_due
+        ON worksheets (publish_at)
+        WHERE published_at IS NULL
+      `;
       await sql`
         CREATE TABLE IF NOT EXISTS site_settings (
           key TEXT PRIMARY KEY,
@@ -280,6 +292,8 @@ export async function dbListWorksheets(): Promise<
       w.data,
       w.download_count,
       w.updated_at,
+      w.publish_at,
+      w.published_at,
       COALESCE(pv.views, 0)::int AS view_count
     FROM worksheets w
     LEFT JOIN (
@@ -295,6 +309,9 @@ export async function dbListWorksheets(): Promise<
     downloadCount: Number(row.download_count || 0),
     viewCount: Number(row.view_count || 0),
     updatedAt: row.updated_at ? new Date(row.updated_at as string | Date).toISOString() : undefined,
+    publishAt: row.publish_at ? new Date(row.publish_at as string | Date).toISOString() : null,
+    publishedAt: row.published_at ? new Date(row.published_at as string | Date).toISOString() : null,
+    publishStatus: row.published_at ? 'published' : 'scheduled',
   }));
 }
 
@@ -302,7 +319,7 @@ export async function dbGetWorksheetBySlug(slug: string): Promise<Worksheet | nu
   await ensureDatabaseSchema();
   const sql = getSql();
   const rows = await sql`
-    SELECT data, updated_at
+    SELECT data, updated_at, publish_at, published_at
     FROM worksheets
     WHERE slug = ${slug}
     LIMIT 1
@@ -312,17 +329,29 @@ export async function dbGetWorksheetBySlug(slug: string): Promise<Worksheet | nu
   return {
     ...(row.data as Worksheet),
     updatedAt: row.updated_at ? new Date(row.updated_at as string | Date).toISOString() : undefined,
+    publishAt: row.publish_at ? new Date(row.publish_at as string | Date).toISOString() : null,
+    publishedAt: row.published_at ? new Date(row.published_at as string | Date).toISOString() : null,
+    publishStatus: row.published_at ? 'published' : 'scheduled',
   };
 }
 
 export async function dbUpsertWorksheet(
   ws: Worksheet,
   isNew: boolean,
-  explicitSortOrder?: number
+  explicitSortOrder?: number,
+  scheduleOpts?: { publishAt?: string | null; publishedAt?: string | null }
 ): Promise<void> {
   await ensureDatabaseSchema();
   const sql = getSql();
   const payload = JSON.stringify(ws);
+  const hasScheduleOpts = scheduleOpts !== undefined;
+  const publishAtVal = scheduleOpts?.publishAt ?? null;
+  const publishedAtVal =
+    scheduleOpts?.publishedAt !== undefined
+      ? scheduleOpts.publishedAt
+      : isNew
+      ? new Date().toISOString()
+      : null;
 
   if (isNew) {
     let order = explicitSortOrder;
@@ -331,14 +360,39 @@ export async function dbUpsertWorksheet(
       order = Number(minRows[0]?.next_order ?? 0);
     }
     await sql`
-      INSERT INTO worksheets (slug, id, subject, title, data, sort_order, updated_at)
-      VALUES (${ws.slug}, ${ws.id}, ${ws.subject}, ${ws.title}, ${payload}::jsonb, ${order}, NOW())
+      INSERT INTO worksheets (slug, id, subject, title, data, sort_order, publish_at, published_at, updated_at)
+      VALUES (
+        ${ws.slug},
+        ${ws.id},
+        ${ws.subject},
+        ${ws.title},
+        ${payload}::jsonb,
+        ${order},
+        ${publishAtVal}::timestamptz,
+        ${publishedAtVal}::timestamptz,
+        NOW()
+      )
       ON CONFLICT (slug) DO UPDATE SET
         id = EXCLUDED.id,
         subject = EXCLUDED.subject,
         title = EXCLUDED.title,
         data = EXCLUDED.data,
+        publish_at = CASE WHEN ${hasScheduleOpts} THEN EXCLUDED.publish_at ELSE worksheets.publish_at END,
+        published_at = CASE WHEN ${hasScheduleOpts} THEN EXCLUDED.published_at ELSE worksheets.published_at END,
         updated_at = NOW()
+    `;
+  } else if (hasScheduleOpts) {
+    await sql`
+      UPDATE worksheets
+      SET
+        id = ${ws.id},
+        subject = ${ws.subject},
+        title = ${ws.title},
+        data = ${payload}::jsonb,
+        publish_at = ${publishAtVal}::timestamptz,
+        published_at = ${publishedAtVal}::timestamptz,
+        updated_at = NOW()
+      WHERE slug = ${ws.slug}
     `;
   } else {
     await sql`
@@ -352,6 +406,52 @@ export async function dbUpsertWorksheet(
       WHERE slug = ${ws.slug}
     `;
   }
+}
+
+export async function dbListDueWorksheets(): Promise<
+  Array<{ slug: string; subject: string; topics: string[] }>
+> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const rows = await sql`
+    SELECT slug, subject, data
+    FROM worksheets
+    WHERE published_at IS NULL
+      AND publish_at IS NOT NULL
+      AND publish_at <= NOW()
+    ORDER BY publish_at ASC
+  `;
+  return rows.map((r) => {
+    const data = (r.data || {}) as Partial<Worksheet>;
+    return {
+      slug: String(r.slug),
+      subject: String(r.subject),
+      topics: Array.isArray(data.topics) ? data.topics.map(String) : [],
+    };
+  });
+}
+
+export async function dbPublishWorksheetIfDue(slug: string): Promise<Worksheet | null> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const rows = await sql`
+    UPDATE worksheets
+    SET published_at = NOW(), updated_at = NOW()
+    WHERE slug = ${slug}
+      AND published_at IS NULL
+      AND publish_at IS NOT NULL
+      AND publish_at <= NOW()
+    RETURNING data, publish_at, published_at, updated_at
+  `;
+  if (rows.length === 0) return null;
+  const row = rows[0];
+  return {
+    ...(row.data as Worksheet),
+    updatedAt: row.updated_at ? new Date(row.updated_at as string | Date).toISOString() : undefined,
+    publishAt: row.publish_at ? new Date(row.publish_at as string | Date).toISOString() : null,
+    publishedAt: row.published_at ? new Date(row.published_at as string | Date).toISOString() : null,
+    publishStatus: 'published',
+  };
 }
 
 export async function dbDeleteWorksheet(slug: string): Promise<Worksheet | null> {

@@ -20,6 +20,8 @@ import {
   Check,
   Send,
   XCircle,
+  Clock,
+  Calendar,
 } from 'lucide-react';
 
 interface AdminWorksheetsTabProps {
@@ -57,13 +59,79 @@ export function AdminWorksheetsTab({
   onUpdated,
 }: AdminWorksheetsTabProps) {
   const [query, setQuery] = useState('');
+  const [statusTab, setStatusTab] = useState<'all' | 'published' | 'scheduled'>('all');
   const [subjectFilter, setSubjectFilter] = useState('');
   const [pinterestFilter, setPinterestFilter] = useState<'all' | 'rss' | 'none'>('all');
   const [sortBy, setSortBy] = useState<'default' | 'downloads' | 'views'>('default');
   const [deletingSlug, setDeletingSlug] = useState<string | null>(null);
   const [togglingSlug, setTogglingSlug] = useState<string | null>(null);
+  const [editingScheduleSlug, setEditingScheduleSlug] = useState<string | null>(null);
+  const [editingPublishAtValue, setEditingPublishAtValue] = useState<string>('');
+  const [savingScheduleSlug, setSavingScheduleSlug] = useState<string | null>(null);
   const [copiedRss, setCopiedRss] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const scheduledWorksheets = useMemo(
+    () =>
+      worksheets
+        .filter((w) => w.publishStatus === 'scheduled' || (!w.publishedAt && Boolean(w.publishAt)))
+        .sort((a, b) => {
+          const ta = a.publishAt ? new Date(a.publishAt).getTime() : 0;
+          const tb = b.publishAt ? new Date(b.publishAt).getTime() : 0;
+          return ta - tb;
+        }),
+    [worksheets]
+  );
+  const publishedCount = worksheets.length - scheduledWorksheets.length;
+
+  const formatIstanbulDate = (iso?: string | null) => {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return iso;
+    return d.toLocaleString('tr-TR', {
+      timeZone: 'Europe/Istanbul',
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    });
+  };
+
+  const toIstanbulLocalInput = (iso?: string | null) => {
+    const d = iso ? new Date(iso) : new Date(Date.now() + 3600_000);
+    if (Number.isNaN(d.getTime())) return '';
+    const parts = new Intl.DateTimeFormat('sv-SE', {
+      timeZone: 'Europe/Istanbul',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).formatToParts(d);
+    const get = (t: string) => parts.find((p) => p.type === t)?.value || '00';
+    return `${get('year')}-${get('month')}-${get('day')}T${get('hour')}:${get('minute')}`;
+  };
+
+  const handleUpdatePublishAt = async (slug: string, publishAtIso: string, label: string) => {
+    setSavingScheduleSlug(slug);
+    setErrorMsg(null);
+    try {
+      const res = await fetch(`/api/admin/worksheets/${encodeURIComponent(slug)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ publishAt: publishAtIso }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        setErrorMsg(data?.error || 'Yayın zamanı güncellenemedi.');
+      } else {
+        setEditingScheduleSlug(null);
+        onUpdated?.(label);
+      }
+    } catch {
+      setErrorMsg('Yayın zamanı güncellenirken ağ hatası oluştu.');
+    } finally {
+      setSavingScheduleSlug(null);
+    }
+  };
 
   const rssUrl = 'https://kinderesl.com/rss.xml';
   const rssCount = useMemo(
@@ -74,6 +142,9 @@ export function AdminWorksheetsTab({
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     const list = worksheets.filter((w) => {
+      const isSched = w.publishStatus === 'scheduled' || (!w.publishedAt && Boolean(w.publishAt));
+      if (statusTab === 'scheduled' && !isSched) return false;
+      if (statusTab === 'published' && isSched) return false;
       if (subjectFilter && w.subject !== subjectFilter) return false;
       const inRss = w.pinterest?.autoPublish !== false;
       if (pinterestFilter === 'rss' && !inRss) return false;
@@ -237,6 +308,149 @@ export function AdminWorksheetsTab({
           <span>{errorMsg}</span>
         </div>
       )}
+
+      {/* Yayın Durumu Sekmeleri */}
+      <div className="flex flex-wrap items-center gap-2">
+        {[
+          { id: 'all' as const, label: `Tümü (${worksheets.length})` },
+          { id: 'published' as const, label: `Yayında (${publishedCount})` },
+          { id: 'scheduled' as const, label: `Zamanlanmış (${scheduledWorksheets.length})` },
+        ].map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => setStatusTab(t.id)}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors ${
+              statusTab === t.id
+                ? 'bg-[#2E6B6B] text-white border-[#2E6B6B]'
+                : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+            }`}
+          >
+            {t.id === 'scheduled' && <Clock className="w-3.5 h-3.5" />}
+            <span>{t.label}</span>
+          </button>
+        ))}
+      </div>
+
+      {/* Zamanlanmış Çalışma Kağıtları Özel Görünümü */}
+      {statusTab === 'scheduled' ? (
+        <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
+          {scheduledWorksheets.length === 0 ? (
+            <div className="p-10 text-center space-y-2">
+              <Clock className="w-8 h-8 text-slate-300 mx-auto" />
+              <p className="text-sm font-bold text-slate-700">Zamanlanmış çalışma kağıdı yok</p>
+              <p className="text-xs text-slate-400">
+                API üzerinden gelecek tarihli <code className="font-mono">publishAt</code> ile yüklenenler burada listelenir.
+              </p>
+            </div>
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {scheduledWorksheets.map((ws) => {
+                const isEditing = editingScheduleSlug === ws.slug;
+                const isSaving = savingScheduleSlug === ws.slug;
+                return (
+                  <div
+                    key={ws.slug}
+                    className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50/70"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <img
+                        src={ws.previewImages?.[0] || '/images/og-default.jpg'}
+                        alt={ws.title}
+                        className="w-12 h-16 object-cover rounded-lg border border-slate-200 bg-slate-100 shrink-0"
+                      />
+                      <div className="min-w-0 space-y-1">
+                        <p className="text-sm font-extrabold text-slate-900 truncate">{ws.title}</p>
+                        <p className="text-[11px] text-slate-400 font-mono truncate">{ws.slug}</p>
+                        <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold">
+                          <Calendar className="w-3 h-3" />
+                          <span>Yayın: {formatIstanbulDate(ws.publishAt)} (TSİ)</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      {isEditing ? (
+                        <div className="flex flex-wrap items-center gap-2">
+                          <input
+                            type="datetime-local"
+                            value={editingPublishAtValue}
+                            onChange={(e) => setEditingPublishAtValue(e.target.value)}
+                            className="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs text-slate-800"
+                          />
+                          <button
+                            type="button"
+                            disabled={isSaving || !editingPublishAtValue}
+                            onClick={() => {
+                              // Parse as Europe/Istanbul (+03:00)
+                              const iso = new Date(`${editingPublishAtValue}:00+03:00`).toISOString();
+                              void handleUpdatePublishAt(
+                                ws.slug,
+                                iso,
+                                `"${ws.title}" yayın zamanı güncellendi.`
+                              );
+                            }}
+                            className="px-3 py-1.5 rounded-lg bg-[#2E6B6B] text-white text-xs font-bold disabled:opacity-50"
+                          >
+                            Kaydet
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEditingScheduleSlug(null)}
+                            className="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600"
+                          >
+                            İptal
+                          </button>
+                        </div>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            disabled={isSaving}
+                            onClick={() => {
+                              setEditingScheduleSlug(ws.slug);
+                              setEditingPublishAtValue(toIstanbulLocalInput(ws.publishAt));
+                            }}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                            <span>Tarihi Düzenle</span>
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isSaving}
+                            onClick={() =>
+                              void handleUpdatePublishAt(
+                                ws.slug,
+                                new Date().toISOString(),
+                                `"${ws.title}" şimdi yayınlandı!`
+                              )
+                            }
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold disabled:opacity-50"
+                          >
+                            <Send className="w-3.5 h-3.5" />
+                            <span>Şimdi Yayınla</span>
+                          </button>
+                          <button
+                            type="button"
+                            disabled={deletingSlug === ws.slug}
+                            onClick={() => handleDelete(ws)}
+                            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50"
+                            title="Sil"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      ) : (
+        <>
 
       {/* Arama, Konu ve Pinterest Filtresi */}
       <div className="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col md:flex-row gap-3">
@@ -437,6 +651,8 @@ export function AdminWorksheetsTab({
           </div>
         )}
       </div>
+        </>
+      )}
     </div>
   );
 }

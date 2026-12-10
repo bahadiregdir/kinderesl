@@ -137,6 +137,70 @@ async function parseUpsertPayload(request: Request): Promise<{
   return { rawMeta, formData: null };
 }
 
+function resolvePublishSchedule(
+  rawPublishAt: unknown,
+  current: Worksheet | null
+): {
+  provided: boolean;
+  publishAt: string | null;
+  publishedAt: string | null;
+  status: 'scheduled' | 'published';
+} {
+  if (rawPublishAt === undefined) {
+    if (current) {
+      const isPublished = Boolean(current.publishedAt) || !current.publishAt;
+      return {
+        provided: false,
+        publishAt: current.publishAt ?? null,
+        publishedAt: current.publishedAt ?? (isPublished ? new Date().toISOString() : null),
+        status: isPublished ? 'published' : 'scheduled',
+      };
+    }
+    const nowIso = new Date().toISOString();
+    return { provided: false, publishAt: null, publishedAt: nowIso, status: 'published' };
+  }
+
+  if (rawPublishAt === null || rawPublishAt === '') {
+    const nowIso = new Date().toISOString();
+    return {
+      provided: true,
+      publishAt: null,
+      publishedAt: current?.publishedAt || nowIso,
+      status: 'published',
+    };
+  }
+
+  if (typeof rawPublishAt !== 'string') {
+    throw new WorksheetValidationError(400, {
+      publishAt: 'publishAt must be an ISO 8601 date string or null.',
+    });
+  }
+
+  const parsed = new Date(rawPublishAt.trim());
+  if (Number.isNaN(parsed.getTime())) {
+    throw new WorksheetValidationError(400, {
+      publishAt: 'Invalid ISO 8601 publishAt timestamp.',
+    });
+  }
+
+  const iso = parsed.toISOString();
+  if (parsed.getTime() > Date.now()) {
+    return {
+      provided: true,
+      publishAt: iso,
+      publishedAt: null,
+      status: 'scheduled',
+    };
+  }
+
+  return {
+    provided: true,
+    publishAt: iso,
+    publishedAt: current?.publishedAt || new Date().toISOString(),
+    status: 'published',
+  };
+}
+
 export async function upsertWorksheetFromRequest(
   request: Request,
   options: { upsert?: boolean; dryRun?: boolean; forcedSlug?: string } = {}
@@ -300,6 +364,11 @@ export async function upsertWorksheetFromRequest(
     finalWorksheet.pinterestPinImage = finalWorksheet.previewImages[0];
   }
 
+  const schedule = resolvePublishSchedule(rawMeta.publishAt, current);
+  finalWorksheet.publishAt = schedule.publishAt;
+  finalWorksheet.publishedAt = schedule.publishedAt;
+  finalWorksheet.publishStatus = schedule.status;
+
   const siteUrl = getSiteUrl();
   const buildApiUrls = () => ({
     slug: finalWorksheet.slug,
@@ -310,6 +379,9 @@ export async function upsertWorksheetFromRequest(
     pinUrl: toAbsoluteAssetUrl(finalWorksheet.pinterestPinImage, siteUrl),
     inRss: finalWorksheet.pinterest?.autoPublish !== false,
     published: finalWorksheet.published !== false,
+    status: schedule.status,
+    publishAt: schedule.publishAt,
+    publishedAt: schedule.publishedAt,
   });
 
   if (useDb) {
@@ -319,23 +391,28 @@ export async function upsertWorksheetFromRequest(
         `cms: save local assets for ${finalWorksheet.slug}`
       );
     }
-    await dbUpsertWorksheet(finalWorksheet, !current);
+    await dbUpsertWorksheet(finalWorksheet, !current, undefined, {
+      publishAt: schedule.publishAt,
+      publishedAt: schedule.publishedAt,
+    });
     if (replacedUrls.length > 0) {
       await removeOldAssetUrls(replacedUrls);
     }
     const audioResult = await ensureAudioForWorksheetVocabulary(finalWorksheet.vocabulary || []);
-    revalidateCatalog(finalWorksheet.slug, {
-      subject: finalWorksheet.subject,
-      topics: finalWorksheet.topics,
-    });
-    if (finalWorksheet.published !== false) {
-      const indexUrls = [
-        `${siteUrl}/worksheets/${finalWorksheet.slug}`,
-        `${siteUrl}/worksheets`,
-        `${siteUrl}/worksheets/${finalWorksheet.subject}`,
-        ...(finalWorksheet.topics || []).map((t) => `${siteUrl}/topics/${t}`),
-      ];
-      void submitIndexNowUrls(indexUrls);
+    if (schedule.status === 'published') {
+      revalidateCatalog(finalWorksheet.slug, {
+        subject: finalWorksheet.subject,
+        topics: finalWorksheet.topics,
+      });
+      if (finalWorksheet.published !== false) {
+        const indexUrls = [
+          `${siteUrl}/worksheets/${finalWorksheet.slug}`,
+          `${siteUrl}/worksheets`,
+          `${siteUrl}/worksheets/${finalWorksheet.subject}`,
+          ...(finalWorksheet.topics || []).map((t) => `${siteUrl}/topics/${t}`),
+        ];
+        void submitIndexNowUrls(indexUrls);
+      }
     }
 
     const nextList = current
@@ -439,15 +516,46 @@ export async function patchWorksheetMetadata(
     currentSlug: current.slug,
   });
 
+  const schedule = resolvePublishSchedule(normalizedPatch.publishAt, current);
+  updatedWorksheet.publishAt = schedule.publishAt;
+  updatedWorksheet.publishedAt = schedule.publishedAt;
+  updatedWorksheet.publishStatus = schedule.status;
+
   const siteUrl = getSiteUrl();
 
   if (useDb) {
-    await dbUpsertWorksheet(updatedWorksheet, false);
-    revalidateCatalog(updatedWorksheet.slug);
+    await dbUpsertWorksheet(
+      updatedWorksheet,
+      false,
+      undefined,
+      schedule.provided
+        ? { publishAt: schedule.publishAt, publishedAt: schedule.publishedAt }
+        : undefined
+    );
+    const transitionedToLive = !current.publishedAt && schedule.status === 'published';
+    const transitionedToScheduled = Boolean(current.publishedAt) && schedule.status === 'scheduled';
+    if (schedule.status === 'published' || transitionedToScheduled) {
+      revalidateCatalog(updatedWorksheet.slug, {
+        subject: updatedWorksheet.subject,
+        topics: updatedWorksheet.topics,
+      });
+    }
+    if (transitionedToLive && updatedWorksheet.published !== false) {
+      const indexUrls = [
+        `${siteUrl}/worksheets/${updatedWorksheet.slug}`,
+        `${siteUrl}/worksheets`,
+        `${siteUrl}/worksheets/${updatedWorksheet.subject}`,
+        ...(updatedWorksheet.topics || []).map((t) => `${siteUrl}/topics/${t}`),
+      ];
+      void submitIndexNowUrls(indexUrls);
+    }
     return {
       slug: updatedWorksheet.slug,
       pageUrl: `${siteUrl}/worksheets/${updatedWorksheet.slug}`,
       published: updatedWorksheet.published !== false,
+      status: schedule.status,
+      publishAt: schedule.publishAt,
+      publishedAt: schedule.publishedAt,
       inRss: updatedWorksheet.pinterest?.autoPublish !== false,
       updatedAt: updatedWorksheet.dateModified,
       worksheet: updatedWorksheet,

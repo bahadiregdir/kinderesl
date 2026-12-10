@@ -1,0 +1,111 @@
+import { NextResponse } from 'next/server';
+import { getSiteUrl } from '@/config/site';
+import { months } from '@/data/months';
+import { topics } from '@/data/topics';
+import {
+  dbListDueWorksheets,
+  dbPublishWorksheetIfDue,
+  isDatabaseConfigured,
+} from '@/lib/db';
+import { sendCustomEmail } from '@/lib/email';
+import { submitIndexNowUrls } from '@/lib/indexnow';
+import { revalidateCatalog } from '@/lib/revalidation';
+
+const ALERT_EMAIL = 'hello@kinderesl.com';
+
+async function sendAlertEmail(subject: string, details: string): Promise<void> {
+  try {
+    await sendCustomEmail({
+      to: ALERT_EMAIL,
+      subject: `[KinderESL Cron Alert] ${subject}`,
+      html: `<p><strong>Worksheet Publish Cron Alert</strong></p><pre style="white-space:pre-wrap;font-family:monospace;">${details
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')}</pre>`,
+      text: details,
+    });
+  } catch (alertErr) {
+    console.error('[cron/worksheet-publish] Failed to send alert email:', alertErr);
+  }
+}
+
+export async function GET(request: Request) {
+  const cronSecret = process.env.CRON_SECRET?.trim();
+  const authHeader = request.headers.get('authorization')?.trim() || '';
+  if (!cronSecret || authHeader !== `Bearer ${cronSecret}`) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
+  if (!isDatabaseConfigured()) {
+    return NextResponse.json({ error: 'Database not configured' }, { status: 503 });
+  }
+
+  const { searchParams } = new URL(request.url);
+  const dryRun = searchParams.get('dryRun') === '1';
+
+  try {
+    const dueRows = await dbListDueWorksheets();
+
+    if (dryRun) {
+      return NextResponse.json({
+        ok: true,
+        dryRun: true,
+        due: dueRows.map((r) => r.slug),
+        published: [],
+      });
+    }
+
+    const publishedSlugs: string[] = [];
+    const siteUrl = getSiteUrl();
+    const indexUrls = new Set<string>();
+
+    for (const row of dueRows) {
+      const ws = await dbPublishWorksheetIfDue(row.slug);
+      if (!ws) continue;
+
+      publishedSlugs.push(ws.slug);
+      revalidateCatalog(ws.slug, {
+        subject: ws.subject,
+        topics: ws.topics,
+      });
+
+      if (ws.published !== false) {
+        indexUrls.add(`${siteUrl}/worksheets/${ws.slug}`);
+        indexUrls.add(`${siteUrl}/worksheets`);
+        indexUrls.add(`${siteUrl}/worksheets/${ws.subject}`);
+
+        for (const t of ws.topics || []) {
+          if (t) indexUrls.add(`${siteUrl}/topics/${t}`);
+        }
+
+        const matchedMonths = new Set<number>(ws.months || []);
+        for (const topicSlug of ws.topics || []) {
+          const topicMeta = topics.find((t) => t.slug === topicSlug);
+          if (topicMeta) {
+            for (const m of topicMeta.curriculumMonths) matchedMonths.add(m);
+          }
+        }
+        for (const mNum of matchedMonths) {
+          const mMeta = months.find((m) => m.monthNumber === mNum);
+          if (mMeta) indexUrls.add(`${siteUrl}/preschool-themes/${mMeta.slug}`);
+        }
+      }
+    }
+
+    let indexNow: unknown = null;
+    if (indexUrls.size > 0) {
+      indexNow = await submitIndexNowUrls(Array.from(indexUrls));
+    }
+
+    return NextResponse.json({
+      ok: true,
+      published: publishedSlugs,
+      indexNow,
+    });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'Worksheet publish cron error';
+    console.error('[cron/worksheet-publish]', err);
+    await sendAlertEmail('Worksheet Publish Cron Failed', `${msg}\n\n${String(err)}`);
+    return NextResponse.json({ error: msg }, { status: 500 });
+  }
+}

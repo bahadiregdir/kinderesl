@@ -79,6 +79,9 @@ export interface Worksheet {
   viewCount?: number;
   seoTitle?: string;
   published?: boolean;
+  publishAt?: string | null;
+  publishedAt?: string | null;
+  publishStatus?: 'scheduled' | 'published';
   pinterest?: {
     autoPublish: boolean;
     rssQueuedAt?: string;

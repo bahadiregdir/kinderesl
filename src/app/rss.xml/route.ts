@@ -30,11 +30,17 @@ export async function GET(request: Request) {
     : undefined;
 
   const allWorksheets = await fetchAllWorksheets();
-  const items = allWorksheets.filter((ws) => {
-    if (ws.pinterest?.autoPublish === false) return false;
-    if (subjectFilter && ws.subject !== subjectFilter) return false;
-    return true;
-  });
+  const items = allWorksheets
+    .filter((ws) => {
+      if (ws.pinterest?.autoPublish === false) return false;
+      if (subjectFilter && ws.subject !== subjectFilter) return false;
+      return true;
+    })
+    .sort((a, b) => {
+      const ta = new Date(a.publishedAt || a.datePublished || 0).getTime();
+      const tb = new Date(b.publishedAt || b.datePublished || 0).getTime();
+      return tb - ta;
+    });
 
   const channelTitle = subjectMeta
     ? `${siteConfig.name} — ${subjectMeta.shortTitle} Free Printables`
@@ -51,7 +57,7 @@ export async function GET(request: Request) {
 
   const lastBuildDate =
     items.length > 0
-      ? toRfc2822(items[0].pinterest?.rssQueuedAt || items[0].dateModified || items[0].datePublished)
+      ? toRfc2822(items[0].publishedAt || items[0].pinterest?.rssQueuedAt || items[0].dateModified || items[0].datePublished)
       : new Date().toUTCString();
 
   const itemsXml = items
@@ -65,7 +71,7 @@ export async function GET(request: Request) {
         ws.pages > 1 ? 'pages' : 'page'
       }, free US Letter & A4 PDF printable for preschool and ESL learners.)`;
       const pubDate = toRfc2822(
-        ws.pinterest?.rssQueuedAt || ws.datePublished || ws.dateModified
+        ws.publishedAt || ws.pinterest?.rssQueuedAt || ws.datePublished || ws.dateModified
       );
 
       return [
