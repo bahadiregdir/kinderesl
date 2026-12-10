@@ -207,6 +207,7 @@ export async function ensureDatabaseSchema(): Promise<void> {
           thank_you_note TEXT,
           theme TEXT,
           pdf_url TEXT NOT NULL,
+          pdf_url_a4 TEXT,
           cover_image_url TEXT,
           items JSONB NOT NULL DEFAULT '[]'::jsonb,
           pages INTEGER NOT NULL DEFAULT 1,
@@ -223,7 +224,8 @@ export async function ensureDatabaseSchema(): Promise<void> {
         ALTER TABLE sunday_packs
           ADD COLUMN IF NOT EXISTS items JSONB NOT NULL DEFAULT '[]'::jsonb,
           ADD COLUMN IF NOT EXISTS intro TEXT,
-          ADD COLUMN IF NOT EXISTS thank_you_note TEXT
+          ADD COLUMN IF NOT EXISTS thank_you_note TEXT,
+          ADD COLUMN IF NOT EXISTS pdf_url_a4 TEXT
       `;
       await sql`
         CREATE INDEX IF NOT EXISTS idx_sunday_packs_publish_at ON sunday_packs (publish_at DESC)
@@ -2646,6 +2648,7 @@ export interface SundayPackItem {
   skills: string[];
   tip: string;
   pdfUrl: string;
+  pdfUrlA4?: string | null;
   thumbUrl?: string | null;
 }
 
@@ -2659,6 +2662,7 @@ export interface SundayPackRecord {
   thankYouNote: string | null;
   theme: string | null;
   pdfUrl: string;
+  pdfUrlA4: string | null;
   coverImageUrl: string | null;
   items: SundayPackItem[];
   pages: number;
@@ -2710,6 +2714,7 @@ function sanitizeSundayPackItems(raw: unknown): SundayPackItem[] {
         skills,
         tip: typeof obj.tip === 'string' ? obj.tip.trim() : '',
         pdfUrl,
+        pdfUrlA4: typeof obj.pdfUrlA4 === 'string' && obj.pdfUrlA4.trim() ? obj.pdfUrlA4.trim() : null,
         thumbUrl: typeof obj.thumbUrl === 'string' && obj.thumbUrl.trim() ? obj.thumbUrl.trim() : null,
       };
     })
@@ -2735,6 +2740,7 @@ function mapSundayPackRow(r: Record<string, unknown>): SundayPackRecord {
     thankYouNote: r.thank_you_note ? String(r.thank_you_note) : null,
     theme: r.theme ? String(r.theme) : null,
     pdfUrl: String(r.pdf_url),
+    pdfUrlA4: r.pdf_url_a4 ? String(r.pdf_url_a4) : null,
     coverImageUrl: r.cover_image_url ? String(r.cover_image_url) : null,
     items: sanitizeSundayPackItems(r.items),
     pages: Number(r.pages ?? 1),
@@ -2762,6 +2768,7 @@ export async function dbUpsertSundayPack(input: {
   thankYouNote?: string | null;
   theme?: string | null;
   pdfUrl: string;
+  pdfUrlA4?: string | null;
   coverImageUrl?: string | null;
   items?: SundayPackItem[];
   pages?: number;
@@ -2788,13 +2795,13 @@ export async function dbUpsertSundayPack(input: {
 
   const rows = await sql`
     INSERT INTO sunday_packs (
-      slug, title, subtitle, description, intro, thank_you_note, theme, pdf_url, cover_image_url,
+      slug, title, subtitle, description, intro, thank_you_note, theme, pdf_url, pdf_url_a4, cover_image_url,
       items, pages, ages, publish_at, status, updated_at
     )
     VALUES (
       ${cleanSlug}, ${input.title.trim()}, ${input.subtitle?.trim() || null},
       ${input.description.trim()}, ${input.intro?.trim() || null}, ${input.thankYouNote?.trim() || null},
-      ${input.theme?.trim() || null}, ${input.pdfUrl.trim()},
+      ${input.theme?.trim() || null}, ${input.pdfUrl.trim()}, ${input.pdfUrlA4?.trim() || null},
       ${input.coverImageUrl?.trim() || null}, ${itemsJson}::jsonb, ${pages}, ${ages},
       ${publishAtIso}::timestamptz, ${status}, NOW()
     )
@@ -2806,6 +2813,7 @@ export async function dbUpsertSundayPack(input: {
       thank_you_note = COALESCE(EXCLUDED.thank_you_note, sunday_packs.thank_you_note),
       theme = EXCLUDED.theme,
       pdf_url = EXCLUDED.pdf_url,
+      pdf_url_a4 = COALESCE(EXCLUDED.pdf_url_a4, sunday_packs.pdf_url_a4),
       cover_image_url = COALESCE(EXCLUDED.cover_image_url, sunday_packs.cover_image_url),
       items = EXCLUDED.items,
       pages = EXCLUDED.pages,

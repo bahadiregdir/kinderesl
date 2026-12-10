@@ -7,7 +7,6 @@ import {
   BookOpen,
   Calendar,
   CheckCircle2,
-  Download,
   Lightbulb,
   Sparkles,
 } from 'lucide-react';
@@ -19,6 +18,7 @@ import { fetchAllWorksheets } from '@/lib/worksheets-store';
 import { toWorksheetCardItem } from '@/lib/worksheet-slim';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { NewsletterBox } from '@/components/NewsletterBox';
+import { SundayPackDownloadButton } from '@/components/SundayPackDownloadButton';
 import { WorksheetCard } from '@/components/WorksheetCard';
 import { getSiteUrl } from '@/config/site';
 import { DEFAULT_OG_IMAGE, buildSeoDescription, buildSeoTitle } from '@/lib/seo-meta';
@@ -152,18 +152,16 @@ async function SundayPackDetailContent({ params }: PageProps) {
             </p>
 
             <div className="pt-2 flex flex-wrap items-center gap-3">
-              <a
-                href={pack.pdfUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#F2B544] hover:bg-[#e5a635] text-slate-950 text-sm font-extrabold shadow-xs transition-colors"
-              >
-                <Download className="w-4 h-4" />
-                <span>Download the complete pack</span>
-              </a>
+              <SundayPackDownloadButton
+                packSlug={pack.slug}
+                label="Download the complete pack"
+                pdfUrl={pack.pdfUrl}
+                pdfUrlA4={pack.pdfUrlA4}
+                variant="primary"
+              />
               <span className="text-xs text-slate-500 inline-flex items-center gap-1">
                 <Calendar className="w-3.5 h-3.5" />
-                US Letter &amp; A4 Ready · 100% Free PDF
+                {pack.pdfUrlA4 ? 'US Letter & A4 Ready · 100% Free PDF' : 'US Letter · 100% Free PDF'}
               </span>
             </div>
           </div>
@@ -221,15 +219,14 @@ async function SundayPackDetailContent({ params }: PageProps) {
                           {item.title}
                         </h3>
                       </div>
-                      <a
-                        href={item.pdfUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#2E6B6B] hover:bg-[#225151] text-white text-xs font-extrabold transition-colors shrink-0"
-                      >
-                        <Download className="w-3.5 h-3.5" />
-                        <span>Download PDF</span>
-                      </a>
+                      <SundayPackDownloadButton
+                        packSlug={pack.slug}
+                        itemSlug={item.slug}
+                        label="Download PDF"
+                        pdfUrl={item.pdfUrl}
+                        pdfUrlA4={item.pdfUrlA4}
+                        variant="secondary"
+                      />
                     </div>
 
                     {item.description && (

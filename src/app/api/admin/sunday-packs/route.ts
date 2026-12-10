@@ -86,6 +86,7 @@ export async function POST(request: Request) {
       thankYouNote: typeof body.thankYouNote === 'string' ? body.thankYouNote : null,
       theme: typeof body.theme === 'string' ? body.theme : null,
       pdfUrl,
+      pdfUrlA4: typeof body.pdfUrlA4 === 'string' ? body.pdfUrlA4 : null,
       coverImageUrl: typeof body.coverImageUrl === 'string' ? body.coverImageUrl : null,
       items: Array.isArray(body.items) ? (body.items as SundayPackItem[]) : [],
       pages: Number(body.pages) || 1,

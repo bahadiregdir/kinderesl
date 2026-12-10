@@ -383,7 +383,7 @@ export function buildSundayPackEmail(
     ctaLabel: 'Open Sunday Pack & Download PDFs',
     ctaUrl: detailUrl,
     secondaryNote:
-      'Subscribers get early access every Sunday! This pack also unlocks publicly on kinderesl.com/sunday-packs on Monday.',
+      'Subscribers get early access every Sunday! Available in US Letter and A4. This pack also unlocks publicly on kinderesl.com/sunday-packs on Monday.',
     unsubscribeUrl,
   });
 }
