@@ -32,7 +32,7 @@ function sanitizePagePath(raw: unknown): string | null {
 export async function POST(request: Request) {
   try {
     const ip = getClientIp(request);
-    const rate = checkRateLimit(`feedback:${ip}`, 8, 10 * 60_000);
+    const rate = checkRateLimit(`feedback:${ip}`, 15, 10 * 60_000);
     if (!rate.allowed) {
       return NextResponse.json(
         { error: 'Too many feedback submissions. Please wait a few minutes and try again.' },
@@ -46,7 +46,7 @@ export async function POST(request: Request) {
     }
 
     // Lightweight honeypot anti-spam check
-    const honeypot = typeof body.website === 'string' ? body.website.trim() : '';
+    const honeypot = typeof body.ke_hp_check === 'string' ? body.ke_hp_check.trim() : '';
     if (honeypot.length > 0) {
       return NextResponse.json({ ok: true, id: 0 });
     }

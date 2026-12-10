@@ -10,6 +10,7 @@ import {
   RefreshCw,
   Search,
   Trash2,
+  X,
 } from 'lucide-react';
 import type { FeedbackStatus, SiteFeedbackRecord } from '@/lib/db';
 
@@ -29,6 +30,7 @@ export function AdminFeedbackTab({
   const [filter, setFilter] = useState<'all' | FeedbackStatus>('all');
   const [search, setSearch] = useState('');
   const [busyId, setBusyId] = useState<number | null>(null);
+  const [selectedItem, setSelectedItem] = useState<SiteFeedbackRecord | null>(null);
 
   const loadFeedback = useCallback(async () => {
     setLoading(true);
@@ -73,6 +75,9 @@ export function AdminFeedbackTab({
       setItems((prev) =>
         prev.map((row) => (row.id === item.id ? { ...row, status: nextStatus } : row))
       );
+      setSelectedItem((prev) =>
+        prev && prev.id === item.id ? { ...prev, status: nextStatus } : prev
+      );
       const nextUnresolved =
         nextStatus === 'reviewed' ? Math.max(0, unresolvedCount - 1) : unresolvedCount + 1;
       setUnresolvedCount(nextUnresolved);
@@ -104,6 +109,7 @@ export function AdminFeedbackTab({
         return;
       }
       setItems((prev) => prev.filter((row) => row.id !== item.id));
+      setSelectedItem((prev) => (prev && prev.id === item.id ? null : prev));
       setTotalCount((c) => Math.max(0, c - 1));
       if (item.status === 'unresolved') {
         const nextUnresolved = Math.max(0, unresolvedCount - 1);
@@ -292,24 +298,133 @@ export function AdminFeedbackTab({
                 </div>
 
                 {/* Safe escaped text rendering */}
-                <p className="text-sm text-slate-800 whitespace-pre-wrap break-words leading-relaxed">
+                <p className="text-sm text-slate-800 whitespace-pre-wrap break-words leading-relaxed line-clamp-4">
                   {item.message}
                 </p>
 
-                {item.email && (
-                  <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center gap-1.5 text-xs text-slate-600">
-                    <Mail className="w-3.5 h-3.5 text-slate-400" />
-                    <a
-                      href={`mailto:${item.email}`}
-                      className="font-medium text-[#2E6B6B] hover:underline"
-                    >
-                      {item.email}
-                    </a>
-                  </div>
+                {(item.message.length > 240 || item.message.split('\n').length > 4) && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedItem(item)}
+                    className="mt-2 text-xs font-bold text-[#2E6B6B] hover:underline"
+                  >
+                    Tamamını Oku →
+                  </button>
                 )}
+
+                <div className="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                  {item.email ? (
+                    <div className="flex items-center gap-1.5">
+                      <Mail className="w-3.5 h-3.5 text-slate-400" />
+                      <a
+                        href={`mailto:${item.email}`}
+                        className="font-medium text-[#2E6B6B] hover:underline"
+                      >
+                        {item.email}
+                      </a>
+                    </div>
+                  ) : (
+                    <span className="text-[11px] text-slate-400">Anonim gönderim</span>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => setSelectedItem(item)}
+                    className="text-[11px] font-semibold text-slate-500 hover:text-slate-800"
+                  >
+                    Detay Penceresini Aç
+                  </button>
+                </div>
               </div>
             );
           })}
+        </div>
+      )}
+
+      {/* Detail Modal for Long Messages */}
+      {selectedItem && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-[2px]"
+          role="dialog"
+          aria-modal="true"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setSelectedItem(null);
+          }}
+        >
+          <div className="relative w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-slate-200 p-6 max-h-[85vh] flex flex-col gap-4">
+            <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-3">
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <span
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-bold text-[11px] ${
+                      selectedItem.status === 'reviewed'
+                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                        : 'bg-amber-50 text-amber-800 border border-amber-200'
+                    }`}
+                  >
+                    {selectedItem.status === 'reviewed' ? 'İncelendi' : 'Açık'}
+                  </span>
+                  <span className="text-slate-500">
+                    {new Date(selectedItem.createdAt).toLocaleString('tr-TR', {
+                      dateStyle: 'medium',
+                      timeStyle: 'short',
+                    })}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-600">
+                  Kaynak:{' '}
+                  <strong className="text-slate-800">
+                    {selectedItem.pageContext || selectedItem.pagePath || 'Genel Site'}
+                  </strong>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedItem(null)}
+                className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+                aria-label="Kapat"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="overflow-y-auto pr-1 text-sm text-slate-800 whitespace-pre-wrap break-words leading-relaxed">
+              {selectedItem.message}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
+              {selectedItem.email ? (
+                <a
+                  href={`mailto:${selectedItem.email}`}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2E6B6B] hover:underline"
+                >
+                  <Mail className="w-3.5 h-3.5" />
+                  <span>{selectedItem.email}</span>
+                </a>
+              ) : (
+                <span className="text-xs text-slate-400">E-posta bırakılmadı</span>
+              )}
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={busyId === selectedItem.id}
+                  onClick={() => handleToggleStatus(selectedItem)}
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 hover:bg-slate-50"
+                >
+                  {selectedItem.status === 'reviewed' ? 'Tekrar Aç' : 'İncelendi İşaretle'}
+                </button>
+                <button
+                  type="button"
+                  disabled={busyId === selectedItem.id}
+                  onClick={() => handleDelete(selectedItem)}
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold text-red-600 border border-red-200 hover:bg-red-50"
+                >
+                  Sil
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </div>
