@@ -21,6 +21,7 @@ import { NewsletterBox } from '@/components/NewsletterBox';
 import { SundayPackDownloadButton } from '@/components/SundayPackDownloadButton';
 import { FeedbackTrigger } from '@/components/FeedbackTrigger';
 import { WorksheetCard } from '@/components/WorksheetCard';
+import { AdUnit } from '@/components/AdUnit';
 import { getSiteUrl } from '@/config/site';
 import { DEFAULT_OG_IMAGE, buildSeoDescription, buildSeoTitle } from '@/lib/seo-meta';
 
@@ -288,6 +289,9 @@ async function SundayPackDetailContent({ params }: PageProps) {
           />
         </div>
       </section>
+
+      {/* Banner Ad Slot */}
+      <AdUnit slotType="in-content" />
 
       {/* Weekly Newsletter */}
       <section className="space-y-3">

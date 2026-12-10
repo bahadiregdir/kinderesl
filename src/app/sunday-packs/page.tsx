@@ -5,6 +5,7 @@ import { Calendar, Download, Sparkles, ArrowRight } from 'lucide-react';
 import { fetchPublishedSundayPacks } from '@/lib/sunday-packs-store';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { NewsletterBox } from '@/components/NewsletterBox';
+import { AdUnit } from '@/components/AdUnit';
 import { getSiteUrl } from '@/config/site';
 import { DEFAULT_OG_IMAGE, buildSeoDescription, buildSeoTitle } from '@/lib/seo-meta';
 
@@ -157,6 +158,8 @@ export default function SundayPacksPage() {
       >
         <SundayPacksList />
       </Suspense>
+
+      <AdUnit slotType="in-content" />
 
       <NewsletterBox source="sunday-packs" />
     </main>
