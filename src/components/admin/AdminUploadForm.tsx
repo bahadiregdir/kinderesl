@@ -257,6 +257,26 @@ export function AdminUploadForm({
   const [pinterestAutoPublish, setPinterestAutoPublish] = useState(
     editingWorksheet ? editingWorksheet.pinterest?.autoPublish !== false : true
   );
+  const [publishMode, setPublishMode] = useState<'now' | 'schedule'>(
+    editingWorksheet && (editingWorksheet.publishStatus === 'scheduled' || (!editingWorksheet.publishedAt && Boolean(editingWorksheet.publishAt)))
+      ? 'schedule'
+      : 'now'
+  );
+  const [publishAtLocal, setPublishAtLocal] = useState<string>(() => {
+    const base = editingWorksheet?.publishAt
+      ? new Date(editingWorksheet.publishAt)
+      : new Date(Date.now() + 24 * 3600_000);
+    const parts = new Intl.DateTimeFormat('sv-SE', {
+      timeZone: 'Europe/Istanbul',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).formatToParts(base);
+    const get = (t: string) => parts.find((p) => p.type === t)?.value || '00';
+    return `${get('year')}-${get('month')}-${get('day')}T${get('hour')}:${get('minute')}`;
+  });
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -467,6 +487,10 @@ export function AdminUploadForm({
             }
           : {}),
       },
+      publishAt:
+        publishMode === 'schedule' && publishAtLocal
+          ? new Date(`${publishAtLocal}:00+03:00`).toISOString()
+          : null,
     };
 
     try {
@@ -1379,6 +1403,53 @@ export function AdminUploadForm({
               </div>
             </label>
 
+            {/* Yayın Zamanlaması */}
+            <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-2.5">
+              <span className="text-xs font-bold text-slate-900 block">
+                Yayın Zamanlaması
+              </span>
+              <div className="grid grid-cols-2 gap-1.5 p-1 rounded-lg bg-white border border-amber-200/80 text-xs">
+                <button
+                  type="button"
+                  onClick={() => setPublishMode('now')}
+                  className={`py-1.5 px-2.5 rounded-md font-bold transition-colors ${
+                    publishMode === 'now'
+                      ? 'bg-[#2E6B6B] text-white'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Hemen Yayınla
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPublishMode('schedule')}
+                  className={`py-1.5 px-2.5 rounded-md font-bold transition-colors ${
+                    publishMode === 'schedule'
+                      ? 'bg-amber-500 text-slate-950'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  İleri Tarihe Planla
+                </button>
+              </div>
+              {publishMode === 'schedule' && (
+                <div className="space-y-1">
+                  <label className="block text-[11px] font-semibold text-slate-700">
+                    Yayın Tarihi ve Saati (Türkiye Saati / TSİ)
+                  </label>
+                  <input
+                    type="datetime-local"
+                    value={publishAtLocal}
+                    onChange={(e) => setPublishAtLocal(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg border border-amber-300 bg-white text-xs text-slate-800"
+                  />
+                  <p className="text-[11px] text-slate-600 leading-snug">
+                    Bu zamana kadar sitede, aramada, sitemap&apos;te ve RSS&apos;te gizli kalır; <strong>Çalışma Kağıtları → Zamanlanmış</strong> sekmesinden düzenleyebilir veya anında yayınlayabilirsin.
+                  </p>
+                </div>
+              )}
+            </div>
+
             <button
               type="submit"
               disabled={submitting || renderingPdf}
@@ -1387,7 +1458,9 @@ export function AdminUploadForm({
               <Upload className="w-4 h-4" />
               <span>
                 {submitting
-                  ? 'Yayınlanıyor...'
+                  ? 'Kaydediliyor...'
+                  : publishMode === 'schedule'
+                  ? 'Çalışma Kağıdını Planla'
                   : isEdit
                   ? 'Değişiklikleri Kaydet ve Yayınla'
                   : 'Çalışma Kağıdını Sitede Yayınla'}
