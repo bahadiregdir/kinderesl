@@ -223,7 +223,9 @@ export function NameTracingGenerator() {
                     </button>
                   ))
                 ) : (
-                  <span className="text-[11px] text-slate-600">No saved classes yet</span>
+                  <span className="text-[11px] text-slate-600">
+                    Save your roster once (no login) to reuse across games &amp; tracing
+                  </span>
                 )}
               </div>
               <button

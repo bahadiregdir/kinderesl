@@ -49,6 +49,8 @@ import {
   Wand2,
   Monitor,
   Play,
+  Gamepad2,
+  Volume2,
 } from 'lucide-react';
 
 interface WorksheetDetailViewProps {
@@ -733,6 +735,63 @@ export function WorksheetDetailView({
               </div>
             </div>
 
+            {/* Contextual "Teach This Next" Bridge (above/near fold in right column) */}
+            <div className="bg-white border border-slate-200/90 rounded-2xl p-4 space-y-2.5 shadow-2xs">
+              <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                Pair with interactive activities
+              </p>
+              <div className="space-y-1.5">
+                <Link
+                  href={relatedGames[0] ? relatedGames[0].href : '/games'}
+                  className="group flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-amber-50/70 hover:bg-amber-100/80 border border-amber-200/70 text-xs font-bold text-slate-800 transition-colors"
+                >
+                  <span className="flex items-center gap-2 truncate">
+                    <Gamepad2 className="w-4 h-4 text-amber-600 shrink-0" />
+                    <span className="truncate">
+                      {relatedGames[0]
+                        ? `Play ${relatedGames[0].title}`
+                        : 'Play Ad-Free Smartboard Games'}
+                    </span>
+                  </span>
+                  <ArrowRight className="w-3.5 h-3.5 text-amber-700 shrink-0 group-hover:translate-x-0.5 transition-transform" />
+                </Link>
+
+                <Link
+                  href={
+                    insights?.useInYourWeek?.matchingListen
+                      ? `/listen/${insights.useInYourWeek.matchingListen.slug}`
+                      : '/listen'
+                  }
+                  className="group flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#F0F7F7] hover:bg-[#e1efef] border border-[#d0e3e3] text-xs font-bold text-slate-800 transition-colors"
+                >
+                  <span className="flex items-center gap-2 truncate">
+                    <Volume2 className="w-4 h-4 text-[#2E6B6B] shrink-0" />
+                    <span className="truncate">
+                      {insights?.useInYourWeek?.matchingListen
+                        ? `Listen & Learn: ${insights.useInYourWeek.matchingListen.title}`
+                        : 'Listen & Learn Audio Boards'}
+                    </span>
+                  </span>
+                  <ArrowRight className="w-3.5 h-3.5 text-[#2E6B6B] shrink-0 group-hover:translate-x-0.5 transition-transform" />
+                </Link>
+
+                <Link
+                  href={relatedTools[0] ? relatedTools[0].href : '/tools'}
+                  className="group flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-50/70 hover:bg-emerald-100/80 border border-emerald-200/70 text-xs font-bold text-slate-800 transition-colors"
+                >
+                  <span className="flex items-center gap-2 truncate">
+                    <Wand2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <span className="truncate">
+                      {relatedTools[0]
+                        ? `Make your own: ${relatedTools[0].title}`
+                        : 'Create Custom PDFs (Tools)'}
+                    </span>
+                  </span>
+                  <ArrowRight className="w-3.5 h-3.5 text-emerald-700 shrink-0 group-hover:translate-x-0.5 transition-transform" />
+                </Link>
+              </div>
+            </div>
+
             {/* What's Inside Checklist Box */}
             {whatsInside && whatsInside.length > 0 && (
               <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-5 space-y-3">
@@ -1210,6 +1269,33 @@ export function WorksheetDetailView({
               >
                 More options (A4, Audio QR)
               </button>
+            </div>
+            <div className="pt-1.5 mt-1 border-t border-slate-700/80 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
+              <span className="text-slate-400">Next for your lesson:</span>
+              <Link
+                href={relatedGames[0] ? relatedGames[0].href : '/games'}
+                className="inline-flex items-center gap-1 font-bold text-amber-300 hover:text-amber-200"
+              >
+                <Gamepad2 className="w-3 h-3" />
+                <span>{relatedGames[0] ? relatedGames[0].title : 'Smartboard Games'} →</span>
+              </Link>
+              {insights?.useInYourWeek?.matchingListen ? (
+                <Link
+                  href={`/listen/${insights.useInYourWeek.matchingListen.slug}`}
+                  className="inline-flex items-center gap-1 font-bold text-teal-300 hover:text-teal-200"
+                >
+                  <Volume2 className="w-3 h-3" />
+                  <span>Audio Board →</span>
+                </Link>
+              ) : (
+                <Link
+                  href={relatedTools[0] ? relatedTools[0].href : '/tools'}
+                  className="inline-flex items-center gap-1 font-bold text-emerald-300 hover:text-emerald-200"
+                >
+                  <Wand2 className="w-3 h-3" />
+                  <span>{relatedTools[0] ? relatedTools[0].title : 'Teaching Tools'} →</span>
+                </Link>
+              )}
             </div>
           </div>
           <button
