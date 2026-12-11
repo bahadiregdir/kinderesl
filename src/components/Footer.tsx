@@ -174,8 +174,49 @@ export function Footer() {
         </div>
 
         {/* Bottom copyright */}
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-4">
+        <div className="pt-6 flex flex-col md:flex-row items-center justify-between text-xs text-slate-400 gap-4">
           <p>© 2026 KinderESL.com. All rights reserved.</p>
+          <span
+            style={{
+              display: 'inline-block',
+              textAlign: 'center',
+              fontFamily: 'system-ui,sans-serif',
+              lineHeight: 1,
+            }}
+          >
+            <a
+              href="https://tools.launchllama.co/products/kinderesl"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ display: 'block', lineHeight: 0 }}
+            >
+              <img
+                src="https://tools.launchllama.co/featured-badge.png?v=2"
+                alt="Launch Llama Tools"
+                width={200}
+                height={52}
+                style={{ display: 'block', border: 0 }}
+              />
+            </a>
+            <a
+              href="https://mcpshelf.co/?utm_source=badge&utm_medium=referral"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                display: 'block',
+                marginTop: '-2px',
+                paddingTop: 0,
+                fontSize: '7px',
+                fontWeight: 600,
+                color: '#888',
+                textDecoration: 'none',
+                lineHeight: 1,
+                letterSpacing: '0.02em',
+              }}
+            >
+              Launch MCP
+            </a>
+          </span>
           <p className="flex items-center gap-1">
             <span>Designed with</span>
             <Heart className="w-3.5 h-3.5 text-red-500 fill-red-500" />
