@@ -193,8 +193,8 @@ export function Footer() {
               <img
                 src="https://tools.launchllama.co/featured-badge.png?v=2"
                 alt="Launch Llama Tools"
-                width={200}
-                height={52}
+                width={140}
+                height={36}
                 style={{ display: 'block', border: 0 }}
               />
             </a>
