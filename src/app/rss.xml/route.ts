@@ -37,8 +37,8 @@ export async function GET(request: Request) {
       return true;
     })
     .sort((a, b) => {
-      const ta = new Date(a.publishedAt || a.datePublished || 0).getTime();
-      const tb = new Date(b.publishedAt || b.datePublished || 0).getTime();
+      const ta = new Date(a.publishedAt || a.publishAt || a.datePublished || 0).getTime();
+      const tb = new Date(b.publishedAt || b.publishAt || b.datePublished || 0).getTime();
       return tb - ta;
     });
 
@@ -57,7 +57,7 @@ export async function GET(request: Request) {
 
   const lastBuildDate =
     items.length > 0
-      ? toRfc2822(items[0].publishedAt || items[0].pinterest?.rssQueuedAt || items[0].dateModified || items[0].datePublished)
+      ? toRfc2822(items[0].publishedAt || items[0].publishAt || items[0].pinterest?.rssQueuedAt || items[0].dateModified || items[0].datePublished)
       : new Date().toUTCString();
 
   const itemsXml = items
@@ -71,7 +71,7 @@ export async function GET(request: Request) {
         ws.pages > 1 ? 'pages' : 'page'
       }, free US Letter & A4 PDF printable for preschool and ESL learners.)`;
       const pubDate = toRfc2822(
-        ws.publishedAt || ws.pinterest?.rssQueuedAt || ws.datePublished || ws.dateModified
+        ws.publishedAt || ws.publishAt || ws.pinterest?.rssQueuedAt || ws.datePublished || ws.dateModified
       );
 
       return [

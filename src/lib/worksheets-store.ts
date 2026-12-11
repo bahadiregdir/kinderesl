@@ -24,7 +24,13 @@ export async function fetchAllWorksheets(): Promise<Worksheet[]> {
     try {
       const rows = await dbListWorksheets();
       if (rows.length > 0) {
-        return rows.filter((w) => w.published !== false && Boolean(w.publishedAt));
+        const nowMs = Date.now();
+        return rows.filter(
+          (w) =>
+            w.published !== false &&
+            (Boolean(w.publishedAt) ||
+              (Boolean(w.publishAt) && new Date(w.publishAt!).getTime() <= nowMs))
+        );
       }
     } catch (err) {
       console.error('Neon fetchAllWorksheets failed, falling back to local JSON:', err);
