@@ -1,0 +1,31 @@
+name: KinderESL Scheduled Publish & Sunday Pack Cron
+
+on:
+  schedule:
+    # Runs at minute 5 of every hour (UTC) so 13:00 UTC and custom-hour schedules publish promptly
+    - cron: '5 * * * *'
+  workflow_dispatch:
+
+jobs:
+  run-crons:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish due worksheets
+        run: |
+          status=$(curl -sS -o /tmp/ws.json -w "%{http_code}" \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            "https://kinderesl.com/api/cron/worksheet-publish")
+          echo "worksheet-publish HTTP $status"
+          cat /tmp/ws.json
+          echo ""
+          test "$status" -ge 200 -a "$status" -lt 300
+
+      - name: Send due Sunday Packs
+        run: |
+          status=$(curl -sS -o /tmp/sp.json -w "%{http_code}" \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            "https://kinderesl.com/api/cron/sunday-pack-send")
+          echo "sunday-pack-send HTTP $status"
+          cat /tmp/sp.json
+          echo ""
+          test "$status" -ge 200 -a "$status" -lt 300
