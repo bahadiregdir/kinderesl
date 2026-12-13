@@ -112,7 +112,7 @@ export function AdminLiveTab({ onLiveCountChange }: AdminLiveTabProps) {
       void loadLive(activeController.signal);
     };
 
-    const timer = window.setInterval(tick, 15_000);
+    const timer = window.setInterval(tick, 60_000);
     const handleVisibility = () => {
       if (document.visibilityState === 'visible') {
         tick();

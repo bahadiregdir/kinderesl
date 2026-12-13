@@ -4,7 +4,7 @@ import { topics } from '@/data/topics';
 import siteSettingsFallback from '@/data/site-settings.json';
 import {
   dbGetSiteSettings,
-  dbListWorksheets,
+  dbListWorksheetsPublic,
   isDatabaseConfigured,
 } from '@/lib/db';
 import type {
@@ -18,11 +18,11 @@ import type {
 export async function fetchAllWorksheets(): Promise<Worksheet[]> {
   'use cache';
   cacheTag('worksheets');
-  cacheLife('hours');
+  cacheLife('days');
 
   if (isDatabaseConfigured()) {
     try {
-      const rows = await dbListWorksheets();
+      const rows = await dbListWorksheetsPublic();
       if (rows.length > 0) {
         const nowMs = Date.now();
         return rows.filter(
@@ -127,7 +127,7 @@ export async function fetchRelatedWorksheets(
 export async function fetchSiteSettings(): Promise<SiteSettings> {
   'use cache';
   cacheTag('site-settings');
-  cacheLife('hours');
+  cacheLife('days');
 
   if (isDatabaseConfigured()) {
     try {

@@ -180,7 +180,8 @@ export function SiteAnalyticsTracker() {
       if (currentPathRef.current.startsWith('/admin') || currentPathRef.current.startsWith('/api')) {
         return;
       }
-      if (Date.now() - lastInteractionAtRef.current >= 15 * 60 * 1000) return;
+      if (document.visibilityState !== 'visible') return;
+      if (Date.now() - lastInteractionAtRef.current >= 5 * 60 * 1000) return;
 
       const deviceType = window.innerWidth < 768 ? 'mobile' : 'desktop';
       sendAnalyticsBeacon(
@@ -209,7 +210,7 @@ export function SiteAnalyticsTracker() {
       }
     };
 
-    const heartbeatTimer = window.setInterval(sendHeartbeat, 30_000);
+    const heartbeatTimer = window.setInterval(sendHeartbeat, 120_000);
     window.addEventListener('pagehide', flushExit);
     document.addEventListener('visibilitychange', handleVisibilityChange);
     window.addEventListener('pointerdown', markInteraction, { passive: true });

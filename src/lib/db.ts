@@ -317,6 +317,25 @@ export async function dbListWorksheets(): Promise<
   }));
 }
 
+export async function dbListWorksheetsPublic(): Promise<Worksheet[]> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const rows = await sql`
+    SELECT
+      data,
+      publish_at,
+      published_at
+    FROM worksheets
+    ORDER BY sort_order ASC, created_at DESC
+  `;
+  return rows.map((row) => ({
+    ...(row.data as Worksheet),
+    publishAt: row.publish_at ? new Date(row.publish_at as string | Date).toISOString() : null,
+    publishedAt: row.published_at ? new Date(row.published_at as string | Date).toISOString() : null,
+    publishStatus: row.published_at ? 'published' : 'scheduled',
+  }));
+}
+
 export async function dbGetWorksheetBySlug(slug: string): Promise<Worksheet | null> {
   await ensureDatabaseSchema();
   const sql = getSql();
