@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
+import { FeedbackTrigger } from '@/components/FeedbackTrigger';
 import {
   MATCHING_PRESETS,
   buildMatchingLayout,
@@ -431,6 +432,12 @@ export function MatchingGenerator() {
           <span>
             <strong>100% Free &amp; Browser-Private:</strong> Clean black-ink pictures double as coloring prompts.
           </span>
+        </div>
+        <div className="pt-2">
+          <FeedbackTrigger
+            pageContext="Tool: Matching Worksheet Maker"
+            label="How did your printable turn out? Share quick feedback →"
+          />
         </div>
       </div>
 

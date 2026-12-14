@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
+import { FeedbackTrigger } from '@/components/FeedbackTrigger';
 import {
   BINGO_PRESETS,
   PICTURE_BINGO_PRESETS,
@@ -646,6 +647,12 @@ export function BingoGenerator() {
           <span>
             <strong>100% Free &amp; Browser-Private:</strong> Every picture or word bingo board is shuffled and built locally in your browser.
           </span>
+        </div>
+        <div className="pt-2">
+          <FeedbackTrigger
+            pageContext="Tool: Picture & Word Bingo Maker"
+            label="How did your printable turn out? Share quick feedback →"
+          />
         </div>
       </div>
 

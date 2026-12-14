@@ -17,6 +17,7 @@ import {
 import { ClipartColorToggle } from '@/components/ClipartColorToggle';
 import { getPaperLabel, type PaperSizeOption } from '@/lib/pdf-stroke-utils';
 import { trackEvent } from '@/lib/analytics';
+import { FeedbackTrigger } from '@/components/FeedbackTrigger';
 import { FileDown, Printer, Search, ShieldCheck, Sparkles } from 'lucide-react';
 
 const DOT_PRESETS = [
@@ -270,6 +271,12 @@ export function DotMarkerGenerator() {
           <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
           <span>Instant {getPaperLabel(paperSize)} PDF · Built for fine-motor dabbers.</span>
         </p>
+        <div className="pt-2 border-t border-slate-100">
+          <FeedbackTrigger
+            pageContext="Tool: Do-A-Dot Marker Maker"
+            label="How did your printable turn out? Share quick feedback →"
+          />
+        </div>
       </div>
 
       {/* Live Preview */}

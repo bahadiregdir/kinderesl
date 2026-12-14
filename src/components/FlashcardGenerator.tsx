@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
+import { FeedbackTrigger } from '@/components/FeedbackTrigger';
 import {
   FLASHCARD_PRESETS,
   buildEntriesFromClipartIds,
@@ -677,6 +678,12 @@ export function FlashcardGenerator() {
           <span>
             <strong>100% Browser-Private:</strong> Uploaded classroom images and custom decks stay inside your browser—never uploaded to any server.
           </span>
+        </div>
+        <div className="pt-2">
+          <FeedbackTrigger
+            pageContext="Tool: Flashcard Maker"
+            label="How did your printable turn out? Share quick feedback →"
+          />
         </div>
       </div>
 

@@ -13,6 +13,7 @@ import { WorksheetCard } from '@/components/WorksheetCard';
 import { trackEvent } from '@/lib/analytics';
 import { filterWorksheets } from '@/lib/worksheet-filter';
 import { smartSearch, type SearchIndexItem } from '@/lib/smart-search';
+import { FeedbackTrigger } from '@/components/FeedbackTrigger';
 import {
   Search,
   X,
@@ -382,12 +383,19 @@ export function WorksheetsCatalog({
             <p className="text-sm text-slate-600">
               Try a different keyword, or explore these popular categories and worksheets instead:
             </p>
-            <button
-              onClick={handleClearAll}
-              className="inline-flex items-center justify-center px-4 py-2 bg-[#2E6B6B] hover:bg-[#255757] text-white text-sm font-semibold rounded-lg transition-colors shadow-xs"
-            >
-              Reset All Filters
-            </button>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <button
+                onClick={handleClearAll}
+                className="inline-flex items-center justify-center px-4 py-2 bg-[#2E6B6B] hover:bg-[#255757] text-white text-sm font-semibold rounded-lg transition-colors shadow-xs"
+              >
+                Reset All Filters
+              </button>
+              <FeedbackTrigger
+                pageContext={searchQuery ? `Search (no results): "${searchQuery}"` : 'Worksheets Search'}
+                label="Tell us what worksheet you need →"
+                className="px-4 py-2 rounded-lg border border-slate-300 bg-white hover:border-[#2E6B6B] text-sm font-semibold text-slate-700"
+              />
+            </div>
           </div>
 
           {fallbackSuggestions && (

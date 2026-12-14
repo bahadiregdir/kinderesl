@@ -11,6 +11,7 @@ import { AdUnit } from '@/components/AdUnit';
 import { WorksheetCard } from '@/components/WorksheetCard';
 import { PreDownloadModal } from '@/components/PreDownloadModal';
 import { FeedbackTrigger } from '@/components/FeedbackTrigger';
+import { useFeedback } from '@/context/FeedbackContext';
 import { NewsletterBox } from '@/components/NewsletterBox';
 import { useLessonPack } from '@/context/LessonPackContext';
 import {
@@ -80,6 +81,7 @@ export function WorksheetDetailView({
   } | null>(null);
   const hasColor = Boolean(worksheet.colorPdfPath);
   const [colorMode, setColorMode] = useState<'color' | 'bw'>(hasColor ? 'color' : 'bw');
+  const { openFeedback } = useFeedback();
   const { hasItem, toggleItem } = useLessonPack();
   const inPack = hasItem(worksheet.slug);
   const relatedTools = getRelatedToolsForWorksheet(worksheet);
@@ -1296,6 +1298,18 @@ export function WorksheetDetailView({
                   <span>{relatedTools[0] ? relatedTools[0].title : 'Teaching Tools'} →</span>
                 </Link>
               )}
+            </div>
+            <div className="pt-1.5 mt-1 border-t border-slate-700/80 flex items-center justify-between text-[11px]">
+              <button
+                type="button"
+                onClick={() => {
+                  setDownloadToast(null);
+                  openFeedback({ pageContext: `Worksheet: ${title}` });
+                }}
+                className="text-slate-300 hover:text-white underline font-medium text-left"
+              >
+                Missing a topic or have an idea? Tell us →
+              </button>
             </div>
           </div>
           <button

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
+import { FeedbackTrigger } from '@/components/FeedbackTrigger';
 import {
   applyCaseMode,
   generateNameTracingPdf,
@@ -408,6 +409,12 @@ export function NameTracingGenerator() {
           <span>
             <strong>100% Private &amp; COPPA Safe:</strong> Student names are rendered directly inside your browser and are never uploaded or stored on our servers.
           </span>
+        </div>
+        <div className="pt-2">
+          <FeedbackTrigger
+            pageContext="Tool: Name Tracing Generator"
+            label="How did your printable turn out? Share quick feedback →"
+          />
         </div>
       </div>
 
