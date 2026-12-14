@@ -261,6 +261,20 @@
     "url": "https://cdn.kinderesl.com/audio/words/bird.m4a"
   },
   {
+    "id": "blocks",
+    "word": "blocks",
+    "theme": "toys",
+    "tags": [
+      "toys"
+    ],
+    "cvc": false,
+    "voice": "Zephyr",
+    "durationMs": 926,
+    "sizeBytes": 12648,
+    "localPath": "/audio/words/blocks.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/blocks.m4a"
+  },
+  {
     "id": "boat",
     "word": "boat",
     "theme": "transport",
@@ -345,6 +359,20 @@
     "sizeBytes": 13279,
     "localPath": "/audio/words/box.m4a",
     "url": "https://cdn.kinderesl.com/audio/words/box.m4a"
+  },
+  {
+    "id": "broccoli",
+    "word": "broccoli",
+    "theme": "food",
+    "tags": [
+      "food"
+    ],
+    "cvc": false,
+    "voice": "Zephyr",
+    "durationMs": 1154,
+    "sizeBytes": 15032,
+    "localPath": "/audio/words/broccoli.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/broccoli.m4a"
   },
   {
     "id": "bug",
@@ -518,6 +546,20 @@
     "sizeBytes": 10123,
     "localPath": "/audio/words/card.m4a",
     "url": "https://cdn.kinderesl.com/audio/words/card.m4a"
+  },
+  {
+    "id": "carrot",
+    "word": "carrot",
+    "theme": "food",
+    "tags": [
+      "food"
+    ],
+    "cvc": false,
+    "voice": "Zephyr",
+    "durationMs": 879,
+    "sizeBytes": 11889,
+    "localPath": "/audio/words/carrot.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/carrot.m4a"
   },
   {
     "id": "cat",
@@ -719,6 +761,34 @@
     "url": "https://cdn.kinderesl.com/audio/words/cocoa.m4a"
   },
   {
+    "id": "coin",
+    "word": "coin",
+    "theme": "numbers",
+    "tags": [
+      "numbers"
+    ],
+    "cvc": false,
+    "voice": "Zephyr",
+    "durationMs": 1069,
+    "sizeBytes": 14166,
+    "localPath": "/audio/words/coin.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/coin.m4a"
+  },
+  {
+    "id": "corn",
+    "word": "corn",
+    "theme": "food",
+    "tags": [
+      "food"
+    ],
+    "cvc": false,
+    "voice": "Zephyr",
+    "durationMs": 886,
+    "sizeBytes": 12315,
+    "localPath": "/audio/words/corn.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/corn.m4a"
+  },
+  {
     "id": "cot",
     "word": "cot",
     "theme": "household",
@@ -840,6 +910,34 @@
     "url": "https://cdn.kinderesl.com/audio/words/dog.m4a"
   },
   {
+    "id": "doll",
+    "word": "doll",
+    "theme": "toys",
+    "tags": [
+      "toys"
+    ],
+    "cvc": false,
+    "voice": "Zephyr",
+    "durationMs": 782,
+    "sizeBytes": 11897,
+    "localPath": "/audio/words/doll.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/doll.m4a"
+  },
+  {
+    "id": "dragon",
+    "word": "dragon",
+    "theme": "holidays",
+    "tags": [
+      "holidays"
+    ],
+    "cvc": false,
+    "voice": "Zephyr",
+    "durationMs": 983,
+    "sizeBytes": 12657,
+    "localPath": "/audio/words/dragon.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/dragon.m4a"
+  },
+  {
     "id": "dress",
     "word": "dress",
     "theme": "clothes",
@@ -868,6 +966,20 @@
     "url": "https://cdn.kinderesl.com/audio/words/driver.m4a"
   },
   {
+    "id": "drum",
+    "word": "drum",
+    "theme": "toys",
+    "tags": [
+      "toys"
+    ],
+    "cvc": false,
+    "voice": "Zephyr",
+    "durationMs": 979,
+    "sizeBytes": 12787,
+    "localPath": "/audio/words/drum.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/drum.m4a"
+  },
+  {
     "id": "duck",
     "word": "duck",
     "theme": "farm",
@@ -881,6 +993,20 @@
     "sizeBytes": 11828,
     "localPath": "/audio/words/duck.m4a",
     "url": "https://cdn.kinderesl.com/audio/words/duck.m4a"
+  },
+  {
+    "id": "dumplings",
+    "word": "dumplings",
+    "theme": "holidays",
+    "tags": [
+      "holidays"
+    ],
+    "cvc": false,
+    "voice": "Zephyr",
+    "durationMs": 1368,
+    "sizeBytes": 17062,
+    "localPath": "/audio/words/dumplings.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/dumplings.m4a"
   },
   {
     "id": "ear",
@@ -1012,6 +1138,20 @@
     "url": "https://cdn.kinderesl.com/audio/words/fireplace.m4a"
   },
   {
+    "id": "fireworks",
+    "word": "fireworks",
+    "theme": "holidays",
+    "tags": [
+      "holidays"
+    ],
+    "cvc": false,
+    "voice": "Zephyr",
+    "durationMs": 1863,
+    "sizeBytes": 21233,
+    "localPath": "/audio/words/fireworks.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/fireworks.m4a"
+  },
+  {
     "id": "fish",
     "word": "fish",
     "theme": "animals",
@@ -1107,6 +1247,20 @@
     "sizeBytes": 12230,
     "localPath": "/audio/words/gift.m4a",
     "url": "https://cdn.kinderesl.com/audio/words/gift.m4a"
+  },
+  {
+    "id": "giraffe",
+    "word": "giraffe",
+    "theme": "animals",
+    "tags": [
+      "animals"
+    ],
+    "cvc": false,
+    "voice": "Zephyr",
+    "durationMs": 988,
+    "sizeBytes": 13647,
+    "localPath": "/audio/words/giraffe.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/giraffe.m4a"
   },
   {
     "id": "gloves",
@@ -1309,6 +1463,20 @@
     "url": "https://cdn.kinderesl.com/audio/words/horse.m4a"
   },
   {
+    "id": "horseshoe",
+    "word": "horseshoe",
+    "theme": "spring",
+    "tags": [
+      "spring"
+    ],
+    "cvc": false,
+    "voice": "Zephyr",
+    "durationMs": 1039,
+    "sizeBytes": 13426,
+    "localPath": "/audio/words/horseshoe.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/horseshoe.m4a"
+  },
+  {
     "id": "ice-cream",
     "word": "ice cream",
     "theme": "summer",
@@ -1457,6 +1625,20 @@
     "url": "https://cdn.kinderesl.com/audio/words/leaf.m4a"
   },
   {
+    "id": "leprechaun-hat",
+    "word": "leprechaun hat",
+    "theme": "spring",
+    "tags": [
+      "spring"
+    ],
+    "cvc": false,
+    "voice": "Zephyr",
+    "durationMs": 1375,
+    "sizeBytes": 16899,
+    "localPath": "/audio/words/leprechaun-hat.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/leprechaun-hat.m4a"
+  },
+  {
     "id": "lid",
     "word": "lid",
     "theme": "food",
@@ -1471,6 +1653,20 @@
     "sizeBytes": 10608,
     "localPath": "/audio/words/lid.m4a",
     "url": "https://cdn.kinderesl.com/audio/words/lid.m4a"
+  },
+  {
+    "id": "lion",
+    "word": "lion",
+    "theme": "animals",
+    "tags": [
+      "animals"
+    ],
+    "cvc": false,
+    "voice": "Zephyr",
+    "durationMs": 979,
+    "sizeBytes": 12985,
+    "localPath": "/audio/words/lion.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/lion.m4a"
   },
   {
     "id": "listen",
@@ -1738,6 +1934,20 @@
     "url": "https://cdn.kinderesl.com/audio/words/owl.m4a"
   },
   {
+    "id": "peas",
+    "word": "peas",
+    "theme": "food",
+    "tags": [
+      "food"
+    ],
+    "cvc": false,
+    "voice": "Zephyr",
+    "durationMs": 951,
+    "sizeBytes": 12602,
+    "localPath": "/audio/words/peas.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/peas.m4a"
+  },
+  {
     "id": "pen",
     "word": "pen",
     "theme": "classroom",
@@ -1795,6 +2005,20 @@
     "url": "https://cdn.kinderesl.com/audio/words/pig.m4a"
   },
   {
+    "id": "plant",
+    "word": "plant",
+    "theme": "spring",
+    "tags": [
+      "spring"
+    ],
+    "cvc": false,
+    "voice": "Zephyr",
+    "durationMs": 809,
+    "sizeBytes": 11695,
+    "localPath": "/audio/words/plant.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/plant.m4a"
+  },
+  {
     "id": "polar-bear",
     "word": "polar bear",
     "theme": "animals",
@@ -1840,6 +2064,20 @@
     "sizeBytes": 13728,
     "localPath": "/audio/words/pot.m4a",
     "url": "https://cdn.kinderesl.com/audio/words/pot.m4a"
+  },
+  {
+    "id": "pot-of-gold",
+    "word": "pot of gold",
+    "theme": "spring",
+    "tags": [
+      "spring"
+    ],
+    "cvc": false,
+    "voice": "Zephyr",
+    "durationMs": 1615,
+    "sizeBytes": 18927,
+    "localPath": "/audio/words/pot-of-gold.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/pot-of-gold.m4a"
   },
   {
     "id": "pumpkin",
@@ -1952,6 +2190,34 @@
     "sizeBytes": 15085,
     "localPath": "/audio/words/rectangle.m4a",
     "url": "https://cdn.kinderesl.com/audio/words/rectangle.m4a"
+  },
+  {
+    "id": "red-envelope",
+    "word": "red envelope",
+    "theme": "holidays",
+    "tags": [
+      "holidays"
+    ],
+    "cvc": false,
+    "voice": "Zephyr",
+    "durationMs": 1754,
+    "sizeBytes": 20231,
+    "localPath": "/audio/words/red-envelope.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/red-envelope.m4a"
+  },
+  {
+    "id": "robot",
+    "word": "robot",
+    "theme": "toys",
+    "tags": [
+      "toys"
+    ],
+    "cvc": false,
+    "voice": "Zephyr",
+    "durationMs": 926,
+    "sizeBytes": 12904,
+    "localPath": "/audio/words/robot.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/robot.m4a"
   },
   {
     "id": "rock",
@@ -2137,6 +2403,34 @@
     "url": "https://cdn.kinderesl.com/audio/words/seashell.m4a"
   },
   {
+    "id": "seed",
+    "word": "seed",
+    "theme": "spring",
+    "tags": [
+      "spring"
+    ],
+    "cvc": false,
+    "voice": "Zephyr",
+    "durationMs": 991,
+    "sizeBytes": 13238,
+    "localPath": "/audio/words/seed.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/seed.m4a"
+  },
+  {
+    "id": "shamrock",
+    "word": "shamrock",
+    "theme": "spring",
+    "tags": [
+      "spring"
+    ],
+    "cvc": false,
+    "voice": "Zephyr",
+    "durationMs": 979,
+    "sizeBytes": 12988,
+    "localPath": "/audio/words/shamrock.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/shamrock.m4a"
+  },
+  {
     "id": "sheep",
     "word": "sheep",
     "theme": "farm",
@@ -2308,6 +2602,20 @@
     "sizeBytes": 14587,
     "localPath": "/audio/words/spider.m4a",
     "url": "https://cdn.kinderesl.com/audio/words/spider.m4a"
+  },
+  {
+    "id": "sprout",
+    "word": "sprout",
+    "theme": "spring",
+    "tags": [
+      "spring"
+    ],
+    "cvc": false,
+    "voice": "Zephyr",
+    "durationMs": 1128,
+    "sizeBytes": 14866,
+    "localPath": "/audio/words/sprout.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/sprout.m4a"
   },
   {
     "id": "square",
@@ -2554,6 +2862,34 @@
     "url": "https://cdn.kinderesl.com/audio/words/thermometer.m4a"
   },
   {
+    "id": "tiger",
+    "word": "tiger",
+    "theme": "animals",
+    "tags": [
+      "animals"
+    ],
+    "cvc": false,
+    "voice": "Zephyr",
+    "durationMs": 965,
+    "sizeBytes": 12932,
+    "localPath": "/audio/words/tiger.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/tiger.m4a"
+  },
+  {
+    "id": "tomato",
+    "word": "tomato",
+    "theme": "food",
+    "tags": [
+      "food"
+    ],
+    "cvc": false,
+    "voice": "Zephyr",
+    "durationMs": 1302,
+    "sizeBytes": 15762,
+    "localPath": "/audio/words/tomato.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/tomato.m4a"
+  },
+  {
     "id": "top",
     "word": "top",
     "theme": "household",
@@ -2568,6 +2904,20 @@
     "sizeBytes": 11009,
     "localPath": "/audio/words/top.m4a",
     "url": "https://cdn.kinderesl.com/audio/words/top.m4a"
+  },
+  {
+    "id": "top-hat",
+    "word": "top hat",
+    "theme": "holidays",
+    "tags": [
+      "holidays"
+    ],
+    "cvc": false,
+    "voice": "Zephyr",
+    "durationMs": 736,
+    "sizeBytes": 10887,
+    "localPath": "/audio/words/top-hat.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/top-hat.m4a"
   },
   {
     "id": "tornado",
@@ -2658,6 +3008,20 @@
     "sizeBytes": 13367,
     "localPath": "/audio/words/umbrella.m4a",
     "url": "https://cdn.kinderesl.com/audio/words/umbrella.m4a"
+  },
+  {
+    "id": "us-flag",
+    "word": "us flag",
+    "theme": "holidays",
+    "tags": [
+      "holidays"
+    ],
+    "cvc": false,
+    "voice": "Zephyr",
+    "durationMs": 1268,
+    "sizeBytes": 16003,
+    "localPath": "/audio/words/us-flag.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/us-flag.m4a"
   },
   {
     "id": "van",
@@ -2755,6 +3119,20 @@
     "url": "https://cdn.kinderesl.com/audio/words/web.m4a"
   },
   {
+    "id": "white-house",
+    "word": "white house",
+    "theme": "holidays",
+    "tags": [
+      "holidays"
+    ],
+    "cvc": false,
+    "voice": "Zephyr",
+    "durationMs": 1340,
+    "sizeBytes": 16783,
+    "localPath": "/audio/words/white-house.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/white-house.m4a"
+  },
+  {
     "id": "wig",
     "word": "wig",
     "theme": "clothes",
@@ -2819,6 +3197,20 @@
     "sizeBytes": 12715,
     "localPath": "/audio/words/yarn.m4a",
     "url": "https://cdn.kinderesl.com/audio/words/yarn.m4a"
+  },
+  {
+    "id": "zebra",
+    "word": "zebra",
+    "theme": "animals",
+    "tags": [
+      "animals"
+    ],
+    "cvc": false,
+    "voice": "Zephyr",
+    "durationMs": 1059,
+    "sizeBytes": 13823,
+    "localPath": "/audio/words/zebra.m4a",
+    "url": "https://cdn.kinderesl.com/audio/words/zebra.m4a"
   },
   {
     "id": "zipper",

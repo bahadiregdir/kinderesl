@@ -262,6 +262,20 @@
     "style": "lineart"
   },
   {
+    "id": "blocks",
+    "name": "blocks",
+    "theme": "toys",
+    "tags": [
+      "toys"
+    ],
+    "cvc": false,
+    "file": "toys/blocks.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 951,
+    "style": "lineart"
+  },
+  {
     "id": "boat",
     "name": "boat",
     "theme": "transport",
@@ -360,6 +374,20 @@
     "hasColor": true,
     "width": 1024,
     "height": 952,
+    "style": "lineart"
+  },
+  {
+    "id": "broccoli",
+    "name": "broccoli",
+    "theme": "food",
+    "tags": [
+      "food"
+    ],
+    "cvc": false,
+    "file": "food/broccoli.png",
+    "hasColor": true,
+    "width": 997,
+    "height": 1024,
     "style": "lineart"
   },
   {
@@ -533,6 +561,20 @@
     "file": "valentines/card.png",
     "hasColor": true,
     "width": 1024,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "carrot",
+    "name": "carrot",
+    "theme": "food",
+    "tags": [
+      "food"
+    ],
+    "cvc": false,
+    "file": "food/carrot.png",
+    "hasColor": true,
+    "width": 662,
     "height": 1024,
     "style": "lineart"
   },
@@ -738,6 +780,34 @@
     "style": "lineart"
   },
   {
+    "id": "coin",
+    "name": "coin",
+    "theme": "numbers",
+    "tags": [
+      "numbers"
+    ],
+    "cvc": false,
+    "file": "numbers/coin.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 1023,
+    "style": "lineart"
+  },
+  {
+    "id": "corn",
+    "name": "corn",
+    "theme": "food",
+    "tags": [
+      "food"
+    ],
+    "cvc": false,
+    "file": "food/corn.png",
+    "hasColor": true,
+    "width": 879,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
     "id": "cot",
     "name": "cot",
     "theme": "household",
@@ -859,6 +929,34 @@
     "style": "lineart"
   },
   {
+    "id": "doll",
+    "name": "doll",
+    "theme": "toys",
+    "tags": [
+      "toys"
+    ],
+    "cvc": false,
+    "file": "toys/doll.png",
+    "hasColor": true,
+    "width": 854,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "dragon",
+    "name": "dragon",
+    "theme": "holidays",
+    "tags": [
+      "holidays"
+    ],
+    "cvc": false,
+    "file": "holidays/dragon.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 898,
+    "style": "lineart"
+  },
+  {
     "id": "dress",
     "name": "dress",
     "theme": "clothes",
@@ -887,6 +985,20 @@
     "style": "lineart"
   },
   {
+    "id": "drum",
+    "name": "drum",
+    "theme": "toys",
+    "tags": [
+      "toys"
+    ],
+    "cvc": false,
+    "file": "toys/drum.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 790,
+    "style": "lineart"
+  },
+  {
     "id": "duck",
     "name": "duck",
     "theme": "farm",
@@ -899,6 +1011,20 @@
     "hasColor": true,
     "width": 873,
     "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "dumplings",
+    "name": "dumplings",
+    "theme": "holidays",
+    "tags": [
+      "holidays"
+    ],
+    "cvc": false,
+    "file": "holidays/dumplings.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 668,
     "style": "lineart"
   },
   {
@@ -1031,6 +1157,20 @@
     "style": "lineart"
   },
   {
+    "id": "fireworks",
+    "name": "fireworks",
+    "theme": "holidays",
+    "tags": [
+      "holidays"
+    ],
+    "cvc": false,
+    "file": "holidays/fireworks.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 905,
+    "style": "lineart"
+  },
+  {
     "id": "fish",
     "name": "fish",
     "theme": "animals",
@@ -1126,6 +1266,20 @@
     "hasColor": true,
     "width": 1024,
     "height": 974,
+    "style": "lineart"
+  },
+  {
+    "id": "giraffe",
+    "name": "giraffe",
+    "theme": "animals",
+    "tags": [
+      "animals"
+    ],
+    "cvc": false,
+    "file": "animals/giraffe.png",
+    "hasColor": true,
+    "width": 683,
+    "height": 1024,
     "style": "lineart"
   },
   {
@@ -1345,6 +1499,20 @@
     "style": "lineart"
   },
   {
+    "id": "horseshoe",
+    "name": "horseshoe",
+    "theme": "spring",
+    "tags": [
+      "spring"
+    ],
+    "cvc": false,
+    "file": "spring/horseshoe.png",
+    "hasColor": true,
+    "width": 938,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
     "id": "ice-cream",
     "name": "ice cream",
     "theme": "summer",
@@ -1510,6 +1678,20 @@
     "style": "lineart"
   },
   {
+    "id": "leprechaun-hat",
+    "name": "leprechaun hat",
+    "theme": "spring",
+    "tags": [
+      "spring"
+    ],
+    "cvc": false,
+    "file": "spring/leprechaun-hat.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 853,
+    "style": "lineart"
+  },
+  {
     "id": "lid",
     "name": "lid",
     "theme": "food",
@@ -1523,6 +1705,20 @@
     "hasColor": true,
     "width": 1024,
     "height": 745,
+    "style": "lineart"
+  },
+  {
+    "id": "lion",
+    "name": "lion",
+    "theme": "animals",
+    "tags": [
+      "animals"
+    ],
+    "cvc": false,
+    "file": "animals/lion.png",
+    "hasColor": true,
+    "width": 974,
+    "height": 1024,
     "style": "lineart"
   },
   {
@@ -1792,6 +1988,20 @@
     "style": "lineart"
   },
   {
+    "id": "peas",
+    "name": "peas",
+    "theme": "food",
+    "tags": [
+      "food"
+    ],
+    "cvc": false,
+    "file": "food/peas.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 542,
+    "style": "lineart"
+  },
+  {
     "id": "pen",
     "name": "pen",
     "theme": "classroom",
@@ -1849,6 +2059,20 @@
     "style": "lineart"
   },
   {
+    "id": "plant",
+    "name": "plant",
+    "theme": "spring",
+    "tags": [
+      "spring"
+    ],
+    "cvc": false,
+    "file": "spring/plant.png",
+    "hasColor": true,
+    "width": 630,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
     "id": "polar-bear",
     "name": "polar bear",
     "theme": "animals",
@@ -1893,6 +2117,20 @@
     "hasColor": true,
     "width": 1024,
     "height": 759,
+    "style": "lineart"
+  },
+  {
+    "id": "pot-of-gold",
+    "name": "pot of gold",
+    "theme": "spring",
+    "tags": [
+      "spring"
+    ],
+    "cvc": false,
+    "file": "spring/pot-of-gold.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 926,
     "style": "lineart"
   },
   {
@@ -2006,6 +2244,34 @@
     "hasColor": true,
     "width": 1024,
     "height": 685,
+    "style": "lineart"
+  },
+  {
+    "id": "red-envelope",
+    "name": "red envelope",
+    "theme": "holidays",
+    "tags": [
+      "holidays"
+    ],
+    "cvc": false,
+    "file": "holidays/red-envelope.png",
+    "hasColor": true,
+    "width": 762,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "robot",
+    "name": "robot",
+    "theme": "toys",
+    "tags": [
+      "toys"
+    ],
+    "cvc": false,
+    "file": "toys/robot.png",
+    "hasColor": true,
+    "width": 685,
+    "height": 1024,
     "style": "lineart"
   },
   {
@@ -2192,6 +2458,34 @@
     "style": "lineart"
   },
   {
+    "id": "seed",
+    "name": "seed",
+    "theme": "spring",
+    "tags": [
+      "spring"
+    ],
+    "cvc": false,
+    "file": "spring/seed.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 702,
+    "style": "lineart"
+  },
+  {
+    "id": "shamrock",
+    "name": "shamrock",
+    "theme": "spring",
+    "tags": [
+      "spring"
+    ],
+    "cvc": false,
+    "file": "spring/shamrock.png",
+    "hasColor": true,
+    "width": 914,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
     "id": "sheep",
     "name": "sheep",
     "theme": "farm",
@@ -2363,6 +2657,20 @@
     "hasColor": true,
     "width": 831,
     "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "sprout",
+    "name": "sprout",
+    "theme": "spring",
+    "tags": [
+      "spring"
+    ],
+    "cvc": false,
+    "file": "spring/sprout.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 865,
     "style": "lineart"
   },
   {
@@ -2613,6 +2921,34 @@
     "style": "lineart"
   },
   {
+    "id": "tiger",
+    "name": "tiger",
+    "theme": "animals",
+    "tags": [
+      "animals"
+    ],
+    "cvc": false,
+    "file": "animals/tiger.png",
+    "hasColor": true,
+    "width": 947,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "tomato",
+    "name": "tomato",
+    "theme": "food",
+    "tags": [
+      "food"
+    ],
+    "cvc": false,
+    "file": "food/tomato.png",
+    "hasColor": true,
+    "width": 991,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
     "id": "top",
     "name": "top",
     "theme": "household",
@@ -2626,6 +2962,20 @@
     "hasColor": true,
     "width": 1024,
     "height": 978,
+    "style": "lineart"
+  },
+  {
+    "id": "top-hat",
+    "name": "top hat",
+    "theme": "holidays",
+    "tags": [
+      "holidays"
+    ],
+    "cvc": false,
+    "file": "holidays/top-hat.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 913,
     "style": "lineart"
   },
   {
@@ -2717,6 +3067,20 @@
     "hasColor": true,
     "width": 1024,
     "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "us-flag",
+    "name": "us flag",
+    "theme": "holidays",
+    "tags": [
+      "holidays"
+    ],
+    "cvc": false,
+    "file": "holidays/us-flag.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 910,
     "style": "lineart"
   },
   {
@@ -2815,6 +3179,20 @@
     "style": "lineart"
   },
   {
+    "id": "white-house",
+    "name": "white house",
+    "theme": "holidays",
+    "tags": [
+      "holidays"
+    ],
+    "cvc": false,
+    "file": "holidays/white-house.png",
+    "hasColor": true,
+    "width": 1024,
+    "height": 616,
+    "style": "lineart"
+  },
+  {
     "id": "wig",
     "name": "wig",
     "theme": "clothes",
@@ -2893,6 +3271,20 @@
     "file": "classroom/yarn.png",
     "hasColor": true,
     "width": 984,
+    "height": 1024,
+    "style": "lineart"
+  },
+  {
+    "id": "zebra",
+    "name": "zebra",
+    "theme": "animals",
+    "tags": [
+      "animals"
+    ],
+    "cvc": false,
+    "file": "animals/zebra.png",
+    "hasColor": true,
+    "width": 963,
     "height": 1024,
     "style": "lineart"
   },
