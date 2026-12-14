@@ -10,12 +10,20 @@ import { classifyAiSource } from '@/lib/analytics-server';
 let cachedSql: NeonQueryFunction<false, false> | null = null;
 let schemaReadyPromise: Promise<void> | null = null;
 
+function getDatabaseUrl(): string {
+  return (
+    process.env.KINDERESL_DATABASE_URL?.trim() ||
+    process.env.DATABASE_URL?.trim() ||
+    ''
+  );
+}
+
 export function isDatabaseConfigured(): boolean {
-  return Boolean(process.env.DATABASE_URL?.trim());
+  return Boolean(getDatabaseUrl());
 }
 
 export function getSql(): NeonQueryFunction<false, false> {
-  const url = process.env.DATABASE_URL?.trim();
+  const url = getDatabaseUrl();
   if (!url) {
     throw new Error('DATABASE_URL is not configured.');
   }
