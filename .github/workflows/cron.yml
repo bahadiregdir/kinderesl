@@ -2,15 +2,15 @@ name: KinderESL Scheduled Publish & Sunday Pack Cron
 
 on:
   schedule:
-    # Runs at minute 5 of every hour (UTC) so 13:00 UTC and custom-hour schedules publish promptly
-    - cron: '5 * * * *'
+    # Daily at 13:05 UTC (16:05 Europe/Istanbul)
+    - cron: '5 13 * * *'
   workflow_dispatch:
 
 jobs:
   run-crons:
     runs-on: ubuntu-latest
     steps:
-      - name: Publish due worksheets
+      - name: Publish due worksheets (daily 16:05 TSI)
         run: |
           status=$(curl -sS -o /tmp/ws.json -w "%{http_code}" \
             -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
@@ -20,8 +20,13 @@ jobs:
           echo ""
           test "$status" -ge 200 -a "$status" -lt 300
 
-      - name: Send due Sunday Packs
+      - name: Send due Sunday Packs (Sundays 16:05 TSI or manual dispatch)
         run: |
+          dow=$(date -u +%u)
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ] && [ "$dow" != "7" ]; then
+            echo "Not Sunday (UTC day=$dow), skipping sunday-pack-send."
+            exit 0
+          fi
           status=$(curl -sS -o /tmp/sp.json -w "%{http_code}" \
             -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
             "https://kinderesl.com/api/cron/sunday-pack-send")
