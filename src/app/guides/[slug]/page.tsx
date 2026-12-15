@@ -91,24 +91,38 @@ export default async function GuideDetailPage({ params }: Props) {
   const articleSchema = {
     '@context': 'https://schema.org',
     '@type': 'Article',
+    '@id': `${pageUrl}#article`,
+    url: pageUrl,
     headline: guide.title,
     description: guide.description,
+    articleSection: guide.category,
     datePublished: `${guide.datePublished}T00:00:00.000Z`,
     dateModified: `${guide.dateModified}T00:00:00.000Z`,
     author: {
       '@type': 'Person',
       name: settings.author.name || siteConfig.author.name,
+      url: `${siteUrl}/about`,
     },
     publisher: {
       '@type': 'Organization',
       name: siteConfig.legalName,
+      url: siteUrl,
       logo: {
         '@type': 'ImageObject',
         url: toAbsoluteAssetUrl(DEFAULT_OG_IMAGE.url, siteUrl),
       },
     },
-    image: heroImageUrl,
-    mainEntityOfPage: pageUrl,
+    image: {
+      '@type': 'ImageObject',
+      url: heroImageUrl,
+      width: 1200,
+      height: 630,
+    },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': pageUrl,
+    },
+    isPartOf: { '@id': `${siteUrl}/#website` },
     inLanguage: 'en-US',
   };
 
