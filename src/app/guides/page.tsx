@@ -2,7 +2,7 @@ import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
-import { guides } from '@/data/guides';
+import { getSortedGuides } from '@/data/guides';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { NewsletterBox } from '@/components/NewsletterBox';
 import { getSiteUrl } from '@/config/site';
@@ -36,6 +36,7 @@ export const metadata: Metadata = {
 };
 
 export default function GuidesIndexPage() {
+  const sortedGuides = getSortedGuides();
   const collectionSchema = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
@@ -47,8 +48,8 @@ export default function GuidesIndexPage() {
     isPartOf: { '@id': `${siteUrl}/#website` },
     mainEntity: {
       '@type': 'ItemList',
-      numberOfItems: guides.length,
-      itemListElement: guides.map((guide, idx) => ({
+      numberOfItems: sortedGuides.length,
+      itemListElement: sortedGuides.map((guide, idx) => ({
         '@type': 'ListItem',
         position: idx + 1,
         url: `${siteUrl}/guides/${guide.slug}`,
@@ -84,7 +85,7 @@ export default function GuidesIndexPage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {guides.map((guide) => (
+          {sortedGuides.map((guide) => (
             <Link
               key={guide.slug}
               href={`/guides/${guide.slug}`}

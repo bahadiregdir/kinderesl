@@ -9,6 +9,7 @@ import { toWorksheetCardItem } from '@/lib/worksheet-slim';
 import { TOOL_COUNT } from '@/data/tools';
 import { GAME_COUNT } from '@/data/games';
 import { LISTEN_WORD_COUNT } from '@/lib/audio';
+import { getSortedGuides } from '@/data/guides';
 import { subjects } from '@/data/subjects';
 import { topics } from '@/data/topics';
 import { months } from '@/data/months';
@@ -59,6 +60,7 @@ import {
   Calendar,
   Layers,
   Volume2,
+  Clock,
 } from 'lucide-react';
 
 export default async function HomePage() {
@@ -66,6 +68,8 @@ export default async function HomePage() {
     fetchAllWorksheets(),
     fetchSiteSettings(),
   ]);
+  const allGuides = getSortedGuides();
+  const latestGuides = allGuides.slice(0, 4);
   const latestWorksheets = [...worksheets]
     .sort((a, b) => {
       const tA = new Date(a.publishedAt || a.createdAt || a.datePublished).getTime() || 0;
@@ -592,6 +596,75 @@ export default async function HomePage() {
               <div className="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between text-xs text-[#2E6B6B] font-bold">
                 <span>View Printables</span>
                 <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Teaching Guides Section */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between mb-8 gap-4">
+          <div>
+            <div className="flex items-center gap-2 mb-1">
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#F0F7F7] text-[#2E6B6B] border border-[#d0e3e3]">
+                Playbooks
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight font-heading">
+                Latest Teaching Guides
+              </h2>
+            </div>
+            <p className="text-sm text-slate-600">
+              Research-informed classroom routines, pacing comparisons, and printable pairings for preschool &amp; ESL teachers.
+            </p>
+          </div>
+          <Link
+            href="/guides"
+            className="text-xs font-bold text-[#2E6B6B] hover:underline inline-flex items-center gap-1 shrink-0"
+          >
+            <span>Browse all {allGuides.length} guides</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {latestGuides.map((guide) => (
+            <Link
+              key={guide.slug}
+              href={`/guides/${guide.slug}`}
+              className="group rounded-2xl border border-slate-200/80 hover:border-[#2E6B6B] hover:shadow-md transition-all bg-white overflow-hidden flex flex-col justify-between"
+            >
+              <div>
+                <div className="relative aspect-[1200/630] w-full overflow-hidden bg-[#FAF8F3] border-b border-slate-100">
+                  <Image
+                    src={`/images/guides/${guide.slug}.png`}
+                    alt={`${guide.title} — ${guide.category}`}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 280px"
+                    className="object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                  />
+                </div>
+                <div className="p-4 space-y-2">
+                  <div className="flex items-center justify-between gap-2 text-[11px]">
+                    <span className="font-bold uppercase tracking-wider text-[#2E6B6B]">
+                      {guide.category}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-slate-500 font-medium">
+                      <Clock className="w-3 h-3" />
+                      <span>{guide.readingTime}</span>
+                    </span>
+                  </div>
+                  <h3 className="text-sm font-bold text-slate-900 group-hover:text-[#2E6B6B] transition-colors font-heading line-clamp-2 leading-snug">
+                    {guide.title}
+                  </h3>
+                  <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                    {guide.description}
+                  </p>
+                </div>
+              </div>
+              <div className="px-4 pb-4 pt-1 flex items-center justify-between text-xs font-bold text-[#2E6B6B]">
+                <span>Read guide</span>
+                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
               </div>
             </Link>
           ))}

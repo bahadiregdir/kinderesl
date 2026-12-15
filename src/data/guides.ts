@@ -59,7 +59,7 @@ export const baseGuides: EducatorGuide[] = [
     readingTime: '8 min read',
     targetAges: 'Ages 3–5',
     datePublished: '2026-11-23',
-    dateModified: '2026-11-30',
+    dateModified: '2026-12-15',
     intro:
       'Teaching the English alphabet to 3- to 5-year-olds works best when pencil tracing comes after oral sound play and big body movement. Many young ESL learners struggle with tracing sheets simply because their fingers are asked to copy small shapes before their eyes and ears connect the letter to a spoken sound and a familiar picture word. When children first hear the sound clearly, move their whole arm through the stroke path, and spot one green or bold starting dot, handwriting turns into a calm five-minute win instead of a squiggle battle.',
     sections: [
@@ -577,7 +577,7 @@ export const baseGuides: EducatorGuide[] = [
     readingTime: '8 min read',
     targetAges: 'Ages 4–6',
     datePublished: '2026-11-26',
-    dateModified: '2026-11-30',
+    dateModified: '2026-12-15',
     intro:
       'High-frequency words account for over half of early English picture-book sentences, yet handing four- and five-year-olds a 40-word list to memorize by sheer shape often produces wild guessing once similar words appear ("the" vs. "then" or "in" vs. "it"). Teaching the 40 Dolch Pre-Primer words in small weekly clusters—while highlighting regular phonics sounds alongside each word’s single tricky spelling—turns early reading into logical decoding.',
     sections: [
@@ -964,7 +964,7 @@ export const baseGuides: EducatorGuide[] = [
     readingTime: '9 min read',
     targetAges: 'Ages 3–6',
     datePublished: '2026-11-26',
-    dateModified: '2026-11-30',
+    dateModified: '2026-12-15',
     intro:
       'Many preschoolers engage more naturally with English vocabulary when words are introduced through playful, hands-on games they can touch, move to, and repeat together. You do not need screens, noisy timers, or expensive plastic kits: a laminated deck of Full Color flashcards, a shuffled set of bingo boards, and a handful of crisp 3-minute games let you adjust classroom energy up or down anytime you need.',
     sections: [
@@ -1351,6 +1351,14 @@ export const guides: EducatorGuide[] = [...baseGuides, ...extraGuides];
 
 export function getGuideBySlug(slug: string): EducatorGuide | undefined {
   return guides.find((g) => g.slug === slug);
+}
+
+export function getSortedGuides(): EducatorGuide[] {
+  return [...guides].sort((a, b) => {
+    const tA = new Date(a.dateModified || a.datePublished).getTime() || 0;
+    const tB = new Date(b.dateModified || b.datePublished).getTime() || 0;
+    return tB - tA;
+  });
 }
 
 const REFERENCE_POOL = {
