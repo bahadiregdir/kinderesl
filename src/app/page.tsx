@@ -68,8 +68,8 @@ export default async function HomePage() {
   ]);
   const latestWorksheets = [...worksheets]
     .sort((a, b) => {
-      const tA = new Date(a.updatedAt || a.dateModified || a.datePublished).getTime() || 0;
-      const tB = new Date(b.updatedAt || b.dateModified || b.datePublished).getTime() || 0;
+      const tA = new Date(a.publishedAt || a.createdAt || a.datePublished).getTime() || 0;
+      const tB = new Date(b.publishedAt || b.createdAt || b.datePublished).getTime() || 0;
       return tB - tA;
     })
     .slice(0, 4);
