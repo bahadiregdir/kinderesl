@@ -32,6 +32,9 @@ import {
   CircleDot,
   Award,
   Blocks,
+  Gift,
+  Palette,
+  Tag,
   ArrowRight,
   ShieldCheck,
 } from 'lucide-react';
@@ -257,6 +260,36 @@ export default function ToolsHubPage() {
       features: ['Batch Up to 30 Kids', 'Teal, Gold & B&W', 'Landscape Letter & A4'],
       cta: 'Create Certificates PDF',
       icon: Award,
+    },
+    {
+      href: '/tools/letter-to-santa-maker',
+      badge: 'Holiday Printable · Tracing + Wishes',
+      title: 'Letter to Santa & Picture Wish List Maker',
+      description:
+        'Generate Dear Santa letters with dotted name tracing, preschool picture wish checkboxes, or kindergarten writing lines—individually or for up to 30 students.',
+      features: ['Dotted Name Tracing', 'Picture Wish List', 'My Classes Batch'],
+      cta: 'Create Santa Letter PDF',
+      icon: Gift,
+    },
+    {
+      href: '/tools/color-by-code-maker',
+      badge: 'Holiday & Year-Round · Custom Codes',
+      title: 'Color by Sight Word & Number Maker',
+      description:
+        'Customize 5 sight words, numbers, or letters on crisp vector Christmas Tree, Gift Box, Snowman, Rainbow, and Rocket coloring worksheets.',
+      features: ['Custom Sight Words', 'Christmas + All Year', 'Pre-K Color Dots'],
+      cta: 'Create Color-by-Code PDF',
+      icon: Palette,
+    },
+    {
+      href: '/tools/holiday-cards-maker',
+      badge: 'Cards & Tags · 4 or 8 Per Page',
+      title: 'Classroom Holiday Cards & Gift Tags Maker',
+      description:
+        'Print Merry Christmas, Happy Holidays, Thank You, and Birthday classroom cards (4/page) or hole-punched gift tags (8/page) with student names.',
+      features: ['4 Cards or 8 Tags', 'My Classes Batch', 'Full Color & B&W'],
+      cta: 'Create Cards & Tags PDF',
+      icon: Tag,
     },
   ];
 

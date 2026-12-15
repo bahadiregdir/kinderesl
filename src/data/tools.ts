@@ -398,6 +398,63 @@ export const TOOL_REGISTRY: Record<string, ToolRegistryItem> = {
     schemaName: 'KinderESL Free Printable Preschool & ESL Award Certificate Maker',
     previewKind: 'generic',
   },
+  'letter-to-santa-maker': {
+    slug: 'letter-to-santa-maker',
+    path: '/tools/letter-to-santa-maker',
+    seoTitle: 'Free Printable Letter to Santa & Picture Wish List Maker',
+    description:
+      'Create personalized Dear Santa letters with dotted name tracing, preschool picture wish checkboxes, or kindergarten writing lines for up to 30 kids in US Letter & A4 PDF.',
+    ogTitle: 'Free Letter to Santa & Wish List Maker',
+    ogSubtitle: 'Tracing Name + Picture Wishes · Free PDF',
+    ogBadges: ['Dotted Name Tracing', 'Batch Class List'],
+    ogAlt:
+      'Free Printable Letter to Santa & Picture Wish List Maker — Personalized preschool holiday worksheet PDF',
+    pinDescription:
+      'Free Printable Letter to Santa & Picture Wish List Maker! Kids trace their name, check picture wishes, and draw for Santa—batch up to 30 kids at KinderESL.com.',
+    sampleHeading: 'Printable Output Preview',
+    sampleCaption:
+      'Dear Santa letter with dotted name tracing, picture wish checkboxes, and drawing box in Full Color or B&W.',
+    schemaName: 'KinderESL Free Printable Letter to Santa & Picture Wish List Maker',
+    previewKind: 'generic',
+  },
+  'color-by-code-maker': {
+    slug: 'color-by-code-maker',
+    path: '/tools/color-by-code-maker',
+    seoTitle: 'Free Color by Sight Word & Number Worksheet Maker',
+    description:
+      'Generate crisp vector Color by Sight Word, Color by Number, and Color by Letter PDFs with Christmas Tree, Gift Box, Snowman, Rainbow, and Rocket templates.',
+    ogTitle: 'Free Color by Sight Word & Number Maker',
+    ogSubtitle: 'Christmas & Year-Round Templates · Free PDF',
+    ogBadges: ['Custom Sight Words', 'Crisp Vector PDF'],
+    ogAlt:
+      'Free Color by Sight Word & Number Worksheet Maker — Christmas Tree, Snowman, and Rainbow printable PDF',
+    pinDescription:
+      'Free Color by Sight Word & Number Worksheet Maker! Customize 5 sight words, numbers, or letters on Christmas Tree, Snowman, or Rainbow templates at KinderESL.com.',
+    sampleHeading: 'Printable Output Preview',
+    sampleCaption:
+      'Crisp vector coloring sheet with customizable 5-color key and optional color dots for pre-readers.',
+    schemaName: 'KinderESL Free Color by Sight Word & Number Worksheet Maker',
+    previewKind: 'generic',
+  },
+  'holiday-cards-maker': {
+    slug: 'holiday-cards-maker',
+    path: '/tools/holiday-cards-maker',
+    seoTitle: 'Free Printable Classroom Holiday Cards & Gift Tags Maker',
+    description:
+      'Create Merry Christmas, Happy Holidays, Thank You, and Birthday classroom greeting cards (4/page) or hole-punched gift tags (8/page) for up to 32 students in US Letter & A4 PDF.',
+    ogTitle: 'Free Classroom Holiday Cards & Gift Tags Maker',
+    ogSubtitle: '4 Cards or 8 Tags/Page · Batch Class List',
+    ogBadges: ['Hole-Punch Tags', 'Batch Class List'],
+    ogAlt:
+      'Free Printable Classroom Holiday Cards & Gift Tags Maker — Custom Christmas and year-round student cards PDF',
+    pinDescription:
+      'Free Printable Classroom Holiday Cards & Gift Tags Maker! Print 4 cards or 8 gift tags per page with student names in Full Color or B&W at KinderESL.com.',
+    sampleHeading: 'Printable Output Preview',
+    sampleCaption:
+      'Dashed cut-line sheet with 4 greeting cards or 8 hole-punched gift tags personalized for your class.',
+    schemaName: 'KinderESL Free Printable Classroom Holiday Cards & Gift Tags Maker',
+    previewKind: 'generic',
+  },
 };
 
 export const TOOL_COUNT = Object.keys(TOOL_REGISTRY).length;
