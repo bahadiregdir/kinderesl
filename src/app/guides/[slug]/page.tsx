@@ -207,6 +207,18 @@ export default async function GuideDetailPage({ params }: Props) {
                   ))}
                 </ul>
               )}
+              {section.internalLink && (
+                <p className="text-sm text-slate-700 bg-[#F0F7F7]/70 border border-[#d0e3e3] rounded-xl px-4 py-3">
+                  <span>{section.internalLink.prefix} </span>
+                  <Link
+                    href={section.internalLink.href}
+                    className="font-bold text-[#2E6B6B] hover:underline inline-flex items-center gap-1"
+                  >
+                    <span>{section.internalLink.label}</span>
+                    <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                  </Link>
+                </p>
+              )}
               {section.comparisonTable && (
                 <div className="mt-4 rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-2xs">
                   <div className="px-4 sm:px-5 py-3 bg-[#F0F7F7] border-b border-[#d0e3e3]">

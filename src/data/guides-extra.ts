@@ -493,40 +493,10 @@ export const extraGuides: EducatorGuide[] = [
           'Pre-stage supplies in one small caddy per table rather than handing out loose bottles. Use glue sticks with purple disappearing glue so preschoolers see where they spread it, and cue "one swipe on the back" instead of soaking the paper.',
           'Differentiate inside the same tub using colored folders: green folders hold simpler 1–5 counting or single-line tracing for ages 3–4, while yellow folders hold 6–10 ten-frames or CVC word matching for ages 5–6.',
         ],
-        comparisonTable: {
-          title: 'Ages 3–4 (Pre-K) vs. Ages 5–6 (Kindergarten) Center Adaptation',
-          headers: ['Center Element', 'Ages 3–4 (Pre-K / Early Motor)', 'Ages 5–6 (Kindergarten Readiness)'],
-          rows: [
-            [
-              'Station Duration',
-              '6–8 minutes per station; 2 stations per 20-minute block with a movement song between.',
-              '8–10 minutes per station; full 4-station rotation with a visual timer.',
-            ],
-            [
-              'Literacy Focus',
-              'Oral vocabulary, single-letter sound anchors, dot markers, and jumbo uppercase tracing.',
-              'Lowercase + uppercase tracing, beginning/ending sounds, CVC blending, and simple sight words.',
-            ],
-            [
-              'Math & Fine Motor',
-              'Counting 1–5 with large manipulatives and straight-line scissor snip strips.',
-              'Ten-frames 1–10+, roll-and-graph tallying, and multi-shape cut-and-paste sorting.',
-            ],
-            [
-              'Expected Output',
-              '1–2 calm lines or 3–4 matched pictures; celebrate effort and grip over quantity.',
-              'Full worksheet completion with self-check or partner reading at the end.',
-            ],
-          ],
-          advisoryNote:
-            'Teaching recommendation (not a rigid rule): Age bands are general classroom starting points, not strict developmental cutoffs. Adjust folder levels based on each child’s comfort, fine-motor stamina, and English exposure.',
-          citation: {
-            quote:
-              'Preparing young children for school involves intentional, developmentally appropriate exposure to letters, sounds, vocabulary, early math concepts, and executive-function routines before formal decoding.',
-            source: 'IES What Works Clearinghouse',
-            title: 'Preparing Young Children for School (2022)',
-            url: 'https://ies.ed.gov/ncee/wwc/PracticeGuide/30',
-          },
+        internalLink: {
+          prefix: 'Need a side-by-side pacing breakdown for mixed-age groups?',
+          label: 'Read our Ages 3–4 (Pre-K) vs. Ages 5–6 (Kindergarten) Pacing Guide',
+          href: '/guides/ages-3-4-vs-ages-5-6-preschool-pacing-guide',
         },
       },
       {
