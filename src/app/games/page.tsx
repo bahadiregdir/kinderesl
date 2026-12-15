@@ -10,7 +10,7 @@ const siteUrl = getSiteUrl();
 const pageUrl = `${siteUrl}/games`;
 
 export const metadata: Metadata = {
-  title: 'Free Classroom Smartboard Games for Preschool & Kindergarten ESL',
+  title: 'Free Classroom Smartboard Games for Preschool & ESL',
   description:
     'Play 9 ad-free, no-login HTML5 smartboard games for preschool, kindergarten, and ESL: team race, mystery treasure grid, magic spotlight, circle time wheel, odd one out, CVC sound boxes, memory match, I Spy hunt, and bingo caller.',
   alternates: {

@@ -6,7 +6,7 @@ const siteUrl = getSiteUrl();
 const pageUrl = `${siteUrl}/games/circle-time-wheel`;
 
 export const metadata: Metadata = {
-  title: 'Circle Time Morning Board & Action Wheel — Free Smartboard Game',
+  title: 'Circle Time Morning Board & Wheel — Smartboard Game',
   description:
     'Free interactive preschool circle time smartboard: check day, weather, and feelings, then spin the giant wheel for TPR actions, farm animals, or student turns.',
   alternates: { canonical: pageUrl },

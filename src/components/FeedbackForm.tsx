@@ -7,6 +7,7 @@ interface FeedbackFormProps {
   initialPagePath?: string;
   initialPageContext?: string;
   showHeader?: boolean;
+  headingAs?: 'h1' | 'h2';
   onSuccess?: () => void;
   onClose?: () => void;
   autoFocus?: boolean;
@@ -16,6 +17,7 @@ export function FeedbackForm({
   initialPagePath = '/',
   initialPageContext = '',
   showHeader = true,
+  headingAs = 'h2',
   onSuccess,
   onClose,
   autoFocus = false,
@@ -117,9 +119,15 @@ export function FeedbackForm({
             <MessageSquareHeart className="w-3.5 h-3.5" />
             <span>Teacher &amp; Visitor Feedback</span>
           </div>
-          <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-snug">
-            Help Us Make KinderESL Better!
-          </h2>
+          {headingAs === 'h1' ? (
+            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-snug">
+              Help Us Make KinderESL Better!
+            </h1>
+          ) : (
+            <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-snug">
+              Help Us Make KinderESL Better!
+            </h2>
+          )}
           <p className="text-[13px] sm:text-sm text-slate-600 leading-relaxed">
             Have an idea, suggestion, or something you&apos;d like to share? We&apos;d love to hear from you! Your feedback helps us make KinderESL more useful for teachers and young learners.
           </p>

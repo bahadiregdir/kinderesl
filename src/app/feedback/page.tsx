@@ -4,7 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import { FeedbackForm } from '@/components/FeedbackForm';
 
 export const metadata: Metadata = {
-  title: 'Give Feedback — KinderESL',
+  title: 'Give Feedback',
   description:
     'Share ideas, suggestions, or report an issue on KinderESL. Your feedback helps us make KinderESL better for teachers and young learners.',
   alternates: {
@@ -31,6 +31,7 @@ export default function FeedbackPage() {
             initialPagePath="/feedback"
             initialPageContext="General Website"
             showHeader
+            headingAs="h1"
           />
         </div>
       </div>
