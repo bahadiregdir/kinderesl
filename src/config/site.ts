@@ -71,6 +71,11 @@ export const siteConfig = {
       '',
   },
 
+  instagram: {
+    handle: '@kinder_esl',
+    url: 'https://www.instagram.com/kinder_esl/',
+  },
+
   adsense: {
     client:
       process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID?.trim() ||

@@ -279,9 +279,19 @@ async function SundayPackDetailContent({ params }: PageProps) {
           {pack.thankYouNote || defaultThankYou}
         </p>
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <p className="text-xs font-extrabold text-[#2E6B6B]">
-            — KinderESL Teaching Team
-          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="text-xs font-extrabold text-[#2E6B6B]">
+              — KinderESL Teaching Team
+            </p>
+            <a
+              href="https://www.instagram.com/kinder_esl/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs font-semibold text-slate-600 hover:text-[#2E6B6B] underline underline-offset-2"
+            >
+              Follow @kinder_esl on Instagram
+            </a>
+          </div>
           <FeedbackTrigger
             pagePath={`/sunday-packs/${pack.slug}`}
             pageContext={`Sunday Pack: ${pack.title}`}
