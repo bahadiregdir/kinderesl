@@ -207,6 +207,71 @@ export default async function GuideDetailPage({ params }: Props) {
                   ))}
                 </ul>
               )}
+              {section.comparisonTable && (
+                <div className="mt-4 rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-2xs">
+                  <div className="px-4 sm:px-5 py-3 bg-[#F0F7F7] border-b border-[#d0e3e3]">
+                    <h3 className="text-sm sm:text-base font-bold text-slate-900 font-heading">
+                      {section.comparisonTable.title}
+                    </h3>
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                      <thead>
+                        <tr className="bg-slate-50 border-b border-slate-200">
+                          {section.comparisonTable.headers.map((header, hIdx) => (
+                            <th
+                              key={hIdx}
+                              className="px-4 py-2.5 font-bold text-slate-800 whitespace-nowrap"
+                            >
+                              {header}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200">
+                        {section.comparisonTable.rows.map((row, rIdx) => (
+                          <tr key={rIdx} className="hover:bg-slate-50/60">
+                            {row.map((cell, cIdx) => (
+                              <td
+                                key={cIdx}
+                                className={`px-4 py-3 align-top leading-relaxed ${
+                                  cIdx === 0 ? 'font-semibold text-slate-900' : 'text-slate-700'
+                                }`}
+                              >
+                                {cell}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div className="px-4 sm:px-5 py-3.5 bg-slate-50/80 border-t border-slate-200 space-y-2.5 text-xs">
+                    <p className="text-slate-600 leading-relaxed flex items-start gap-2">
+                      <Info className="w-3.5 h-3.5 text-[#2E6B6B] shrink-0 mt-0.5" />
+                      <span>{section.comparisonTable.advisoryNote}</span>
+                    </p>
+                    <blockquote className="border-l-2 border-[#2E6B6B] pl-3 text-slate-600 italic space-y-1">
+                      <p>“{section.comparisonTable.citation.quote}”</p>
+                      <footer className="not-italic font-semibold text-slate-700">
+                        —{' '}
+                        <a
+                          href={section.comparisonTable.citation.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[#2E6B6B] hover:underline inline-flex items-center gap-1"
+                        >
+                          <span>
+                            {section.comparisonTable.citation.source}:{' '}
+                            {section.comparisonTable.citation.title}
+                          </span>
+                          <ExternalLink className="w-3 h-3 shrink-0" />
+                        </a>
+                      </footer>
+                    </blockquote>
+                  </div>
+                </div>
+              )}
             </section>
           ))}
         </div>

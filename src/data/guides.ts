@@ -9,10 +9,24 @@ export interface GuideReference {
   note: string;
 }
 
+export interface GuideComparisonTable {
+  title: string;
+  headers: string[];
+  rows: string[][];
+  advisoryNote: string;
+  citation: {
+    quote: string;
+    source: string;
+    title: string;
+    url: string;
+  };
+}
+
 export interface GuideSection {
   heading: string;
   paragraphs: string[];
   bullets?: string[];
+  comparisonTable?: GuideComparisonTable;
 }
 
 export interface EducatorGuide {
@@ -96,6 +110,33 @@ export const baseGuides: EducatorGuide[] = [
           'Ages 4–5 (Emergent Writers): Trace both uppercase and lowercase guided rows starting on dots, plus circle 3 matching beginning-sound pictures.',
           'Ages 5–6 (Kindergarten Readiness): Complete uppercase, lowercase, and one blank baseline row without dots, then sound out and write the CVC anchor word.',
         ],
+        comparisonTable: {
+          title: 'Uppercase vs. Lowercase Letters First: Classroom Comparison',
+          headers: ['Approach', 'Motor & Visual Demands', 'Best Fit In Practice', 'Suggested KinderESL Pairing'],
+          rows: [
+            [
+              'Uppercase First (Traditional Pre-K)',
+              'Mostly straight lines and simple curves; all letters sit on the baseline at equal height with fewer mirror reversals (b/d/p/q).',
+              'Ages 3–4 or beginners still building basic pencil control and vertical/horizontal strokes.',
+              'Jumbo Uppercase Tracing & Name Tracing Maker',
+            ],
+            [
+              'Lowercase First / Paired Early',
+              'Includes ascenders (b, d, h) and descenders (g, p, y); mirrors ~95%+ of printed book text children actually read.',
+              'Ages 4–6 connecting letter shapes directly to beginning phonics sounds and early CVC reading.',
+              'Alphabet Tracing A–Z & Beginning Sounds Clip Cards',
+            ],
+          ],
+          advisoryNote:
+            'Teaching recommendation (not a rigid rule): There is no single mandatory order for every child. Many preschool teachers start handwriting with uppercase strokes for motor ease while pairing lowercase recognition during read-alouds and phonics.',
+          citation: {
+            quote:
+              'Recognizing and naming both uppercase and lowercase letters—and matching uppercase to lowercase forms—helps children understand the alphabetic principle that different-looking forms represent the same letter and sound.',
+            source: 'Reading Rockets',
+            title: 'Print Awareness & Alphabet Knowledge',
+            url: 'https://www.readingrockets.org/topics/print-awareness',
+          },
+        },
       },
       {
         heading: '5. Fix Common Preschool Alphabet Tracing Pitfalls Early',
@@ -562,6 +603,41 @@ export const baseGuides: EducatorGuide[] = [
           'Surprising to many new teachers, nearly two-thirds of Pre-Primer Dolch words are actually regular CVC or vowel-sound words once students know consonant sounds: "in," "it," "is," "can," "big," "red," "up," "run," "jump," "not," and "help" can all be sounded out left to right.',
           'For words with an irregular vowel piece—such as "the," "said," "two," or "where"—use the Heart Word strategy: underline regular consonant sounds like /s/ and /d/ in "said," draw a small heart above the unexpected "ai" spelling, and explain gently, "The consonants play by the rules; we just remember the middle vowel by heart."',
         ],
+        comparisonTable: {
+          title: 'Phonics (Decodable Words) vs. High-Frequency Sight Words',
+          headers: ['Dimension', 'Systematic Phonics (CVC / Decodable)', 'High-Frequency Sight Words (Heart Words)'],
+          rows: [
+            [
+              'Core Skill',
+              'Blending regular letter-sound patterns left to right (e.g., c-a-t, s-i-t, m-a-p).',
+              'Instant automatic recognition of frequent glue words (e.g., the, said, was, you).',
+            ],
+            [
+              'When to Prioritize',
+              'As soon as learners know a small set of consonant + short-vowel sounds (e.g., s, a, t, p, i, n).',
+              'Alongside phonics in small weekly sets (3–5 words) to unlock real picture-book sentences.',
+            ],
+            [
+              'Common Pitfall',
+              'Teaching isolated letter names without blending sounds into real words.',
+              'Asking children to memorize whole word shapes blindly without pointing out regular consonant sounds.',
+            ],
+            [
+              'Suggested KinderESL Tool',
+              'CVC Mini-Book Maker & Elkonin Sound Boxes',
+              'Sight Word Handwriting Maker & Word Search Maker',
+            ],
+          ],
+          advisoryNote:
+            'Teaching recommendation (not a rigid rule): Phonics and high-frequency words are not competing methods. Modern literacy guidance pairs them together—sounding out regular letters first and flagging only irregular parts by heart.',
+          citation: {
+            quote:
+              'Develop awareness of the segments of sounds in speech and how they link to letters (Recommendation 2, Strong Evidence), connecting auditory phoneme segments explicitly to printed graphemes.',
+            source: 'IES What Works Clearinghouse',
+            title: 'Foundational Skills to Support Reading for Understanding in K–3 (2016)',
+            url: 'https://ies.ed.gov/ncee/wwc/PracticeGuide/21',
+          },
+        },
       },
       {
         heading: '3. The 10-Minute Daily Read-Trace-Write Routine',
@@ -937,6 +1013,41 @@ export const baseGuides: EducatorGuide[] = [
           'The secret to joyful preschool ESL games is removing public embarrassment and elimination rules. Early childhood learners shut down quickly when sitting out to watch classmates finish a game. Replace "You are out!" with collaborative resets ("Almost! Everybody touch your nose and try again!").',
           'Keep active vocabulary pools tightly focused at 4–6 cards for 3-year-olds and 6–9 cards for 4- to 6-year-olds. Pair strong visual cues (like KinderESL’s high-contrast Full Color clipart cards) with brief modeled turns so children understand rules visually in ten seconds.',
         ],
+        comparisonTable: {
+          title: 'Printable Worksheets vs. Classroom Smartboard Games',
+          headers: ['Factor', 'Printable PDF Worksheets & Centers', 'Interactive Smartboard Games'],
+          rows: [
+            [
+              'Primary Strength',
+              'Fine-motor control (pencil grip, cutting, gluing), quiet individual pacing, and take-home family review.',
+              'Whole-class oral repetition, turn-taking, shared visual focus, and zero-prep 5-minute energy resets.',
+            ],
+            [
+              'Best Classroom Moment',
+              'Small-group table centers, quiet independent work, or 1-on-1 teacher table checks.',
+              'Morning circle time warm-ups, vocabulary reveals, or end-of-lesson team review.',
+            ],
+            [
+              'Attention Span Fit',
+              '5–10 minutes per sheet with clear starting dots and visual boundaries.',
+              '3–7 minutes of active group participation ("We" screen) with physical TPR responses.',
+            ],
+            [
+              'KinderESL Pairing',
+              'Printable Worksheets, Dot Markers & Cut-and-Paste',
+              '9 Ad-Free Smartboard Games (/games) with My Classes Rosters',
+            ],
+          ],
+          advisoryNote:
+            'Teaching recommendation (not a rigid rule): Interactive whiteboards work best as a shared catalyst alongside—not a replacement for—hands-on tactile printables, physical movement, and real classroom conversation.',
+          citation: {
+            quote:
+              'Technology and interactive media are tools that can promote effective learning and development when they are used intentionally by early educators, within the framework of developmentally appropriate practice, and never as a substitute for hands-on manipulation, outdoor play, or social interaction.',
+            source: 'NAEYC & Fred Rogers Center',
+            title: 'Technology and Interactive Media as Tools in Early Childhood Programs',
+            url: 'https://www.naeyc.org/resources/topics/technology-and-media',
+          },
+        },
       },
       {
         heading: '5. Zero-Prep Storage Tips for Substitute & Transition Days',
@@ -1333,6 +1444,12 @@ const REFERENCE_POOL = {
     url: 'https://www.colorincolorado.org/',
     note: 'General educator resource on visual vocabulary scaffolds and family-friendly ELL practices.',
   },
+  naeycMedia: {
+    title: 'Technology and Interactive Media as Tools in Early Childhood Programs',
+    source: 'NAEYC & Fred Rogers Center',
+    url: 'https://www.naeyc.org/resources/topics/technology-and-media',
+    note: 'Guidance on balancing active, collaborative screen use ("We" screens) with hands-on, play-based preschool learning.',
+  },
 } satisfies Record<string, GuideReference>;
 
 const GUIDE_REFERENCES_BY_SLUG: Record<string, GuideReference[]> = {
@@ -1377,6 +1494,7 @@ const GUIDE_REFERENCES_BY_SLUG: Record<string, GuideReference[]> = {
   ],
   '15-free-esl-games-for-preschool-circle-time': [
     REFERENCE_POOL.wwcPreK,
+    REFERENCE_POOL.naeycMedia,
     REFERENCE_POOL.tesol,
     REFERENCE_POOL.oralLanguage,
     REFERENCE_POOL.ell,
