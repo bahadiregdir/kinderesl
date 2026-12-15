@@ -2,8 +2,11 @@ name: KinderESL Scheduled Publish & Sunday Pack Cron
 
 on:
   schedule:
-    # Daily at 13:05 UTC (16:05 Europe/Istanbul)
-    - cron: '5 13 * * *'
+    # Off-peak UTC minutes to avoid GitHub Actions :00/:05/:15 queue delays
+    # 13:11 UTC (16:11 TSI), 13:37 UTC (16:37 TSI), and 14:19 UTC (17:19 TSI)
+    - cron: '11 13 * * *'
+    - cron: '37 13 * * *'
+    - cron: '19 14 * * *'
   workflow_dispatch:
 
 jobs:
