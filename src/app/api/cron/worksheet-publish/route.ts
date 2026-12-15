@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, connection } from 'next/server';
 import { getSiteUrl } from '@/config/site';
 import { months } from '@/data/months';
 import { topics } from '@/data/topics';
@@ -30,6 +30,7 @@ async function sendAlertEmail(subject: string, details: string): Promise<void> {
 }
 
 export async function GET(request: Request) {
+  await connection();
   const cronSecret = process.env.CRON_SECRET?.trim();
   const authHeader = request.headers.get('authorization')?.trim() || '';
   if (!cronSecret || authHeader !== `Bearer ${cronSecret}`) {
@@ -97,11 +98,14 @@ export async function GET(request: Request) {
       indexNow = await submitIndexNowUrls(Array.from(indexUrls));
     }
 
-    return NextResponse.json({
-      ok: true,
-      published: publishedSlugs,
-      indexNow,
-    });
+    return NextResponse.json(
+      {
+        ok: true,
+        published: publishedSlugs,
+        indexNow,
+      },
+      { headers: { 'Cache-Control': 'no-store' } }
+    );
   } catch (err) {
     const msg = err instanceof Error ? err.message : 'Worksheet publish cron error';
     console.error('[cron/worksheet-publish]', err);

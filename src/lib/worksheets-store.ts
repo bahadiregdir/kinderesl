@@ -24,12 +24,11 @@ export async function fetchAllWorksheets(): Promise<Worksheet[]> {
     try {
       const rows = await dbListWorksheetsPublic();
       if (rows.length > 0) {
-        const nowMs = Date.now();
         return rows.filter(
           (w) =>
             w.published !== false &&
-            (Boolean(w.publishedAt) ||
-              (Boolean(w.publishAt) && new Date(w.publishAt!).getTime() <= nowMs))
+            Boolean(w.publishedAt) &&
+            w.publishStatus !== 'scheduled'
         );
       }
     } catch (err) {

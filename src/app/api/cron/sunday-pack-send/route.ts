@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, connection } from 'next/server';
 import { revalidatePath, revalidateTag } from 'next/cache';
 import {
   dbAcquireSundayPackSendLock,
@@ -31,6 +31,7 @@ async function sendAlertEmail(subject: string, details: string): Promise<void> {
 }
 
 export async function GET(request: Request) {
+  await connection();
   const cronSecret = process.env.CRON_SECRET?.trim();
   const authHeader = request.headers.get('authorization')?.trim() || '';
   if (!cronSecret || authHeader !== `Bearer ${cronSecret}`) {
