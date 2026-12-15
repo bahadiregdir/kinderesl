@@ -1550,6 +1550,26 @@ const GUIDE_REFERENCES_BY_SLUG: Record<string, GuideReference[]> = {
     REFERENCE_POOL.wwcPreK,
     REFERENCE_POOL.ell,
   ],
+  'phonics-vs-sight-words-preschool-kindergarten': [
+    REFERENCE_POOL.wwcReading,
+    REFERENCE_POOL.phonics,
+    REFERENCE_POOL.phonological,
+  ],
+  'uppercase-vs-lowercase-letters-first-preschool': [
+    REFERENCE_POOL.wwcPreK,
+    REFERENCE_POOL.printAwareness,
+    REFERENCE_POOL.writing,
+  ],
+  'printable-worksheets-vs-smartboard-games-preschool': [
+    REFERENCE_POOL.naeycMedia,
+    REFERENCE_POOL.wwcPreK,
+    REFERENCE_POOL.tesol,
+  ],
+  'ages-3-4-vs-ages-5-6-preschool-pacing-guide': [
+    REFERENCE_POOL.wwcPreK,
+    REFERENCE_POOL.curriculum,
+    REFERENCE_POOL.preschoolCare,
+  ],
 };
 
 /**

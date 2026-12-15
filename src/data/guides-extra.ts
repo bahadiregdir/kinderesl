@@ -463,8 +463,8 @@ export const extraGuides: EducatorGuide[] = [
     category: 'Classroom Management',
     readingTime: '8 min read',
     targetAges: 'Ages 3–6',
-    datePublished: '2026-12-19',
-    dateModified: '2026-12-19',
+    datePublished: '2026-12-14',
+    dateModified: '2026-12-14',
     intro:
       'Printable worksheets work best in preschool not when everyone sits silently doing the same page at once, but when they anchor small, hands-on learning centers. With four clear stations and simple visual cues, children rotate smoothly while you work closely with one small group.',
     sections: [
@@ -603,8 +603,8 @@ export const extraGuides: EducatorGuide[] = [
     category: 'Early Math & Counting',
     readingTime: '8 min read',
     targetAges: 'Ages 3–6',
-    datePublished: '2026-12-22',
-    dateModified: '2026-12-22',
+    datePublished: '2026-12-14',
+    dateModified: '2026-12-14',
     intro:
       'Many preschoolers can sing "1, 2, 3, 4, 5, 6, 7, 8, 9, 10!" like a song long before they understand that "five" means five actual objects. Connecting spoken English number words, finger counting, visual ten-frames, and numeral tracing builds deep number sense from the very beginning.',
     sections: [
@@ -696,6 +696,438 @@ export const extraGuides: EducatorGuide[] = [
         question: 'Are number words (one, two, three) necessary for 3-year-olds?',
         answer:
           'Three-year-olds should focus on spoken counting and recognizing digits 1–5; written number-word tracing is best introduced around ages 4–6.',
+      },
+    ],
+  },
+  {
+    slug: 'phonics-vs-sight-words-preschool-kindergarten',
+    title: 'Phonics vs. Sight Words in Preschool & Kindergarten: How to Balance Both',
+    seoTitle: 'Phonics vs. Sight Words (Pre-K & K)',
+    description:
+      'Side-by-side comparison of systematic phonics and high-frequency sight words for preschool and kindergarten ESL, with Heart Word tips and research citations.',
+    category: 'Reading & Phonics',
+    readingTime: '7 min read',
+    targetAges: 'Ages 4–6',
+    datePublished: '2026-12-15',
+    dateModified: '2026-12-15',
+    intro:
+      'Many preschool and ESL teachers wonder whether to start early reading with systematic phonics (sounding out c-a-t) or high-frequency sight words (the, see, I, said). Rather than choosing one camp exclusively, early literacy research shows that connecting spoken sounds to letters while mapping tricky parts of frequent words builds confident, non-guessing readers.',
+    sections: [
+      {
+        heading: '1. Phonics vs. High-Frequency Sight Words Side by Side',
+        paragraphs: [
+          'Understanding the difference between decodable words (which follow regular letter-sound rules) and irregular high-frequency words (which contain one unexpected spelling) prevents blind flashcard memorization.',
+        ],
+        comparisonTable: {
+          title: 'Phonics (Decodable Words) vs. High-Frequency Sight Words',
+          headers: ['Dimension', 'Systematic Phonics (CVC / Decodable)', 'High-Frequency Sight Words (Heart Words)'],
+          rows: [
+            [
+              'Core Skill',
+              'Blending regular letter-sound patterns left to right (e.g., c-a-t, s-i-t, m-a-p).',
+              'Instant automatic recognition of frequent glue words (e.g., the, said, was, you).',
+            ],
+            [
+              'When to Prioritize',
+              'As soon as learners know a small set of consonant + short-vowel sounds (e.g., s, a, t, p, i, n).',
+              'Alongside phonics in small weekly sets (3–5 words) to unlock real picture-book sentences.',
+            ],
+            [
+              'Common Pitfall',
+              'Teaching isolated letter names without blending sounds into real words.',
+              'Asking children to memorize whole word shapes blindly without pointing out regular consonant sounds.',
+            ],
+            [
+              'Suggested KinderESL Tool',
+              'CVC Mini-Book Maker & Elkonin Sound Boxes',
+              'Sight Word Handwriting Maker & Word Search Maker',
+            ],
+          ],
+          advisoryNote:
+            'Teaching recommendation (not a rigid rule): Phonics and high-frequency words are not competing methods. Modern literacy guidance pairs them together—sounding out regular letters first and flagging only irregular parts by heart.',
+          citation: {
+            quote:
+              'Develop awareness of the segments of sounds in speech and how they link to letters (Recommendation 2, Strong Evidence), connecting auditory phoneme segments explicitly to printed graphemes.',
+            source: 'IES What Works Clearinghouse',
+            title: 'Foundational Skills to Support Reading for Understanding in K–3 (2016)',
+            url: 'https://ies.ed.gov/ncee/wwc/PracticeGuide/21',
+          },
+        },
+      },
+      {
+        heading: '2. How to Use the "Heart Word" Bridge in ESL Classrooms',
+        paragraphs: [
+          'Nearly two-thirds of Pre-Primer Dolch words—such as "in," "it," "can," "big," "red," and "up"—are completely decodable once children know basic consonant and short-vowel sounds. Even irregular words like "said" have regular /s/ and /d/ bookends.',
+          'Point out the regular consonant sounds first, then draw a small heart above the unexpected vowel spelling ("ai" in "said"). For ESL learners, pair every function word with a gesture or picture sentence ("I see a red cat") so meaning stays concrete.',
+        ],
+        bullets: [
+          'Start with 4–6 high-utility sounds (s, a, t, p, i, n) for immediate CVC blending.',
+          'Introduce 3–5 high-frequency words per week inside short 3-word sentences.',
+          'Use Elkonin sound boxes (/tools/sound-boxes-maker) for phoneme segmenting before pencil drills.',
+        ],
+      },
+    ],
+    classroomChecklist: [
+      'Prioritize letter-sound decoding as the foundation for new words.',
+      'Teach high-frequency words in small weekly sets (3–5 words) using Heart Word mapping.',
+      'Connect words to picture-supported sentences for ESL comprehension.',
+      'Spiral review with CVC mini-books and quick sight-word games.',
+    ],
+    relatedWorksheetSlugs: [
+      'sight-word-worksheets-i-see-a-the',
+      'beginning-sounds-clip-cards',
+      'letter-a-tracing-and-phonics',
+    ],
+    relatedTools: [
+      {
+        href: '/tools/sound-boxes-maker',
+        title: 'Elkonin Sound Boxes Maker',
+        subtitle: 'Build 2-, 3-, and 4-phoneme tapping sheets for CVC blending.',
+        badge: 'Phonics',
+      },
+      {
+        href: '/tools/sight-word-maker',
+        title: 'Sight Word Handwriting Maker',
+        subtitle: 'Generate Read-Trace-Write practice sheets for any weekly word set.',
+        badge: 'Sight Words',
+      },
+      {
+        href: '/tools/mini-book-maker',
+        title: 'CVC Mini-Book Maker',
+        subtitle: 'Print foldable 1-page decodable mini-books for take-home reading.',
+        badge: 'Mini-Books',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Should preschoolers memorize sight words before learning phonics?',
+        answer:
+          'Generally no—most early literacy frameworks recommend building letter-sound awareness first so children decode words rather than guessing from shape alone, while introducing just 2–3 functional words in meaningful sentences.',
+      },
+      {
+        question: 'What is a "Heart Word"?',
+        answer:
+          'A Heart Word is a high-frequency word where regular phonics letters are sounded out normally and only the irregular spelling part (such as "ai" in "said") is marked with a small heart to remember.',
+      },
+    ],
+  },
+  {
+    slug: 'uppercase-vs-lowercase-letters-first-preschool',
+    title: 'Uppercase vs. Lowercase Letters First: A Preschool & ESL Guide',
+    seoTitle: 'Uppercase vs. Lowercase First (Pre-K)',
+    description:
+      'Practical comparison of teaching uppercase vs. lowercase letters first in preschool and ESL, covering motor demands, reading alignment, and research citations.',
+    category: 'Alphabet & Handwriting',
+    readingTime: '6 min read',
+    targetAges: 'Ages 3–6',
+    datePublished: '2026-12-15',
+    dateModified: '2026-12-15',
+    intro:
+      'Should 3- to 5-year-olds trace uppercase letters (A, B, C) or lowercase letters (a, b, c) first? Both approaches have clear strengths: uppercase letters are physically easier for young hands to form, while lowercase letters make up the vast majority of text children see in books.',
+    sections: [
+      {
+        heading: '1. Comparing Uppercase-First vs. Lowercase-First Approaches',
+        paragraphs: [
+          'Because visual letter recognition and fine-motor handwriting develop at different speeds in preschool, many educators separate what children recognize during storytime from what they trace with a crayon.',
+        ],
+        comparisonTable: {
+          title: 'Uppercase vs. Lowercase Letters First: Classroom Comparison',
+          headers: ['Approach', 'Motor & Visual Demands', 'Best Fit In Practice', 'Suggested KinderESL Pairing'],
+          rows: [
+            [
+              'Uppercase First (Traditional Pre-K)',
+              'Mostly straight lines and simple curves; all letters sit on the baseline at equal height with fewer mirror reversals (b/d/p/q).',
+              'Ages 3–4 or beginners still building basic pencil control and vertical/horizontal strokes.',
+              'Jumbo Uppercase Tracing & Name Tracing Maker',
+            ],
+            [
+              'Lowercase First / Paired Early',
+              'Includes ascenders (b, d, h) and descenders (g, p, y); mirrors ~95%+ of printed book text children actually read.',
+              'Ages 4–6 connecting letter shapes directly to beginning phonics sounds and early CVC reading.',
+              'Alphabet Tracing A–Z & Beginning Sounds Clip Cards',
+            ],
+          ],
+          advisoryNote:
+            'Teaching recommendation (not a rigid rule): There is no single mandatory order for every child. Many preschool teachers start handwriting with uppercase strokes for motor ease while pairing lowercase recognition during read-alouds and phonics.',
+          citation: {
+            quote:
+              'Recognizing and naming both uppercase and lowercase letters—and matching uppercase to lowercase forms—helps children understand the alphabetic principle that different-looking forms represent the same letter and sound.',
+            source: 'Reading Rockets',
+            title: 'Print Awareness & Alphabet Knowledge',
+            url: 'https://www.readingrockets.org/topics/print-awareness',
+          },
+        },
+      },
+      {
+        heading: '2. A Practical Mixed-Age Routine for Preschool ESL',
+        paragraphs: [
+          'For 3-year-olds, start pencil work with big uppercase strokes, sky-writing, and dot markers so frustration stays low. Around ages 4–5, introduce lowercase tracing alongside its uppercase partner using starting dots and directional chants.',
+          'Always separate visually confusing mirror pairs (b/d, p/q) by several weeks so learners lock in one letter shape before meeting its mirror twin.',
+        ],
+        bullets: [
+          'Model top-down starting dots on every tracing row.',
+          'Practice uppercase-to-lowercase matching games before expecting independent lowercase writing.',
+          'Use broken crayons or thick triangular pencils for natural tripod grip.',
+        ],
+      },
+    ],
+    classroomChecklist: [
+      'Use uppercase jumbo strokes first for ages 3–4 fine-motor comfort.',
+      'Expose all ages to lowercase letters visually during daily read-alouds.',
+      'Pair uppercase and lowercase matching games around ages 4–5.',
+      'Space mirror letters (b/d, p/q) several weeks apart.',
+    ],
+    relatedWorksheetSlugs: [
+      'letter-tracing-worksheets-a-to-z',
+      'letter-a-tracing-and-phonics',
+      'beginning-sounds-clip-cards',
+    ],
+    relatedTools: [
+      {
+        href: '/tools/letter-tracing',
+        title: 'Letter Tracing Generator A–Z',
+        subtitle: 'Create custom uppercase, lowercase, or paired tracing sheets.',
+        badge: 'Alphabet',
+      },
+      {
+        href: '/tools/name-tracing',
+        title: 'Custom Name Tracing Maker',
+        subtitle: 'Generate personalized title-case name practice for each student.',
+        badge: 'Names',
+      },
+      {
+        href: '/tools/dot-marker-maker',
+        title: 'Do-A-Dot Letter Maker',
+        subtitle: 'No-pencil dabber sheets ideal for ages 3–4 early letter exposure.',
+        badge: 'Pre-K',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Should children write their name in all caps or title case?',
+        answer:
+          'Starting with all-caps for 3-year-olds is common for motor ease, then transitioning to title case (e.g., "Maya" instead of "MAYA") around age 4–5 so kindergarten habits stick.',
+      },
+      {
+        question: 'When should lowercase tracing begin?',
+        answer:
+          'Most children handle guided lowercase tracing smoothly around ages 4 to 5 once they can draw straight lines, circles, and basic diagonal strokes.',
+      },
+    ],
+  },
+  {
+    slug: 'printable-worksheets-vs-smartboard-games-preschool',
+    title: 'Printable Worksheets vs. Smartboard Games: When to Use Each in Preschool ESL',
+    seoTitle: 'Worksheets vs. Smartboard Games',
+    description:
+      'How to balance hands-on printable PDF worksheets with interactive smartboard games in preschool and kindergarten ESL classrooms, backed by NAEYC guidance.',
+    category: 'Classroom Strategy',
+    readingTime: '6 min read',
+    targetAges: 'Ages 3–6',
+    datePublished: '2026-12-15',
+    dateModified: '2026-12-15',
+    intro:
+      'Interactive whiteboards bring instant energy to morning circle time, while printed worksheets build quiet pencil control and take-home family connections. Instead of treating paper and screens as opposites, skilled early-childhood educators match each format to the exact moment of the lesson.',
+    sections: [
+      {
+        heading: '1. Matching Format to Classroom Goal',
+        paragraphs: [
+          'Use the comparison below to decide when a 5-minute whole-class smartboard game fits best and when small-group paper printables give children deeper tactile practice.',
+        ],
+        comparisonTable: {
+          title: 'Printable Worksheets vs. Classroom Smartboard Games',
+          headers: ['Factor', 'Printable PDF Worksheets & Centers', 'Interactive Smartboard Games'],
+          rows: [
+            [
+              'Primary Strength',
+              'Fine-motor control (pencil grip, cutting, gluing), quiet individual pacing, and take-home family review.',
+              'Whole-class oral repetition, turn-taking, shared visual focus, and zero-prep 5-minute energy resets.',
+            ],
+            [
+              'Best Classroom Moment',
+              'Small-group table centers, quiet independent work, or 1-on-1 teacher table checks.',
+              'Morning circle time warm-ups, vocabulary reveals, or end-of-lesson team review.',
+            ],
+            [
+              'Attention Span Fit',
+              '5–10 minutes per sheet with clear starting dots and visual boundaries.',
+              '3–7 minutes of active group participation ("We" screen) with physical TPR responses.',
+            ],
+            [
+              'KinderESL Pairing',
+              'Printable Worksheets, Dot Markers & Cut-and-Paste',
+              '9 Ad-Free Smartboard Games (/games) with My Classes Rosters',
+            ],
+          ],
+          advisoryNote:
+            'Teaching recommendation (not a rigid rule): Interactive whiteboards work best as a shared catalyst alongside—not a replacement for—hands-on tactile printables, physical movement, and real classroom conversation.',
+          citation: {
+            quote:
+              'Technology and interactive media are tools that can promote effective learning and development when they are used intentionally by early educators, within the framework of developmentally appropriate practice, and never as a substitute for hands-on manipulation, outdoor play, or social interaction.',
+            source: 'NAEYC & Fred Rogers Center',
+            title: 'Technology and Interactive Media as Tools in Early Childhood Programs',
+            url: 'https://www.naeyc.org/resources/topics/technology-and-media',
+          },
+        },
+      },
+      {
+        heading: '2. The 5-Minute Smartboard + 10-Minute Printable Combo',
+        paragraphs: [
+          'One of the highest-engagement routines in preschool ESL is pairing both formats in a single 15-minute block: open Circle Time Wheel or Magic Spotlight on the board for 4–5 minutes so everyone hears and speaks the target words together, then transition to tables for a matching cut-and-paste or tracing sheet.',
+        ],
+        bullets: [
+          'Keep smartboard rounds short (3–7 minutes) with movement and choral speaking.',
+          'Never use solo passive screen drills in place of scissors, crayons, and manipulatives.',
+          'Load your student list once in My Classes (/games) for fair turn rotation.',
+        ],
+      },
+    ],
+    classroomChecklist: [
+      'Use smartboard games for active, social whole-group warm-ups ("We" screen).',
+      'Use printable worksheets for tactile fine-motor work and individual pacing.',
+      'Pair one 5-minute board game with one 10-minute table sheet for maximum recall.',
+    ],
+    relatedWorksheetSlugs: [
+      'farm-animals-esl-vocabulary-and-tracing',
+      'colors-esl-flashcards-preschool',
+      'winter-odd-one-out-visual-discrimination',
+    ],
+    relatedTools: [
+      {
+        href: '/games',
+        title: '9 Free Smartboard Games',
+        subtitle: 'Ad-free classroom whiteboard games with 1-click My Classes rosters.',
+        badge: 'Smartboard',
+      },
+      {
+        href: '/tools/bingo-maker',
+        title: 'Classroom Picture Bingo Maker',
+        subtitle: 'Print shuffled tactile bingo boards to complement board games.',
+        badge: 'Printable',
+      },
+      {
+        href: '/listen',
+        title: 'Picture Sound Library',
+        subtitle: 'Hear clear spoken pronunciation for every classroom theme.',
+        badge: 'Audio',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Are smartboard games appropriate for 3- and 4-year-olds?',
+        answer:
+          'Yes, when kept short (3–5 minutes), teacher-guided, and interactive—so children are speaking, moving, and taking turns together rather than watching passively.',
+      },
+      {
+        question: 'Do KinderESL smartboard games show ads to students?',
+        answer:
+          'No. Inside the smartboard game player, there are zero third-party ads, zero logins, and zero external pop-ups.',
+      },
+    ],
+  },
+  {
+    slug: 'ages-3-4-vs-ages-5-6-preschool-pacing-guide',
+    title: 'Ages 3–4 (Pre-K) vs. Ages 5–6 (Kindergarten): Pacing & Printable Guide',
+    seoTitle: 'Ages 3–4 vs. 5–6 Preschool Pacing',
+    description:
+      'Side-by-side classroom pacing guide comparing ages 3–4 Pre-K and ages 5–6 Kindergarten across center duration, literacy, math, and fine-motor expectations.',
+    category: 'Classroom Management',
+    readingTime: '7 min read',
+    targetAges: 'Ages 3–6',
+    datePublished: '2026-12-15',
+    dateModified: '2026-12-15',
+    intro:
+      'Teaching a mixed-age early childhood or ESL group means 3-year-olds and 5-year-olds often share the same weekly theme with very different motor and attention capacities. Adjusting station length, tracing density, and counting range keeps every learner challenged without overwhelm.',
+    sections: [
+      {
+        heading: '1. Pre-K (Ages 3–4) vs. Kindergarten (Ages 5–6) At a Glance',
+        paragraphs: [
+          'Use this side-by-side reference to adapt the exact same weekly topic (such as Farm Animals, Weather, or Numbers) smoothly across both age bands.',
+        ],
+        comparisonTable: {
+          title: 'Ages 3–4 (Pre-K) vs. Ages 5–6 (Kindergarten) Center Adaptation',
+          headers: ['Center Element', 'Ages 3–4 (Pre-K / Early Motor)', 'Ages 5–6 (Kindergarten Readiness)'],
+          rows: [
+            [
+              'Station Duration',
+              '6–8 minutes per station; 2 stations per 20-minute block with a movement song between.',
+              '8–10 minutes per station; full 4-station rotation with a visual timer.',
+            ],
+            [
+              'Literacy Focus',
+              'Oral vocabulary, single-letter sound anchors, dot markers, and jumbo uppercase tracing.',
+              'Lowercase + uppercase tracing, beginning/ending sounds, CVC blending, and simple sight words.',
+            ],
+            [
+              'Math & Fine Motor',
+              'Counting 1–5 with large manipulatives and straight-line scissor snip strips.',
+              'Ten-frames 1–10+, roll-and-graph tallying, and multi-shape cut-and-paste sorting.',
+            ],
+            [
+              'Expected Output',
+              '1–2 calm lines or 3–4 matched pictures; celebrate effort and grip over quantity.',
+              'Full worksheet completion with self-check or partner reading at the end.',
+            ],
+          ],
+          advisoryNote:
+            'Teaching recommendation (not a rigid rule): Age bands are general classroom starting points, not strict developmental cutoffs. Adjust folder levels based on each child’s comfort, fine-motor stamina, and English exposure.',
+          citation: {
+            quote:
+              'Preparing young children for school involves intentional, developmentally appropriate exposure to letters, sounds, vocabulary, early math concepts, and executive-function routines before formal decoding.',
+            source: 'IES What Works Clearinghouse',
+            title: 'Preparing Young Children for School (2022)',
+            url: 'https://ies.ed.gov/ncee/wwc/PracticeGuide/30',
+          },
+        },
+      },
+      {
+        heading: '2. Color-Coded Folders for Mixed-Age Tables',
+        paragraphs: [
+          'Keep one themed tub per table and place simpler 1–5 counting or dot-marker sheets inside green folders for ages 3–4, while yellow folders hold 6–10 ten-frames or CVC matching sheets for ages 5–6. Every student works on the same theme at their own right-sized level.',
+        ],
+      },
+    ],
+    classroomChecklist: [
+      'Cap Pre-K (3–4) table blocks at 6–8 minutes with movement breaks.',
+      'Focus ages 3–4 on oral words, 1–5 counting, and jumbo strokes.',
+      'Extend ages 5–6 with ten-frames 1–10, CVC sounds, and full-page sorting.',
+      'Use color-coded table folders so differentiation takes zero extra prep.',
+    ],
+    relatedWorksheetSlugs: [
+      'counting-1-to-5-ladybug-party',
+      'preschool-cutting-practice-strips',
+      'farm-animals-esl-vocabulary-and-tracing',
+    ],
+    relatedTools: [
+      {
+        href: '/tools/dot-marker-maker',
+        title: 'Do-A-Dot Worksheet Maker',
+        subtitle: 'Low-frustration dabber sheets tailored for ages 3–4.',
+        badge: 'Ages 3–4',
+      },
+      {
+        href: '/tools/roll-and-graph-maker',
+        title: 'Roll & Graph Worksheet Maker',
+        subtitle: 'Counting and tally graphing sheets ideal for ages 5–6.',
+        badge: 'Ages 5–6',
+      },
+      {
+        href: '/tools/pattern-maker',
+        title: 'Pattern Strip Maker',
+        subtitle: 'Generate AB, AAB, and ABC cut-and-paste strips for any level.',
+        badge: 'Differentiated',
+      },
+    ],
+    faqs: [
+      {
+        question: 'What if a 4-year-old is ready for Kindergarten-level CVC sheets?',
+        answer:
+          'Age bands are flexible starting points—always follow the child’s actual comfort and readiness rather than forcing a strict age label.',
+      },
+      {
+        question: 'How long should a 3-year-old sit at a worksheet table?',
+        answer:
+          'Usually 5 to 8 minutes is plenty. Pair short table tasks with songs, movement, and tactile play.',
       },
     ],
   },
