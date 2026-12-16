@@ -9,6 +9,7 @@ import { WorksheetCard } from '@/components/WorksheetCard';
 import { AdUnit } from '@/components/AdUnit';
 import { NewsletterBox } from '@/components/NewsletterBox';
 import { fetchPublishedSongBySlug, fetchPublishedSongs } from '@/lib/songs-store';
+import { fetchMiniBooksByRelatedSong } from '@/lib/mini-books-store';
 import { fetchAllWorksheets } from '@/lib/worksheets-store';
 import { getListenPackBySlug } from '@/lib/audio';
 import { getSiteUrl } from '@/config/site';
@@ -118,7 +119,10 @@ async function SongDetailContent({ params }: SongDetailProps) {
   const song = await fetchPublishedSongBySlug(slug);
   if (!song) notFound();
 
-  const allWorksheets = await fetchAllWorksheets();
+  const [allWorksheets, relatedMiniBooks] = await Promise.all([
+    fetchAllWorksheets(),
+    fetchMiniBooksByRelatedSong(song.slug),
+  ]);
   const wsMap = new Map(allWorksheets.map((w) => [w.slug, w]));
   const relatedWorksheets = song.relatedWorksheetSlugs
     .map((s) => wsMap.get(s))
@@ -338,6 +342,36 @@ async function SongDetailContent({ params }: SongDetailProps) {
               <span>How to Use It in Class</span>
             </h2>
             <div className="space-y-3">{renderSimpleMarkdownParagraphs(song.classroomTips)}</div>
+          </section>
+        )}
+
+        {/* Related Free Mini Book(s) */}
+        {relatedMiniBooks.length > 0 && (
+          <section className="no-print space-y-3">
+            {relatedMiniBooks.map((mb) => (
+              <div
+                key={mb.slug}
+                className="rounded-2xl border border-[#cde0e0] bg-[#F0F7F7]/80 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              >
+                <div className="space-y-1">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#2E6B6B]">
+                    <BookOpen className="w-3.5 h-3.5 text-[#F2B544]" />
+                    <span>Free Mini Book</span>
+                  </span>
+                  <h2 className="text-lg font-bold text-slate-900 font-heading">{mb.title}</h2>
+                  {mb.metaDescription && (
+                    <p className="text-xs text-slate-600 line-clamp-2">{mb.metaDescription}</p>
+                  )}
+                </div>
+                <Link
+                  href={`/mini-books/${mb.slug}`}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#2E6B6B] hover:bg-[#245656] text-white text-xs font-bold shrink-0 transition-colors"
+                >
+                  <span>Download Free Mini Book</span>
+                  <ArrowLeft className="w-3.5 h-3.5 rotate-180" />
+                </Link>
+              </div>
+            ))}
           </section>
         )}
 

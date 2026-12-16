@@ -6,6 +6,7 @@ import {
 } from '@/lib/analytics-server';
 import {
   dbIncrementDownload,
+  dbIncrementMiniBookDownload,
   dbIncrementToolDownload,
   dbMarkSessionOffline,
   dbRecordDownloadEvent,
@@ -186,6 +187,24 @@ export async function POST(request: Request) {
           dbRecordInteraction({
             category: 'tool_download',
             action: 'download',
+            target: cleanSlug,
+            sessionId: cleanSessionId,
+            isInternal: hasInternalCookie(request),
+          }),
+        ]);
+      }
+      return NextResponse.json({ ok: true, persisted: true });
+    }
+
+    if (body.type === 'minibook_download' && typeof body.slug === 'string') {
+      const cleanSlug = body.slug.trim().toLowerCase().slice(0, 120);
+      const rawVariant = (body as Record<string, unknown>).variant;
+      if (/^[a-z0-9-]+$/.test(cleanSlug)) {
+        await Promise.all([
+          dbIncrementMiniBookDownload(cleanSlug),
+          dbRecordInteraction({
+            category: 'minibook',
+            action: typeof rawVariant === 'string' ? rawVariant : 'download',
             target: cleanSlug,
             sessionId: cleanSessionId,
             isInternal: hasInternalCookie(request),

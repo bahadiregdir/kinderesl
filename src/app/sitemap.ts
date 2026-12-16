@@ -10,6 +10,7 @@ import {
 } from '@/lib/worksheets-store';
 import { fetchPublishedSundayPacks } from '@/lib/sunday-packs-store';
 import { fetchPublishedSongs } from '@/lib/songs-store';
+import { fetchPublishedMiniBooks } from '@/lib/mini-books-store';
 import { subjects } from '@/data/subjects';
 import { topics } from '@/data/topics';
 import { months } from '@/data/months';
@@ -318,6 +319,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     routes.push({
       url: `${baseUrl}/songs/${song.slug}`,
       lastModified: new Date(song.updatedAt || song.publishedAt || song.createdAt),
+      changeFrequency: 'weekly',
+      priority: 0.8,
+    });
+  }
+
+  // Mini Books (hub + published mini books only)
+  const publishedMiniBooks = await fetchPublishedMiniBooks();
+  routes.push({
+    url: `${baseUrl}/mini-books`,
+    lastModified: latestModDate,
+    changeFrequency: 'weekly',
+    priority: 0.8,
+  });
+  for (const book of publishedMiniBooks) {
+    routes.push({
+      url: `${baseUrl}/mini-books/${book.slug}`,
+      lastModified: new Date(book.updatedAt || book.publishedAt || book.createdAt),
       changeFrequency: 'weekly',
       priority: 0.8,
     });

@@ -67,3 +67,22 @@ export function revalidateSongs(slug?: string): void {
     console.warn('Songs revalidation skipped or partial:', err);
   }
 }
+
+export function revalidateMiniBooks(slug?: string, relatedSongSlug?: string | null): void {
+  try {
+    revalidateTag('mini-books', { expire: 0 });
+    if (slug) {
+      revalidateTag(`mini-book-${slug}`, { expire: 0 });
+      revalidatePath(`/mini-books/${slug}`);
+    }
+    if (relatedSongSlug) {
+      revalidateTag(`song-${relatedSongSlug}`, { expire: 0 });
+      revalidatePath(`/songs/${relatedSongSlug}`);
+    }
+    revalidatePath('/mini-books');
+    revalidatePath('/mini-books/[slug]', 'page');
+    revalidatePath('/sitemap.xml');
+  } catch (err) {
+    console.warn('MiniBooks revalidation skipped or partial:', err);
+  }
+}

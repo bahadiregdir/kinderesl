@@ -3,15 +3,17 @@ import { getSiteUrl } from '@/config/site';
 import { months } from '@/data/months';
 import { topics } from '@/data/topics';
 import {
+  dbListDueMiniBooks,
   dbListDueSongs,
   dbListDueWorksheets,
+  dbPublishMiniBookIfDue,
   dbPublishSongIfDue,
   dbPublishWorksheetIfDue,
   isDatabaseConfigured,
 } from '@/lib/db';
 import { sendCustomEmail } from '@/lib/email';
 import { submitIndexNowUrls } from '@/lib/indexnow';
-import { revalidateCatalog, revalidateSongs } from '@/lib/revalidation';
+import { revalidateCatalog, revalidateMiniBooks, revalidateSongs } from '@/lib/revalidation';
 
 const ALERT_EMAIL = 'hello@kinderesl.com';
 
@@ -47,9 +49,10 @@ export async function GET(request: Request) {
   const dryRun = searchParams.get('dryRun') === '1';
 
   try {
-    const [dueRows, dueSongs] = await Promise.all([
+    const [dueRows, dueSongs, dueMiniBooks] = await Promise.all([
       dbListDueWorksheets(),
       dbListDueSongs(),
+      dbListDueMiniBooks(),
     ]);
 
     if (dryRun) {
@@ -58,13 +61,16 @@ export async function GET(request: Request) {
         dryRun: true,
         due: dueRows.map((r) => r.slug),
         dueSongs: dueSongs.map((s) => s.slug),
+        dueMiniBooks: dueMiniBooks.map((m) => m.slug),
         published: [],
         publishedSongs: [],
+        publishedMiniBooks: [],
       });
     }
 
     const publishedSlugs: string[] = [];
     const publishedSongSlugs: string[] = [];
+    const publishedMiniBookSlugs: string[] = [];
     const siteUrl = getSiteUrl();
     const indexUrls = new Set<string>();
 
@@ -110,6 +116,15 @@ export async function GET(request: Request) {
       indexUrls.add(`${siteUrl}/songs`);
     }
 
+    for (const row of dueMiniBooks) {
+      const mb = await dbPublishMiniBookIfDue(row.slug);
+      if (!mb) continue;
+      publishedMiniBookSlugs.push(mb.slug);
+      revalidateMiniBooks(mb.slug, mb.relatedSongSlug);
+      indexUrls.add(`${siteUrl}/mini-books/${mb.slug}`);
+      indexUrls.add(`${siteUrl}/mini-books`);
+    }
+
     let indexNow: unknown = null;
     if (indexUrls.size > 0) {
       indexNow = await submitIndexNowUrls(Array.from(indexUrls));
@@ -120,6 +135,7 @@ export async function GET(request: Request) {
         ok: true,
         published: publishedSlugs,
         publishedSongs: publishedSongSlugs,
+        publishedMiniBooks: publishedMiniBookSlugs,
         indexNow,
       },
       { headers: { 'Cache-Control': 'no-store' } }

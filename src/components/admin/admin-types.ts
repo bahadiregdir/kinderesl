@@ -6,6 +6,7 @@ export type AdminTabId =
   | 'analytics'
   | 'qa'
   | 'worksheets'
+  | 'mini-books'
   | 'upload'
   | 'requests'
   | 'feedback'

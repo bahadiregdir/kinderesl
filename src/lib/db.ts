@@ -6,6 +6,7 @@ import type {
 } from '@/components/admin/admin-types';
 import type { SiteSettings, Worksheet, WorksheetRequest } from '@/types/worksheet';
 import type { SongAction, SongRecord, SongStatus, SongUpsertInput } from '@/types/song';
+import type { MiniBookRecord, MiniBookStatus } from '@/types/mini-book';
 import { classifyAiSource } from '@/lib/analytics-server';
 
 let cachedSql: NeonQueryFunction<false, false> | null = null;
@@ -313,6 +314,39 @@ export async function ensureDatabaseSchema(): Promise<void> {
       `;
       await sql`CREATE INDEX IF NOT EXISTS idx_songs_status ON songs (status, published_at DESC)`;
       await sql`CREATE INDEX IF NOT EXISTS idx_songs_publish_at ON songs (publish_at) WHERE published_at IS NULL`;
+
+      await sql`
+        CREATE TABLE IF NOT EXISTS mini_books (
+          id TEXT PRIMARY KEY,
+          slug TEXT UNIQUE NOT NULL,
+          title TEXT NOT NULL,
+          seo_title TEXT NOT NULL DEFAULT '',
+          meta_description TEXT NOT NULL DEFAULT '',
+          intro TEXT NOT NULL DEFAULT '',
+          how_to_use TEXT NOT NULL DEFAULT '',
+          theme TEXT NOT NULL DEFAULT '',
+          age_range TEXT NOT NULL DEFAULT '3-6',
+          vocabulary JSONB NOT NULL DEFAULT '[]'::jsonb,
+          page_texts JSONB NOT NULL DEFAULT '[]'::jsonb,
+          pdf_url TEXT NOT NULL DEFAULT '',
+          pdf_url_a4 TEXT NULL,
+          big_book_pdf_url TEXT NULL,
+          preview_image TEXT NULL,
+          cover_image TEXT NULL,
+          pinterest_pin TEXT NULL,
+          related_song_slug TEXT NULL,
+          related_worksheet_slugs JSONB NOT NULL DEFAULT '[]'::jsonb,
+          status TEXT NOT NULL DEFAULT 'draft',
+          publish_at TIMESTAMPTZ NULL,
+          published_at TIMESTAMPTZ NULL,
+          download_count INTEGER NOT NULL DEFAULT 0,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `;
+      await sql`CREATE INDEX IF NOT EXISTS idx_mini_books_status ON mini_books (status, published_at DESC)`;
+      await sql`CREATE INDEX IF NOT EXISTS idx_mini_books_publish_at ON mini_books (publish_at) WHERE published_at IS NULL`;
+      await sql`CREATE INDEX IF NOT EXISTS idx_mini_books_song ON mini_books (related_song_slug)`;
     })().catch((err) => {
       schemaReadyPromise = null;
       throw err;
@@ -1050,7 +1084,7 @@ const SECTION_LABELS: Record<string, string> = {
 };
 
 export async function dbRecordInteraction(input: {
-  category: 'listen' | 'game' | 'song' | 'download_cta' | 'classes' | 'whats_new' | 'tool_download';
+  category: 'listen' | 'game' | 'song' | 'minibook' | 'download_cta' | 'classes' | 'whats_new' | 'tool_download';
   action: string;
   target: string;
   meta?: Record<string, unknown> | null;
@@ -3612,4 +3646,236 @@ export async function dbPublishSongIfDue(slug: string): Promise<SongRecord | nul
   `;
   if (rows.length === 0) return null;
   return mapSongRow(rows[0] as Record<string, unknown>);
+}
+
+function mapMiniBookRow(row: Record<string, unknown>): MiniBookRecord {
+  const toIsoOrNull = (val: unknown): string | null =>
+    val ? new Date(val as string | Date).toISOString() : null;
+  const toStrArray = (val: unknown): string[] =>
+    Array.isArray(val) ? val.map((x) => String(x)).filter(Boolean) : [];
+
+  const rawStatus = String(row.status || 'draft');
+  const status: MiniBookStatus =
+    rawStatus === 'published' || rawStatus === 'scheduled' ? rawStatus : 'draft';
+
+  return {
+    id: String(row.id),
+    slug: String(row.slug),
+    title: String(row.title),
+    seoTitle: String(row.seo_title ?? ''),
+    metaDescription: String(row.meta_description ?? ''),
+    intro: String(row.intro ?? ''),
+    howToUse: String(row.how_to_use ?? ''),
+    theme: String(row.theme ?? ''),
+    ageRange: String(row.age_range ?? '3-6'),
+    vocabulary: toStrArray(row.vocabulary),
+    pageTexts: toStrArray(row.page_texts),
+    pdfUrl: String(row.pdf_url ?? ''),
+    pdfUrlA4: row.pdf_url_a4 ? String(row.pdf_url_a4) : null,
+    bigBookPdfUrl: row.big_book_pdf_url ? String(row.big_book_pdf_url) : null,
+    previewImage: row.preview_image ? String(row.preview_image) : null,
+    coverImage: row.cover_image ? String(row.cover_image) : null,
+    pinterestPin: row.pinterest_pin ? String(row.pinterest_pin) : null,
+    relatedSongSlug: row.related_song_slug ? String(row.related_song_slug) : null,
+    relatedWorksheetSlugs: toStrArray(row.related_worksheet_slugs),
+    status,
+    publishAt: toIsoOrNull(row.publish_at),
+    publishedAt: toIsoOrNull(row.published_at),
+    author: 'KinderESL Teaching Team',
+    downloadCount: Number(row.download_count ?? 0),
+    createdAt: toIsoOrNull(row.created_at) || new Date().toISOString(),
+    updatedAt: toIsoOrNull(row.updated_at) || new Date().toISOString(),
+  };
+}
+
+export async function dbListMiniBooks(options?: {
+  publishedOnly?: boolean;
+}): Promise<MiniBookRecord[]> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const publishedOnly = Boolean(options?.publishedOnly);
+
+  const rows = publishedOnly
+    ? await sql`
+        SELECT * FROM mini_books
+        WHERE status = 'published' AND published_at IS NOT NULL
+        ORDER BY published_at DESC, created_at DESC
+      `
+    : await sql`
+        SELECT * FROM mini_books
+        ORDER BY updated_at DESC, created_at DESC
+      `;
+
+  return rows.map((r) => mapMiniBookRow(r as Record<string, unknown>));
+}
+
+export async function dbGetMiniBookBySlug(slug: string): Promise<MiniBookRecord | null> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const rows = await sql`
+    SELECT * FROM mini_books
+    WHERE slug = ${slug}
+    LIMIT 1
+  `;
+  if (rows.length === 0) return null;
+  return mapMiniBookRow(rows[0] as Record<string, unknown>);
+}
+
+export async function dbListPublishedMiniBooksBySong(
+  songSlug: string
+): Promise<MiniBookRecord[]> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const rows = await sql`
+    SELECT * FROM mini_books
+    WHERE status = 'published'
+      AND published_at IS NOT NULL
+      AND related_song_slug = ${songSlug}
+    ORDER BY published_at DESC
+  `;
+  return rows.map((r) => mapMiniBookRow(r as Record<string, unknown>));
+}
+
+export async function dbUpsertMiniBook(
+  input: Omit<MiniBookRecord, 'createdAt' | 'updatedAt' | 'downloadCount' | 'author'>
+): Promise<MiniBookRecord> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const id = input.id?.trim() || input.slug;
+
+  const rows = await sql`
+    INSERT INTO mini_books (
+      id,
+      slug,
+      title,
+      seo_title,
+      meta_description,
+      intro,
+      how_to_use,
+      theme,
+      age_range,
+      vocabulary,
+      page_texts,
+      pdf_url,
+      pdf_url_a4,
+      big_book_pdf_url,
+      preview_image,
+      cover_image,
+      pinterest_pin,
+      related_song_slug,
+      related_worksheet_slugs,
+      status,
+      publish_at,
+      published_at,
+      updated_at
+    ) VALUES (
+      ${id},
+      ${input.slug},
+      ${input.title},
+      ${input.seoTitle},
+      ${input.metaDescription},
+      ${input.intro},
+      ${input.howToUse},
+      ${input.theme},
+      ${input.ageRange},
+      ${JSON.stringify(input.vocabulary)}::jsonb,
+      ${JSON.stringify(input.pageTexts)}::jsonb,
+      ${input.pdfUrl},
+      ${input.pdfUrlA4},
+      ${input.bigBookPdfUrl},
+      ${input.previewImage},
+      ${input.coverImage},
+      ${input.pinterestPin},
+      ${input.relatedSongSlug},
+      ${JSON.stringify(input.relatedWorksheetSlugs)}::jsonb,
+      ${input.status},
+      ${input.publishAt}::timestamptz,
+      ${input.publishedAt}::timestamptz,
+      NOW()
+    )
+    ON CONFLICT (slug) DO UPDATE SET
+      title = EXCLUDED.title,
+      seo_title = EXCLUDED.seo_title,
+      meta_description = EXCLUDED.meta_description,
+      intro = EXCLUDED.intro,
+      how_to_use = EXCLUDED.how_to_use,
+      theme = EXCLUDED.theme,
+      age_range = EXCLUDED.age_range,
+      vocabulary = EXCLUDED.vocabulary,
+      page_texts = EXCLUDED.page_texts,
+      pdf_url = EXCLUDED.pdf_url,
+      pdf_url_a4 = EXCLUDED.pdf_url_a4,
+      big_book_pdf_url = EXCLUDED.big_book_pdf_url,
+      preview_image = EXCLUDED.preview_image,
+      cover_image = EXCLUDED.cover_image,
+      pinterest_pin = EXCLUDED.pinterest_pin,
+      related_song_slug = EXCLUDED.related_song_slug,
+      related_worksheet_slugs = EXCLUDED.related_worksheet_slugs,
+      status = EXCLUDED.status,
+      publish_at = EXCLUDED.publish_at,
+      published_at = COALESCE(mini_books.published_at, EXCLUDED.published_at),
+      updated_at = NOW()
+    RETURNING *
+  `;
+  return mapMiniBookRow(rows[0] as Record<string, unknown>);
+}
+
+export async function dbDeleteMiniBook(slug: string): Promise<boolean> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const rows = await sql`
+    DELETE FROM mini_books
+    WHERE slug = ${slug}
+    RETURNING slug
+  `;
+  return rows.length > 0;
+}
+
+export async function dbListDueMiniBooks(): Promise<
+  Array<{ slug: string; relatedSongSlug: string | null }>
+> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const rows = await sql`
+    SELECT slug, related_song_slug
+    FROM mini_books
+    WHERE status = 'scheduled'
+      AND published_at IS NULL
+      AND publish_at IS NOT NULL
+      AND publish_at <= NOW()
+    ORDER BY publish_at ASC
+  `;
+  return rows.map((r) => ({
+    slug: String(r.slug),
+    relatedSongSlug: r.related_song_slug ? String(r.related_song_slug) : null,
+  }));
+}
+
+export async function dbPublishMiniBookIfDue(slug: string): Promise<MiniBookRecord | null> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const rows = await sql`
+    UPDATE mini_books
+    SET status = 'published',
+        published_at = NOW(),
+        updated_at = NOW()
+    WHERE slug = ${slug}
+      AND status = 'scheduled'
+      AND published_at IS NULL
+      AND publish_at IS NOT NULL
+      AND publish_at <= NOW()
+    RETURNING *
+  `;
+  if (rows.length === 0) return null;
+  return mapMiniBookRow(rows[0] as Record<string, unknown>);
+}
+
+export async function dbIncrementMiniBookDownload(slug: string): Promise<void> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  await sql`
+    UPDATE mini_books
+    SET download_count = download_count + 1
+    WHERE slug = ${slug}
+  `;
 }
