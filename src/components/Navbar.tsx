@@ -398,7 +398,7 @@ export function Navbar() {
 
                     {/* Teacher Tools Mega Menu */}
                     {isOpen && item.megaKey === 'tools' && (
-                      <div className="absolute left-0 mt-1.5 w-[720px] bg-white rounded-2xl shadow-xl border border-slate-200/90 p-6 grid grid-cols-3 gap-6 animate-in fade-in slide-in-from-top-2 duration-150 z-50">
+                      <div className="absolute left-0 mt-1.5 w-[520px] bg-white rounded-2xl shadow-xl border border-slate-200/90 p-6 grid grid-cols-2 gap-6 animate-in fade-in slide-in-from-top-2 duration-150 z-50">
                         {/* Tracing & Phonics */}
                         <div className="space-y-3">
                           <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 border-b border-slate-100 pb-1.5 flex items-center gap-1.5">
@@ -439,34 +439,8 @@ export function Navbar() {
                           </ul>
                         </div>
 
-                        {/* Audio & Interactive */}
-                        <div className="space-y-3">
-                          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 border-b border-slate-100 pb-1.5 flex items-center gap-1.5">
-                            <Volume2 className="w-3.5 h-3.5 text-[#2E6B6B]" />
-                            <span>Audio &amp; Interactive</span>
-                          </h4>
-                          <div className="space-y-2.5">
-                            <Link
-                              href="/listen"
-                              className="block p-3 rounded-xl bg-[#F0F7F7] hover:bg-[#e3f0f0] border border-[#d6e7e7] transition-colors group"
-                            >
-                              <div className="flex items-center justify-between mb-1">
-                                <span className="text-xs font-bold text-[#2E6B6B] group-hover:underline">
-                                  Picture Sound Library
-                                </span>
-                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-white text-[#2E6B6B]">
-                                  {LISTEN_WORD_COUNT} Words
-                                </span>
-                              </div>
-                              <p className="text-[11px] text-slate-600 leading-snug">
-                                Tap-to-hear native audio cards &amp; QR-ready word sets.
-                              </p>
-                            </Link>
-                          </div>
-                        </div>
-
                         {/* Mega Menu Footer */}
-                        <div className="col-span-3 pt-3 border-t border-slate-100 flex items-center justify-between">
+                        <div className="col-span-2 pt-3 border-t border-slate-100 flex items-center justify-between">
                           <span className="text-xs text-slate-500">
                             {TOOL_COUNT} free printable PDF makers — no sign-up required.
                           </span>
@@ -539,20 +513,12 @@ export function Navbar() {
                           <span className="text-xs text-slate-500">
                             Themed packs with matching audio &amp; printables.
                           </span>
-                          <div className="flex items-center gap-4">
-                            <Link
-                              href="/songs"
-                              className="text-xs font-bold text-slate-700 hover:text-[#2E6B6B] hover:underline"
-                            >
-                              Classroom Songs →
-                            </Link>
-                            <Link
-                              href="/topics"
-                              className="text-xs font-bold text-[#2E6B6B] hover:underline"
-                            >
-                              Browse all {topics.length} topics →
-                            </Link>
-                          </div>
+                          <Link
+                            href="/topics"
+                            className="text-xs font-bold text-[#2E6B6B] hover:underline"
+                          >
+                            Browse all {topics.length} topics →
+                          </Link>
                         </div>
                       </div>
                     )}
