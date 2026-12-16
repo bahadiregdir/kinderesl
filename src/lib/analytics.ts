@@ -44,6 +44,12 @@ const TOOL_EVENT_TO_SLUG: Record<string, string> = {
   sentence_builder_pdf_print: 'sentence-builder-maker',
   certificate_pdf_download: 'certificate-maker',
   certificate_pdf_print: 'certificate-maker',
+  letter_to_santa_pdf_download: 'letter-to-santa-maker',
+  letter_to_santa_pdf_print: 'letter-to-santa-maker',
+  color_by_code_pdf_download: 'color-by-code-maker',
+  color_by_code_pdf_print: 'color-by-code-maker',
+  holiday_cards_pdf_download: 'holiday-cards-maker',
+  holiday_cards_pdf_print: 'holiday-cards-maker',
 };
 
 function getCurrentSessionId(): string | undefined {

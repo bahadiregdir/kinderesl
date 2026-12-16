@@ -176,6 +176,15 @@ export interface DetailedAnalyticsPayload {
     avgDurationSec: number;
     downloads: number;
   }>;
+  songsPerformance?: Array<{
+    slug: string;
+    path: string;
+    views: number;
+    sessions: number;
+    avgDurationSec: number;
+    plays: number;
+    prints: number;
+  }>;
   topPages: Array<{
     path: string;
     views: number;

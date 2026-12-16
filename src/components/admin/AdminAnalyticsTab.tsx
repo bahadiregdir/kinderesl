@@ -24,6 +24,7 @@ import {
   Volume2,
   Gamepad2,
   Wrench,
+  Music,
 } from 'lucide-react';
 import { TOOL_REGISTRY } from '@/data/tools';
 import { AdminLiveTab } from './AdminLiveTab';
@@ -1574,6 +1575,67 @@ export function AdminAnalyticsTab({
                 </div>
               ) : (
                 <p className="text-xs text-slate-500 py-6 text-center">Araç trafiği henüz yok.</p>
+              )}
+            </section>
+
+            {/* Classroom Songs Performansı */}
+            <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+              <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                <div className="flex items-center gap-2">
+                  <Music className="w-4 h-4 text-rose-600" />
+                  <h3 className="text-sm font-bold text-slate-900 font-heading">
+                    Classroom Songs Performansı
+                  </h3>
+                </div>
+                <span className="text-[10px] text-slate-400">
+                  Görüntülenme · Video Play · Lyrics Yazdırma
+                </span>
+              </div>
+
+              {data.songsPerformance && data.songsPerformance.length > 0 ? (
+                <div className="overflow-x-auto max-h-80 overflow-y-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="text-[10px] uppercase text-slate-400 border-b border-slate-100">
+                      <tr>
+                        <th className="py-2 pr-2 font-bold">Şarkı</th>
+                        <th className="py-2 px-2 font-bold text-right">Giriş</th>
+                        <th className="py-2 px-2 font-bold text-right">Oturum</th>
+                        <th className="py-2 px-2 font-bold text-right">Ort. Süre</th>
+                        <th className="py-2 px-2 font-bold text-right">Video Play</th>
+                        <th className="py-2 pl-2 font-bold text-right">Print</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {data.songsPerformance.map((song) => (
+                        <tr key={`${song.slug}-${song.path}`} className="hover:bg-slate-50">
+                          <td className="py-2 pr-2">
+                            <p className="font-semibold text-slate-800">
+                              {song.slug === '_hub' ? 'Songs Hub (/songs)' : song.slug}
+                            </p>
+                            <p className="text-[10px] font-mono text-slate-400">{song.path}</p>
+                          </td>
+                          <td className="py-2 px-2 text-right font-bold text-slate-800 tabular-nums">
+                            {song.views}
+                          </td>
+                          <td className="py-2 px-2 text-right text-slate-600 tabular-nums">
+                            {song.sessions}
+                          </td>
+                          <td className="py-2 px-2 text-right text-slate-600 tabular-nums">
+                            {song.avgDurationSec} sn
+                          </td>
+                          <td className="py-2 px-2 text-right font-bold text-rose-600 tabular-nums">
+                            {song.plays}
+                          </td>
+                          <td className="py-2 pl-2 text-right font-bold text-teal-700 tabular-nums">
+                            {song.prints}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <p className="text-xs text-slate-500 py-6 text-center">Şarkı trafiği henüz yok.</p>
               )}
             </section>
 

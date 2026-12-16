@@ -1050,7 +1050,7 @@ const SECTION_LABELS: Record<string, string> = {
 };
 
 export async function dbRecordInteraction(input: {
-  category: 'listen' | 'game' | 'download_cta' | 'classes' | 'whats_new' | 'tool_download';
+  category: 'listen' | 'game' | 'song' | 'download_cta' | 'classes' | 'whats_new' | 'tool_download';
   action: string;
   target: string;
   meta?: Record<string, unknown> | null;
@@ -1824,6 +1824,75 @@ export async function dbGetDetailedAnalytics(
   }
   toolsPerformance.sort((a, b) => b.views - a.views || b.downloads - a.downloads);
 
+  const [songViewRows, songInteractionRows] = await Promise.all([
+    sql`
+      SELECT
+        path,
+        CASE WHEN path = '/songs' THEN '_hub' ELSE SPLIT_PART(SUBSTRING(path FROM 8), '/', 1) END AS slug,
+        COUNT(*)::int AS views,
+        COUNT(DISTINCT session_id)::int AS sessions,
+        COALESCE(ROUND(AVG(duration_ms) FILTER (WHERE duration_ms > 0) / 1000.0), 0)::int AS avg_duration_sec
+      FROM page_views
+      WHERE created_at >= ${sinceIso}::timestamptz AND created_at < ${untilIso}::timestamptz
+        AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
+        AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
+        AND (path = '/songs' OR path LIKE '/songs/%')
+      GROUP BY path, 2
+      ORDER BY views DESC
+    `,
+    sql`
+      SELECT
+        target AS slug,
+        COUNT(*) FILTER (WHERE action = 'play')::int AS plays,
+        COUNT(*) FILTER (WHERE action = 'print_lyrics')::int AS prints
+      FROM interaction_events
+      WHERE category = 'song'
+        AND created_at >= ${sinceIso}::timestamptz AND created_at < ${untilIso}::timestamptz
+        AND (${!hideSuspect} OR COALESCE(is_suspect, FALSE) = FALSE)
+        AND (${showInternal} OR COALESCE(is_internal, FALSE) = FALSE)
+      GROUP BY target
+    `,
+  ]);
+
+  const songActionMap = new Map<string, { plays: number; prints: number }>();
+  for (const r of songInteractionRows) {
+    songActionMap.set(String(r.slug), {
+      plays: Number(r.plays ?? 0),
+      prints: Number(r.prints ?? 0),
+    });
+  }
+
+  const seenSongSlugs = new Set<string>();
+  const songsPerformance: NonNullable<DetailedAnalyticsPayload['songsPerformance']> = [];
+  for (const r of songViewRows) {
+    const slug = String(r.slug || '_hub');
+    seenSongSlugs.add(slug);
+    const acts = songActionMap.get(slug) ?? { plays: 0, prints: 0 };
+    songsPerformance.push({
+      slug,
+      path: String(r.path),
+      views: Number(r.views ?? 0),
+      sessions: Number(r.sessions ?? 0),
+      avgDurationSec: Number(r.avg_duration_sec ?? 0),
+      plays: acts.plays,
+      prints: acts.prints,
+    });
+  }
+  for (const [slug, acts] of songActionMap.entries()) {
+    if (!seenSongSlugs.has(slug) && (acts.plays > 0 || acts.prints > 0)) {
+      songsPerformance.push({
+        slug,
+        path: `/songs/${slug}`,
+        views: 0,
+        sessions: 0,
+        avgDurationSec: 0,
+        plays: acts.plays,
+        prints: acts.prints,
+      });
+    }
+  }
+  songsPerformance.sort((a, b) => b.views - a.views || b.plays - a.plays);
+
   const fc = filterCountRows[0] || {};
   const aiBreakdownMap = new Map<string, { views: number; sessions: number; durWeighted: number }>();
   const nonAiSources: DetailedAnalyticsPayload['sources'] = [];
@@ -1950,6 +2019,7 @@ export async function dbGetDetailedAnalytics(
       sessions: Number(r.sessions ?? 0),
     })),
     toolsPerformance,
+    songsPerformance,
     topPages: topPageRows.map((r) => ({
       path: String(r.path),
       views: Number(r.views ?? 0),

@@ -203,7 +203,7 @@ async function SongDetailContent({ params }: SongDetailProps) {
               )}
             </div>
 
-            <PrintSongButton />
+            <PrintSongButton slug={song.slug} />
           </div>
 
           <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight font-heading leading-tight">
@@ -225,6 +225,7 @@ async function SongDetailContent({ params }: SongDetailProps) {
         {song.youtubeId && (
           <div className="no-print">
             <LiteYouTubeEmbed
+              slug={song.slug}
               youtubeId={song.youtubeId}
               title={song.title}
               thumbnailUrl={song.coverImageUrl}

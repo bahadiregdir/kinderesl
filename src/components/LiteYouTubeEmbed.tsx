@@ -2,14 +2,17 @@
 
 import React, { useState } from 'react';
 import { Play } from 'lucide-react';
+import { trackEvent } from '@/lib/analytics';
 
 interface LiteYouTubeEmbedProps {
+  slug: string;
   youtubeId: string;
   title: string;
   thumbnailUrl?: string | null;
 }
 
 export function LiteYouTubeEmbed({
+  slug,
   youtubeId,
   title,
   thumbnailUrl,
@@ -18,6 +21,22 @@ export function LiteYouTubeEmbed({
   const poster =
     thumbnailUrl?.trim() ||
     `https://i.ytimg.com/vi/${encodeURIComponent(youtubeId)}/hqdefault.jpg`;
+
+  function handleActivate() {
+    setActivated(true);
+    trackEvent('song_play', { slug });
+    fetch('/api/analytics/event', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        type: 'interaction',
+        category: 'song',
+        action: 'play',
+        target: slug,
+      }),
+      keepalive: true,
+    }).catch(() => {});
+  }
 
   if (activated) {
     return (
@@ -36,7 +55,7 @@ export function LiteYouTubeEmbed({
   return (
     <button
       type="button"
-      onClick={() => setActivated(true)}
+      onClick={handleActivate}
       aria-label={`Play video: ${title}`}
       className="group relative aspect-video w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-900 shadow-sm text-left focus:outline-none focus:ring-2 focus:ring-[#2E6B6B]"
     >
