@@ -69,6 +69,8 @@ export function AdminMiniBooksTab({ onToast }: AdminMiniBooksTabProps) {
   const [pdfUrl, setPdfUrl] = useState('');
   const [pdfUrlA4, setPdfUrlA4] = useState('');
   const [bigBookPdfUrl, setBigBookPdfUrl] = useState('');
+  const [colorPdfUrl, setColorPdfUrl] = useState('');
+  const [colorBigBookPdfUrl, setColorBigBookPdfUrl] = useState('');
   const [previewImage, setPreviewImage] = useState('');
   const [coverImage, setCoverImage] = useState('');
   const [pinterestPin, setPinterestPin] = useState('');
@@ -77,6 +79,8 @@ export function AdminMiniBooksTab({ onToast }: AdminMiniBooksTabProps) {
   const [pdfFile, setPdfFile] = useState<File | null>(null);
   const [pdfA4File, setPdfA4File] = useState<File | null>(null);
   const [bigBookFile, setBigBookFile] = useState<File | null>(null);
+  const [colorPdfFile, setColorPdfFile] = useState<File | null>(null);
+  const [colorBigBookFile, setColorBigBookFile] = useState<File | null>(null);
   const [previewFile, setPreviewFile] = useState<File | null>(null);
   const [coverFile, setCoverFile] = useState<File | null>(null);
   const [pinFile, setPinFile] = useState<File | null>(null);
@@ -120,12 +124,16 @@ export function AdminMiniBooksTab({ onToast }: AdminMiniBooksTabProps) {
     setPdfUrl('');
     setPdfUrlA4('');
     setBigBookPdfUrl('');
+    setColorPdfUrl('');
+    setColorBigBookPdfUrl('');
     setPreviewImage('');
     setCoverImage('');
     setPinterestPin('');
     setPdfFile(null);
     setPdfA4File(null);
     setBigBookFile(null);
+    setColorPdfFile(null);
+    setColorBigBookFile(null);
     setPreviewFile(null);
     setCoverFile(null);
     setPinFile(null);
@@ -150,12 +158,16 @@ export function AdminMiniBooksTab({ onToast }: AdminMiniBooksTabProps) {
     setPdfUrl(book.pdfUrl);
     setPdfUrlA4(book.pdfUrlA4 || '');
     setBigBookPdfUrl(book.bigBookPdfUrl || '');
+    setColorPdfUrl(book.colorPdfUrl || '');
+    setColorBigBookPdfUrl(book.colorBigBookPdfUrl || '');
     setPreviewImage(book.previewImage || '');
     setCoverImage(book.coverImage || '');
     setPinterestPin(book.pinterestPin || '');
     setPdfFile(null);
     setPdfA4File(null);
     setBigBookFile(null);
+    setColorPdfFile(null);
+    setColorBigBookFile(null);
     setPreviewFile(null);
     setCoverFile(null);
     setPinFile(null);
@@ -212,6 +224,8 @@ export function AdminMiniBooksTab({ onToast }: AdminMiniBooksTabProps) {
       if (pdfUrl.trim()) fd.set('pdfUrl', pdfUrl.trim());
       if (pdfUrlA4.trim()) fd.set('pdfUrlA4', pdfUrlA4.trim());
       if (bigBookPdfUrl.trim()) fd.set('bigBookPdfUrl', bigBookPdfUrl.trim());
+      if (colorPdfUrl.trim()) fd.set('colorPdfUrl', colorPdfUrl.trim());
+      if (colorBigBookPdfUrl.trim()) fd.set('colorBigBookPdfUrl', colorBigBookPdfUrl.trim());
       if (previewImage.trim()) fd.set('previewImage', previewImage.trim());
       if (coverImage.trim()) fd.set('coverImage', coverImage.trim());
       if (pinterestPin.trim()) fd.set('pinterestPin', pinterestPin.trim());
@@ -219,6 +233,8 @@ export function AdminMiniBooksTab({ onToast }: AdminMiniBooksTabProps) {
       if (pdfFile) fd.set('pdf', pdfFile);
       if (pdfA4File) fd.set('pdfA4', pdfA4File);
       if (bigBookFile) fd.set('bigBookPdf', bigBookFile);
+      if (colorPdfFile) fd.set('colorPdf', colorPdfFile);
+      if (colorBigBookFile) fd.set('colorBigBookPdf', colorBigBookFile);
       if (previewFile) fd.set('previewImage', previewFile);
       if (coverFile) fd.set('coverImage', coverFile);
       if (pinFile) fd.set('pinterestPin', pinFile);
@@ -493,6 +509,16 @@ export function AdminMiniBooksTab({ onToast }: AdminMiniBooksTabProps) {
               <label className="text-xs font-bold text-slate-700 block">Big Book PDF (Opsiyonel)</label>
               <input type="file" accept="application/pdf" onChange={(e) => setBigBookFile(e.target.files?.[0] || null)} className="text-xs w-full" />
               <input type="text" value={bigBookPdfUrl} onChange={(e) => setBigBookPdfUrl(e.target.value)} placeholder="veya Big Book URL" className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs" />
+            </div>
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-slate-700 block">Color PDF (Opsiyonel)</label>
+              <input type="file" accept="application/pdf" onChange={(e) => setColorPdfFile(e.target.files?.[0] || null)} className="text-xs w-full" />
+              <input type="text" value={colorPdfUrl} onChange={(e) => setColorPdfUrl(e.target.value)} placeholder="veya Color PDF URL" className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs" />
+            </div>
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-slate-700 block">Color Big Book PDF (Opsiyonel)</label>
+              <input type="file" accept="application/pdf" onChange={(e) => setColorBigBookFile(e.target.files?.[0] || null)} className="text-xs w-full" />
+              <input type="text" value={colorBigBookPdfUrl} onChange={(e) => setColorBigBookPdfUrl(e.target.value)} placeholder="veya Color Big Book URL" className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs" />
             </div>
             <div className="space-y-1">
               <label className="text-xs font-bold text-slate-700 block">Preview Image (Contact Sheet PNG)</label>

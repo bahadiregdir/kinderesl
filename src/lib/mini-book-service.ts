@@ -214,6 +214,8 @@ export async function upsertMiniBookFromInput(params: {
   let uploadedPdfUrl: string | undefined;
   let uploadedPdfUrlA4: string | undefined;
   let uploadedBigBookPdfUrl: string | undefined;
+  let uploadedColorPdfUrl: string | undefined;
+  let uploadedColorBigBookPdfUrl: string | undefined;
   let uploadedPreviewImage: string | undefined;
   let uploadedCoverImage: string | undefined;
   let uploadedPinterestPin: string | undefined;
@@ -251,6 +253,30 @@ export async function upsertMiniBookFromInput(params: {
         'pdf',
         `${rawSlug}-big-book.pdf`,
         'bigBookPdf',
+        fallbackChanges
+      );
+    }
+
+    const colorPdfFile = formData.get('colorPdf');
+    if (colorPdfFile instanceof File && colorPdfFile.size > 0) {
+      uploadedColorPdfUrl = await storeUploadedFile(
+        rawSlug,
+        colorPdfFile,
+        'pdf',
+        `${rawSlug}-color.pdf`,
+        'colorPdf',
+        fallbackChanges
+      );
+    }
+
+    const colorBigBookFile = formData.get('colorBigBookPdf');
+    if (colorBigBookFile instanceof File && colorBigBookFile.size > 0) {
+      uploadedColorBigBookPdfUrl = await storeUploadedFile(
+        rawSlug,
+        colorBigBookFile,
+        'pdf',
+        `${rawSlug}-color-big-book.pdf`,
+        'colorBigBookPdf',
         fallbackChanges
       );
     }
@@ -309,6 +335,16 @@ export async function upsertMiniBookFromInput(params: {
     (fields.bigBookPdfUrl !== undefined
       ? (String(fields.bigBookPdfUrl ?? '').trim() || null)
       : (existing?.bigBookPdfUrl ?? null));
+  const colorPdfUrl =
+    uploadedColorPdfUrl ??
+    (fields.colorPdfUrl !== undefined
+      ? (String(fields.colorPdfUrl ?? '').trim() || null)
+      : (existing?.colorPdfUrl ?? null));
+  const colorBigBookPdfUrl =
+    uploadedColorBigBookPdfUrl ??
+    (fields.colorBigBookPdfUrl !== undefined
+      ? (String(fields.colorBigBookPdfUrl ?? '').trim() || null)
+      : (existing?.colorBigBookPdfUrl ?? null));
   const previewImage =
     uploadedPreviewImage ??
     (fields.previewImage !== undefined
@@ -400,6 +436,8 @@ export async function upsertMiniBookFromInput(params: {
     pdfUrl,
     pdfUrlA4,
     bigBookPdfUrl,
+    colorPdfUrl,
+    colorBigBookPdfUrl,
     previewImage,
     coverImage,
     pinterestPin,

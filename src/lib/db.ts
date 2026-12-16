@@ -344,6 +344,11 @@ export async function ensureDatabaseSchema(): Promise<void> {
           updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         )
       `;
+      await sql`
+        ALTER TABLE mini_books
+          ADD COLUMN IF NOT EXISTS color_pdf_url TEXT NULL,
+          ADD COLUMN IF NOT EXISTS color_big_book_pdf_url TEXT NULL
+      `;
       await sql`CREATE INDEX IF NOT EXISTS idx_mini_books_status ON mini_books (status, published_at DESC)`;
       await sql`CREATE INDEX IF NOT EXISTS idx_mini_books_publish_at ON mini_books (publish_at) WHERE published_at IS NULL`;
       await sql`CREATE INDEX IF NOT EXISTS idx_mini_books_song ON mini_books (related_song_slug)`;
@@ -3673,6 +3678,8 @@ function mapMiniBookRow(row: Record<string, unknown>): MiniBookRecord {
     pdfUrl: String(row.pdf_url ?? ''),
     pdfUrlA4: row.pdf_url_a4 ? String(row.pdf_url_a4) : null,
     bigBookPdfUrl: row.big_book_pdf_url ? String(row.big_book_pdf_url) : null,
+    colorPdfUrl: row.color_pdf_url ? String(row.color_pdf_url) : null,
+    colorBigBookPdfUrl: row.color_big_book_pdf_url ? String(row.color_big_book_pdf_url) : null,
     previewImage: row.preview_image ? String(row.preview_image) : null,
     coverImage: row.cover_image ? String(row.cover_image) : null,
     pinterestPin: row.pinterest_pin ? String(row.pinterest_pin) : null,
@@ -3759,6 +3766,8 @@ export async function dbUpsertMiniBook(
       pdf_url,
       pdf_url_a4,
       big_book_pdf_url,
+      color_pdf_url,
+      color_big_book_pdf_url,
       preview_image,
       cover_image,
       pinterest_pin,
@@ -3783,6 +3792,8 @@ export async function dbUpsertMiniBook(
       ${input.pdfUrl},
       ${input.pdfUrlA4},
       ${input.bigBookPdfUrl},
+      ${input.colorPdfUrl},
+      ${input.colorBigBookPdfUrl},
       ${input.previewImage},
       ${input.coverImage},
       ${input.pinterestPin},
@@ -3806,6 +3817,8 @@ export async function dbUpsertMiniBook(
       pdf_url = EXCLUDED.pdf_url,
       pdf_url_a4 = EXCLUDED.pdf_url_a4,
       big_book_pdf_url = EXCLUDED.big_book_pdf_url,
+      color_pdf_url = EXCLUDED.color_pdf_url,
+      color_big_book_pdf_url = EXCLUDED.color_big_book_pdf_url,
       preview_image = EXCLUDED.preview_image,
       cover_image = EXCLUDED.cover_image,
       pinterest_pin = EXCLUDED.pinterest_pin,

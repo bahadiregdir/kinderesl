@@ -23,11 +23,13 @@ All endpoints use the same Bearer token authentication (`Authorization: Bearer <
 - `pdf` — Foldable 1-sheet US Letter PDF (required when publishing unless `pdfUrl` is provided)
 - `pdfA4` — Optional A4 PDF
 - `bigBookPdf` — Optional Big Book PDF (1 page per panel)
+- `colorPdf` — Optional Full Color foldable PDF
+- `colorBigBookPdf` — Optional Full Color Big Book PDF
 - `previewImage` — Reading-order contact sheet PNG
 - `coverImage` — Card cover image
 - `pinterestPin` — Optional vertical Pinterest pin image
 
-*(When sending `application/json` with presigned URLs, use `pdfUrl`, `pdfUrlA4`, `bigBookPdfUrl`, `previewImage`, `coverImage`, `pinterestPin`.)*
+*(When sending `application/json` with presigned URLs, use `pdfUrl`, `pdfUrlA4`, `bigBookPdfUrl`, `colorPdfUrl`, `colorBigBookPdfUrl`, `previewImage`, `coverImage`, `pinterestPin`.)*
 
 ### Text / JSON Fields
 - `slug` (required, kebab-case `a-z0-9-`)

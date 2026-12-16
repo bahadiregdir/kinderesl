@@ -12,6 +12,8 @@ interface MiniBookDownloadBoxProps {
   pdfUrl: string;
   pdfUrlA4?: string | null;
   bigBookPdfUrl?: string | null;
+  colorPdfUrl?: string | null;
+  colorBigBookPdfUrl?: string | null;
 }
 
 export function MiniBookDownloadBox({
@@ -20,6 +22,8 @@ export function MiniBookDownloadBox({
   pdfUrl,
   pdfUrlA4,
   bigBookPdfUrl,
+  colorPdfUrl,
+  colorBigBookPdfUrl,
 }: MiniBookDownloadBoxProps) {
   const hasRealAdSense = Boolean(
     siteConfig.adsense.enabled &&
@@ -80,6 +84,10 @@ export function MiniBookDownloadBox({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [modalOpen, countdown, downloadStarted]);
 
+  const hasSecondaryDownloads = Boolean(
+    colorPdfUrl || pdfUrlA4 || bigBookPdfUrl || colorBigBookPdfUrl
+  );
+
   return (
     <div className="space-y-3">
       <button
@@ -88,11 +96,25 @@ export function MiniBookDownloadBox({
         className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-2xl bg-[#2E6B6B] hover:bg-[#245656] text-white text-base font-extrabold shadow-sm transition-colors"
       >
         <FileDown className="w-5 h-5" />
-        <span>Download Free Mini Book PDF (US Letter)</span>
+        <span>
+          {colorPdfUrl
+            ? 'Download Coloring Version (B&W)'
+            : 'Download Free Mini Book PDF (US Letter)'}
+        </span>
       </button>
 
-      {(pdfUrlA4 || bigBookPdfUrl) && (
+      {hasSecondaryDownloads && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          {colorPdfUrl && (
+            <button
+              type="button"
+              onClick={() => startFlow(colorPdfUrl, 'color')}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 text-xs font-bold transition-colors"
+            >
+              <FileDown className="w-4 h-4 text-[#2E6B6B]" />
+              <span>Full Color Version</span>
+            </button>
+          )}
           {pdfUrlA4 && (
             <button
               type="button"
@@ -111,6 +133,16 @@ export function MiniBookDownloadBox({
             >
               <BookOpen className="w-4 h-4 text-[#2E6B6B]" />
               <span>Download Big Book (1 Page/Panel)</span>
+            </button>
+          )}
+          {colorBigBookPdfUrl && (
+            <button
+              type="button"
+              onClick={() => startFlow(colorBigBookPdfUrl, 'color-big-book')}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 text-xs font-bold transition-colors"
+            >
+              <BookOpen className="w-4 h-4 text-[#2E6B6B]" />
+              <span>Full Color Big Book</span>
             </button>
           )}
         </div>

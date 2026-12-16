@@ -208,6 +208,8 @@ async function MiniBookDetailContent({ params }: MiniBookDetailProps) {
               pdfUrl={book.pdfUrl}
               pdfUrlA4={book.pdfUrlA4}
               bigBookPdfUrl={book.bigBookPdfUrl}
+              colorPdfUrl={book.colorPdfUrl}
+              colorBigBookPdfUrl={book.colorBigBookPdfUrl}
             />
 
             <AdUnit slotType="in-content" />
