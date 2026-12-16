@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
@@ -43,7 +43,7 @@ function formatDuration(seconds: number | null): string | null {
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
-export default async function SongsIndexPage() {
+async function SongsIndexContent() {
   const songs = await fetchPublishedSongs();
 
   const collectionSchema = {
@@ -194,5 +194,19 @@ export default async function SongsIndexPage() {
         <NewsletterBox source="songs-hub" />
       </div>
     </div>
+  );
+}
+
+export default function SongsIndexPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="max-w-7xl mx-auto px-4 py-16 text-center text-sm text-slate-500">
+          Loading songs...
+        </div>
+      }
+    >
+      <SongsIndexContent />
+    </Suspense>
   );
 }

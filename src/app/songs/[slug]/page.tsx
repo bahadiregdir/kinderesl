@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -8,7 +8,7 @@ import { PrintSongButton } from '@/components/PrintSongButton';
 import { WorksheetCard } from '@/components/WorksheetCard';
 import { AdUnit } from '@/components/AdUnit';
 import { NewsletterBox } from '@/components/NewsletterBox';
-import { fetchPublishedSongBySlug } from '@/lib/songs-store';
+import { fetchPublishedSongBySlug, fetchPublishedSongs } from '@/lib/songs-store';
 import { fetchAllWorksheets } from '@/lib/worksheets-store';
 import { getListenPackBySlug } from '@/lib/audio';
 import { getSiteUrl } from '@/config/site';
@@ -26,6 +26,14 @@ import {
 
 interface SongDetailProps {
   params: Promise<{ slug: string }>;
+}
+
+export async function generateStaticParams() {
+  const songs = await fetchPublishedSongs();
+  if (songs.length === 0) {
+    return [{ slug: '__placeholder__' }];
+  }
+  return songs.map((s) => ({ slug: s.slug }));
 }
 
 function getYouTubeThumb(youtubeId: string | null, coverImageUrl: string | null): string {
@@ -105,7 +113,7 @@ export async function generateMetadata({ params }: SongDetailProps): Promise<Met
   };
 }
 
-export default async function SongDetailPage({ params }: SongDetailProps) {
+async function SongDetailContent({ params }: SongDetailProps) {
   const { slug } = await params;
   const song = await fetchPublishedSongBySlug(slug);
   if (!song) notFound();
@@ -383,5 +391,19 @@ export default async function SongDetailPage({ params }: SongDetailProps) {
         </div>
       </article>
     </div>
+  );
+}
+
+export default function SongDetailPage(props: SongDetailProps) {
+  return (
+    <Suspense
+      fallback={
+        <div className="max-w-4xl mx-auto px-4 py-16 text-center text-sm text-slate-500">
+          Loading song...
+        </div>
+      }
+    >
+      <SongDetailContent {...props} />
+    </Suspense>
   );
 }
