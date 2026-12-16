@@ -5,6 +5,8 @@ import Image from 'next/image';
 import { getSiteUrl, siteConfig } from '@/config/site';
 import { DEFAULT_OG_IMAGE } from '@/lib/seo-meta';
 import { fetchAllWorksheets, fetchSiteSettings } from '@/lib/worksheets-store';
+import { fetchPublishedMiniBooks } from '@/lib/mini-books-store';
+import { fetchPublishedSongs } from '@/lib/songs-store';
 import { toWorksheetCardItem } from '@/lib/worksheet-slim';
 import { TOOL_COUNT } from '@/data/tools';
 import { GAME_COUNT } from '@/data/games';
@@ -61,23 +63,50 @@ import {
   Layers,
   Volume2,
   Clock,
+  Music,
 } from 'lucide-react';
 
 export default async function HomePage() {
-  const [worksheets, settings] = await Promise.all([
+  const [worksheets, settings, miniBooks, songs] = await Promise.all([
     fetchAllWorksheets(),
     fetchSiteSettings(),
+    fetchPublishedMiniBooks(),
+    fetchPublishedSongs(),
   ]);
   const allGuides = getSortedGuides();
   const latestGuides = allGuides.slice(0, 4);
-  const latestWorksheets = [...worksheets]
-    .sort((a, b) => {
-      const tA = new Date(a.publishedAt || a.createdAt || a.datePublished).getTime() || 0;
-      const tB = new Date(b.publishedAt || b.createdAt || b.datePublished).getTime() || 0;
-      return tB - tA;
-    })
+
+  type LatestItem =
+    | { kind: 'worksheet'; sortTime: number; worksheet: (typeof worksheets)[number] }
+    | { kind: 'minibook'; sortTime: number; book: (typeof miniBooks)[number] }
+    | { kind: 'song'; sortTime: number; song: (typeof songs)[number] };
+
+  const latestAdditions: LatestItem[] = [
+    ...worksheets.map((worksheet) => ({
+      kind: 'worksheet' as const,
+      sortTime:
+        new Date(worksheet.publishedAt || worksheet.createdAt || worksheet.datePublished).getTime() || 0,
+      worksheet,
+    })),
+    ...miniBooks.map((book) => ({
+      kind: 'minibook' as const,
+      sortTime: new Date(book.publishedAt || book.createdAt).getTime() || 0,
+      book,
+    })),
+    ...songs.map((song) => ({
+      kind: 'song' as const,
+      sortTime: new Date(song.publishedAt || song.createdAt).getTime() || 0,
+      song,
+    })),
+  ]
+    .sort((a, b) => b.sortTime - a.sortTime)
     .slice(0, 4);
-  const latestSet = new Set(latestWorksheets.map((w) => w.slug));
+
+  const latestSet = new Set(
+    latestAdditions
+      .filter((item): item is Extract<LatestItem, { kind: 'worksheet' }> => item.kind === 'worksheet')
+      .map((item) => item.worksheet.slug)
+  );
 
   const showcaseSlugs = [
     'letter-tracing-worksheets-a-to-z',
@@ -388,11 +417,11 @@ export default async function HomePage() {
                   New
                 </span>
                 <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight font-heading">
-                  Just Added · Latest Printables
+                  Just Added · Latest Resources
                 </h2>
               </div>
               <p className="text-sm text-slate-600">
-                Freshly published classroom and homeschool worksheets ready to print in US Letter &amp; A4.
+                Freshly published worksheets, foldable mini books, and classroom songs ready for your class.
               </p>
             </div>
             <Link
@@ -405,9 +434,116 @@ export default async function HomePage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {latestWorksheets.map((ws) => (
-              <WorksheetCard key={ws.slug} worksheet={toWorksheetCardItem(ws)} />
-            ))}
+            {latestAdditions.map((item) => {
+              if (item.kind === 'worksheet') {
+                return (
+                  <WorksheetCard
+                    key={`ws-${item.worksheet.slug}`}
+                    worksheet={toWorksheetCardItem(item.worksheet)}
+                  />
+                );
+              }
+
+              if (item.kind === 'minibook') {
+                const { book } = item;
+                const thumb = book.coverImage || book.previewImage;
+                return (
+                  <Link
+                    key={`mb-${book.slug}`}
+                    href={`/mini-books/${book.slug}`}
+                    className="group relative flex flex-col bg-white rounded-2xl border border-slate-200/80 hover:border-[#2E6B6B] hover:shadow-lg transition-all duration-200 overflow-hidden"
+                  >
+                    <div className="relative aspect-[1224/1584] bg-[#FAF8F3] overflow-hidden border-b border-slate-100">
+                      {thumb ? (
+                        <img
+                          src={thumb}
+                          alt={book.title}
+                          loading="lazy"
+                          className="w-full h-full object-contain p-3 group-hover:scale-[1.02] transition-transform duration-300"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-[#2E6B6B]">
+                          <BookOpen className="w-10 h-10" />
+                        </div>
+                      )}
+                      <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1 pointer-events-none">
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-xs">
+                          Mini Book
+                        </span>
+                        {book.theme && (
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-white/95 text-slate-700 shadow-xs border border-slate-200 capitalize">
+                            {book.theme.replace(/-/g, ' ')}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex flex-col flex-1 p-4">
+                      <h3 className="text-sm sm:text-base font-bold text-slate-900 group-hover:text-[#2E6B6B] transition-colors line-clamp-2 mb-2 font-heading leading-snug">
+                        {book.title}
+                      </h3>
+                      <div className="mt-auto pt-2 text-xs text-slate-500 font-medium flex items-center justify-between gap-2">
+                        <span>Ages {book.ageRange || '3-6'} · 1-Sheet</span>
+                        <span className="text-[#2E6B6B] font-bold">Print &amp; Fold →</span>
+                      </div>
+                    </div>
+                  </Link>
+                );
+              }
+
+              const { song } = item;
+              const thumb =
+                song.coverImageUrl?.trim() ||
+                (song.youtubeId
+                  ? `https://i.ytimg.com/vi/${encodeURIComponent(song.youtubeId)}/hqdefault.jpg`
+                  : '');
+              return (
+                <Link
+                  key={`song-${song.slug}`}
+                  href={`/songs/${song.slug}`}
+                  className="group relative flex flex-col bg-white rounded-2xl border border-slate-200/80 hover:border-[#2E6B6B] hover:shadow-lg transition-all duration-200 overflow-hidden"
+                >
+                  <div className="relative aspect-[1224/1584] bg-gradient-to-b from-[#F0F7F7] to-slate-50 overflow-hidden border-b border-slate-100 flex flex-col items-center justify-center p-4 gap-3">
+                    <div className="relative aspect-video w-full rounded-xl overflow-hidden shadow-sm border border-slate-200/80 bg-slate-100">
+                      {thumb ? (
+                        <img
+                          src={thumb}
+                          alt={song.title}
+                          loading="lazy"
+                          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-[#2E6B6B]">
+                          <Music className="w-8 h-8" />
+                        </div>
+                      )}
+                    </div>
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white text-slate-700 border border-slate-200 shadow-xs">
+                      <Music className="w-3 h-3 text-amber-600" />
+                      <span>Lyrics &amp; Hand Motions</span>
+                    </span>
+                    <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1 pointer-events-none">
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 shadow-xs">
+                        Classroom Song
+                      </span>
+                      {song.topic && (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-white/95 text-slate-700 shadow-xs border border-slate-200 capitalize">
+                          {song.topic.replace(/-/g, ' ')}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex flex-col flex-1 p-4">
+                    <h3 className="text-sm sm:text-base font-bold text-slate-900 group-hover:text-[#2E6B6B] transition-colors line-clamp-2 mb-2 font-heading leading-snug">
+                      {song.title}
+                    </h3>
+                    <div className="mt-auto pt-2 text-xs text-slate-500 font-medium flex items-center justify-between gap-2">
+                      <span>Ages {song.ageRange || '3-6'} · Circle Time</span>
+                      <span className="text-[#2E6B6B] font-bold">Sing &amp; Motions →</span>
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         </div>
       </section>
