@@ -70,6 +70,7 @@ export function AdminMiniBooksTab({ onToast }: AdminMiniBooksTabProps) {
   const [pdfUrlA4, setPdfUrlA4] = useState('');
   const [bigBookPdfUrl, setBigBookPdfUrl] = useState('');
   const [colorPdfUrl, setColorPdfUrl] = useState('');
+  const [colorPdfUrlA4, setColorPdfUrlA4] = useState('');
   const [colorBigBookPdfUrl, setColorBigBookPdfUrl] = useState('');
   const [previewImage, setPreviewImage] = useState('');
   const [coverImage, setCoverImage] = useState('');
@@ -80,6 +81,7 @@ export function AdminMiniBooksTab({ onToast }: AdminMiniBooksTabProps) {
   const [pdfA4File, setPdfA4File] = useState<File | null>(null);
   const [bigBookFile, setBigBookFile] = useState<File | null>(null);
   const [colorPdfFile, setColorPdfFile] = useState<File | null>(null);
+  const [colorPdfA4File, setColorPdfA4File] = useState<File | null>(null);
   const [colorBigBookFile, setColorBigBookFile] = useState<File | null>(null);
   const [previewFile, setPreviewFile] = useState<File | null>(null);
   const [coverFile, setCoverFile] = useState<File | null>(null);
@@ -125,6 +127,7 @@ export function AdminMiniBooksTab({ onToast }: AdminMiniBooksTabProps) {
     setPdfUrlA4('');
     setBigBookPdfUrl('');
     setColorPdfUrl('');
+    setColorPdfUrlA4('');
     setColorBigBookPdfUrl('');
     setPreviewImage('');
     setCoverImage('');
@@ -133,6 +136,7 @@ export function AdminMiniBooksTab({ onToast }: AdminMiniBooksTabProps) {
     setPdfA4File(null);
     setBigBookFile(null);
     setColorPdfFile(null);
+    setColorPdfA4File(null);
     setColorBigBookFile(null);
     setPreviewFile(null);
     setCoverFile(null);
@@ -159,6 +163,7 @@ export function AdminMiniBooksTab({ onToast }: AdminMiniBooksTabProps) {
     setPdfUrlA4(book.pdfUrlA4 || '');
     setBigBookPdfUrl(book.bigBookPdfUrl || '');
     setColorPdfUrl(book.colorPdfUrl || '');
+    setColorPdfUrlA4(book.colorPdfUrlA4 || '');
     setColorBigBookPdfUrl(book.colorBigBookPdfUrl || '');
     setPreviewImage(book.previewImage || '');
     setCoverImage(book.coverImage || '');
@@ -167,6 +172,7 @@ export function AdminMiniBooksTab({ onToast }: AdminMiniBooksTabProps) {
     setPdfA4File(null);
     setBigBookFile(null);
     setColorPdfFile(null);
+    setColorPdfA4File(null);
     setColorBigBookFile(null);
     setPreviewFile(null);
     setCoverFile(null);
@@ -225,6 +231,7 @@ export function AdminMiniBooksTab({ onToast }: AdminMiniBooksTabProps) {
       if (pdfUrlA4.trim()) fd.set('pdfUrlA4', pdfUrlA4.trim());
       if (bigBookPdfUrl.trim()) fd.set('bigBookPdfUrl', bigBookPdfUrl.trim());
       if (colorPdfUrl.trim()) fd.set('colorPdfUrl', colorPdfUrl.trim());
+      if (colorPdfUrlA4.trim()) fd.set('colorPdfUrlA4', colorPdfUrlA4.trim());
       if (colorBigBookPdfUrl.trim()) fd.set('colorBigBookPdfUrl', colorBigBookPdfUrl.trim());
       if (previewImage.trim()) fd.set('previewImage', previewImage.trim());
       if (coverImage.trim()) fd.set('coverImage', coverImage.trim());
@@ -234,6 +241,7 @@ export function AdminMiniBooksTab({ onToast }: AdminMiniBooksTabProps) {
       if (pdfA4File) fd.set('pdfA4', pdfA4File);
       if (bigBookFile) fd.set('bigBookPdf', bigBookFile);
       if (colorPdfFile) fd.set('colorPdf', colorPdfFile);
+      if (colorPdfA4File) fd.set('colorPdfA4', colorPdfA4File);
       if (colorBigBookFile) fd.set('colorBigBookPdf', colorBigBookFile);
       if (previewFile) fd.set('previewImage', previewFile);
       if (coverFile) fd.set('coverImage', coverFile);
@@ -514,6 +522,11 @@ export function AdminMiniBooksTab({ onToast }: AdminMiniBooksTabProps) {
               <label className="text-xs font-bold text-slate-700 block">Color PDF (Opsiyonel)</label>
               <input type="file" accept="application/pdf" onChange={(e) => setColorPdfFile(e.target.files?.[0] || null)} className="text-xs w-full" />
               <input type="text" value={colorPdfUrl} onChange={(e) => setColorPdfUrl(e.target.value)} placeholder="veya Color PDF URL" className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs" />
+            </div>
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-slate-700 block">Color PDF (A4 Opsiyonel)</label>
+              <input type="file" accept="application/pdf" onChange={(e) => setColorPdfA4File(e.target.files?.[0] || null)} className="text-xs w-full" />
+              <input type="text" value={colorPdfUrlA4} onChange={(e) => setColorPdfUrlA4(e.target.value)} placeholder="veya Color A4 URL" className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs" />
             </div>
             <div className="space-y-1">
               <label className="text-xs font-bold text-slate-700 block">Color Big Book PDF (Opsiyonel)</label>

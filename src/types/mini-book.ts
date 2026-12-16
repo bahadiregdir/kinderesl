@@ -16,6 +16,7 @@ export interface MiniBookRecord {
   pdfUrlA4: string | null;
   bigBookPdfUrl: string | null;
   colorPdfUrl: string | null;
+  colorPdfUrlA4: string | null;
   colorBigBookPdfUrl: string | null;
   previewImage: string | null;
   coverImage: string | null;

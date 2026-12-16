@@ -215,6 +215,7 @@ export async function upsertMiniBookFromInput(params: {
   let uploadedPdfUrlA4: string | undefined;
   let uploadedBigBookPdfUrl: string | undefined;
   let uploadedColorPdfUrl: string | undefined;
+  let uploadedColorPdfUrlA4: string | undefined;
   let uploadedColorBigBookPdfUrl: string | undefined;
   let uploadedPreviewImage: string | undefined;
   let uploadedCoverImage: string | undefined;
@@ -265,6 +266,18 @@ export async function upsertMiniBookFromInput(params: {
         'pdf',
         `${rawSlug}-color.pdf`,
         'colorPdf',
+        fallbackChanges
+      );
+    }
+
+    const colorPdfA4File = formData.get('colorPdfA4');
+    if (colorPdfA4File instanceof File && colorPdfA4File.size > 0) {
+      uploadedColorPdfUrlA4 = await storeUploadedFile(
+        rawSlug,
+        colorPdfA4File,
+        'pdf',
+        `${rawSlug}-color-a4.pdf`,
+        'colorPdfA4',
         fallbackChanges
       );
     }
@@ -340,6 +353,11 @@ export async function upsertMiniBookFromInput(params: {
     (fields.colorPdfUrl !== undefined
       ? (String(fields.colorPdfUrl ?? '').trim() || null)
       : (existing?.colorPdfUrl ?? null));
+  const colorPdfUrlA4 =
+    uploadedColorPdfUrlA4 ??
+    (fields.colorPdfUrlA4 !== undefined
+      ? (String(fields.colorPdfUrlA4 ?? '').trim() || null)
+      : (existing?.colorPdfUrlA4 ?? null));
   const colorBigBookPdfUrl =
     uploadedColorBigBookPdfUrl ??
     (fields.colorBigBookPdfUrl !== undefined
@@ -437,6 +455,7 @@ export async function upsertMiniBookFromInput(params: {
     pdfUrlA4,
     bigBookPdfUrl,
     colorPdfUrl,
+    colorPdfUrlA4,
     colorBigBookPdfUrl,
     previewImage,
     coverImage,

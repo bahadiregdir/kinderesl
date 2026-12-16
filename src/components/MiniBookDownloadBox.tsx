@@ -13,6 +13,7 @@ interface MiniBookDownloadBoxProps {
   pdfUrlA4?: string | null;
   bigBookPdfUrl?: string | null;
   colorPdfUrl?: string | null;
+  colorPdfUrlA4?: string | null;
   colorBigBookPdfUrl?: string | null;
 }
 
@@ -23,6 +24,7 @@ export function MiniBookDownloadBox({
   pdfUrlA4,
   bigBookPdfUrl,
   colorPdfUrl,
+  colorPdfUrlA4,
   colorBigBookPdfUrl,
 }: MiniBookDownloadBoxProps) {
   const hasRealAdSense = Boolean(
@@ -85,7 +87,7 @@ export function MiniBookDownloadBox({
   }, [modalOpen, countdown, downloadStarted]);
 
   const hasSecondaryDownloads = Boolean(
-    colorPdfUrl || pdfUrlA4 || bigBookPdfUrl || colorBigBookPdfUrl
+    colorPdfUrl || colorPdfUrlA4 || pdfUrlA4 || bigBookPdfUrl || colorBigBookPdfUrl
   );
 
   return (
@@ -113,6 +115,16 @@ export function MiniBookDownloadBox({
             >
               <FileDown className="w-4 h-4 text-[#2E6B6B]" />
               <span>Full Color Version</span>
+            </button>
+          )}
+          {colorPdfUrlA4 && (
+            <button
+              type="button"
+              onClick={() => startFlow(colorPdfUrlA4, 'color-a4')}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 text-xs font-bold transition-colors"
+            >
+              <FileDown className="w-4 h-4 text-[#2E6B6B]" />
+              <span>Full Color Version (A4)</span>
             </button>
           )}
           {pdfUrlA4 && (

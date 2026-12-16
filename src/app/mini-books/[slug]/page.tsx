@@ -209,6 +209,7 @@ async function MiniBookDetailContent({ params }: MiniBookDetailProps) {
               pdfUrlA4={book.pdfUrlA4}
               bigBookPdfUrl={book.bigBookPdfUrl}
               colorPdfUrl={book.colorPdfUrl}
+              colorPdfUrlA4={book.colorPdfUrlA4}
               colorBigBookPdfUrl={book.colorBigBookPdfUrl}
             />
 

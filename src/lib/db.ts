@@ -347,6 +347,7 @@ export async function ensureDatabaseSchema(): Promise<void> {
       await sql`
         ALTER TABLE mini_books
           ADD COLUMN IF NOT EXISTS color_pdf_url TEXT NULL,
+          ADD COLUMN IF NOT EXISTS color_pdf_url_a4 TEXT NULL,
           ADD COLUMN IF NOT EXISTS color_big_book_pdf_url TEXT NULL
       `;
       await sql`CREATE INDEX IF NOT EXISTS idx_mini_books_status ON mini_books (status, published_at DESC)`;
@@ -3679,6 +3680,7 @@ function mapMiniBookRow(row: Record<string, unknown>): MiniBookRecord {
     pdfUrlA4: row.pdf_url_a4 ? String(row.pdf_url_a4) : null,
     bigBookPdfUrl: row.big_book_pdf_url ? String(row.big_book_pdf_url) : null,
     colorPdfUrl: row.color_pdf_url ? String(row.color_pdf_url) : null,
+    colorPdfUrlA4: row.color_pdf_url_a4 ? String(row.color_pdf_url_a4) : null,
     colorBigBookPdfUrl: row.color_big_book_pdf_url ? String(row.color_big_book_pdf_url) : null,
     previewImage: row.preview_image ? String(row.preview_image) : null,
     coverImage: row.cover_image ? String(row.cover_image) : null,
@@ -3767,6 +3769,7 @@ export async function dbUpsertMiniBook(
       pdf_url_a4,
       big_book_pdf_url,
       color_pdf_url,
+      color_pdf_url_a4,
       color_big_book_pdf_url,
       preview_image,
       cover_image,
@@ -3793,6 +3796,7 @@ export async function dbUpsertMiniBook(
       ${input.pdfUrlA4},
       ${input.bigBookPdfUrl},
       ${input.colorPdfUrl},
+      ${input.colorPdfUrlA4},
       ${input.colorBigBookPdfUrl},
       ${input.previewImage},
       ${input.coverImage},
@@ -3818,6 +3822,7 @@ export async function dbUpsertMiniBook(
       pdf_url_a4 = EXCLUDED.pdf_url_a4,
       big_book_pdf_url = EXCLUDED.big_book_pdf_url,
       color_pdf_url = EXCLUDED.color_pdf_url,
+      color_pdf_url_a4 = EXCLUDED.color_pdf_url_a4,
       color_big_book_pdf_url = EXCLUDED.color_big_book_pdf_url,
       preview_image = EXCLUDED.preview_image,
       cover_image = EXCLUDED.cover_image,
