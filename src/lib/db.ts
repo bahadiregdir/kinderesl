@@ -405,7 +405,7 @@ export async function dbListWorksheetsPublic(): Promise<Worksheet[]> {
       publish_at,
       published_at
     FROM worksheets
-    ORDER BY sort_order ASC, created_at DESC
+    ORDER BY published_at DESC NULLS LAST, sort_order ASC, created_at DESC
   `;
   return rows.map((row) => ({
     ...(row.data as Worksheet),
