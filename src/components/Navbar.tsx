@@ -20,6 +20,7 @@ import {
   Compass,
   Gamepad2,
   Users,
+  Music,
 } from 'lucide-react';
 import { useLessonPack } from '@/context/LessonPackContext';
 import { useMyClasses } from '@/context/MyClassesContext';
@@ -27,7 +28,7 @@ import { TOOL_COUNT } from '@/data/tools';
 import { topics } from '@/data/topics';
 import { LISTEN_WORD_COUNT } from '@/lib/audio';
 
-type MegaMenuKey = 'worksheets' | 'tools' | 'topics';
+type MegaMenuKey = 'printables' | 'tools' | 'play' | 'topics';
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -76,11 +77,10 @@ export function Navbar() {
   }, []);
 
   const navItems: { title: string; href: string; megaKey?: MegaMenuKey }[] = [
-    { title: 'Worksheets', href: '/worksheets', megaKey: 'worksheets' },
+    { title: 'Printables', href: '/worksheets', megaKey: 'printables' },
     { title: 'Teacher Tools', href: '/tools', megaKey: 'tools' },
-    { title: 'Smartboard Games', href: '/games' },
+    { title: 'Play & Listen', href: '/games', megaKey: 'play' },
     { title: 'Topics', href: '/topics', megaKey: 'topics' },
-    { title: 'Sound Library', href: '/listen' },
     { title: 'Guides', href: '/guides' },
   ];
 
@@ -182,12 +182,27 @@ export function Navbar() {
             </div>
           </Link>
 
-          {/* Desktop 6-Item Nav with Hover + Click Mega Menus */}
+          {/* Desktop 5-Item Nav with Hover + Click Mega Menus */}
           <nav ref={navRef} className="hidden lg:flex items-center gap-1">
             {navItems.map((item) => {
               if (item.megaKey) {
                 const isOpen = activeMenu === item.megaKey;
-                const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
+                const isActive =
+                  item.megaKey === 'printables'
+                    ? pathname === '/worksheets' ||
+                      pathname.startsWith('/worksheets/') ||
+                      pathname === '/mini-books' ||
+                      pathname.startsWith('/mini-books/') ||
+                      pathname === '/sunday-packs' ||
+                      pathname.startsWith('/sunday-packs/')
+                    : item.megaKey === 'play'
+                      ? pathname === '/games' ||
+                        pathname.startsWith('/games/') ||
+                        pathname === '/songs' ||
+                        pathname.startsWith('/songs/') ||
+                        pathname === '/listen' ||
+                        pathname.startsWith('/listen/')
+                      : pathname === item.href || pathname.startsWith(`${item.href}/`);
                 return (
                   <div
                     key={item.href}
@@ -213,8 +228,8 @@ export function Navbar() {
                       />
                     </button>
 
-                    {/* Worksheets Mega Menu */}
-                    {isOpen && item.megaKey === 'worksheets' && (
+                    {/* Printables Mega Menu */}
+                    {isOpen && item.megaKey === 'printables' && (
                       <div className="absolute left-0 mt-1.5 w-[680px] bg-white rounded-2xl shadow-xl border border-slate-200/90 p-6 grid grid-cols-3 gap-6 animate-in fade-in slide-in-from-top-2 duration-150 z-50">
                         {/* By Subject */}
                         <div className="space-y-3">
@@ -276,6 +291,42 @@ export function Navbar() {
                           </ul>
                         </div>
 
+                        {/* Featured Printable Formats */}
+                        <div className="col-span-3 grid grid-cols-2 gap-3 pt-2">
+                          <Link
+                            href="/mini-books"
+                            className="flex items-start gap-3 p-3 rounded-xl bg-[#F0F7F7] hover:bg-[#e3f0f0] border border-[#d6e7e7] transition-colors group"
+                          >
+                            <div className="w-8 h-8 rounded-lg bg-white flex items-center justify-center text-[#2E6B6B] shrink-0 shadow-xs">
+                              <BookOpen className="w-4 h-4" />
+                            </div>
+                            <div>
+                              <div className="text-xs font-bold text-[#2E6B6B] group-hover:underline">
+                                Foldable Mini Books
+                              </div>
+                              <p className="text-[11px] text-slate-600 leading-snug mt-0.5">
+                                Print, fold &amp; read one-sheet books (B&amp;W &amp; color).
+                              </p>
+                            </div>
+                          </Link>
+                          <Link
+                            href="/sunday-packs"
+                            className="flex items-start gap-3 p-3 rounded-xl bg-amber-50/70 hover:bg-amber-50 border border-amber-200/80 transition-colors group"
+                          >
+                            <div className="w-8 h-8 rounded-lg bg-white flex items-center justify-center text-amber-600 shrink-0 shadow-xs">
+                              <Sparkles className="w-4 h-4" />
+                            </div>
+                            <div>
+                              <div className="text-xs font-bold text-slate-900 group-hover:text-[#2E6B6B] group-hover:underline">
+                                Sunday Packs
+                              </div>
+                              <p className="text-[11px] text-slate-600 leading-snug mt-0.5">
+                                Weekly curated printable packs ready for Monday class.
+                              </p>
+                            </div>
+                          </Link>
+                        </div>
+
                         {/* Mega Menu Footer */}
                         <div className="col-span-3 pt-3 border-t border-slate-100 flex items-center justify-between">
                           <span className="text-xs text-slate-500">
@@ -288,6 +339,60 @@ export function Navbar() {
                             View all printable worksheets →
                           </Link>
                         </div>
+                      </div>
+                    )}
+
+                    {/* Play & Listen Dropdown Menu */}
+                    {isOpen && item.megaKey === 'play' && (
+                      <div className="absolute left-0 mt-1.5 w-[340px] bg-white rounded-2xl shadow-xl border border-slate-200/90 p-3 space-y-1.5 animate-in fade-in slide-in-from-top-2 duration-150 z-50">
+                        <Link
+                          href="/games"
+                          className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-[#F0F7F7] transition-colors group"
+                        >
+                          <div className="w-9 h-9 rounded-lg bg-[#F0F7F7] group-hover:bg-white flex items-center justify-center text-[#2E6B6B] shrink-0">
+                            <Gamepad2 className="w-4 h-4" />
+                          </div>
+                          <div>
+                            <div className="text-xs font-bold text-slate-900 group-hover:text-[#2E6B6B]">
+                              Smartboard Games
+                            </div>
+                            <p className="text-[11px] text-slate-500 leading-snug mt-0.5">
+                              Interactive classroom games for smartboards &amp; tablets.
+                            </p>
+                          </div>
+                        </Link>
+                        <Link
+                          href="/songs"
+                          className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-[#F0F7F7] transition-colors group"
+                        >
+                          <div className="w-9 h-9 rounded-lg bg-amber-50 group-hover:bg-white flex items-center justify-center text-amber-600 shrink-0">
+                            <Music className="w-4 h-4" />
+                          </div>
+                          <div>
+                            <div className="text-xs font-bold text-slate-900 group-hover:text-[#2E6B6B]">
+                              Classroom Songs
+                            </div>
+                            <p className="text-[11px] text-slate-500 leading-snug mt-0.5">
+                              Sing-along ESL songs with lyrics &amp; hand motions.
+                            </p>
+                          </div>
+                        </Link>
+                        <Link
+                          href="/listen"
+                          className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-[#F0F7F7] transition-colors group"
+                        >
+                          <div className="w-9 h-9 rounded-lg bg-[#F0F7F7] group-hover:bg-white flex items-center justify-center text-[#2E6B6B] shrink-0">
+                            <Volume2 className="w-4 h-4" />
+                          </div>
+                          <div>
+                            <div className="text-xs font-bold text-slate-900 group-hover:text-[#2E6B6B]">
+                              Picture Sound Library
+                            </div>
+                            <p className="text-[11px] text-slate-500 leading-snug mt-0.5">
+                              Tap-to-hear native audio cards ({LISTEN_WORD_COUNT} words).
+                            </p>
+                          </div>
+                        </Link>
                       </div>
                     )}
 
@@ -626,7 +731,17 @@ export function Navbar() {
           </form>
 
           <div className="space-y-1">
-            {navItems.map((item) => (
+            {[
+              { title: 'Printable Worksheets', href: '/worksheets' },
+              { title: 'Foldable Mini Books', href: '/mini-books' },
+              { title: 'Sunday Packs', href: '/sunday-packs' },
+              { title: 'Teacher Tools', href: '/tools' },
+              { title: 'Smartboard Games', href: '/games' },
+              { title: 'Classroom Songs', href: '/songs' },
+              { title: 'Picture Sound Library', href: '/listen' },
+              { title: 'Topics', href: '/topics' },
+              { title: 'Guides', href: '/guides' },
+            ].map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
