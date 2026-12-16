@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { MiniBookDownloadBox } from '@/components/MiniBookDownloadBox';
+import { MiniBookInteractivePreview } from '@/components/MiniBookInteractivePreview';
 import { WorksheetCard } from '@/components/WorksheetCard';
 import { AdUnit } from '@/components/AdUnit';
 import { NewsletterBox } from '@/components/NewsletterBox';
@@ -158,10 +159,7 @@ async function MiniBookDetailContent({ params }: MiniBookDetailProps) {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          {/* Main Column */}
-          <article className="lg:col-span-8 space-y-8">
+      <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14 space-y-8">
             <header className="space-y-3">
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 {book.theme && (
@@ -211,6 +209,13 @@ async function MiniBookDetailContent({ params }: MiniBookDetailProps) {
               colorPdfUrl={book.colorPdfUrl}
               colorPdfUrlA4={book.colorPdfUrlA4}
               colorBigBookPdfUrl={book.colorBigBookPdfUrl}
+            />
+
+            <MiniBookInteractivePreview
+              title={book.title}
+              previewImage={book.previewImage}
+              coverImage={book.coverImage}
+              pageTexts={book.pageTexts}
             />
 
             <AdUnit slotType="in-content" />
@@ -320,13 +325,6 @@ async function MiniBookDetailContent({ params }: MiniBookDetailProps) {
               </Link>
             </div>
           </article>
-
-          {/* Sidebar */}
-          <aside className="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
-            <AdUnit slotType="sidebar" />
-          </aside>
-        </div>
-      </div>
     </div>
   );
 }
