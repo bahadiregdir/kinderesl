@@ -2,7 +2,7 @@ import searchIndexRaw from '@/data/search-index.json';
 import { STOP_WORDS, SYNONYM_GROUPS } from '@/config/search-synonyms';
 import type { Worksheet, WorksheetCatalogItem } from '@/types/worksheet';
 
-export type SearchItemKind = 'worksheet' | 'category' | 'tool' | 'game' | 'listen';
+export type SearchItemKind = 'worksheet' | 'category' | 'tool' | 'game' | 'listen' | 'song';
 
 export interface SearchIndexItem {
   id: string;
@@ -376,7 +376,8 @@ function buildFallback(): SmartSearchFallback {
 
 export function smartSearch(
   rawQuery: string,
-  extraWorksheets?: Array<Worksheet | WorksheetCatalogItem>
+  extraWorksheets?: Array<Worksheet | WorksheetCatalogItem>,
+  extraResources?: SearchIndexItem[]
 ): SmartSearchResponse {
   const normQuery = normalizeText(rawQuery);
   const { concepts, phraseSynonyms } = buildQueryConcepts(rawQuery);
@@ -420,6 +421,18 @@ export function smartSearch(
     }
     if (additions.length > 0) {
       pool = [...PREPARED_STATIC, ...additions];
+    }
+  }
+
+  if (extraResources && extraResources.length > 0) {
+    const existingIds = new Set(pool.map((p) => p.item.id));
+    const extraEntries: PreparedEntry[] = [];
+    for (const res of extraResources) {
+      if (existingIds.has(res.id)) continue;
+      extraEntries.push(prepareEntry(res));
+    }
+    if (extraEntries.length > 0) {
+      pool = [...pool, ...extraEntries];
     }
   }
 

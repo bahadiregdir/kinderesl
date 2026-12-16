@@ -51,3 +51,19 @@ export function revalidateSettings(): void {
     console.warn('Settings revalidation skipped or partial:', err);
   }
 }
+
+export function revalidateSongs(slug?: string): void {
+  try {
+    revalidateTag('songs', { expire: 0 });
+    if (slug) {
+      revalidateTag(`song-${slug}`, { expire: 0 });
+      revalidatePath(`/songs/${slug}`);
+    }
+    revalidatePath('/songs');
+    revalidatePath('/songs/[slug]', 'page');
+    revalidatePath('/worksheets');
+    revalidatePath('/sitemap.xml');
+  } catch (err) {
+    console.warn('Songs revalidation skipped or partial:', err);
+  }
+}

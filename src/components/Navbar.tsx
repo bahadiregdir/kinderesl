@@ -79,6 +79,7 @@ export function Navbar() {
     { title: 'Worksheets', href: '/worksheets', megaKey: 'worksheets' },
     { title: 'Teacher Tools', href: '/tools', megaKey: 'tools' },
     { title: 'Smartboard Games', href: '/games' },
+    { title: 'Songs', href: '/songs' },
     { title: 'Topics', href: '/topics', megaKey: 'topics' },
     { title: 'Sound Library', href: '/listen' },
     { title: 'Guides', href: '/guides' },

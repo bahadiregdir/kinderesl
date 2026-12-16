@@ -25,11 +25,13 @@ import {
   Layers,
   ArrowRight,
   Sparkles,
+  Music,
 } from 'lucide-react';
 
 interface WorksheetsCatalogProps {
   worksheets: Array<Worksheet | WorksheetCatalogItem>;
   subjects: Array<SubjectMeta | SubjectFilterOption>;
+  extraSearchResources?: SearchIndexItem[];
   initialQuery?: string;
   initialSubject?: string;
   initialActivity?: string;
@@ -39,6 +41,7 @@ interface WorksheetsCatalogProps {
 export function WorksheetsCatalog({
   worksheets,
   subjects,
+  extraSearchResources = [],
   initialQuery = '',
   initialSubject = '',
   initialActivity = '',
@@ -130,8 +133,8 @@ export function WorksheetsCatalog({
   const smartResult = useMemo(() => {
     const trimmed = searchQuery.trim();
     if (!trimmed) return null;
-    return smartSearch(trimmed, worksheets);
-  }, [searchQuery, worksheets]);
+    return smartSearch(trimmed, worksheets, extraSearchResources);
+  }, [searchQuery, worksheets, extraSearchResources]);
 
   const matchingResources = useMemo(() => {
     if (!smartResult || selectedSubject || selectedActivity || selectedAge) return [];
@@ -321,6 +324,11 @@ export function WorksheetsCatalog({
                   label: 'Audio Sound Board',
                   badgeClass: 'bg-sky-50 text-sky-800 border-sky-200',
                   icon: <Volume2 className="w-3.5 h-3.5 text-sky-700" />,
+                },
+                song: {
+                  label: 'Classroom Song',
+                  badgeClass: 'bg-rose-50 text-rose-800 border-rose-200',
+                  icon: <Music className="w-3.5 h-3.5 text-rose-700" />,
                 },
                 category: {
                   label: item.category || 'Category',

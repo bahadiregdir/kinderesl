@@ -9,6 +9,7 @@ import {
   fetchWorksheetsByActivityType,
 } from '@/lib/worksheets-store';
 import { fetchPublishedSundayPacks } from '@/lib/sunday-packs-store';
+import { fetchPublishedSongs } from '@/lib/songs-store';
 import { subjects } from '@/data/subjects';
 import { topics } from '@/data/topics';
 import { months } from '@/data/months';
@@ -302,6 +303,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'weekly',
       priority: 0.8,
       ...(pack.coverImageUrl ? { images: [toAbsoluteAssetUrl(pack.coverImageUrl, baseUrl)] } : {}),
+    });
+  }
+
+  // Songs (hub + published songs only; draft/scheduled excluded)
+  const publishedSongs = await fetchPublishedSongs();
+  routes.push({
+    url: `${baseUrl}/songs`,
+    lastModified: latestModDate,
+    changeFrequency: 'weekly',
+    priority: 0.8,
+  });
+  for (const song of publishedSongs) {
+    routes.push({
+      url: `${baseUrl}/songs/${song.slug}`,
+      lastModified: new Date(song.updatedAt || song.publishedAt || song.createdAt),
+      changeFrequency: 'weekly',
+      priority: 0.8,
     });
   }
 

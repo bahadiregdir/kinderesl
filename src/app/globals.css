@@ -55,3 +55,23 @@
 .ring-brand {
   --tw-ring-color: #2e6b6b;
 }
+
+@media print {
+  header,
+  footer,
+  nav,
+  aside,
+  .no-print,
+  ins.adsbygoogle {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  .song-print-card {
+    break-inside: avoid;
+  }
+}

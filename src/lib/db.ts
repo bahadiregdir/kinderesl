@@ -5,6 +5,7 @@ import type {
   LiveVisitorSession,
 } from '@/components/admin/admin-types';
 import type { SiteSettings, Worksheet, WorksheetRequest } from '@/types/worksheet';
+import type { SongAction, SongRecord, SongStatus, SongUpsertInput } from '@/types/song';
 import { classifyAiSource } from '@/lib/analytics-server';
 
 let cachedSql: NeonQueryFunction<false, false> | null = null;
@@ -282,6 +283,36 @@ export async function ensureDatabaseSchema(): Promise<void> {
       `;
       await sql`CREATE INDEX IF NOT EXISTS idx_site_feedback_created_at ON site_feedback (created_at DESC)`;
       await sql`CREATE INDEX IF NOT EXISTS idx_site_feedback_status ON site_feedback (status, created_at DESC)`;
+
+      await sql`
+        CREATE TABLE IF NOT EXISTS songs (
+          id TEXT PRIMARY KEY,
+          slug TEXT UNIQUE NOT NULL,
+          title TEXT NOT NULL,
+          status TEXT NOT NULL DEFAULT 'draft',
+          publish_at TIMESTAMPTZ NULL,
+          published_at TIMESTAMPTZ NULL,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          youtube_id TEXT NULL,
+          duration_seconds INTEGER NULL,
+          topic TEXT NOT NULL DEFAULT '',
+          age_range TEXT NOT NULL DEFAULT '3-5',
+          seo_title TEXT NOT NULL DEFAULT '',
+          meta_description TEXT NOT NULL DEFAULT '',
+          intro TEXT NOT NULL DEFAULT '',
+          lyrics TEXT NOT NULL DEFAULT '',
+          target_vocabulary JSONB NOT NULL DEFAULT '[]'::jsonb,
+          language_pattern TEXT NOT NULL DEFAULT '',
+          actions JSONB NOT NULL DEFAULT '[]'::jsonb,
+          classroom_tips TEXT NOT NULL DEFAULT '',
+          related_worksheet_slugs JSONB NOT NULL DEFAULT '[]'::jsonb,
+          related_listen_slugs JSONB NOT NULL DEFAULT '[]'::jsonb,
+          cover_image_url TEXT NULL
+        )
+      `;
+      await sql`CREATE INDEX IF NOT EXISTS idx_songs_status ON songs (status, published_at DESC)`;
+      await sql`CREATE INDEX IF NOT EXISTS idx_songs_publish_at ON songs (publish_at) WHERE published_at IS NULL`;
     })().catch((err) => {
       schemaReadyPromise = null;
       throw err;
@@ -3294,4 +3325,221 @@ export async function dbDeleteFeedback(id: number): Promise<boolean> {
     RETURNING id
   `;
   return rows.length > 0;
+}
+
+function mapSongRow(row: Record<string, unknown>): SongRecord {
+  const toIsoOrNull = (val: unknown): string | null =>
+    val ? new Date(val as string | Date).toISOString() : null;
+  const toStrArray = (val: unknown): string[] =>
+    Array.isArray(val) ? val.map((x) => String(x)).filter(Boolean) : [];
+  const toActions = (val: unknown): SongAction[] =>
+    Array.isArray(val)
+      ? val
+          .filter((x): x is Record<string, unknown> => Boolean(x && typeof x === 'object'))
+          .map((x) => ({
+            line: String(x.line ?? ''),
+            motion: String(x.motion ?? ''),
+          }))
+      : [];
+
+  const rawStatus = String(row.status || 'draft');
+  const status: SongStatus =
+    rawStatus === 'published' || rawStatus === 'scheduled' ? rawStatus : 'draft';
+
+  return {
+    id: String(row.id),
+    slug: String(row.slug),
+    title: String(row.title),
+    status,
+    publishAt: toIsoOrNull(row.publish_at),
+    publishedAt: toIsoOrNull(row.published_at),
+    createdAt: toIsoOrNull(row.created_at) || new Date().toISOString(),
+    updatedAt: toIsoOrNull(row.updated_at) || new Date().toISOString(),
+    youtubeId: row.youtube_id ? String(row.youtube_id) : null,
+    durationSeconds:
+      row.duration_seconds === null || row.duration_seconds === undefined
+        ? null
+        : Number(row.duration_seconds),
+    topic: String(row.topic ?? ''),
+    ageRange: String(row.age_range ?? '3-5'),
+    seoTitle: String(row.seo_title ?? ''),
+    metaDescription: String(row.meta_description ?? ''),
+    intro: String(row.intro ?? ''),
+    lyrics: String(row.lyrics ?? ''),
+    targetVocabulary: toStrArray(row.target_vocabulary),
+    languagePattern: String(row.language_pattern ?? ''),
+    actions: toActions(row.actions),
+    classroomTips: String(row.classroom_tips ?? ''),
+    relatedWorksheetSlugs: toStrArray(row.related_worksheet_slugs),
+    relatedListenSlugs: toStrArray(row.related_listen_slugs),
+    coverImageUrl: row.cover_image_url ? String(row.cover_image_url) : null,
+  };
+}
+
+export async function dbListSongs(options?: {
+  publishedOnly?: boolean;
+}): Promise<SongRecord[]> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const publishedOnly = Boolean(options?.publishedOnly);
+
+  const rows = publishedOnly
+    ? await sql`
+        SELECT * FROM songs
+        WHERE status = 'published' AND published_at IS NOT NULL
+        ORDER BY published_at DESC, created_at DESC
+      `
+    : await sql`
+        SELECT * FROM songs
+        ORDER BY updated_at DESC, created_at DESC
+      `;
+
+  return rows.map((r) => mapSongRow(r as Record<string, unknown>));
+}
+
+export async function dbGetSongBySlug(slug: string): Promise<SongRecord | null> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const rows = await sql`
+    SELECT * FROM songs
+    WHERE slug = ${slug}
+    LIMIT 1
+  `;
+  if (rows.length === 0) return null;
+  return mapSongRow(rows[0] as Record<string, unknown>);
+}
+
+export async function dbUpsertSong(
+  input: SongUpsertInput & { status: SongStatus; publishAt: string | null; publishedAt: string | null }
+): Promise<SongRecord> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const id = input.id?.trim() || input.slug;
+
+  const rows = await sql`
+    INSERT INTO songs (
+      id,
+      slug,
+      title,
+      status,
+      publish_at,
+      published_at,
+      youtube_id,
+      duration_seconds,
+      topic,
+      age_range,
+      seo_title,
+      meta_description,
+      intro,
+      lyrics,
+      target_vocabulary,
+      language_pattern,
+      actions,
+      classroom_tips,
+      related_worksheet_slugs,
+      related_listen_slugs,
+      cover_image_url,
+      updated_at
+    ) VALUES (
+      ${id},
+      ${input.slug},
+      ${input.title},
+      ${input.status},
+      ${input.publishAt}::timestamptz,
+      ${input.publishedAt}::timestamptz,
+      ${input.youtubeId ?? null},
+      ${input.durationSeconds ?? null},
+      ${input.topic ?? ''},
+      ${input.ageRange ?? '3-5'},
+      ${input.seoTitle ?? ''},
+      ${input.metaDescription ?? ''},
+      ${input.intro ?? ''},
+      ${input.lyrics ?? ''},
+      ${JSON.stringify(input.targetVocabulary ?? [])}::jsonb,
+      ${input.languagePattern ?? ''},
+      ${JSON.stringify(input.actions ?? [])}::jsonb,
+      ${input.classroomTips ?? ''},
+      ${JSON.stringify(input.relatedWorksheetSlugs ?? [])}::jsonb,
+      ${JSON.stringify(input.relatedListenSlugs ?? [])}::jsonb,
+      ${input.coverImageUrl ?? null},
+      NOW()
+    )
+    ON CONFLICT (slug) DO UPDATE SET
+      title = EXCLUDED.title,
+      status = EXCLUDED.status,
+      publish_at = EXCLUDED.publish_at,
+      published_at = COALESCE(songs.published_at, EXCLUDED.published_at),
+      youtube_id = EXCLUDED.youtube_id,
+      duration_seconds = EXCLUDED.duration_seconds,
+      topic = EXCLUDED.topic,
+      age_range = EXCLUDED.age_range,
+      seo_title = EXCLUDED.seo_title,
+      meta_description = EXCLUDED.meta_description,
+      intro = EXCLUDED.intro,
+      lyrics = EXCLUDED.lyrics,
+      target_vocabulary = EXCLUDED.target_vocabulary,
+      language_pattern = EXCLUDED.language_pattern,
+      actions = EXCLUDED.actions,
+      classroom_tips = EXCLUDED.classroom_tips,
+      related_worksheet_slugs = EXCLUDED.related_worksheet_slugs,
+      related_listen_slugs = EXCLUDED.related_listen_slugs,
+      cover_image_url = EXCLUDED.cover_image_url,
+      updated_at = NOW()
+    RETURNING *
+  `;
+  return mapSongRow(rows[0] as Record<string, unknown>);
+}
+
+export async function dbDeleteSong(slug: string): Promise<boolean> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const rows = await sql`
+    DELETE FROM songs
+    WHERE slug = ${slug}
+    RETURNING slug
+  `;
+  return rows.length > 0;
+}
+
+export async function dbListDueSongs(): Promise<Array<{ slug: string; topic: string }>> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const rows = await sql`
+    SELECT slug, topic
+    FROM songs
+    WHERE status = 'scheduled'
+      AND published_at IS NULL
+      AND publish_at IS NOT NULL
+      AND publish_at <= NOW()
+      AND COALESCE(NULLIF(TRIM(youtube_id), ''), '') <> ''
+      AND COALESCE(NULLIF(TRIM(lyrics), ''), '') <> ''
+      AND COALESCE(NULLIF(TRIM(intro), ''), '') <> ''
+    ORDER BY publish_at ASC
+  `;
+  return rows.map((r) => ({
+    slug: String(r.slug),
+    topic: String(r.topic ?? ''),
+  }));
+}
+
+export async function dbPublishSongIfDue(slug: string): Promise<SongRecord | null> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const rows = await sql`
+    UPDATE songs
+    SET status = 'published',
+        published_at = NOW(),
+        updated_at = NOW()
+    WHERE slug = ${slug}
+      AND status = 'scheduled'
+      AND published_at IS NULL
+      AND publish_at IS NOT NULL
+      AND publish_at <= NOW()
+      AND COALESCE(NULLIF(TRIM(youtube_id), ''), '') <> ''
+      AND COALESCE(NULLIF(TRIM(lyrics), ''), '') <> ''
+      AND COALESCE(NULLIF(TRIM(intro), ''), '') <> ''
+    RETURNING *
+  `;
+  if (rows.length === 0) return null;
+  return mapSongRow(rows[0] as Record<string, unknown>);
 }

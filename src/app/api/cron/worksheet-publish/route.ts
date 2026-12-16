@@ -3,13 +3,15 @@ import { getSiteUrl } from '@/config/site';
 import { months } from '@/data/months';
 import { topics } from '@/data/topics';
 import {
+  dbListDueSongs,
   dbListDueWorksheets,
+  dbPublishSongIfDue,
   dbPublishWorksheetIfDue,
   isDatabaseConfigured,
 } from '@/lib/db';
 import { sendCustomEmail } from '@/lib/email';
 import { submitIndexNowUrls } from '@/lib/indexnow';
-import { revalidateCatalog } from '@/lib/revalidation';
+import { revalidateCatalog, revalidateSongs } from '@/lib/revalidation';
 
 const ALERT_EMAIL = 'hello@kinderesl.com';
 
@@ -45,18 +47,24 @@ export async function GET(request: Request) {
   const dryRun = searchParams.get('dryRun') === '1';
 
   try {
-    const dueRows = await dbListDueWorksheets();
+    const [dueRows, dueSongs] = await Promise.all([
+      dbListDueWorksheets(),
+      dbListDueSongs(),
+    ]);
 
     if (dryRun) {
       return NextResponse.json({
         ok: true,
         dryRun: true,
         due: dueRows.map((r) => r.slug),
+        dueSongs: dueSongs.map((s) => s.slug),
         published: [],
+        publishedSongs: [],
       });
     }
 
     const publishedSlugs: string[] = [];
+    const publishedSongSlugs: string[] = [];
     const siteUrl = getSiteUrl();
     const indexUrls = new Set<string>();
 
@@ -93,6 +101,15 @@ export async function GET(request: Request) {
       }
     }
 
+    for (const row of dueSongs) {
+      const song = await dbPublishSongIfDue(row.slug);
+      if (!song) continue;
+      publishedSongSlugs.push(song.slug);
+      revalidateSongs(song.slug);
+      indexUrls.add(`${siteUrl}/songs/${song.slug}`);
+      indexUrls.add(`${siteUrl}/songs`);
+    }
+
     let indexNow: unknown = null;
     if (indexUrls.size > 0) {
       indexNow = await submitIndexNowUrls(Array.from(indexUrls));
@@ -102,6 +119,7 @@ export async function GET(request: Request) {
       {
         ok: true,
         published: publishedSlugs,
+        publishedSongs: publishedSongSlugs,
         indexNow,
       },
       { headers: { 'Cache-Control': 'no-store' } }

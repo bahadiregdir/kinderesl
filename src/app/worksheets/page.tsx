@@ -1,6 +1,8 @@
 import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { fetchAllWorksheets } from '@/lib/worksheets-store';
+import { fetchPublishedSongs } from '@/lib/songs-store';
+import type { SearchIndexItem } from '@/lib/smart-search';
 import { toWorksheetCatalogItem } from '@/lib/worksheet-slim';
 import { subjects } from '@/data/subjects';
 import { WorksheetsCatalog } from '@/components/WorksheetsCatalog';
@@ -56,15 +58,30 @@ function firstParam(val?: string | string[]): string {
 async function WorksheetsCatalogSection({
   searchParams,
 }: WorksheetsPageProps) {
-  const [worksheets, resolvedParams] = await Promise.all([
+  const [worksheets, publishedSongs, resolvedParams] = await Promise.all([
     fetchAllWorksheets(),
+    fetchPublishedSongs(),
     searchParams,
   ]);
+
+  const songSearchItems: SearchIndexItem[] = publishedSongs.map((s) => ({
+    id: `song:${s.slug}`,
+    kind: 'song',
+    href: `/songs/${s.slug}`,
+    title: s.title,
+    slug: s.slug,
+    category: s.topic || 'Classroom Songs',
+    tags: ['song', 'music', 'lyrics', 'chant', s.topic, ...s.targetVocabulary].filter(Boolean),
+    description: s.metaDescription || s.intro,
+    skillsThemes: [s.topic, s.languagePattern, ...s.targetVocabulary].filter(Boolean),
+    badge: 'Classroom Song',
+  }));
 
   return (
     <WorksheetsCatalog
       worksheets={worksheets.map(toWorksheetCatalogItem)}
       subjects={subjects.map(({ slug, shortTitle }) => ({ slug, shortTitle }))}
+      extraSearchResources={songSearchItems}
       initialQuery={firstParam(resolvedParams.q)}
       initialSubject={firstParam(resolvedParams.subject)}
       initialActivity={firstParam(resolvedParams.activity)}
