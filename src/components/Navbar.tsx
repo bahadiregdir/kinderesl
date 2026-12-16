@@ -79,7 +79,6 @@ export function Navbar() {
     { title: 'Worksheets', href: '/worksheets', megaKey: 'worksheets' },
     { title: 'Teacher Tools', href: '/tools', megaKey: 'tools' },
     { title: 'Smartboard Games', href: '/games' },
-    { title: 'Songs', href: '/songs' },
     { title: 'Topics', href: '/topics', megaKey: 'topics' },
     { title: 'Sound Library', href: '/listen' },
     { title: 'Guides', href: '/guides' },
@@ -431,16 +430,24 @@ export function Navbar() {
                         </div>
 
                         {/* Mega Menu Footer */}
-                        <div className="col-span-5 pt-3 border-t border-slate-100 flex items-center justify-between">
+                        <div className="col-span-5 pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
                           <span className="text-xs text-slate-500">
                             Themed packs with matching audio &amp; printables.
                           </span>
-                          <Link
-                            href="/topics"
-                            className="text-xs font-bold text-[#2E6B6B] hover:underline"
-                          >
-                            Browse all {topics.length} topics →
-                          </Link>
+                          <div className="flex items-center gap-4">
+                            <Link
+                              href="/songs"
+                              className="text-xs font-bold text-slate-700 hover:text-[#2E6B6B] hover:underline"
+                            >
+                              Classroom Songs →
+                            </Link>
+                            <Link
+                              href="/topics"
+                              className="text-xs font-bold text-[#2E6B6B] hover:underline"
+                            >
+                              Browse all {topics.length} topics →
+                            </Link>
+                          </div>
                         </div>
                       </div>
                     )}
