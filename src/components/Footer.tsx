@@ -200,14 +200,35 @@ export function Footer() {
           </p>
         </div>
 
-        {/* Bottom copyright */}
-        <div className="pt-6 flex flex-col md:flex-row items-center justify-between text-xs text-slate-400 gap-4">
-          <p>© 2026 KinderESL.com. All rights reserved.</p>
-          <p className="flex items-center gap-1">
-            <span>Designed with</span>
-            <Heart className="w-3.5 h-3.5 text-red-500 fill-red-500" />
-            <span>for early childhood educators worldwide</span>
-          </p>
+        {/* Awards and copyright */}
+        <div className="pt-6 space-y-5">
+          <div className="flex flex-wrap items-center justify-center gap-3 md:justify-start">
+            <a
+              href="https://edtechdir.com/awards/2026-12-17/kinderesl-sound-boxes-maker-51b56aeda1"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex max-w-full rounded-md transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-400"
+            >
+              {/* External award SVG. Plain img avoids a next/image remote domain change. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="https://edtechdir.com/awards/2026-12-17/kinderesl-sound-boxes-maker-51b56aeda1/badge.svg?theme=dark"
+                width="278"
+                height="76"
+                alt="KinderESL Sound Boxes Maker · Product of the Day · EdTechDir · Dec 17, 2026"
+                loading="lazy"
+                className="h-auto w-[220px] max-w-full sm:w-[248px]"
+              />
+            </a>
+          </div>
+          <div className="flex flex-col md:flex-row items-center justify-between text-xs text-slate-400 gap-4">
+            <p>© 2026 KinderESL.com. All rights reserved.</p>
+            <p className="flex items-center gap-1">
+              <span>Designed with</span>
+              <Heart className="w-3.5 h-3.5 text-red-500 fill-red-500" />
+              <span>for early childhood educators worldwide</span>
+            </p>
+          </div>
         </div>
       </div>
     </footer>

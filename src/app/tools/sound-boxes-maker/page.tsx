@@ -65,17 +65,35 @@ export default async function SoundBoxesMakerToolPage() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14 space-y-14">
-        <header className="max-w-3xl space-y-3">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#F0F7F7] text-[#2E6B6B] border border-[#d0e3e3]">
-            <Sparkles className="w-3.5 h-3.5 text-[#F2B544]" />
-            <span>Science of Reading · Say It, Tap It, Map It</span>
-          </span>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight font-heading">
-            Free Elkonin Sound Boxes Generator
-          </h1>
-          <p className="text-base text-slate-600 leading-relaxed">
-            Create printable Say It, Tap It, Map It phoneme mapping worksheets and 2×2 center mats for CVC words, digraphs (sh, ch, ck), 4-sound blends, and vowel teams—in Full Color or ink-saver B&amp;W (US Letter &amp; A4).
-          </p>
+        <header className="flex flex-col items-start gap-6 xl:flex-row xl:items-center xl:justify-between xl:gap-10">
+          <div className="max-w-3xl space-y-3">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#F0F7F7] text-[#2E6B6B] border border-[#d0e3e3]">
+              <Sparkles className="w-3.5 h-3.5 text-[#F2B544]" />
+              <span>Science of Reading · Say It, Tap It, Map It</span>
+            </span>
+            <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight font-heading">
+              Free Elkonin Sound Boxes Generator
+            </h1>
+            <p className="text-base text-slate-600 leading-relaxed">
+              Create printable Say It, Tap It, Map It phoneme mapping worksheets and 2×2 center mats for CVC words, digraphs (sh, ch, ck), 4-sound blends, and vowel teams—in Full Color or ink-saver B&amp;W (US Letter &amp; A4).
+            </p>
+          </div>
+          <a
+            href="https://edtechdir.com/awards/2026-12-17/kinderesl-sound-boxes-maker-51b56aeda1"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex max-w-full shrink-0 rounded-md transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E6B6B]"
+          >
+            {/* External award SVG. Plain img avoids a next/image remote domain change. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="https://edtechdir.com/awards/2026-12-17/kinderesl-sound-boxes-maker-51b56aeda1/badge.svg"
+              width="278"
+              height="76"
+              alt="KinderESL Sound Boxes Maker · Product of the Day · EdTechDir · Dec 17, 2026"
+              className="h-auto w-[278px] max-w-full"
+            />
+          </a>
         </header>
 
         <SoundBoxesGenerator />
