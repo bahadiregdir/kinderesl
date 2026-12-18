@@ -44,6 +44,36 @@ export async function generateStaticParams() {
   return [...subjectParams, ...worksheetParams];
 }
 
+function toIsoDateTime(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  const normalized = trimmed.includes('T') ? trimmed : `${trimmed}T00:00:00.000Z`;
+  const parsed = new Date(normalized);
+  return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString();
+}
+
+function resolveWorksheetDates(worksheet: {
+  publishedAt?: string | null;
+  updatedAt?: string | null;
+  datePublished?: string;
+  dateModified?: string;
+}): { publishedIso: string; modifiedIso: string } {
+  const publishedIso =
+    toIsoDateTime(worksheet.publishedAt) ||
+    toIsoDateTime(worksheet.datePublished) ||
+    new Date().toISOString();
+  const rawModifiedIso =
+    toIsoDateTime(worksheet.updatedAt) ||
+    toIsoDateTime(worksheet.dateModified) ||
+    publishedIso;
+  const modifiedIso =
+    new Date(rawModifiedIso).getTime() < new Date(publishedIso).getTime()
+      ? publishedIso
+      : rawModifiedIso;
+  return { publishedIso, modifiedIso };
+}
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const siteUrl = getSiteUrl();
@@ -97,7 +127,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       ? `${worksheet.description} Includes Full Color & ink-saver B&W PDFs in US Letter & A4.`
       : worksheet.description;
     const seoDescription = buildSeoDescription(rawDesc);
-    const modifiedTime = worksheet.updatedAt || `${worksheet.dateModified}T00:00:00.000Z`;
+    const { publishedIso, modifiedIso } = resolveWorksheetDates(worksheet);
 
     return {
       title: seoTitle,
@@ -110,8 +140,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         description: seoDescription,
         url: pageUrl,
         type: 'article',
-        publishedTime: `${worksheet.datePublished}T00:00:00.000Z`,
-        modifiedTime,
+        publishedTime: publishedIso,
+        modifiedTime: modifiedIso,
         images: [
           {
             url: ogImgUrl,
@@ -348,8 +378,8 @@ export default async function WorksheetOrSubjectPage({ params }: PageProps) {
       url: pageUrl,
       isAccessibleForFree: true,
       encodingFormat: 'application/pdf',
-      datePublished: `${worksheet.datePublished}T00:00:00.000Z`,
-      dateModified: worksheet.updatedAt || `${worksheet.dateModified}T00:00:00.000Z`,
+      datePublished: resolveWorksheetDates(worksheet).publishedIso,
+      dateModified: resolveWorksheetDates(worksheet).modifiedIso,
       image: toAbsoluteAssetUrl(schemaImgRaw, siteUrl),
     };
 
