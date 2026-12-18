@@ -31,16 +31,42 @@ import { isListenThemeIndexable } from '@/data/listen-enrichment';
 import { isIndexableCollection, type Worksheet } from '@/types/worksheet';
 import { getSiteUrl, toAbsoluteAssetUrl } from '@/config/site';
 
+const TOOLS_LAST_MOD = new Date('2026-12-15T00:00:00.000Z');
+const GAMES_LAST_MOD = new Date('2026-12-12T00:00:00.000Z');
+const LISTEN_LAST_MOD = new Date('2026-12-14T00:00:00.000Z');
+const STATIC_INFO_LAST_MOD = new Date('2026-12-01T00:00:00.000Z');
+const LEGAL_LAST_MOD = new Date('2026-11-15T00:00:00.000Z');
+
 function clampPastDate(date: Date, now: Date): Date {
   return date.getTime() > now.getTime() ? now : date;
 }
 
 function toLastModDate(ws: Worksheet, fallback = new Date()): Date {
-  const raw = ws.updatedAt || ws.dateModified;
-  if (!raw) return fallback;
-  const parsed = new Date(raw);
-  if (Number.isNaN(parsed.getTime())) return fallback;
-  return clampPastDate(parsed, fallback);
+  const candidates = [ws.updatedAt, ws.publishedAt, ws.dateModified, ws.datePublished].filter(
+    (v): v is string => Boolean(v)
+  );
+  let maxMs = 0;
+  for (const raw of candidates) {
+    const parsed = new Date(raw);
+    if (!Number.isNaN(parsed.getTime())) {
+      const clamped = clampPastDate(parsed, fallback).getTime();
+      if (clamped > maxMs) maxMs = clamped;
+    }
+  }
+  return maxMs > 0 ? new Date(maxMs) : fallback;
+}
+
+function getLatestDateFromStrings(dates: Array<string | null | undefined>, fallback: Date, now: Date): Date {
+  let maxMs = 0;
+  for (const raw of dates) {
+    if (!raw) continue;
+    const parsed = new Date(raw);
+    if (!Number.isNaN(parsed.getTime())) {
+      const clamped = clampPastDate(parsed, now).getTime();
+      if (clamped > maxMs) maxMs = clamped;
+    }
+  }
+  return maxMs > 0 ? new Date(maxMs) : fallback;
 }
 
 function getLatestDate(list: Worksheet[], fallback: Date): Date {
@@ -60,6 +86,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const allWorksheets = await fetchAllWorksheets();
   const nowFallback = new Date();
   const latestModDate = getLatestDate(allWorksheets, nowFallback);
+  const latestGuideDate = getLatestDateFromStrings(
+    guides.map((g) => g.dateModified),
+    STATIC_INFO_LAST_MOD,
+    nowFallback
+  );
 
   const routes: MetadataRoute.Sitemap = [
     {
@@ -88,49 +119,49 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${baseUrl}/guides`,
-      lastModified: latestModDate,
+      lastModified: latestGuideDate,
       changeFrequency: 'weekly',
       priority: 0.8,
     },
     {
       url: `${baseUrl}/tools`,
-      lastModified: latestModDate,
+      lastModified: TOOLS_LAST_MOD,
       changeFrequency: 'monthly',
       priority: 0.9,
     },
     ...Object.values(TOOL_REGISTRY).map((tool) => ({
       url: `${baseUrl}${tool.path}`,
-      lastModified: latestModDate,
+      lastModified: TOOLS_LAST_MOD,
       changeFrequency: 'monthly' as const,
       priority: 0.9,
     })),
     ...LETTER_PAGES.filter(hasEnoughLetterContent).map((item) => ({
       url: `${baseUrl}/tools/letter-tracing/${item.slug}`,
-      lastModified: latestModDate,
+      lastModified: TOOLS_LAST_MOD,
       changeFrequency: 'monthly' as const,
       priority: 0.8,
     })),
     ...NUMBER_PAGES.filter(hasEnoughNumberContent).map((item) => ({
       url: `${baseUrl}/tools/number-tracing/${item.slug}`,
-      lastModified: latestModDate,
+      lastModified: TOOLS_LAST_MOD,
       changeFrequency: 'monthly' as const,
       priority: 0.8,
     })),
     ...SOUND_BOX_PACK_PAGES.filter(hasEnoughSoundBoxContent).map((item) => ({
       url: `${baseUrl}/tools/sound-boxes-maker/${item.slug}`,
-      lastModified: latestModDate,
+      lastModified: TOOLS_LAST_MOD,
       changeFrequency: 'monthly' as const,
       priority: 0.8,
     })),
     {
       url: `${baseUrl}/listen`,
-      lastModified: latestModDate,
+      lastModified: LISTEN_LAST_MOD,
       changeFrequency: 'weekly',
       priority: 0.9,
     },
     {
       url: `${baseUrl}/games`,
-      lastModified: latestModDate,
+      lastModified: GAMES_LAST_MOD,
       changeFrequency: 'weekly',
       priority: 0.9,
     },
@@ -146,7 +177,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       'bingo-caller',
     ].map((gameSlug) => ({
       url: `${baseUrl}/games/${gameSlug}`,
-      lastModified: latestModDate,
+      lastModified: GAMES_LAST_MOD,
       changeFrequency: 'monthly' as const,
       priority: 0.8,
     })),
@@ -155,37 +186,37 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       return isListenThemeIndexable(pack.slug, full?.items.length ?? 0);
     }).map((pack) => ({
       url: `${baseUrl}/listen/${pack.slug}`,
-      lastModified: latestModDate,
+      lastModified: LISTEN_LAST_MOD,
       changeFrequency: 'monthly' as const,
       priority: 0.8,
     })),
     {
       url: `${baseUrl}/about`,
-      lastModified: latestModDate,
+      lastModified: STATIC_INFO_LAST_MOD,
       changeFrequency: 'monthly',
       priority: 0.6,
     },
     {
       url: `${baseUrl}/contact`,
-      lastModified: latestModDate,
+      lastModified: STATIC_INFO_LAST_MOD,
       changeFrequency: 'monthly',
       priority: 0.5,
     },
     {
       url: `${baseUrl}/privacy-policy`,
-      lastModified: latestModDate,
+      lastModified: LEGAL_LAST_MOD,
       changeFrequency: 'yearly',
       priority: 0.3,
     },
     {
       url: `${baseUrl}/cookie-policy`,
-      lastModified: latestModDate,
+      lastModified: LEGAL_LAST_MOD,
       changeFrequency: 'yearly',
       priority: 0.3,
     },
     {
       url: `${baseUrl}/terms`,
-      lastModified: latestModDate,
+      lastModified: LEGAL_LAST_MOD,
       changeFrequency: 'yearly',
       priority: 0.3,
     },
@@ -291,9 +322,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Sunday Packs (hub + published packs only)
   const publishedPacks = await fetchPublishedSundayPacks();
+  const latestPackDate = getLatestDateFromStrings(
+    publishedPacks.map((p) => p.updatedAt || p.publishAt),
+    latestModDate,
+    nowFallback
+  );
   routes.push({
     url: `${baseUrl}/sunday-packs`,
-    lastModified: latestModDate,
+    lastModified: latestPackDate,
     changeFrequency: 'weekly',
     priority: 0.7,
   });
@@ -309,9 +345,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Songs (hub + published songs only; draft/scheduled excluded)
   const publishedSongs = await fetchPublishedSongs();
+  const latestSongDate = getLatestDateFromStrings(
+    publishedSongs.map((s) => s.updatedAt || s.publishedAt || s.createdAt),
+    new Date('2026-12-16T00:00:00.000Z'),
+    nowFallback
+  );
   routes.push({
     url: `${baseUrl}/songs`,
-    lastModified: latestModDate,
+    lastModified: latestSongDate,
     changeFrequency: 'weekly',
     priority: 0.8,
   });
@@ -326,9 +367,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Mini Books (hub + published mini books only)
   const publishedMiniBooks = await fetchPublishedMiniBooks();
+  const latestMiniBookDate = getLatestDateFromStrings(
+    publishedMiniBooks.map((b) => b.updatedAt || b.publishedAt || b.createdAt),
+    new Date('2026-12-16T00:00:00.000Z'),
+    nowFallback
+  );
   routes.push({
     url: `${baseUrl}/mini-books`,
-    lastModified: latestModDate,
+    lastModified: latestMiniBookDate,
     changeFrequency: 'weekly',
     priority: 0.8,
   });
