@@ -24,6 +24,22 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      {
+        source: '/:path*',
+        has: [{ type: 'host' as const, value: 'www.kinderesl.com' }],
+        destination: 'https://kinderesl.com/:path*',
+        permanent: true,
+      },
+      ...(process.env.ENABLE_DOMAIN_REDIRECT === 'true'
+        ? [
+            {
+              source: '/:path*',
+              has: [{ type: 'host' as const, value: 'kinderesl.vercel.app' }],
+              destination: 'https://kinderesl.com/:path*',
+              permanent: true,
+            },
+          ]
+        : []),
       // 301 Permanent Redirects from old 2-segment worksheet URLs to new direct slug URLs (Faz 3)
       {
         source: '/worksheets/literacy/:slug',
@@ -83,6 +99,42 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+        ],
+      },
+      {
+        source: '/:path*',
+        has: [{ type: 'host' as const, value: 'kinderesl.vercel.app' }],
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }],
+      },
+      {
+        source: '/admin',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }],
+      },
+      {
+        source: '/admin/:path*',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }],
+      },
+      {
+        source: '/api/:path*',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }],
+      },
+      {
+        source: '/games/:slug/:file(.*\\.(?:html|js|css|png|jpg|jpeg|svg|m4a|mp3|wav|json))',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }],
+      },
+      {
+        source: '/worksheets/:slug/:file(.*\\.pdf)',
+        headers: [
+          { key: 'Link', value: '<https://kinderesl.com/worksheets/:slug>; rel="canonical"' },
+        ],
+      },
       {
         source: '/games/:path*',
         headers: [
