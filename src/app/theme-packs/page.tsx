@@ -98,7 +98,7 @@ async function ThemePacksIndexContent() {
             Free Preschool ESL Theme Packs
           </h1>
           <p className="text-base text-slate-600 leading-relaxed">
-            Each complete theme pack brings together matching preschool ESL lesson plans, printable US Letter &amp; A4 worksheets, foldable mini books, circle-time songs, spoken vocabulary audio, classroom games, and custom teacher tools—all 100% free with instant downloads.
+            Explore complete preschool ESL theme packs with printable US Letter and A4 worksheets, themed vocabulary audio, classroom games, and ready-to-use teaching resources. Each pack brings together a carefully selected collection of materials, with instant free downloads and no sign-up required.
           </p>
         </header>
 
