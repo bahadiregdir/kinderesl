@@ -2,6 +2,14 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import {
+  LESSON_PLAN_META_DESCRIPTION_MAX,
+  LESSON_PLAN_SEO_TITLE_MAX,
+} from '@/lib/lesson-plan-seo';
+import {
+  formatVocabularyForEditor,
+  parseVocabularyInput,
+} from '@/lib/lesson-plan-vocabulary';
 import type {
   LessonPlanFaq,
   LessonPlanRecord,
@@ -182,7 +190,7 @@ export function AdminLessonPlansTab({ onToast }: AdminLessonPlansTabProps) {
     setLevel(plan.level || 'Beginner');
     setPrepTime(plan.prepTime || '5 min');
     setObjectivesText((plan.objectives || []).join('\n'));
-    setVocabularyText((plan.vocabulary || []).join(', '));
+    setVocabularyText(formatVocabularyForEditor(plan.vocabulary || []));
     setSentenceFramesText((plan.sentenceFrames || []).join('\n'));
     setMaterialsText((plan.materials || []).join('\n'));
     setSteps(
@@ -236,7 +244,7 @@ export function AdminLessonPlansTab({ onToast }: AdminLessonPlansTabProps) {
       fd.set('level', level.trim() || 'Beginner');
       fd.set('prepTime', prepTime.trim() || '5 min');
       fd.set('objectives', JSON.stringify(splitLinesOrCommas(objectivesText, false)));
-      fd.set('vocabulary', JSON.stringify(splitLinesOrCommas(vocabularyText, true)));
+      fd.set('vocabulary', JSON.stringify(parseVocabularyInput(vocabularyText)));
       fd.set('sentenceFrames', JSON.stringify(splitLinesOrCommas(sentenceFramesText, false)));
       fd.set('materials', JSON.stringify(splitLinesOrCommas(materialsText, false)));
       fd.set(
@@ -437,25 +445,25 @@ export function AdminLessonPlansTab({ onToast }: AdminLessonPlansTabProps) {
             </div>
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">
-                SEO Title (optional, &le;70 chars)
+                SEO Title (optional, &le;{LESSON_PLAN_SEO_TITLE_MAX} chars)
               </label>
               <input
                 type="text"
                 value={seoTitle}
                 onChange={(e) => setSeoTitle(e.target.value)}
-                maxLength={70}
+                maxLength={LESSON_PLAN_SEO_TITLE_MAX}
                 className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl"
               />
             </div>
             <div className="sm:col-span-2">
               <label className="block text-xs font-bold text-slate-700 mb-1">
-                Meta Description (&le;165 chars)
+                Meta Description (&le;{LESSON_PLAN_META_DESCRIPTION_MAX} chars)
               </label>
               <input
                 type="text"
                 value={metaDescription}
                 onChange={(e) => setMetaDescription(e.target.value)}
-                maxLength={165}
+                maxLength={LESSON_PLAN_META_DESCRIPTION_MAX}
                 className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl"
               />
             </div>
@@ -551,9 +559,12 @@ export function AdminLessonPlansTab({ onToast }: AdminLessonPlansTabProps) {
                 rows={3}
                 value={vocabularyText}
                 onChange={(e) => setVocabularyText(e.target.value)}
-                placeholder="cow, sheep, pig, duck, horse, barn"
+                placeholder={'hat, coat, mittens (gloves)\nOr JSON: [{"word":"hat","tier":"core"},{"word":"icicle","tier":"extension"}]'}
                 className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl"
               />
+              <p className="mt-1 text-[11px] leading-relaxed text-slate-500">
+                Plain words stay a single list. For Core (ages 3–4) and Extension (ages 5–6), paste a JSON array of {'{ word, tier?, imageUrl?, audioUrl? }'}.
+              </p>
             </div>
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">

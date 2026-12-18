@@ -13,6 +13,21 @@ export interface LessonPlanFaq {
   answer: string;
 }
 
+export type VocabularyTier = 'core' | 'extension';
+
+/**
+ * Optional structured vocabulary. Existing Neon rows store plain strings;
+ * objects are only needed when a word has a tier or an explicit asset URL.
+ */
+export interface LessonPlanVocabularyEntry {
+  word: string;
+  tier?: VocabularyTier;
+  imageUrl?: string;
+  audioUrl?: string;
+}
+
+export type LessonPlanVocabularyItem = string | LessonPlanVocabularyEntry;
+
 export interface LessonPlanRecord {
   id: string;
   slug: string;
@@ -26,7 +41,7 @@ export interface LessonPlanRecord {
   level: string;
   prepTime: string;
   objectives: string[];
-  vocabulary: string[];
+  vocabulary: LessonPlanVocabularyItem[];
   sentenceFrames: string[];
   materials: string[];
   steps: LessonPlanStep[];

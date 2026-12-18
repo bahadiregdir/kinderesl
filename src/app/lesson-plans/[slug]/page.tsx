@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { LessonPlanDownloadBox } from '@/components/LessonPlanDownloadBox';
+import { LessonPlanVocabularySection } from '@/components/LessonPlanVocabularySection';
 import { WorksheetCard } from '@/components/WorksheetCard';
 import { FAQAccordion } from '@/components/FAQAccordion';
 import { AdUnit } from '@/components/AdUnit';
@@ -18,7 +19,12 @@ import { fetchAllWorksheets } from '@/lib/worksheets-store';
 import { toWorksheetCardItem } from '@/lib/worksheet-slim';
 import { TOOL_REGISTRY } from '@/data/tools';
 import { getSiteUrl } from '@/config/site';
-import { DEFAULT_OG_IMAGE, buildSeoDescription, buildSeoTitle } from '@/lib/seo-meta';
+import {
+  buildLessonPlanMetaDescription,
+  resolveLessonPlanDocumentTitle,
+} from '@/lib/lesson-plan-seo';
+import { groupLessonVocabulary } from '@/lib/lesson-plan-vocabulary-media';
+import { DEFAULT_OG_IMAGE } from '@/lib/seo-meta';
 import {
   ArrowLeft,
   ArrowRight,
@@ -90,12 +96,17 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: LessonPlanDetailProps): Promise<Metadata> {
   const { slug } = await params;
   const plan = await fetchPublishedLessonPlanBySlug(slug);
-  if (!plan) return {};
+  if (!plan) {
+    return {
+      title: 'Lesson Plan Not Found',
+      robots: { index: false, follow: false },
+    };
+  }
 
   const siteUrl = getSiteUrl();
   const pageUrl = `${siteUrl}/lesson-plans/${plan.slug}`;
-  const title = buildSeoTitle(plan.seoTitle || plan.title);
-  const description = buildSeoDescription(
+  const { title, fullTitle } = resolveLessonPlanDocumentTitle(plan.seoTitle || plan.title);
+  const description = buildLessonPlanMetaDescription(
     plan.metaDescription || plan.summary || `${plan.title} — free preschool ESL lesson plan.`
   );
   const ogImg =
@@ -106,7 +117,7 @@ export async function generateMetadata({ params }: LessonPlanDetailProps): Promi
     description,
     alternates: { canonical: pageUrl },
     openGraph: {
-      title,
+      title: fullTitle,
       description,
       url: pageUrl,
       type: 'article',
@@ -114,7 +125,7 @@ export async function generateMetadata({ params }: LessonPlanDetailProps): Promi
     },
     twitter: {
       card: 'summary_large_image',
-      title,
+      title: fullTitle,
       description,
       images: [ogImg],
     },
@@ -147,13 +158,17 @@ async function LessonPlanDetailContent({ params }: LessonPlanDetailProps) {
   const siteUrl = getSiteUrl();
   const pageUrl = `${siteUrl}/lesson-plans/${plan.slug}`;
   const displayImg = plan.previewImage || plan.coverImage;
+  const vocabularyGroups = groupLessonVocabulary(plan.vocabulary);
+  const pageDescription = buildLessonPlanMetaDescription(
+    plan.metaDescription || plan.summary || `${plan.title} — free preschool ESL lesson plan.`
+  );
 
   const jsonLd: Record<string, unknown>[] = [
     {
       '@context': 'https://schema.org',
       '@type': 'LearningResource',
       name: plan.title,
-      description: plan.metaDescription || plan.summary,
+      description: pageDescription,
       learningResourceType: 'Lesson Plan',
       educationalLevel: ['Preschool', 'Kindergarten'],
       timeRequired: `PT${plan.durationMinutes || 30}M`,
@@ -239,15 +254,17 @@ async function LessonPlanDetailContent({ params }: LessonPlanDetailProps) {
             {plan.title}
           </h1>
 
-          <p className="text-xs font-semibold text-slate-500">
-            Prepared by <span className="text-[#2E6B6B] font-bold">KinderESL Teaching Team</span> · 100% Free for Preschool &amp; Kindergarten Classrooms
-          </p>
-
           {plan.summary && (
             <div className="border-l-4 border-[#2E6B6B] pl-4 py-2.5 bg-[#F0F7F7]/60 rounded-r-xl text-sm sm:text-base text-slate-800 leading-relaxed">
               {plan.summary}
             </div>
           )}
+
+          <p className="text-xs font-semibold text-slate-500">
+            Prepared by <span className="text-[#2E6B6B] font-bold">KinderESL Teaching Team</span>
+            {' · '}
+            100% Free for Preschool &amp; Kindergarten Classrooms
+          </p>
         </header>
 
         {/* At-a-Glance Info Bar */}
@@ -328,45 +345,26 @@ async function LessonPlanDetailContent({ params }: LessonPlanDetailProps) {
           </section>
         )}
 
-        {/* Vocabulary & Sentence Frames */}
-        {(plan.vocabulary.length > 0 || plan.sentenceFrames.length > 0) && (
-          <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {plan.vocabulary.length > 0 && (
-              <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-3">
-                <h2 className="text-lg font-bold text-slate-900 font-heading">
-                  Target Vocabulary
-                </h2>
-                <div className="flex flex-wrap gap-2">
-                  {plan.vocabulary.map((word) => (
-                    <span
-                      key={word}
-                      className="px-3 py-1.5 rounded-full bg-[#F0F7F7] border border-[#d0e3e3] text-xs font-bold text-[#2E6B6B]"
-                    >
-                      {word}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
+        {vocabularyGroups.length > 0 && (
+          <LessonPlanVocabularySection groups={vocabularyGroups} />
+        )}
 
-            {plan.sentenceFrames.length > 0 && (
-              <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-3">
-                <h2 className="text-lg font-bold text-slate-900 font-heading flex items-center gap-2">
-                  <MessageSquareQuote className="w-5 h-5 text-[#2E6B6B]" />
-                  <span>Key Sentence Frames</span>
-                </h2>
-                <ul className="space-y-2">
-                  {plan.sentenceFrames.map((frame, idx) => (
-                    <li
-                      key={idx}
-                      className="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-sm font-semibold text-slate-800"
-                    >
-                      &ldquo;{frame}&rdquo;
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
+        {plan.sentenceFrames.length > 0 && (
+          <section className="rounded-2xl border border-slate-200 bg-white p-6 space-y-3">
+            <h2 className="text-lg font-bold text-slate-900 font-heading flex items-center gap-2">
+              <MessageSquareQuote className="w-5 h-5 text-[#2E6B6B]" />
+              <span>Key Sentence Frames</span>
+            </h2>
+            <ul className="space-y-2">
+              {plan.sentenceFrames.map((frame, idx) => (
+                <li
+                  key={idx}
+                  className="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-sm font-semibold text-slate-800"
+                >
+                  &ldquo;{frame}&rdquo;
+                </li>
+              ))}
+            </ul>
           </section>
         )}
 
@@ -542,15 +540,27 @@ async function LessonPlanDetailContent({ params }: LessonPlanDetailProps) {
   );
 }
 
+function LessonPlanDetailFallback() {
+  return (
+    <div
+      className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14"
+      aria-hidden="true"
+    >
+      <div className="h-4 w-36 rounded-full bg-slate-100" />
+      <div className="mt-4 h-10 w-4/5 max-w-xl rounded-lg bg-slate-100" />
+      <div className="mt-4 h-16 rounded-xl bg-slate-50 border border-slate-100" />
+      <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
+        {Array.from({ length: 4 }, (_, index) => (
+          <div key={index} className="aspect-square rounded-2xl bg-slate-100" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function LessonPlanDetailPage(props: LessonPlanDetailProps) {
   return (
-    <Suspense
-      fallback={
-        <div className="max-w-4xl mx-auto px-4 py-16 text-center text-sm text-slate-500">
-          Loading lesson plan...
-        </div>
-      }
-    >
+    <Suspense fallback={<LessonPlanDetailFallback />}>
       <LessonPlanDetailContent {...props} />
     </Suspense>
   );

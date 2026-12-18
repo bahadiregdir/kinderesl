@@ -7,6 +7,7 @@ import type {
 import type { SiteSettings, Worksheet, WorksheetRequest } from '@/types/worksheet';
 import type { SongAction, SongRecord, SongStatus, SongUpsertInput } from '@/types/song';
 import type { MiniBookRecord, MiniBookStatus } from '@/types/mini-book';
+import { parseVocabularyInput } from '@/lib/lesson-plan-vocabulary';
 import type {
   LessonPlanFaq,
   LessonPlanRecord,
@@ -4029,7 +4030,7 @@ function mapLessonPlanRow(row: Record<string, unknown>): LessonPlanRecord {
     level: String(row.level || 'Beginner'),
     prepTime: String(row.prep_time || '5 min'),
     objectives: parseJsonStringArray(row.objectives),
-    vocabulary: parseJsonStringArray(row.vocabulary),
+    vocabulary: parseVocabularyInput(row.vocabulary),
     sentenceFrames: parseJsonStringArray(row.sentence_frames),
     materials: parseJsonStringArray(row.materials),
     steps: parseJsonSteps(row.steps),
