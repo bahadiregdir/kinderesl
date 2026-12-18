@@ -97,6 +97,13 @@ function parseOptionalIsoDate(raw: unknown, fieldName = 'publishAt'): string | n
   return parsed.toISOString();
 }
 
+function parseOptionalPositiveInt(val: unknown): number | null {
+  if (val === undefined || val === null || val === '') return null;
+  const num = Number(val);
+  if (!Number.isFinite(num) || num <= 0) return null;
+  return Math.floor(num);
+}
+
 function parseBooleanInput(val: unknown, fallback: boolean): boolean {
   if (val === undefined || val === null || val === '') return fallback;
   if (typeof val === 'boolean') return val;
@@ -319,6 +326,18 @@ export async function upsertThemePackFromInput(options: {
     fields.isAllFree,
     existing?.isAllFree ?? true
   );
+  const pdfPageCount =
+    fields.pdfPageCount !== undefined
+      ? parseOptionalPositiveInt(fields.pdfPageCount)
+      : existing?.pdfPageCount ?? null;
+  const bundledWorksheetCount =
+    fields.bundledWorksheetCount !== undefined
+      ? parseOptionalPositiveInt(fields.bundledWorksheetCount)
+      : existing?.bundledWorksheetCount ?? null;
+  const bundledWorksheetSlugs =
+    fields.bundledWorksheetSlugs !== undefined
+      ? parseJsonStringArray(fields.bundledWorksheetSlugs)
+      : existing?.bundledWorksheetSlugs || [];
 
   if (Object.keys(fieldErrors).length > 0) {
     throw new ThemePackValidationError('Validation failed.', fieldErrors, 400);
@@ -449,6 +468,9 @@ export async function upsertThemePackFromInput(options: {
     relatedListenSlugs,
     packPdfUrl,
     packPdfA4Url,
+    pdfPageCount,
+    bundledWorksheetCount,
+    bundledWorksheetSlugs,
     coverImageUrl,
     previewImageUrl,
     pinterestPinUrl,

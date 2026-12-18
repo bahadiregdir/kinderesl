@@ -180,6 +180,19 @@ async function ThemePackDetailContent({ params }: ThemePackDetailProps) {
     .filter((x): x is { slug: string; title: string } => Boolean(x));
 
   const vocabularyGroups = groupLessonVocabulary(pack.vocabulary);
+  const totalResourcesCount =
+    pack.relatedLessonPlanSlugs.length +
+    pack.relatedWorksheetSlugs.length +
+    pack.relatedMiniBookSlugs.length +
+    pack.relatedSongSlugs.length +
+    pack.relatedToolSlugs.length +
+    pack.relatedGameSlugs.length +
+    pack.relatedListenSlugs.length;
+
+  const bundledSet = new Set(pack.bundledWorksheetSlugs);
+  const hasBundledInfo =
+    bundledSet.size > 0 ||
+    (pack.bundledWorksheetCount !== null && pack.bundledWorksheetCount > 0);
   const siteUrl = getSiteUrl();
   const pageUrl = `${siteUrl}/theme-packs/${pack.slug}`;
   const heroImg = pack.coverImageUrl || pack.previewImageUrl;
@@ -291,12 +304,22 @@ async function ThemePackDetailContent({ params }: ThemePackDetailProps) {
         </header>
 
         {/* Metadata Pills */}
-        <section className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
           {[
             { label: 'Age Range', value: `Ages ${pack.ageRange || '3–6'}` },
             { label: 'Level', value: pack.level || 'Beginner' },
             { label: 'Scope / Duration', value: pack.durationLabel || '1 Week / 5 Lessons' },
             { label: 'Prep Time', value: pack.prepTime || '5 min' },
+            ...(pack.pdfPageCount
+              ? [
+                  {
+                    label: 'Pack Breakdown',
+                    value: `${pack.pdfPageCount}-page PDF · ${totalResourcesCount} resources`,
+                  },
+                ]
+              : totalResourcesCount > 0
+              ? [{ label: 'Included Items', value: `${totalResourcesCount} resources` }]
+              : []),
           ].map((item) => (
             <div
               key={item.label}
@@ -467,13 +490,40 @@ async function ThemePackDetailContent({ params }: ThemePackDetailProps) {
             {/* Printable Worksheets */}
             {relatedWorksheets.length > 0 && (
               <div className="space-y-3 pt-2">
-                <h3 className="text-sm font-bold uppercase tracking-wider text-slate-500">
-                  Included Printable Worksheets
-                </h3>
+                <div className="space-y-1">
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-slate-500">
+                    Included Printable Worksheets
+                  </h3>
+                  <p className="text-xs text-slate-600">
+                    The combined pack PDF includes the core printable worksheets; all theme worksheets (including extra and bonus printables) are listed below for individual download.
+                  </p>
+                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                  {relatedWorksheets.map((ws) => (
-                    <WorksheetCard key={ws.slug} worksheet={toWorksheetCardItem(ws)} />
-                  ))}
+                  {relatedWorksheets.map((ws, idx) => {
+                    const isInPdf =
+                      bundledSet.size > 0
+                        ? bundledSet.has(ws.slug)
+                        : pack.bundledWorksheetCount !== null &&
+                          idx < pack.bundledWorksheetCount;
+                    return (
+                      <div key={ws.slug} className="space-y-1.5">
+                        {hasBundledInfo && (
+                          <div className="flex items-center">
+                            <span
+                              className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                isInPdf
+                                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                  : 'bg-amber-50 text-amber-800 border border-amber-200'
+                              }`}
+                            >
+                              {isInPdf ? 'In PDF Pack' : 'Bonus Printable'}
+                            </span>
+                          </div>
+                        )}
+                        <WorksheetCard worksheet={toWorksheetCardItem(ws)} />
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             )}

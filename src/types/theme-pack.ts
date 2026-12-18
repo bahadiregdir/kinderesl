@@ -28,6 +28,9 @@ export interface ThemePackRecord {
   relatedListenSlugs: string[];
   packPdfUrl: string | null;
   packPdfA4Url: string | null;
+  pdfPageCount: number | null;
+  bundledWorksheetCount: number | null;
+  bundledWorksheetSlugs: string[];
   coverImageUrl: string | null;
   previewImageUrl: string | null;
   pinterestPinUrl: string | null;

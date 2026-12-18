@@ -88,6 +88,9 @@ export function AdminThemePacksTab({ onToast }: AdminThemePacksTabProps) {
   // URLs & Files
   const [packPdfUrl, setPackPdfUrl] = useState('');
   const [packPdfA4Url, setPackPdfA4Url] = useState('');
+  const [pdfPageCount, setPdfPageCount] = useState('');
+  const [bundledWorksheetCount, setBundledWorksheetCount] = useState('');
+  const [bundledWorksheetSlugsText, setBundledWorksheetSlugsText] = useState('');
   const [coverImageUrl, setCoverImageUrl] = useState('');
   const [previewImageUrl, setPreviewImageUrl] = useState('');
   const [pinterestPinUrl, setPinterestPinUrl] = useState('');
@@ -147,6 +150,9 @@ export function AdminThemePacksTab({ onToast }: AdminThemePacksTabProps) {
     setRelatedListenSlugsText('');
     setPackPdfUrl('');
     setPackPdfA4Url('');
+    setPdfPageCount('');
+    setBundledWorksheetCount('');
+    setBundledWorksheetSlugsText('');
     setCoverImageUrl('');
     setPreviewImageUrl('');
     setPinterestPinUrl('');
@@ -186,6 +192,11 @@ export function AdminThemePacksTab({ onToast }: AdminThemePacksTabProps) {
     setRelatedListenSlugsText((pack.relatedListenSlugs || []).join(', '));
     setPackPdfUrl(pack.packPdfUrl || '');
     setPackPdfA4Url(pack.packPdfA4Url || '');
+    setPdfPageCount(pack.pdfPageCount ? String(pack.pdfPageCount) : '');
+    setBundledWorksheetCount(
+      pack.bundledWorksheetCount ? String(pack.bundledWorksheetCount) : ''
+    );
+    setBundledWorksheetSlugsText((pack.bundledWorksheetSlugs || []).join(', '));
     setCoverImageUrl(pack.coverImageUrl || '');
     setPreviewImageUrl(pack.previewImageUrl || '');
     setPinterestPinUrl(pack.pinterestPinUrl || '');
@@ -258,6 +269,12 @@ export function AdminThemePacksTab({ onToast }: AdminThemePacksTabProps) {
       fd.set(
         'relatedListenSlugs',
         JSON.stringify(splitLinesOrCommas(relatedListenSlugsText, true))
+      );
+      fd.set('pdfPageCount', pdfPageCount.trim());
+      fd.set('bundledWorksheetCount', bundledWorksheetCount.trim());
+      fd.set(
+        'bundledWorksheetSlugs',
+        JSON.stringify(splitLinesOrCommas(bundledWorksheetSlugsText, true))
       );
       fd.set('status', status);
       fd.set(
@@ -826,6 +843,44 @@ export function AdminThemePacksTab({ onToast }: AdminThemePacksTabProps) {
                 value={pinterestPinUrl}
                 onChange={(e) => setPinterestPinUrl(e.target.value)}
                 placeholder="https://cdn.kinderesl.com/..."
+                className="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                Combined PDF Page Count (optional)
+              </label>
+              <input
+                type="number"
+                min={1}
+                value={pdfPageCount}
+                onChange={(e) => setPdfPageCount(e.target.value)}
+                placeholder="13"
+                className="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                Bundled Worksheets Count (optional)
+              </label>
+              <input
+                type="number"
+                min={1}
+                value={bundledWorksheetCount}
+                onChange={(e) => setBundledWorksheetCount(e.target.value)}
+                placeholder="6"
+                className="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg"
+              />
+            </div>
+            <div className="sm:col-span-2 lg:col-span-1">
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                Bundled Worksheet Slugs (optional)
+              </label>
+              <input
+                type="text"
+                value={bundledWorksheetSlugsText}
+                onChange={(e) => setBundledWorksheetSlugsText(e.target.value)}
+                placeholder="slug-1, slug-2"
                 className="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg"
               />
             </div>

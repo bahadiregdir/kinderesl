@@ -446,6 +446,12 @@ export async function ensureDatabaseSchema(): Promise<void> {
       `;
       await sql`CREATE INDEX IF NOT EXISTS idx_theme_packs_status ON theme_packs (status, published_at DESC)`;
       await sql`CREATE INDEX IF NOT EXISTS idx_theme_packs_publish_at ON theme_packs (publish_at) WHERE published_at IS NULL`;
+      await sql`
+        ALTER TABLE theme_packs
+          ADD COLUMN IF NOT EXISTS pdf_page_count INTEGER NULL,
+          ADD COLUMN IF NOT EXISTS bundled_worksheet_count INTEGER NULL,
+          ADD COLUMN IF NOT EXISTS bundled_worksheet_slugs JSONB NOT NULL DEFAULT '[]'::jsonb
+      `;
     })().catch((err) => {
       schemaReadyPromise = null;
       throw err;
@@ -4381,6 +4387,17 @@ function mapThemePackRow(row: Record<string, unknown>): ThemePackRecord {
     relatedListenSlugs: toStrArray(row.related_listen_slugs),
     packPdfUrl: row.pack_pdf_url ? String(row.pack_pdf_url) : null,
     packPdfA4Url: row.pack_pdf_a4_url ? String(row.pack_pdf_a4_url) : null,
+    pdfPageCount:
+      row.pdf_page_count !== null && row.pdf_page_count !== undefined && Number.isFinite(Number(row.pdf_page_count))
+        ? Number(row.pdf_page_count)
+        : null,
+    bundledWorksheetCount:
+      row.bundled_worksheet_count !== null &&
+      row.bundled_worksheet_count !== undefined &&
+      Number.isFinite(Number(row.bundled_worksheet_count))
+        ? Number(row.bundled_worksheet_count)
+        : null,
+    bundledWorksheetSlugs: toStrArray(row.bundled_worksheet_slugs),
     coverImageUrl: row.cover_image_url ? String(row.cover_image_url) : null,
     previewImageUrl: row.preview_image_url ? String(row.preview_image_url) : null,
     pinterestPinUrl: row.pinterest_pin_url ? String(row.pinterest_pin_url) : null,
@@ -4472,6 +4489,9 @@ export async function dbUpsertThemePack(
       related_listen_slugs,
       pack_pdf_url,
       pack_pdf_a4_url,
+      pdf_page_count,
+      bundled_worksheet_count,
+      bundled_worksheet_slugs,
       cover_image_url,
       preview_image_url,
       pinterest_pin_url,
@@ -4507,6 +4527,9 @@ export async function dbUpsertThemePack(
       ${JSON.stringify(input.relatedListenSlugs || [])}::jsonb,
       ${input.packPdfUrl || null},
       ${input.packPdfA4Url || null},
+      ${input.pdfPageCount ?? null},
+      ${input.bundledWorksheetCount ?? null},
+      ${JSON.stringify(input.bundledWorksheetSlugs || [])}::jsonb,
       ${input.coverImageUrl || null},
       ${input.previewImageUrl || null},
       ${input.pinterestPinUrl || null},
@@ -4540,6 +4563,9 @@ export async function dbUpsertThemePack(
       related_listen_slugs = EXCLUDED.related_listen_slugs,
       pack_pdf_url = EXCLUDED.pack_pdf_url,
       pack_pdf_a4_url = EXCLUDED.pack_pdf_a4_url,
+      pdf_page_count = EXCLUDED.pdf_page_count,
+      bundled_worksheet_count = EXCLUDED.bundled_worksheet_count,
+      bundled_worksheet_slugs = EXCLUDED.bundled_worksheet_slugs,
       cover_image_url = EXCLUDED.cover_image_url,
       preview_image_url = EXCLUDED.preview_image_url,
       pinterest_pin_url = EXCLUDED.pinterest_pin_url,
