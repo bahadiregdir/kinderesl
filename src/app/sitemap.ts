@@ -363,6 +363,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(song.updatedAt || song.publishedAt || song.createdAt),
       changeFrequency: 'weekly',
       priority: 0.8,
+      ...(song.coverImageUrl
+        ? { images: [toAbsoluteAssetUrl(song.coverImageUrl, baseUrl)] }
+        : {}),
     });
   }
 
@@ -380,11 +383,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   });
   for (const book of publishedMiniBooks) {
+    const bookImages = Array.from(
+      new Set(
+        [book.previewImage, book.coverImage, book.pinterestPin]
+          .filter((img): img is string => Boolean(img))
+          .map((img) => toAbsoluteAssetUrl(img, baseUrl))
+      )
+    );
     routes.push({
       url: `${baseUrl}/mini-books/${book.slug}`,
       lastModified: new Date(book.updatedAt || book.publishedAt || book.createdAt),
       changeFrequency: 'weekly',
       priority: 0.8,
+      ...(bookImages.length > 0 ? { images: bookImages } : {}),
     });
   }
 
@@ -402,11 +413,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   });
   for (const plan of publishedLessonPlans) {
+    const planImages = Array.from(
+      new Set(
+        [plan.previewImage, plan.coverImage, plan.pinterestPin]
+          .filter((img): img is string => Boolean(img))
+          .map((img) => toAbsoluteAssetUrl(img, baseUrl))
+      )
+    );
     routes.push({
       url: `${baseUrl}/lesson-plans/${plan.slug}`,
       lastModified: new Date(plan.updatedAt || plan.publishedAt || plan.createdAt),
       changeFrequency: 'weekly',
       priority: 0.8,
+      ...(planImages.length > 0 ? { images: planImages } : {}),
     });
   }
 
