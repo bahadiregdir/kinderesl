@@ -75,3 +75,30 @@
     break-inside: avoid;
   }
 }
+
+@keyframes logo-snowfall {
+  0% {
+    transform: translateY(-6px) translateX(0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.95;
+  }
+  80% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateY(38px) translateX(3px);
+    opacity: 0;
+  }
+}
+
+.animate-logo-snow {
+  animation: logo-snowfall 2.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-logo-snow {
+    animation: none;
+  }
+}
