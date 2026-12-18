@@ -81,6 +81,9 @@ function renderSimpleMarkdown(md: string): React.ReactNode {
 
 export async function generateStaticParams() {
   const plans = await fetchPublishedLessonPlans();
+  if (plans.length === 0) {
+    return [{ slug: '__placeholder__' }];
+  }
   return plans.map((p) => ({ slug: p.slug }));
 }
 
