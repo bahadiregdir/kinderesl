@@ -2,6 +2,7 @@ import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { topics } from '@/data/topics';
+import { TOOL_COUNT } from '@/data/tools';
 import { fetchAllWorksheets } from '@/lib/worksheets-store';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { getSiteUrl } from '@/config/site';
@@ -117,7 +118,7 @@ export default async function TopicsIndexPage() {
             </Link>
             , or{' '}
             <Link href="/tools" className="font-bold text-[#2E6B6B] hover:underline">
-              14 custom PDF makers
+              {TOOL_COUNT} custom PDF makers
             </Link>
             .
           </p>
