@@ -63,7 +63,7 @@ const LESSON_PLAN_FAQS = [
   {
     question: 'How long is a typical KinderESL preschool English lesson?',
     answer:
-      'Most ready-to-use preschool lesson plans are structured for a 20–30 minute block, divided into five short, high-engagement stages: Warm-Up, Vocabulary & Song, Printable Activity, Active Classroom Game, and Wrap-Up.',
+      'Most ready-to-use preschool lesson plans are structured for a 20–30 minute block with a flexible, step-by-step classroom flow of short, age-appropriate activities such as warm-ups, songs, printable practice, and movement games.',
   },
   {
     question: 'Do the lesson plans include matching printable worksheets and audio?',
@@ -187,14 +187,14 @@ async function LessonPlansIndexContent() {
 
         <AdUnit slotType="in-content" />
 
-        {/* 5-Stage Lesson Structure Overview (GEO + Educator Clarity) */}
+        {/* Flexible Lesson Structure Overview (GEO + Educator Clarity) */}
         <section className="rounded-3xl border border-slate-200 bg-slate-50/70 p-6 sm:p-8 space-y-6">
           <div className="max-w-2xl space-y-2">
             <h2 className="text-2xl font-extrabold text-slate-900 font-heading">
               How Preschool ESL Lessons Are Structured (Ages 3–6)
             </h2>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Young English learners thrive on predictable transitions and short 5–8 minute bursts. Every KinderESL lesson plan for preschool teachers follows this proven 5-stage classroom flow:
+              Every lesson includes a flexible, step-by-step classroom flow with short, age-appropriate activities.
             </p>
           </div>
 
