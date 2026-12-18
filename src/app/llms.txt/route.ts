@@ -5,6 +5,7 @@ import { subjects } from '@/data/subjects';
 import { guides } from '@/data/guides';
 import { fetchAllWorksheets } from '@/lib/worksheets-store';
 import { fetchPublishedLessonPlans } from '@/lib/lesson-plans-store';
+import { fetchPublishedThemePacks } from '@/lib/theme-packs-store';
 import { LISTEN_THEME_PACKS, LISTEN_WORD_COUNT } from '@/lib/audio';
 import { TOOL_COUNT, TOOL_REGISTRY } from '@/data/tools';
 
@@ -12,9 +13,10 @@ export async function GET() {
   await connection();
 
   const baseUrl = getSiteUrl();
-  const [allWorksheets, publishedLessonPlans] = await Promise.all([
+  const [allWorksheets, publishedLessonPlans, publishedThemePacks] = await Promise.all([
     fetchAllWorksheets(),
     fetchPublishedLessonPlans(),
+    fetchPublishedThemePacks(),
   ]);
   const totalPrintables = allWorksheets.length;
   const totalPages = allWorksheets.reduce((sum, w) => sum + (w.pages || 1), 0);
@@ -81,6 +83,17 @@ export async function GET() {
   for (const plan of publishedLessonPlans) {
     lines.push(
       `- [${plan.title}](${baseUrl}/lesson-plans/${plan.slug}) (Ages ${plan.ageRange}, ${plan.durationMinutes} min): ${plan.summary || plan.metaDescription}`
+    );
+  }
+  lines.push('');
+
+  lines.push('## Free Preschool ESL Theme Packs');
+  lines.push(
+    `- [Free Preschool ESL Theme Packs](${baseUrl}/theme-packs): All-in-one free theme bundles combining lesson plans, printable worksheets, mini books, songs, audio cards, games, and teacher tools.`
+  );
+  for (const pack of publishedThemePacks) {
+    lines.push(
+      `- [${pack.title}](${baseUrl}/theme-packs/${pack.slug}) (Ages ${pack.ageRange}, ${pack.durationLabel}): ${pack.summary || pack.metaDescription}`
     );
   }
   lines.push('');

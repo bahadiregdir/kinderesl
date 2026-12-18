@@ -195,6 +195,8 @@ export function Navbar() {
                       pathname.startsWith('/mini-books/') ||
                       pathname === '/lesson-plans' ||
                       pathname.startsWith('/lesson-plans/') ||
+                      pathname === '/theme-packs' ||
+                      pathname.startsWith('/theme-packs/') ||
                       pathname === '/sunday-packs' ||
                       pathname.startsWith('/sunday-packs/')
                     : item.megaKey === 'play'
@@ -294,52 +296,68 @@ export function Navbar() {
                         </div>
 
                         {/* Featured Printable Formats */}
-                        <div className="col-span-3 grid grid-cols-3 gap-3 pt-2">
+                        <div className="col-span-3 grid grid-cols-2 lg:grid-cols-4 gap-2.5 pt-2">
                           <Link
                             href="/mini-books"
-                            className="flex items-start gap-2.5 p-3 rounded-xl bg-[#F0F7F7] hover:bg-[#e3f0f0] border border-[#d6e7e7] transition-colors group"
+                            className="flex items-start gap-2 p-2.5 rounded-xl bg-[#F0F7F7] hover:bg-[#e3f0f0] border border-[#d6e7e7] transition-colors group"
                           >
-                            <div className="w-8 h-8 rounded-lg bg-white flex items-center justify-center text-[#2E6B6B] shrink-0 shadow-xs">
-                              <BookOpen className="w-4 h-4" />
+                            <div className="w-7 h-7 rounded-lg bg-white flex items-center justify-center text-[#2E6B6B] shrink-0 shadow-xs">
+                              <BookOpen className="w-3.5 h-3.5" />
                             </div>
                             <div>
                               <div className="text-xs font-bold text-[#2E6B6B] group-hover:underline">
-                                Foldable Mini Books
+                                Mini Books
                               </div>
-                              <p className="text-[11px] text-slate-600 leading-snug mt-0.5">
-                                Print, fold &amp; read one-sheet books.
+                              <p className="text-[10px] text-slate-600 leading-snug mt-0.5">
+                                1-sheet foldable readers.
                               </p>
                             </div>
                           </Link>
                           <Link
                             href="/lesson-plans"
-                            className="flex items-start gap-2.5 p-3 rounded-xl bg-emerald-50/70 hover:bg-emerald-50 border border-emerald-200/80 transition-colors group"
+                            className="flex items-start gap-2 p-2.5 rounded-xl bg-emerald-50/70 hover:bg-emerald-50 border border-emerald-200/80 transition-colors group"
                           >
-                            <div className="w-8 h-8 rounded-lg bg-white flex items-center justify-center text-emerald-700 shrink-0 shadow-xs">
-                              <Layers className="w-4 h-4" />
+                            <div className="w-7 h-7 rounded-lg bg-white flex items-center justify-center text-emerald-700 shrink-0 shadow-xs">
+                              <Layers className="w-3.5 h-3.5" />
                             </div>
                             <div>
                               <div className="text-xs font-bold text-slate-900 group-hover:text-[#2E6B6B] group-hover:underline">
                                 Lesson Plans
                               </div>
-                              <p className="text-[11px] text-slate-600 leading-snug mt-0.5">
-                                30-min ready-to-teach ESL lessons.
+                              <p className="text-[10px] text-slate-600 leading-snug mt-0.5">
+                                Ready-to-teach ESL lessons.
+                              </p>
+                            </div>
+                          </Link>
+                          <Link
+                            href="/theme-packs"
+                            className="flex items-start gap-2 p-2.5 rounded-xl bg-indigo-50/70 hover:bg-indigo-50 border border-indigo-200/80 transition-colors group"
+                          >
+                            <div className="w-7 h-7 rounded-lg bg-white flex items-center justify-center text-indigo-700 shrink-0 shadow-xs">
+                              <Sparkles className="w-3.5 h-3.5" />
+                            </div>
+                            <div>
+                              <div className="text-xs font-bold text-slate-900 group-hover:text-[#2E6B6B] group-hover:underline">
+                                Theme Packs
+                              </div>
+                              <p className="text-[10px] text-slate-600 leading-snug mt-0.5">
+                                All-in-one free bundles.
                               </p>
                             </div>
                           </Link>
                           <Link
                             href="/sunday-packs"
-                            className="flex items-start gap-2.5 p-3 rounded-xl bg-amber-50/70 hover:bg-amber-50 border border-amber-200/80 transition-colors group"
+                            className="flex items-start gap-2 p-2.5 rounded-xl bg-amber-50/70 hover:bg-amber-50 border border-amber-200/80 transition-colors group"
                           >
-                            <div className="w-8 h-8 rounded-lg bg-white flex items-center justify-center text-amber-600 shrink-0 shadow-xs">
-                              <Sparkles className="w-4 h-4" />
+                            <div className="w-7 h-7 rounded-lg bg-white flex items-center justify-center text-amber-600 shrink-0 shadow-xs">
+                              <Sparkles className="w-3.5 h-3.5" />
                             </div>
                             <div>
                               <div className="text-xs font-bold text-slate-900 group-hover:text-[#2E6B6B] group-hover:underline">
                                 Sunday Packs
                               </div>
-                              <p className="text-[11px] text-slate-600 leading-snug mt-0.5">
-                                Weekly curated printable packs.
+                              <p className="text-[10px] text-slate-600 leading-snug mt-0.5">
+                                Weekly curated packs.
                               </p>
                             </div>
                           </Link>
@@ -718,6 +736,7 @@ export function Navbar() {
             {[
               { title: 'Printable Worksheets', href: '/worksheets' },
               { title: 'Lesson Plans', href: '/lesson-plans' },
+              { title: 'Complete Theme Packs', href: '/theme-packs' },
               { title: 'Foldable Mini Books', href: '/mini-books' },
               { title: 'Sunday Packs', href: '/sunday-packs' },
               { title: 'Teacher Tools', href: '/tools' },

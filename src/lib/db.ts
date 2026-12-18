@@ -14,6 +14,7 @@ import type {
   LessonPlanStatus,
   LessonPlanStep,
 } from '@/types/lesson-plan';
+import type { ThemePackRecord, ThemePackStatus } from '@/types/theme-pack';
 import { classifyAiSource } from '@/lib/analytics-server';
 
 let cachedSql: NeonQueryFunction<false, false> | null = null;
@@ -403,6 +404,48 @@ export async function ensureDatabaseSchema(): Promise<void> {
       await sql`CREATE INDEX IF NOT EXISTS idx_lesson_plans_publish_at ON lesson_plans (publish_at) WHERE published_at IS NULL`;
       await sql`CREATE INDEX IF NOT EXISTS idx_lesson_plans_song ON lesson_plans (related_song_slug)`;
       await sql`CREATE INDEX IF NOT EXISTS idx_lesson_plans_mini_book ON lesson_plans (related_mini_book_slug)`;
+
+      await sql`
+        CREATE TABLE IF NOT EXISTS theme_packs (
+          id TEXT PRIMARY KEY,
+          slug TEXT UNIQUE NOT NULL,
+          title TEXT NOT NULL,
+          seo_title TEXT NOT NULL DEFAULT '',
+          meta_description TEXT NOT NULL DEFAULT '',
+          summary TEXT NOT NULL DEFAULT '',
+          theme TEXT NOT NULL DEFAULT '',
+          age_range TEXT NOT NULL DEFAULT '3–6',
+          level TEXT NOT NULL DEFAULT 'Beginner',
+          duration_label TEXT NOT NULL DEFAULT '1 Week / 5 Lessons',
+          prep_time TEXT NOT NULL DEFAULT '5 min',
+          what_is_inside JSONB NOT NULL DEFAULT '[]'::jsonb,
+          how_to_use TEXT NOT NULL DEFAULT '',
+          vocabulary JSONB NOT NULL DEFAULT '[]'::jsonb,
+          teacher_tips TEXT NOT NULL DEFAULT '',
+          faqs JSONB NOT NULL DEFAULT '[]'::jsonb,
+          related_lesson_plan_slugs JSONB NOT NULL DEFAULT '[]'::jsonb,
+          related_worksheet_slugs JSONB NOT NULL DEFAULT '[]'::jsonb,
+          related_mini_book_slugs JSONB NOT NULL DEFAULT '[]'::jsonb,
+          related_song_slugs JSONB NOT NULL DEFAULT '[]'::jsonb,
+          related_tool_slugs JSONB NOT NULL DEFAULT '[]'::jsonb,
+          related_game_slugs JSONB NOT NULL DEFAULT '[]'::jsonb,
+          related_listen_slugs JSONB NOT NULL DEFAULT '[]'::jsonb,
+          pack_pdf_url TEXT NULL,
+          pack_pdf_a4_url TEXT NULL,
+          cover_image_url TEXT NULL,
+          preview_image_url TEXT NULL,
+          pinterest_pin_url TEXT NULL,
+          is_all_free BOOLEAN NOT NULL DEFAULT TRUE,
+          status TEXT NOT NULL DEFAULT 'draft',
+          publish_at TIMESTAMPTZ NULL,
+          published_at TIMESTAMPTZ NULL,
+          download_count INTEGER NOT NULL DEFAULT 0,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `;
+      await sql`CREATE INDEX IF NOT EXISTS idx_theme_packs_status ON theme_packs (status, published_at DESC)`;
+      await sql`CREATE INDEX IF NOT EXISTS idx_theme_packs_publish_at ON theme_packs (publish_at) WHERE published_at IS NULL`;
     })().catch((err) => {
       schemaReadyPromise = null;
       throw err;
@@ -1140,7 +1183,7 @@ const SECTION_LABELS: Record<string, string> = {
 };
 
 export async function dbRecordInteraction(input: {
-  category: 'listen' | 'game' | 'song' | 'minibook' | 'lesson_plan' | 'download_cta' | 'classes' | 'whats_new' | 'tool_download';
+  category: 'listen' | 'game' | 'song' | 'minibook' | 'lesson_plan' | 'theme_pack' | 'download_cta' | 'classes' | 'whats_new' | 'tool_download';
   action: string;
   target: string;
   meta?: Record<string, unknown> | null;
@@ -4297,6 +4340,269 @@ export async function dbIncrementLessonPlanDownload(slug: string): Promise<void>
   const sql = getSql();
   await sql`
     UPDATE lesson_plans
+    SET download_count = download_count + 1
+    WHERE slug = ${slug}
+  `;
+}
+
+function mapThemePackRow(row: Record<string, unknown>): ThemePackRecord {
+  const toIsoOrNull = (val: unknown): string | null =>
+    val ? new Date(val as string | Date).toISOString() : null;
+  const toStrArray = (val: unknown): string[] =>
+    Array.isArray(val) ? val.map((x) => String(x)).filter(Boolean) : [];
+
+  const rawStatus = String(row.status || 'draft');
+  const status: ThemePackStatus =
+    rawStatus === 'published' || rawStatus === 'scheduled' ? rawStatus : 'draft';
+
+  return {
+    id: String(row.id || row.slug),
+    slug: String(row.slug),
+    title: String(row.title || ''),
+    seoTitle: String(row.seo_title || ''),
+    metaDescription: String(row.meta_description || ''),
+    summary: String(row.summary || ''),
+    theme: String(row.theme || ''),
+    ageRange: String(row.age_range || '3–6'),
+    level: String(row.level || 'Beginner'),
+    durationLabel: String(row.duration_label || '1 Week / 5 Lessons'),
+    prepTime: String(row.prep_time || '5 min'),
+    whatIsInside: toStrArray(row.what_is_inside),
+    howToUse: String(row.how_to_use || ''),
+    vocabulary: parseVocabularyInput(row.vocabulary),
+    teacherTips: String(row.teacher_tips || ''),
+    faqs: parseJsonFaqs(row.faqs),
+    relatedLessonPlanSlugs: toStrArray(row.related_lesson_plan_slugs),
+    relatedWorksheetSlugs: toStrArray(row.related_worksheet_slugs),
+    relatedMiniBookSlugs: toStrArray(row.related_mini_book_slugs),
+    relatedSongSlugs: toStrArray(row.related_song_slugs),
+    relatedToolSlugs: toStrArray(row.related_tool_slugs),
+    relatedGameSlugs: toStrArray(row.related_game_slugs),
+    relatedListenSlugs: toStrArray(row.related_listen_slugs),
+    packPdfUrl: row.pack_pdf_url ? String(row.pack_pdf_url) : null,
+    packPdfA4Url: row.pack_pdf_a4_url ? String(row.pack_pdf_a4_url) : null,
+    coverImageUrl: row.cover_image_url ? String(row.cover_image_url) : null,
+    previewImageUrl: row.preview_image_url ? String(row.preview_image_url) : null,
+    pinterestPinUrl: row.pinterest_pin_url ? String(row.pinterest_pin_url) : null,
+    isAllFree: row.is_all_free === undefined || row.is_all_free === null ? true : Boolean(row.is_all_free),
+    status,
+    publishAt: toIsoOrNull(row.publish_at),
+    publishedAt: toIsoOrNull(row.published_at),
+    author: 'KinderESL Teaching Team',
+    downloadCount: Number(row.download_count) || 0,
+    createdAt: toIsoOrNull(row.created_at) || new Date().toISOString(),
+    updatedAt: toIsoOrNull(row.updated_at) || new Date().toISOString(),
+  };
+}
+
+export async function dbListThemePacks(options?: {
+  publishedOnly?: boolean;
+  status?: string;
+  theme?: string;
+}): Promise<ThemePackRecord[]> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const publishedOnly = Boolean(options?.publishedOnly);
+
+  const rows = publishedOnly
+    ? await sql`
+        SELECT * FROM theme_packs
+        WHERE status = 'published' AND published_at IS NOT NULL
+        ORDER BY published_at DESC, created_at DESC
+      `
+    : await sql`
+        SELECT * FROM theme_packs
+        ORDER BY updated_at DESC, created_at DESC
+      `;
+
+  let list = rows.map((r) => mapThemePackRow(r as Record<string, unknown>));
+  if (options?.status && !publishedOnly) {
+    list = list.filter((item) => item.status === options.status);
+  }
+  if (options?.theme) {
+    const t = options.theme.trim().toLowerCase();
+    list = list.filter((item) => item.theme.trim().toLowerCase() === t);
+  }
+  return list;
+}
+
+export async function dbGetThemePackBySlug(slug: string): Promise<ThemePackRecord | null> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const rows = await sql`
+    SELECT * FROM theme_packs
+    WHERE slug = ${slug}
+    LIMIT 1
+  `;
+  if (rows.length === 0) return null;
+  return mapThemePackRow(rows[0] as Record<string, unknown>);
+}
+
+export async function dbUpsertThemePack(
+  input: Omit<ThemePackRecord, 'createdAt' | 'updatedAt' | 'downloadCount' | 'author'>
+): Promise<ThemePackRecord> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const id = input.id?.trim() || input.slug;
+
+  const rows = await sql`
+    INSERT INTO theme_packs (
+      id,
+      slug,
+      title,
+      seo_title,
+      meta_description,
+      summary,
+      theme,
+      age_range,
+      level,
+      duration_label,
+      prep_time,
+      what_is_inside,
+      how_to_use,
+      vocabulary,
+      teacher_tips,
+      faqs,
+      related_lesson_plan_slugs,
+      related_worksheet_slugs,
+      related_mini_book_slugs,
+      related_song_slugs,
+      related_tool_slugs,
+      related_game_slugs,
+      related_listen_slugs,
+      pack_pdf_url,
+      pack_pdf_a4_url,
+      cover_image_url,
+      preview_image_url,
+      pinterest_pin_url,
+      is_all_free,
+      status,
+      publish_at,
+      published_at,
+      updated_at
+    )
+    VALUES (
+      ${id},
+      ${input.slug},
+      ${input.title},
+      ${input.seoTitle || ''},
+      ${input.metaDescription || ''},
+      ${input.summary || ''},
+      ${input.theme || ''},
+      ${input.ageRange || '3–6'},
+      ${input.level || 'Beginner'},
+      ${input.durationLabel || '1 Week / 5 Lessons'},
+      ${input.prepTime || '5 min'},
+      ${JSON.stringify(input.whatIsInside || [])}::jsonb,
+      ${input.howToUse || ''},
+      ${JSON.stringify(input.vocabulary || [])}::jsonb,
+      ${input.teacherTips || ''},
+      ${JSON.stringify(input.faqs || [])}::jsonb,
+      ${JSON.stringify(input.relatedLessonPlanSlugs || [])}::jsonb,
+      ${JSON.stringify(input.relatedWorksheetSlugs || [])}::jsonb,
+      ${JSON.stringify(input.relatedMiniBookSlugs || [])}::jsonb,
+      ${JSON.stringify(input.relatedSongSlugs || [])}::jsonb,
+      ${JSON.stringify(input.relatedToolSlugs || [])}::jsonb,
+      ${JSON.stringify(input.relatedGameSlugs || [])}::jsonb,
+      ${JSON.stringify(input.relatedListenSlugs || [])}::jsonb,
+      ${input.packPdfUrl || null},
+      ${input.packPdfA4Url || null},
+      ${input.coverImageUrl || null},
+      ${input.previewImageUrl || null},
+      ${input.pinterestPinUrl || null},
+      ${input.isAllFree},
+      ${input.status},
+      ${input.publishAt ? new Date(input.publishAt) : null},
+      ${input.publishedAt ? new Date(input.publishedAt) : null},
+      NOW()
+    )
+    ON CONFLICT (slug) DO UPDATE SET
+      title = EXCLUDED.title,
+      seo_title = EXCLUDED.seo_title,
+      meta_description = EXCLUDED.meta_description,
+      summary = EXCLUDED.summary,
+      theme = EXCLUDED.theme,
+      age_range = EXCLUDED.age_range,
+      level = EXCLUDED.level,
+      duration_label = EXCLUDED.duration_label,
+      prep_time = EXCLUDED.prep_time,
+      what_is_inside = EXCLUDED.what_is_inside,
+      how_to_use = EXCLUDED.how_to_use,
+      vocabulary = EXCLUDED.vocabulary,
+      teacher_tips = EXCLUDED.teacher_tips,
+      faqs = EXCLUDED.faqs,
+      related_lesson_plan_slugs = EXCLUDED.related_lesson_plan_slugs,
+      related_worksheet_slugs = EXCLUDED.related_worksheet_slugs,
+      related_mini_book_slugs = EXCLUDED.related_mini_book_slugs,
+      related_song_slugs = EXCLUDED.related_song_slugs,
+      related_tool_slugs = EXCLUDED.related_tool_slugs,
+      related_game_slugs = EXCLUDED.related_game_slugs,
+      related_listen_slugs = EXCLUDED.related_listen_slugs,
+      pack_pdf_url = EXCLUDED.pack_pdf_url,
+      pack_pdf_a4_url = EXCLUDED.pack_pdf_a4_url,
+      cover_image_url = EXCLUDED.cover_image_url,
+      preview_image_url = EXCLUDED.preview_image_url,
+      pinterest_pin_url = EXCLUDED.pinterest_pin_url,
+      is_all_free = EXCLUDED.is_all_free,
+      status = EXCLUDED.status,
+      publish_at = EXCLUDED.publish_at,
+      published_at = COALESCE(theme_packs.published_at, EXCLUDED.published_at),
+      updated_at = NOW()
+    RETURNING *
+  `;
+  return mapThemePackRow(rows[0] as Record<string, unknown>);
+}
+
+export async function dbDeleteThemePack(slug: string): Promise<boolean> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const rows = await sql`
+    DELETE FROM theme_packs
+    WHERE slug = ${slug}
+    RETURNING slug
+  `;
+  return rows.length > 0;
+}
+
+export async function dbListDueThemePacks(): Promise<Array<{ slug: string }>> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const rows = await sql`
+    SELECT slug
+    FROM theme_packs
+    WHERE status = 'scheduled'
+      AND published_at IS NULL
+      AND publish_at IS NOT NULL
+      AND publish_at <= NOW()
+    ORDER BY publish_at ASC
+  `;
+  return rows.map((r) => ({ slug: String(r.slug) }));
+}
+
+export async function dbPublishThemePackIfDue(slug: string): Promise<ThemePackRecord | null> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const rows = await sql`
+    UPDATE theme_packs
+    SET status = 'published',
+        published_at = NOW(),
+        updated_at = NOW()
+    WHERE slug = ${slug}
+      AND status = 'scheduled'
+      AND published_at IS NULL
+      AND publish_at IS NOT NULL
+      AND publish_at <= NOW()
+    RETURNING *
+  `;
+  if (rows.length === 0) return null;
+  return mapThemePackRow(rows[0] as Record<string, unknown>);
+}
+
+export async function dbIncrementThemePackDownload(slug: string): Promise<void> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  await sql`
+    UPDATE theme_packs
     SET download_count = download_count + 1
     WHERE slug = ${slug}
   `;

@@ -19,6 +19,7 @@ import { AdminQaTab } from './AdminQaTab';
 import { AdminWorksheetsTab } from './AdminWorksheetsTab';
 import { AdminMiniBooksTab } from './AdminMiniBooksTab';
 import { AdminLessonPlansTab } from './AdminLessonPlansTab';
+import { AdminThemePacksTab } from './AdminThemePacksTab';
 import { AdminUploadForm } from './AdminUploadForm';
 import { AdminRequestsTab } from './AdminRequestsTab';
 import { AdminFeedbackTab } from './AdminFeedbackTab';
@@ -38,6 +39,7 @@ import {
   Lock,
   BookOpen,
   ClipboardList,
+  Layers,
   ExternalLink,
   Eye,
   CheckCircle2,
@@ -295,6 +297,7 @@ export function AdminStudio() {
     { id: 'worksheets', label: 'Çalışma Kağıtları', icon: FileText, badge: worksheets.length },
     { id: 'mini-books', label: 'Mini Books', icon: BookOpen },
     { id: 'lesson-plans', label: 'Lesson Plans', icon: ClipboardList },
+    { id: 'theme-packs', label: 'Theme Packs', icon: Layers },
     { id: 'upload', label: editingWorksheet ? 'Çalışmayı Düzenle' : '+ PDF Yükle', icon: Upload },
     { id: 'requests', label: 'İstekler', icon: Inbox, badge: newReqCount || undefined },
     {
@@ -582,6 +585,7 @@ export function AdminStudio() {
 
             {activeTab === 'mini-books' && <AdminMiniBooksTab onToast={showToast} />}
             {activeTab === 'lesson-plans' && <AdminLessonPlansTab onToast={showToast} />}
+            {activeTab === 'theme-packs' && <AdminThemePacksTab onToast={showToast} />}
 
             {activeTab === 'email' && <AdminEmailTab onToast={showToast} />}
 

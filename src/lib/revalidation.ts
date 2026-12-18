@@ -113,3 +113,19 @@ export function revalidateLessonPlans(
     console.warn('LessonPlans revalidation skipped or partial:', err);
   }
 }
+
+export function revalidateThemePacks(slug?: string): void {
+  try {
+    revalidateTag('theme-packs', { expire: 0 });
+    if (slug) {
+      revalidateTag(`theme-pack-${slug}`, { expire: 0 });
+      revalidatePath(`/theme-packs/${slug}`);
+    }
+    revalidatePath('/theme-packs');
+    revalidatePath('/theme-packs/[slug]', 'page');
+    revalidatePath('/sitemap.xml');
+    revalidatePath('/llms.txt');
+  } catch (err) {
+    console.warn('ThemePacks revalidation skipped or partial:', err);
+  }
+}

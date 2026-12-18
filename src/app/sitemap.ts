@@ -12,6 +12,7 @@ import { fetchPublishedSundayPacks } from '@/lib/sunday-packs-store';
 import { fetchPublishedSongs } from '@/lib/songs-store';
 import { fetchPublishedMiniBooks } from '@/lib/mini-books-store';
 import { fetchPublishedLessonPlans } from '@/lib/lesson-plans-store';
+import { fetchPublishedThemePacks } from '@/lib/theme-packs-store';
 import { subjects } from '@/data/subjects';
 import { topics } from '@/data/topics';
 import { months } from '@/data/months';
@@ -426,6 +427,36 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'weekly',
       priority: 0.8,
       ...(planImages.length > 0 ? { images: planImages } : {}),
+    });
+  }
+
+  // Complete Theme Packs (hub + published theme packs only)
+  const publishedThemePacks = await fetchPublishedThemePacks();
+  const latestThemePackDate = getLatestDateFromStrings(
+    publishedThemePacks.map((tp) => tp.updatedAt || tp.publishedAt || tp.createdAt),
+    new Date('2026-12-18T00:00:00.000Z'),
+    nowFallback
+  );
+  routes.push({
+    url: `${baseUrl}/theme-packs`,
+    lastModified: latestThemePackDate,
+    changeFrequency: 'weekly',
+    priority: 0.8,
+  });
+  for (const pack of publishedThemePacks) {
+    const packImages = Array.from(
+      new Set(
+        [pack.previewImageUrl, pack.coverImageUrl, pack.pinterestPinUrl]
+          .filter((img): img is string => Boolean(img))
+          .map((img) => toAbsoluteAssetUrl(img, baseUrl))
+      )
+    );
+    routes.push({
+      url: `${baseUrl}/theme-packs/${pack.slug}`,
+      lastModified: new Date(pack.updatedAt || pack.publishedAt || pack.createdAt),
+      changeFrequency: 'weekly',
+      priority: 0.8,
+      ...(packImages.length > 0 ? { images: packImages } : {}),
     });
   }
 

@@ -8,6 +8,7 @@ import {
   dbIncrementDownload,
   dbIncrementLessonPlanDownload,
   dbIncrementMiniBookDownload,
+  dbIncrementThemePackDownload,
   dbIncrementToolDownload,
   dbMarkSessionOffline,
   dbRecordDownloadEvent,
@@ -223,6 +224,27 @@ export async function POST(request: Request) {
           dbIncrementLessonPlanDownload(cleanSlug),
           dbRecordInteraction({
             category: 'lesson_plan',
+            action: typeof rawVariant === 'string' ? rawVariant : 'download',
+            target: cleanSlug,
+            sessionId: cleanSessionId,
+            isInternal: hasInternalCookie(request),
+          }),
+        ]);
+      }
+      return NextResponse.json({ ok: true, persisted: true });
+    }
+
+    if (
+      (body.type === 'theme_pack_download' || body.type === 'theme_pack') &&
+      typeof body.slug === 'string'
+    ) {
+      const cleanSlug = body.slug.trim().toLowerCase().slice(0, 120);
+      const rawVariant = (body as Record<string, unknown>).variant;
+      if (/^[a-z0-9-]+$/.test(cleanSlug)) {
+        await Promise.all([
+          dbIncrementThemePackDownload(cleanSlug),
+          dbRecordInteraction({
+            category: 'theme_pack',
             action: typeof rawVariant === 'string' ? rawVariant : 'download',
             target: cleanSlug,
             sessionId: cleanSessionId,

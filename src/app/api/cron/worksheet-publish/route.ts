@@ -6,10 +6,12 @@ import {
   dbListDueLessonPlans,
   dbListDueMiniBooks,
   dbListDueSongs,
+  dbListDueThemePacks,
   dbListDueWorksheets,
   dbPublishLessonPlanIfDue,
   dbPublishMiniBookIfDue,
   dbPublishSongIfDue,
+  dbPublishThemePackIfDue,
   dbPublishWorksheetIfDue,
   isDatabaseConfigured,
 } from '@/lib/db';
@@ -20,6 +22,7 @@ import {
   revalidateLessonPlans,
   revalidateMiniBooks,
   revalidateSongs,
+  revalidateThemePacks,
 } from '@/lib/revalidation';
 
 const ALERT_EMAIL = 'hello@kinderesl.com';
@@ -56,11 +59,12 @@ export async function GET(request: Request) {
   const dryRun = searchParams.get('dryRun') === '1';
 
   try {
-    const [dueRows, dueSongs, dueMiniBooks, dueLessonPlans] = await Promise.all([
+    const [dueRows, dueSongs, dueMiniBooks, dueLessonPlans, dueThemePacks] = await Promise.all([
       dbListDueWorksheets(),
       dbListDueSongs(),
       dbListDueMiniBooks(),
       dbListDueLessonPlans(),
+      dbListDueThemePacks(),
     ]);
 
     if (dryRun) {
@@ -71,10 +75,12 @@ export async function GET(request: Request) {
         dueSongs: dueSongs.map((s) => s.slug),
         dueMiniBooks: dueMiniBooks.map((m) => m.slug),
         dueLessonPlans: dueLessonPlans.map((lp) => lp.slug),
+        dueThemePacks: dueThemePacks.map((tp) => tp.slug),
         published: [],
         publishedSongs: [],
         publishedMiniBooks: [],
         publishedLessonPlans: [],
+        publishedThemePacks: [],
       });
     }
 
@@ -82,6 +88,7 @@ export async function GET(request: Request) {
     const publishedSongSlugs: string[] = [];
     const publishedMiniBookSlugs: string[] = [];
     const publishedLessonPlanSlugs: string[] = [];
+    const publishedThemePackSlugs: string[] = [];
     const siteUrl = getSiteUrl();
     const indexUrls = new Set<string>();
 
@@ -148,6 +155,15 @@ export async function GET(request: Request) {
       indexUrls.add(`${siteUrl}/lesson-plans`);
     }
 
+    for (const row of dueThemePacks) {
+      const tp = await dbPublishThemePackIfDue(row.slug);
+      if (!tp) continue;
+      publishedThemePackSlugs.push(tp.slug);
+      revalidateThemePacks(tp.slug);
+      indexUrls.add(`${siteUrl}/theme-packs/${tp.slug}`);
+      indexUrls.add(`${siteUrl}/theme-packs`);
+    }
+
     let indexNow: unknown = null;
     if (indexUrls.size > 0) {
       indexNow = await submitIndexNowUrls(Array.from(indexUrls));
@@ -160,6 +176,7 @@ export async function GET(request: Request) {
         publishedSongs: publishedSongSlugs,
         publishedMiniBooks: publishedMiniBookSlugs,
         publishedLessonPlans: publishedLessonPlanSlugs,
+        publishedThemePacks: publishedThemePackSlugs,
         indexNow,
       },
       { headers: { 'Cache-Control': 'no-store' } }

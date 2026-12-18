@@ -26,6 +26,7 @@ export function Footer() {
   const popularTopics = [
     { title: 'Picture Sound Library', href: '/listen' },
     { title: 'Preschool Lesson Plans', href: '/lesson-plans' },
+    { title: 'Complete Theme Packs', href: '/theme-packs' },
     { title: 'Classroom Songs', href: '/songs' },
     { title: 'Foldable Mini Books', href: '/mini-books' },
     { title: 'Elkonin Sound Boxes', href: '/tools/sound-boxes-maker' },
