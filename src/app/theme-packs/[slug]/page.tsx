@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
+import { PublishedDateBadge } from '@/components/PublishedDateBadge';
 import { ThemePackDownloadBox } from '@/components/ThemePackDownloadBox';
 import { LessonPlanVocabularySection } from '@/components/LessonPlanVocabularySection';
 import { WorksheetCard } from '@/components/WorksheetCard';
@@ -292,8 +293,15 @@ async function ThemePackDetailContent({ params }: ThemePackDetailProps) {
             {pack.title}
           </h1>
 
-          <p className="text-xs font-semibold text-slate-500">
-            Prepared by <span className="text-[#2E6B6B] font-bold">KinderESL Teaching Team</span> · Instant Free Downloads for Preschool &amp; Kindergarten Classrooms
+          <p className="text-xs font-semibold text-slate-500 flex flex-wrap items-center gap-1.5">
+            <span>
+              Prepared by <span className="text-[#2E6B6B] font-bold">KinderESL Teaching Team</span> · Instant Free Downloads for Preschool &amp; Kindergarten Classrooms
+            </span>
+            <PublishedDateBadge
+              publishedAt={pack.publishedAt}
+              updatedAt={pack.updatedAt}
+              fallbackDate={pack.createdAt}
+            />
           </p>
 
           {pack.summary && (

@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Worksheet, WorksheetCardItem, type SiteSettings } from '@/types/worksheet';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { AuthorBox } from '@/components/AuthorBox';
+import { PublishedDateBadge } from '@/components/PublishedDateBadge';
 import { FAQAccordion } from '@/components/FAQAccordion';
 import { AdUnit } from '@/components/AdUnit';
 import { WorksheetCard } from '@/components/WorksheetCard';
@@ -305,6 +306,16 @@ export function WorksheetDetailView({
           </h1>
           <p className="text-xs sm:text-sm lg:text-base text-slate-600 leading-relaxed font-normal lg:max-w-3xl">
             {quickSummary || description}
+          </p>
+          <p className="text-xs font-semibold text-slate-500 flex flex-wrap items-center gap-1.5">
+            <span>
+              Prepared by <span className="text-[#2E6B6B] font-bold">{author?.name || 'KinderESL Teaching Team'}</span>
+            </span>
+            <PublishedDateBadge
+              publishedAt={worksheet.publishedAt}
+              updatedAt={worksheet.updatedAt || worksheet.dateModified}
+              fallbackDate={worksheet.datePublished}
+            />
           </p>
 
           {/* Mobile Download CTA Button */}

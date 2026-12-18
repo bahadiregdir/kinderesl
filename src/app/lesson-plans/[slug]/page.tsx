@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
+import { PublishedDateBadge } from '@/components/PublishedDateBadge';
 import { LessonPlanDownloadBox } from '@/components/LessonPlanDownloadBox';
 import { LessonPlanVocabularySection } from '@/components/LessonPlanVocabularySection';
 import { WorksheetCard } from '@/components/WorksheetCard';
@@ -260,10 +261,17 @@ async function LessonPlanDetailContent({ params }: LessonPlanDetailProps) {
             </div>
           )}
 
-          <p className="text-xs font-semibold text-slate-500">
-            Prepared by <span className="text-[#2E6B6B] font-bold">KinderESL Teaching Team</span>
-            {' · '}
-            100% Free for Preschool &amp; Kindergarten Classrooms
+          <p className="text-xs font-semibold text-slate-500 flex flex-wrap items-center gap-1.5">
+            <span>
+              Prepared by <span className="text-[#2E6B6B] font-bold">KinderESL Teaching Team</span>
+              {' · '}
+              100% Free for Preschool &amp; Kindergarten Classrooms
+            </span>
+            <PublishedDateBadge
+              publishedAt={plan.publishedAt}
+              updatedAt={plan.updatedAt}
+              fallbackDate={plan.createdAt}
+            />
           </p>
         </header>
 

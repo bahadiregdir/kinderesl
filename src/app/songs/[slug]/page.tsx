@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
+import { PublishedDateBadge } from '@/components/PublishedDateBadge';
 import { LiteYouTubeEmbed } from '@/components/LiteYouTubeEmbed';
 import { PrintSongButton } from '@/components/PrintSongButton';
 import { WorksheetCard } from '@/components/WorksheetCard';
@@ -216,8 +217,15 @@ async function SongDetailContent({ params }: SongDetailProps) {
             {song.title}
           </h1>
 
-          <p className="text-xs font-semibold text-slate-500">
-            Prepared by <span className="text-[#2E6B6B] font-bold">KinderESL Teaching Team</span> for preschool, kindergarten &amp; ESL educators
+          <p className="text-xs font-semibold text-slate-500 flex flex-wrap items-center gap-1.5">
+            <span>
+              Prepared by <span className="text-[#2E6B6B] font-bold">KinderESL Teaching Team</span> for preschool, kindergarten &amp; ESL educators
+            </span>
+            <PublishedDateBadge
+              publishedAt={song.publishedAt}
+              updatedAt={song.updatedAt}
+              fallbackDate={song.createdAt}
+            />
           </p>
 
           {song.intro && (
