@@ -7,6 +7,12 @@ import type {
 import type { SiteSettings, Worksheet, WorksheetRequest } from '@/types/worksheet';
 import type { SongAction, SongRecord, SongStatus, SongUpsertInput } from '@/types/song';
 import type { MiniBookRecord, MiniBookStatus } from '@/types/mini-book';
+import type {
+  LessonPlanFaq,
+  LessonPlanRecord,
+  LessonPlanStatus,
+  LessonPlanStep,
+} from '@/types/lesson-plan';
 import { classifyAiSource } from '@/lib/analytics-server';
 
 let cachedSql: NeonQueryFunction<false, false> | null = null;
@@ -353,6 +359,49 @@ export async function ensureDatabaseSchema(): Promise<void> {
       await sql`CREATE INDEX IF NOT EXISTS idx_mini_books_status ON mini_books (status, published_at DESC)`;
       await sql`CREATE INDEX IF NOT EXISTS idx_mini_books_publish_at ON mini_books (publish_at) WHERE published_at IS NULL`;
       await sql`CREATE INDEX IF NOT EXISTS idx_mini_books_song ON mini_books (related_song_slug)`;
+
+      await sql`
+        CREATE TABLE IF NOT EXISTS lesson_plans (
+          id TEXT PRIMARY KEY,
+          slug TEXT UNIQUE NOT NULL,
+          title TEXT NOT NULL,
+          seo_title TEXT NOT NULL DEFAULT '',
+          meta_description TEXT NOT NULL DEFAULT '',
+          summary TEXT NOT NULL DEFAULT '',
+          theme TEXT NOT NULL DEFAULT '',
+          age_range TEXT NOT NULL DEFAULT '3–6',
+          duration_minutes INTEGER NOT NULL DEFAULT 30,
+          level TEXT NOT NULL DEFAULT 'Beginner',
+          prep_time TEXT NOT NULL DEFAULT '5 min',
+          objectives JSONB NOT NULL DEFAULT '[]'::jsonb,
+          vocabulary JSONB NOT NULL DEFAULT '[]'::jsonb,
+          sentence_frames JSONB NOT NULL DEFAULT '[]'::jsonb,
+          materials JSONB NOT NULL DEFAULT '[]'::jsonb,
+          steps JSONB NOT NULL DEFAULT '[]'::jsonb,
+          teacher_tips TEXT NOT NULL DEFAULT '',
+          differentiation TEXT NULL,
+          faqs JSONB NOT NULL DEFAULT '[]'::jsonb,
+          pdf_url TEXT NULL,
+          pdf_url_a4 TEXT NULL,
+          cover_image TEXT NULL,
+          preview_image TEXT NULL,
+          pinterest_pin TEXT NULL,
+          related_song_slug TEXT NULL,
+          related_mini_book_slug TEXT NULL,
+          related_worksheet_slugs JSONB NOT NULL DEFAULT '[]'::jsonb,
+          related_tool_slugs JSONB NOT NULL DEFAULT '[]'::jsonb,
+          status TEXT NOT NULL DEFAULT 'draft',
+          publish_at TIMESTAMPTZ NULL,
+          published_at TIMESTAMPTZ NULL,
+          download_count INTEGER NOT NULL DEFAULT 0,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `;
+      await sql`CREATE INDEX IF NOT EXISTS idx_lesson_plans_status ON lesson_plans (status, published_at DESC)`;
+      await sql`CREATE INDEX IF NOT EXISTS idx_lesson_plans_publish_at ON lesson_plans (publish_at) WHERE published_at IS NULL`;
+      await sql`CREATE INDEX IF NOT EXISTS idx_lesson_plans_song ON lesson_plans (related_song_slug)`;
+      await sql`CREATE INDEX IF NOT EXISTS idx_lesson_plans_mini_book ON lesson_plans (related_mini_book_slug)`;
     })().catch((err) => {
       schemaReadyPromise = null;
       throw err;
@@ -1090,7 +1139,7 @@ const SECTION_LABELS: Record<string, string> = {
 };
 
 export async function dbRecordInteraction(input: {
-  category: 'listen' | 'game' | 'song' | 'minibook' | 'download_cta' | 'classes' | 'whats_new' | 'tool_download';
+  category: 'listen' | 'game' | 'song' | 'minibook' | 'lesson_plan' | 'download_cta' | 'classes' | 'whats_new' | 'tool_download';
   action: string;
   target: string;
   meta?: Record<string, unknown> | null;
@@ -3893,6 +3942,360 @@ export async function dbIncrementMiniBookDownload(slug: string): Promise<void> {
   const sql = getSql();
   await sql`
     UPDATE mini_books
+    SET download_count = download_count + 1
+    WHERE slug = ${slug}
+  `;
+}
+
+function parseJsonSteps(val: unknown): LessonPlanStep[] {
+  let raw = val;
+  if (typeof raw === 'string') {
+    try {
+      raw = JSON.parse(raw);
+    } catch {
+      return [];
+    }
+  }
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map((item): LessonPlanStep | null => {
+      if (!item || typeof item !== 'object') return null;
+      const obj = item as Record<string, unknown>;
+      const stage = String(obj.stage ?? '').trim();
+      const duration = String(obj.duration ?? '').trim();
+      const title = String(obj.title ?? '').trim();
+      const instructions = String(obj.instructions ?? '').trim();
+      const teacherTip =
+        obj.teacherTip !== undefined && obj.teacherTip !== null && String(obj.teacherTip).trim()
+          ? String(obj.teacherTip).trim()
+          : undefined;
+      if (!title && !instructions) return null;
+      return {
+        stage: stage || 'Stage',
+        duration: duration || '5 min',
+        title,
+        instructions,
+        ...(teacherTip ? { teacherTip } : {}),
+      };
+    })
+    .filter((s): s is LessonPlanStep => Boolean(s));
+}
+
+function parseJsonFaqs(val: unknown): LessonPlanFaq[] {
+  let raw = val;
+  if (typeof raw === 'string') {
+    try {
+      raw = JSON.parse(raw);
+    } catch {
+      return [];
+    }
+  }
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map((item): LessonPlanFaq | null => {
+      if (!item || typeof item !== 'object') return null;
+      const obj = item as Record<string, unknown>;
+      const question = String(obj.question ?? '').trim();
+      const answer = String(obj.answer ?? '').trim();
+      if (!question || !answer) return null;
+      return { question, answer };
+    })
+    .filter((f): f is LessonPlanFaq => Boolean(f));
+}
+
+function mapLessonPlanRow(row: Record<string, unknown>): LessonPlanRecord {
+  const toIsoOrNull = (val: unknown): string | null =>
+    val ? new Date(val as string | Date).toISOString() : null;
+  const parseJsonStringArray = (val: unknown): string[] =>
+    Array.isArray(val) ? val.map((x) => String(x)).filter(Boolean) : [];
+
+  const rawStatus = String(row.status || 'draft');
+  const status: LessonPlanStatus =
+    rawStatus === 'published' || rawStatus === 'scheduled' ? rawStatus : 'draft';
+
+  return {
+    id: String(row.id || row.slug),
+    slug: String(row.slug),
+    title: String(row.title || ''),
+    seoTitle: String(row.seo_title || ''),
+    metaDescription: String(row.meta_description || ''),
+    summary: String(row.summary || ''),
+    theme: String(row.theme || ''),
+    ageRange: String(row.age_range || '3–6'),
+    durationMinutes:
+      typeof row.duration_minutes === 'number' && Number.isFinite(row.duration_minutes)
+        ? row.duration_minutes
+        : Number(row.duration_minutes) || 30,
+    level: String(row.level || 'Beginner'),
+    prepTime: String(row.prep_time || '5 min'),
+    objectives: parseJsonStringArray(row.objectives),
+    vocabulary: parseJsonStringArray(row.vocabulary),
+    sentenceFrames: parseJsonStringArray(row.sentence_frames),
+    materials: parseJsonStringArray(row.materials),
+    steps: parseJsonSteps(row.steps),
+    teacherTips: String(row.teacher_tips || ''),
+    differentiation: row.differentiation ? String(row.differentiation) : null,
+    faqs: parseJsonFaqs(row.faqs),
+    pdfUrl: row.pdf_url ? String(row.pdf_url) : null,
+    pdfUrlA4: row.pdf_url_a4 ? String(row.pdf_url_a4) : null,
+    coverImage: row.cover_image ? String(row.cover_image) : null,
+    previewImage: row.preview_image ? String(row.preview_image) : null,
+    pinterestPin: row.pinterest_pin ? String(row.pinterest_pin) : null,
+    relatedSongSlug: row.related_song_slug ? String(row.related_song_slug) : null,
+    relatedMiniBookSlug: row.related_mini_book_slug ? String(row.related_mini_book_slug) : null,
+    relatedWorksheetSlugs: parseJsonStringArray(row.related_worksheet_slugs),
+    relatedToolSlugs: parseJsonStringArray(row.related_tool_slugs),
+    status,
+    publishAt: toIsoOrNull(row.publish_at),
+    publishedAt: toIsoOrNull(row.published_at),
+    author: 'KinderESL Teaching Team',
+    downloadCount: Number(row.download_count) || 0,
+    createdAt: toIsoOrNull(row.created_at) || new Date().toISOString(),
+    updatedAt: toIsoOrNull(row.updated_at) || new Date().toISOString(),
+  };
+}
+
+export async function dbListLessonPlans(options?: {
+  publishedOnly?: boolean;
+  status?: string;
+  theme?: string;
+}): Promise<LessonPlanRecord[]> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const publishedOnly = Boolean(options?.publishedOnly);
+
+  const rows = publishedOnly
+    ? await sql`
+        SELECT * FROM lesson_plans
+        WHERE status = 'published' AND published_at IS NOT NULL
+        ORDER BY published_at DESC, created_at DESC
+      `
+    : await sql`
+        SELECT * FROM lesson_plans
+        ORDER BY updated_at DESC, created_at DESC
+      `;
+
+  let list = rows.map((r) => mapLessonPlanRow(r as Record<string, unknown>));
+  if (options?.status && !publishedOnly) {
+    list = list.filter((item) => item.status === options.status);
+  }
+  if (options?.theme) {
+    const t = options.theme.trim().toLowerCase();
+    list = list.filter((item) => item.theme.trim().toLowerCase() === t);
+  }
+  return list;
+}
+
+export async function dbGetLessonPlanBySlug(slug: string): Promise<LessonPlanRecord | null> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const rows = await sql`
+    SELECT * FROM lesson_plans
+    WHERE slug = ${slug}
+    LIMIT 1
+  `;
+  if (rows.length === 0) return null;
+  return mapLessonPlanRow(rows[0] as Record<string, unknown>);
+}
+
+export async function dbListPublishedLessonPlansBySong(
+  songSlug: string
+): Promise<LessonPlanRecord[]> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const rows = await sql`
+    SELECT * FROM lesson_plans
+    WHERE status = 'published'
+      AND published_at IS NOT NULL
+      AND related_song_slug = ${songSlug}
+    ORDER BY published_at DESC
+  `;
+  return rows.map((r) => mapLessonPlanRow(r as Record<string, unknown>));
+}
+
+export async function dbListPublishedLessonPlansByMiniBook(
+  miniBookSlug: string
+): Promise<LessonPlanRecord[]> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const rows = await sql`
+    SELECT * FROM lesson_plans
+    WHERE status = 'published'
+      AND published_at IS NOT NULL
+      AND related_mini_book_slug = ${miniBookSlug}
+    ORDER BY published_at DESC
+  `;
+  return rows.map((r) => mapLessonPlanRow(r as Record<string, unknown>));
+}
+
+export async function dbUpsertLessonPlan(
+  input: Omit<LessonPlanRecord, 'createdAt' | 'updatedAt' | 'downloadCount' | 'author'>
+): Promise<LessonPlanRecord> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const id = input.id?.trim() || input.slug;
+
+  const rows = await sql`
+    INSERT INTO lesson_plans (
+      id,
+      slug,
+      title,
+      seo_title,
+      meta_description,
+      summary,
+      theme,
+      age_range,
+      duration_minutes,
+      level,
+      prep_time,
+      objectives,
+      vocabulary,
+      sentence_frames,
+      materials,
+      steps,
+      teacher_tips,
+      differentiation,
+      faqs,
+      pdf_url,
+      pdf_url_a4,
+      cover_image,
+      preview_image,
+      pinterest_pin,
+      related_song_slug,
+      related_mini_book_slug,
+      related_worksheet_slugs,
+      related_tool_slugs,
+      status,
+      publish_at,
+      published_at,
+      updated_at
+    )
+    VALUES (
+      ${id},
+      ${input.slug},
+      ${input.title},
+      ${input.seoTitle || ''},
+      ${input.metaDescription || ''},
+      ${input.summary || ''},
+      ${input.theme || ''},
+      ${input.ageRange || '3–6'},
+      ${input.durationMinutes || 30},
+      ${input.level || 'Beginner'},
+      ${input.prepTime || '5 min'},
+      ${JSON.stringify(input.objectives || [])}::jsonb,
+      ${JSON.stringify(input.vocabulary || [])}::jsonb,
+      ${JSON.stringify(input.sentenceFrames || [])}::jsonb,
+      ${JSON.stringify(input.materials || [])}::jsonb,
+      ${JSON.stringify(input.steps || [])}::jsonb,
+      ${input.teacherTips || ''},
+      ${input.differentiation || null},
+      ${JSON.stringify(input.faqs || [])}::jsonb,
+      ${input.pdfUrl || null},
+      ${input.pdfUrlA4 || null},
+      ${input.coverImage || null},
+      ${input.previewImage || null},
+      ${input.pinterestPin || null},
+      ${input.relatedSongSlug || null},
+      ${input.relatedMiniBookSlug || null},
+      ${JSON.stringify(input.relatedWorksheetSlugs || [])}::jsonb,
+      ${JSON.stringify(input.relatedToolSlugs || [])}::jsonb,
+      ${input.status},
+      ${input.publishAt ? new Date(input.publishAt) : null},
+      ${input.publishedAt ? new Date(input.publishedAt) : null},
+      NOW()
+    )
+    ON CONFLICT (slug) DO UPDATE SET
+      title = EXCLUDED.title,
+      seo_title = EXCLUDED.seo_title,
+      meta_description = EXCLUDED.meta_description,
+      summary = EXCLUDED.summary,
+      theme = EXCLUDED.theme,
+      age_range = EXCLUDED.age_range,
+      duration_minutes = EXCLUDED.duration_minutes,
+      level = EXCLUDED.level,
+      prep_time = EXCLUDED.prep_time,
+      objectives = EXCLUDED.objectives,
+      vocabulary = EXCLUDED.vocabulary,
+      sentence_frames = EXCLUDED.sentence_frames,
+      materials = EXCLUDED.materials,
+      steps = EXCLUDED.steps,
+      teacher_tips = EXCLUDED.teacher_tips,
+      differentiation = EXCLUDED.differentiation,
+      faqs = EXCLUDED.faqs,
+      pdf_url = EXCLUDED.pdf_url,
+      pdf_url_a4 = EXCLUDED.pdf_url_a4,
+      cover_image = EXCLUDED.cover_image,
+      preview_image = EXCLUDED.preview_image,
+      pinterest_pin = EXCLUDED.pinterest_pin,
+      related_song_slug = EXCLUDED.related_song_slug,
+      related_mini_book_slug = EXCLUDED.related_mini_book_slug,
+      related_worksheet_slugs = EXCLUDED.related_worksheet_slugs,
+      related_tool_slugs = EXCLUDED.related_tool_slugs,
+      status = EXCLUDED.status,
+      publish_at = EXCLUDED.publish_at,
+      published_at = COALESCE(lesson_plans.published_at, EXCLUDED.published_at),
+      updated_at = NOW()
+    RETURNING *
+  `;
+  return mapLessonPlanRow(rows[0] as Record<string, unknown>);
+}
+
+export async function dbDeleteLessonPlan(slug: string): Promise<boolean> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const rows = await sql`
+    DELETE FROM lesson_plans
+    WHERE slug = ${slug}
+    RETURNING slug
+  `;
+  return rows.length > 0;
+}
+
+export async function dbListDueLessonPlans(): Promise<
+  Array<{ slug: string; relatedSongSlug: string | null; relatedMiniBookSlug: string | null }>
+> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const rows = await sql`
+    SELECT slug, related_song_slug, related_mini_book_slug
+    FROM lesson_plans
+    WHERE status = 'scheduled'
+      AND published_at IS NULL
+      AND publish_at IS NOT NULL
+      AND publish_at <= NOW()
+    ORDER BY publish_at ASC
+  `;
+  return rows.map((r) => ({
+    slug: String(r.slug),
+    relatedSongSlug: r.related_song_slug ? String(r.related_song_slug) : null,
+    relatedMiniBookSlug: r.related_mini_book_slug ? String(r.related_mini_book_slug) : null,
+  }));
+}
+
+export async function dbPublishLessonPlanIfDue(slug: string): Promise<LessonPlanRecord | null> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  const rows = await sql`
+    UPDATE lesson_plans
+    SET status = 'published',
+        published_at = NOW(),
+        updated_at = NOW()
+    WHERE slug = ${slug}
+      AND status = 'scheduled'
+      AND published_at IS NULL
+      AND publish_at IS NOT NULL
+      AND publish_at <= NOW()
+    RETURNING *
+  `;
+  if (rows.length === 0) return null;
+  return mapLessonPlanRow(rows[0] as Record<string, unknown>);
+}
+
+export async function dbIncrementLessonPlanDownload(slug: string): Promise<void> {
+  await ensureDatabaseSchema();
+  const sql = getSql();
+  await sql`
+    UPDATE lesson_plans
     SET download_count = download_count + 1
     WHERE slug = ${slug}
   `;

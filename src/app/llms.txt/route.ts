@@ -4,6 +4,7 @@ import { getSiteUrl, siteConfig } from '@/config/site';
 import { subjects } from '@/data/subjects';
 import { guides } from '@/data/guides';
 import { fetchAllWorksheets } from '@/lib/worksheets-store';
+import { fetchPublishedLessonPlans } from '@/lib/lesson-plans-store';
 import { LISTEN_THEME_PACKS, LISTEN_WORD_COUNT } from '@/lib/audio';
 import { TOOL_COUNT, TOOL_REGISTRY } from '@/data/tools';
 
@@ -11,7 +12,10 @@ export async function GET() {
   await connection();
 
   const baseUrl = getSiteUrl();
-  const allWorksheets = await fetchAllWorksheets();
+  const [allWorksheets, publishedLessonPlans] = await Promise.all([
+    fetchAllWorksheets(),
+    fetchPublishedLessonPlans(),
+  ]);
   const totalPrintables = allWorksheets.length;
   const totalPages = allWorksheets.reduce((sum, w) => sum + (w.pages || 1), 0);
 
@@ -68,6 +72,17 @@ export async function GET() {
   lines.push(
     `- [Free Preschool & ESL Picture Sound Library](${baseUrl}/listen): Browse all ${LISTEN_WORD_COUNT} talking picture words across ${LISTEN_THEME_PACKS.length} themes with clear English audio, 0.75x slow ESL playback, Listen & Find quizzes, and printable QR audio links.`
   );
+  lines.push('');
+
+  lines.push('## Free Preschool ESL Lesson Plans');
+  lines.push(
+    `- [Free Preschool ESL Lesson Plans](${baseUrl}/lesson-plans): Ready-to-use 20–30 minute English lesson plans for ages 3–6 with objectives, target vocabulary, sentence frames, and connected worksheets.`
+  );
+  for (const plan of publishedLessonPlans) {
+    lines.push(
+      `- [${plan.title}](${baseUrl}/lesson-plans/${plan.slug}) (Ages ${plan.ageRange}, ${plan.durationMinutes} min): ${plan.summary || plan.metaDescription}`
+    );
+  }
   lines.push('');
 
   lines.push('## Educator Teaching Guides');

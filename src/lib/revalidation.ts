@@ -86,3 +86,30 @@ export function revalidateMiniBooks(slug?: string, relatedSongSlug?: string | nu
     console.warn('MiniBooks revalidation skipped or partial:', err);
   }
 }
+
+export function revalidateLessonPlans(
+  slug?: string,
+  related?: { songSlug?: string | null; miniBookSlug?: string | null }
+): void {
+  try {
+    revalidateTag('lesson-plans', { expire: 0 });
+    if (slug) {
+      revalidateTag(`lesson-plan-${slug}`, { expire: 0 });
+      revalidatePath(`/lesson-plans/${slug}`);
+    }
+    if (related?.songSlug) {
+      revalidateTag(`song-${related.songSlug}`, { expire: 0 });
+      revalidatePath(`/songs/${related.songSlug}`);
+    }
+    if (related?.miniBookSlug) {
+      revalidateTag(`mini-book-${related.miniBookSlug}`, { expire: 0 });
+      revalidatePath(`/mini-books/${related.miniBookSlug}`);
+    }
+    revalidatePath('/lesson-plans');
+    revalidatePath('/lesson-plans/[slug]', 'page');
+    revalidatePath('/sitemap.xml');
+    revalidatePath('/llms.txt');
+  } catch (err) {
+    console.warn('LessonPlans revalidation skipped or partial:', err);
+  }
+}

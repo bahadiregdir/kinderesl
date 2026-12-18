@@ -1,0 +1,220 @@
+'use client';
+
+import React, { useMemo, useState } from 'react';
+import Link from 'next/link';
+import type { LessonPlanRecord } from '@/types/lesson-plan';
+import {
+  ArrowRight,
+  BookOpen,
+  ClipboardList,
+  Clock,
+  FileText,
+  Sparkles,
+} from 'lucide-react';
+
+export function LessonPlansCatalogClient({ plans }: { plans: LessonPlanRecord[] }) {
+  const [selectedTheme, setSelectedTheme] = useState<string>('all');
+  const [selectedAge, setSelectedAge] = useState<string>('all');
+
+  const themes = useMemo(() => {
+    const set = new Set<string>();
+    for (const p of plans) {
+      if (p.theme.trim()) set.add(p.theme.trim());
+    }
+    return Array.from(set).sort();
+  }, [plans]);
+
+  const ages = useMemo(() => {
+    const set = new Set<string>();
+    for (const p of plans) {
+      if (p.ageRange.trim()) set.add(p.ageRange.trim());
+    }
+    return Array.from(set).sort();
+  }, [plans]);
+
+  const filtered = useMemo(() => {
+    return plans.filter((p) => {
+      if (selectedTheme !== 'all' && p.theme.trim() !== selectedTheme) return false;
+      if (selectedAge !== 'all' && p.ageRange.trim() !== selectedAge) return false;
+      return true;
+    });
+  }, [plans, selectedTheme, selectedAge]);
+
+  if (plans.length === 0) {
+    return (
+      <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-10 text-center space-y-3">
+        <ClipboardList className="w-8 h-8 text-[#2E6B6B] mx-auto" />
+        <h2 className="text-lg font-bold text-slate-900 font-heading">
+          Ready-to-Teach Preschool ESL Lesson Plans Coming Soon
+        </h2>
+        <p className="text-sm text-slate-600 max-w-xl mx-auto">
+          Our teaching team is preparing complete 30-minute preschool English lesson plans with printable worksheets, flashcards, phonics activities, and classroom games. In the meantime, explore our free printable worksheets and custom PDF makers.
+        </p>
+        <div className="flex flex-wrap justify-center gap-3 pt-2">
+          <Link
+            href="/worksheets"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2E6B6B] text-white text-xs font-bold hover:bg-[#245656] transition-colors"
+          >
+            <span>Browse Printable Worksheets</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+          <Link
+            href="/tools"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-800 text-xs font-bold hover:bg-slate-50 transition-colors"
+          >
+            <span>Open Teacher PDF Makers</span>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {(themes.length > 0 || ages.length > 1) && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {themes.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setSelectedTheme('all')}
+                className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors ${
+                  selectedTheme === 'all'
+                    ? 'bg-[#2E6B6B] text-white border-[#2E6B6B]'
+                    : 'bg-white text-slate-700 border-slate-200 hover:border-[#2E6B6B]/50'
+                }`}
+              >
+                All Themes ({plans.length})
+              </button>
+              {themes.map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => setSelectedTheme(t)}
+                  className={`px-3 py-1 rounded-full text-xs font-semibold border capitalize transition-colors ${
+                    selectedTheme === t
+                      ? 'bg-[#2E6B6B] text-white border-[#2E6B6B]'
+                      : 'bg-white text-slate-700 border-slate-200 hover:border-[#2E6B6B]/50'
+                  }`}
+                >
+                  {t.replace(/-/g, ' ')}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {ages.length > 1 && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setSelectedAge('all')}
+                className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors ${
+                  selectedAge === 'all'
+                    ? 'bg-slate-900 text-white border-slate-900'
+                    : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
+                }`}
+              >
+                All Ages
+              </button>
+              {ages.map((age) => (
+                <button
+                  key={age}
+                  type="button"
+                  onClick={() => setSelectedAge(age)}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors ${
+                    selectedAge === age
+                      ? 'bg-slate-900 text-white border-slate-900'
+                      : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
+                  }`}
+                >
+                  Ages {age}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {filtered.map((plan) => {
+          const thumb = plan.coverImage || plan.previewImage;
+          const hasPdf = Boolean(plan.pdfUrl || plan.pdfUrlA4);
+          return (
+            <Link
+              key={plan.slug}
+              href={`/lesson-plans/${plan.slug}`}
+              className="group rounded-2xl border border-slate-200/90 hover:border-[#2E6B6B] hover:shadow-md transition-all bg-white overflow-hidden flex flex-col justify-between"
+            >
+              <div>
+                <div className="relative aspect-[16/10] w-full bg-[#FAF8F3] overflow-hidden border-b border-slate-100">
+                  {thumb ? (
+                    <img
+                      src={thumb}
+                      alt={plan.title}
+                      loading="lazy"
+                      className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#F0F7F7] to-slate-50 text-[#2E6B6B] p-4">
+                      <ClipboardList className="w-9 h-9" />
+                      <span className="text-xs font-bold uppercase tracking-wider">
+                        {plan.durationMinutes} Min Lesson Plan
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1.5">
+                    {plan.theme ? (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#F0F7F7]/95 text-[#2E6B6B] border border-[#d0e3e3] capitalize shadow-2xs">
+                        <Sparkles className="w-3 h-3 text-[#F2B544]" />
+                        <span>{plan.theme.replace(/-/g, ' ')}</span>
+                      </span>
+                    ) : (
+                      <span />
+                    )}
+                    {hasPdf && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50/95 text-emerald-700 border border-emerald-200 shadow-2xs">
+                        <FileText className="w-3 h-3" />
+                        <span>Printable PDF</span>
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="p-5 space-y-2.5">
+                  <h3 className="text-base font-bold text-slate-900 group-hover:text-[#2E6B6B] transition-colors font-heading line-clamp-2 leading-snug">
+                    {plan.title}
+                  </h3>
+                  {plan.summary && (
+                    <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                      {plan.summary}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="px-5 py-3 bg-slate-50/80 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px] text-slate-600 font-medium">
+                <div className="flex items-center gap-3">
+                  <span className="inline-flex items-center gap-1">
+                    <Clock className="w-3.5 h-3.5 text-[#2E6B6B]" />
+                    <span>{plan.durationMinutes} min</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <BookOpen className="w-3.5 h-3.5 text-slate-400" />
+                    <span>Ages {plan.ageRange}</span>
+                  </span>
+                  {plan.vocabulary.length > 0 && (
+                    <span>{plan.vocabulary.length} words</span>
+                  )}
+                </div>
+                <span className="text-[#2E6B6B] font-bold group-hover:underline">
+                  View Plan →
+                </span>
+              </div>
+            </Link>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

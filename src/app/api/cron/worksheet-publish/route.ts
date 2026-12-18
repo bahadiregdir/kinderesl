@@ -3,9 +3,11 @@ import { getSiteUrl } from '@/config/site';
 import { months } from '@/data/months';
 import { topics } from '@/data/topics';
 import {
+  dbListDueLessonPlans,
   dbListDueMiniBooks,
   dbListDueSongs,
   dbListDueWorksheets,
+  dbPublishLessonPlanIfDue,
   dbPublishMiniBookIfDue,
   dbPublishSongIfDue,
   dbPublishWorksheetIfDue,
@@ -13,7 +15,12 @@ import {
 } from '@/lib/db';
 import { sendCustomEmail } from '@/lib/email';
 import { submitIndexNowUrls } from '@/lib/indexnow';
-import { revalidateCatalog, revalidateMiniBooks, revalidateSongs } from '@/lib/revalidation';
+import {
+  revalidateCatalog,
+  revalidateLessonPlans,
+  revalidateMiniBooks,
+  revalidateSongs,
+} from '@/lib/revalidation';
 
 const ALERT_EMAIL = 'hello@kinderesl.com';
 
@@ -49,10 +56,11 @@ export async function GET(request: Request) {
   const dryRun = searchParams.get('dryRun') === '1';
 
   try {
-    const [dueRows, dueSongs, dueMiniBooks] = await Promise.all([
+    const [dueRows, dueSongs, dueMiniBooks, dueLessonPlans] = await Promise.all([
       dbListDueWorksheets(),
       dbListDueSongs(),
       dbListDueMiniBooks(),
+      dbListDueLessonPlans(),
     ]);
 
     if (dryRun) {
@@ -62,15 +70,18 @@ export async function GET(request: Request) {
         due: dueRows.map((r) => r.slug),
         dueSongs: dueSongs.map((s) => s.slug),
         dueMiniBooks: dueMiniBooks.map((m) => m.slug),
+        dueLessonPlans: dueLessonPlans.map((lp) => lp.slug),
         published: [],
         publishedSongs: [],
         publishedMiniBooks: [],
+        publishedLessonPlans: [],
       });
     }
 
     const publishedSlugs: string[] = [];
     const publishedSongSlugs: string[] = [];
     const publishedMiniBookSlugs: string[] = [];
+    const publishedLessonPlanSlugs: string[] = [];
     const siteUrl = getSiteUrl();
     const indexUrls = new Set<string>();
 
@@ -125,6 +136,18 @@ export async function GET(request: Request) {
       indexUrls.add(`${siteUrl}/mini-books`);
     }
 
+    for (const row of dueLessonPlans) {
+      const lp = await dbPublishLessonPlanIfDue(row.slug);
+      if (!lp) continue;
+      publishedLessonPlanSlugs.push(lp.slug);
+      revalidateLessonPlans(lp.slug, {
+        songSlug: lp.relatedSongSlug,
+        miniBookSlug: lp.relatedMiniBookSlug,
+      });
+      indexUrls.add(`${siteUrl}/lesson-plans/${lp.slug}`);
+      indexUrls.add(`${siteUrl}/lesson-plans`);
+    }
+
     let indexNow: unknown = null;
     if (indexUrls.size > 0) {
       indexNow = await submitIndexNowUrls(Array.from(indexUrls));
@@ -136,6 +159,7 @@ export async function GET(request: Request) {
         published: publishedSlugs,
         publishedSongs: publishedSongSlugs,
         publishedMiniBooks: publishedMiniBookSlugs,
+        publishedLessonPlans: publishedLessonPlanSlugs,
         indexNow,
       },
       { headers: { 'Cache-Control': 'no-store' } }

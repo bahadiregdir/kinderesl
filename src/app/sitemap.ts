@@ -11,6 +11,7 @@ import {
 import { fetchPublishedSundayPacks } from '@/lib/sunday-packs-store';
 import { fetchPublishedSongs } from '@/lib/songs-store';
 import { fetchPublishedMiniBooks } from '@/lib/mini-books-store';
+import { fetchPublishedLessonPlans } from '@/lib/lesson-plans-store';
 import { subjects } from '@/data/subjects';
 import { topics } from '@/data/topics';
 import { months } from '@/data/months';
@@ -382,6 +383,28 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     routes.push({
       url: `${baseUrl}/mini-books/${book.slug}`,
       lastModified: new Date(book.updatedAt || book.publishedAt || book.createdAt),
+      changeFrequency: 'weekly',
+      priority: 0.8,
+    });
+  }
+
+  // Lesson Plans (hub + published lesson plans only)
+  const publishedLessonPlans = await fetchPublishedLessonPlans();
+  const latestLessonPlanDate = getLatestDateFromStrings(
+    publishedLessonPlans.map((lp) => lp.updatedAt || lp.publishedAt || lp.createdAt),
+    new Date('2026-12-18T00:00:00.000Z'),
+    nowFallback
+  );
+  routes.push({
+    url: `${baseUrl}/lesson-plans`,
+    lastModified: latestLessonPlanDate,
+    changeFrequency: 'weekly',
+    priority: 0.8,
+  });
+  for (const plan of publishedLessonPlans) {
+    routes.push({
+      url: `${baseUrl}/lesson-plans/${plan.slug}`,
+      lastModified: new Date(plan.updatedAt || plan.publishedAt || plan.createdAt),
       changeFrequency: 'weekly',
       priority: 0.8,
     });

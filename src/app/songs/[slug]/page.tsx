@@ -10,6 +10,7 @@ import { AdUnit } from '@/components/AdUnit';
 import { NewsletterBox } from '@/components/NewsletterBox';
 import { fetchPublishedSongBySlug, fetchPublishedSongs } from '@/lib/songs-store';
 import { fetchMiniBooksByRelatedSong } from '@/lib/mini-books-store';
+import { fetchLessonPlansByRelatedSong } from '@/lib/lesson-plans-store';
 import { fetchAllWorksheets } from '@/lib/worksheets-store';
 import { getListenPackBySlug } from '@/lib/audio';
 import { getSiteUrl } from '@/config/site';
@@ -119,9 +120,10 @@ async function SongDetailContent({ params }: SongDetailProps) {
   const song = await fetchPublishedSongBySlug(slug);
   if (!song) notFound();
 
-  const [allWorksheets, relatedMiniBooks] = await Promise.all([
+  const [allWorksheets, relatedMiniBooks, relatedLessonPlans] = await Promise.all([
     fetchAllWorksheets(),
     fetchMiniBooksByRelatedSong(song.slug),
+    fetchLessonPlansByRelatedSong(song.slug),
   ]);
   const wsMap = new Map(allWorksheets.map((w) => [w.slug, w]));
   const relatedWorksheets = song.relatedWorksheetSlugs
@@ -368,6 +370,38 @@ async function SongDetailContent({ params }: SongDetailProps) {
                   className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#2E6B6B] hover:bg-[#245656] text-white text-xs font-bold shrink-0 transition-colors"
                 >
                   <span>Download Free Mini Book</span>
+                  <ArrowLeft className="w-3.5 h-3.5 rotate-180" />
+                </Link>
+              </div>
+            ))}
+          </section>
+        )}
+
+        {/* Related Free Lesson Plan(s) */}
+        {relatedLessonPlans.length > 0 && (
+          <section className="no-print space-y-3">
+            {relatedLessonPlans.map((lp) => (
+              <div
+                key={lp.slug}
+                className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              >
+                <div className="space-y-1">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-700">
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>Free Lesson Plan</span>
+                  </span>
+                  <h2 className="text-lg font-bold text-slate-900 font-heading">{lp.title}</h2>
+                  {(lp.summary || lp.metaDescription) && (
+                    <p className="text-xs text-slate-600 line-clamp-2">
+                      {lp.summary || lp.metaDescription}
+                    </p>
+                  )}
+                </div>
+                <Link
+                  href={`/lesson-plans/${lp.slug}`}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shrink-0 transition-colors"
+                >
+                  <span>View Free Lesson Plan</span>
                   <ArrowLeft className="w-3.5 h-3.5 rotate-180" />
                 </Link>
               </div>

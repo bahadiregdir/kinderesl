@@ -13,6 +13,7 @@ import {
   fetchPublishedMiniBooks,
 } from '@/lib/mini-books-store';
 import { fetchPublishedSongBySlug } from '@/lib/songs-store';
+import { fetchLessonPlansByRelatedMiniBook } from '@/lib/lesson-plans-store';
 import { fetchAllWorksheets } from '@/lib/worksheets-store';
 import { getSiteUrl } from '@/config/site';
 import { DEFAULT_OG_IMAGE, buildSeoDescription, buildSeoTitle } from '@/lib/seo-meta';
@@ -104,9 +105,10 @@ async function MiniBookDetailContent({ params }: MiniBookDetailProps) {
   const book = await fetchPublishedMiniBookBySlug(slug);
   if (!book) notFound();
 
-  const [allWorksheets, relatedSong] = await Promise.all([
+  const [allWorksheets, relatedSong, relatedLessonPlans] = await Promise.all([
     fetchAllWorksheets(),
     book.relatedSongSlug ? fetchPublishedSongBySlug(book.relatedSongSlug) : Promise.resolve(null),
+    fetchLessonPlansByRelatedMiniBook(book.slug),
   ]);
 
   const wsMap = new Map(allWorksheets.map((w) => [w.slug, w]));
@@ -296,6 +298,38 @@ async function MiniBookDetailContent({ params }: MiniBookDetailProps) {
                   <span>Sing &amp; View Lyrics</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
+              </section>
+            )}
+
+            {/* Related Lesson Plan(s) */}
+            {relatedLessonPlans.length > 0 && (
+              <section className="space-y-3">
+                {relatedLessonPlans.map((lp) => (
+                  <div
+                    key={lp.slug}
+                    className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  >
+                    <div className="space-y-1">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-700">
+                        <Sparkles className="w-3.5 h-3.5" />
+                        <span>Free Lesson Plan</span>
+                      </span>
+                      <h2 className="text-lg font-bold text-slate-900 font-heading">{lp.title}</h2>
+                      {(lp.summary || lp.metaDescription) && (
+                        <p className="text-xs text-slate-600 line-clamp-2">
+                          {lp.summary || lp.metaDescription}
+                        </p>
+                      )}
+                    </div>
+                    <Link
+                      href={`/lesson-plans/${lp.slug}`}
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shrink-0 transition-colors"
+                    >
+                      <span>View Free Lesson Plan</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
+                ))}
               </section>
             )}
 
