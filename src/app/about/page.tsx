@@ -3,7 +3,10 @@ import Link from 'next/link';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { AuthorBox } from '@/components/AuthorBox';
 import { siteConfig, getSiteUrl } from '@/config/site';
-import { fetchSiteSettings } from '@/lib/worksheets-store';
+import { fetchAllWorksheets, fetchSiteSettings } from '@/lib/worksheets-store';
+import { TOOL_COUNT } from '@/data/tools';
+import { GAME_COUNT } from '@/data/games';
+import { LISTEN_WORD_COUNT } from '@/lib/audio';
 import { DEFAULT_OG_IMAGE, buildSeoDescription, buildSeoTitle } from '@/lib/seo-meta';
 import { BookOpen, HeartHandshake, FileCheck2, Mail } from 'lucide-react';
 
@@ -36,7 +39,10 @@ export const metadata: Metadata = {
 };
 
 export default async function AboutPage() {
-  const settings = await fetchSiteSettings();
+  const [settings, worksheets] = await Promise.all([
+    fetchSiteSettings(),
+    fetchAllWorksheets(),
+  ]);
 
   return (
     <>
@@ -59,6 +65,27 @@ export default async function AboutPage() {
             KinderESL is an independent early-childhood resource library created to give preschool teachers, kindergarten educators, and parents free, distraction-free printable worksheets, custom PDF makers, and spoken vocabulary audio for children ages 3 to 6 learning English.
           </p>
         </header>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {[
+            { label: 'Printable Worksheets', value: worksheets.length },
+            { label: 'Teacher PDF Makers', value: TOOL_COUNT },
+            { label: 'Smartboard Games', value: GAME_COUNT },
+            { label: 'Audio Vocabulary Words', value: LISTEN_WORD_COUNT },
+          ].map((stat) => (
+            <div
+              key={stat.label}
+              className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-center shadow-2xs"
+            >
+              <div className="text-2xl font-extrabold text-[#2E6B6B] font-heading">
+                {stat.value}
+              </div>
+              <div className="text-xs font-medium text-slate-600 mt-0.5">
+                {stat.label}
+              </div>
+            </div>
+          ))}
+        </div>
 
         <AuthorBox isCompact={false} author={settings.author} />
 
@@ -171,7 +198,7 @@ export default async function AboutPage() {
               What Is Free &amp; How KinderESL Is Funded
             </h2>
             <p>
-              All printable worksheets, all 14 custom teacher PDF makers (name tracing, letter tracing, number tracing, Elkonin sound boxes, bingo, flashcards, mini-books, and more), the Picture Sound Library, and all{' '}
+              All printable worksheets, all {TOOL_COUNT} custom teacher PDF makers (name tracing, letter tracing, number tracing, Elkonin sound boxes, bingo, flashcards, mini-books, and more), the Picture Sound Library, and all{' '}
               <Link href="/guides" className="text-[#2E6B6B] font-semibold hover:underline">
                 teaching guides
               </Link>{' '}
