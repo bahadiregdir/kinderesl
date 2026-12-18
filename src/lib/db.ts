@@ -481,7 +481,7 @@ export async function dbListWorksheets(): Promise<
       WHERE path LIKE '/worksheets/%'
       GROUP BY path
     ) pv ON pv.path = '/worksheets/' || w.slug
-    ORDER BY w.sort_order ASC, w.created_at DESC
+    ORDER BY w.published_at DESC NULLS LAST, w.sort_order ASC, w.created_at DESC
   `;
   return rows.map((row) => ({
     ...(row.data as Worksheet),
