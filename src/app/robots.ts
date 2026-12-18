@@ -42,6 +42,11 @@ export default function robots(): MetadataRoute.Robots {
         allow: '/',
         disallow: ['/admin', '/admin/', '/api/', '/_next/'],
       },
+      {
+        userAgent: 'OAI-SearchBot',
+        allow: '/',
+        disallow: ['/admin', '/admin/', '/api/', '/_next/'],
+      },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,
   };
