@@ -4,6 +4,11 @@ import { commitFiles, type CmsFileChange } from '@/lib/cms-storage';
 import { dbGetLessonPlanBySlug, dbUpsertLessonPlan } from '@/lib/db';
 import { submitIndexNowUrls } from '@/lib/indexnow';
 import { isR2Configured, uploadBufferToR2 } from '@/lib/r2-storage';
+import {
+  LESSON_PLAN_META_DESCRIPTION_MAX,
+  LESSON_PLAN_SEO_TITLE_MAX,
+} from '@/lib/lesson-plan-seo';
+import { parseVocabularyInput } from '@/lib/lesson-plan-vocabulary';
 import { revalidateLessonPlans } from '@/lib/revalidation';
 import type {
   LessonPlanFaq,
@@ -260,16 +265,16 @@ export async function upsertLessonPlanFromInput(options: {
     fields.seoTitle !== undefined
       ? String(fields.seoTitle).trim()
       : existing?.seoTitle || '';
-  if (seoTitle.length > 70) {
-    fieldErrors.seoTitle = `SEO title must be 70 characters or fewer (got ${seoTitle.length}).`;
+  if (seoTitle.length > LESSON_PLAN_SEO_TITLE_MAX) {
+    fieldErrors.seoTitle = `SEO title must be ${LESSON_PLAN_SEO_TITLE_MAX} characters or fewer (got ${seoTitle.length}).`;
   }
 
   const metaDescription =
     fields.metaDescription !== undefined
       ? String(fields.metaDescription).trim()
       : existing?.metaDescription || '';
-  if (metaDescription.length > 165) {
-    fieldErrors.metaDescription = `Meta description must be 165 characters or fewer (got ${metaDescription.length}).`;
+  if (metaDescription.length > LESSON_PLAN_META_DESCRIPTION_MAX) {
+    fieldErrors.metaDescription = `Meta description must be ${LESSON_PLAN_META_DESCRIPTION_MAX} characters or fewer (got ${metaDescription.length}).`;
   }
 
   const summary =
@@ -303,7 +308,7 @@ export async function upsertLessonPlanFromInput(options: {
       : existing?.objectives || [];
   const vocabulary =
     fields.vocabulary !== undefined
-      ? parseJsonStringArray(fields.vocabulary)
+      ? parseVocabularyInput(fields.vocabulary)
       : existing?.vocabulary || [];
   const sentenceFrames =
     fields.sentenceFrames !== undefined
