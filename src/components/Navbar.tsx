@@ -171,63 +171,8 @@ export function Navbar() {
         <div className="flex items-center justify-between gap-2 h-16">
           {/* Logo & Brand */}
           <Link href="/" className="flex items-center gap-2 sm:gap-2.5 group shrink-0 min-w-0">
-            <div className="relative shrink-0">
-              {isChristmasLogo && (
-                <svg
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -top-2.5 -left-2 w-5 h-5 -rotate-12 z-10 drop-shadow-xs"
-                >
-                  <path d="M5 14C7 6 13 3 19 6C17 9 16 11 16 14H5Z" fill="#E11D48" />
-                  <circle cx="19.5" cy="6.2" r="2.2" fill="#FFFFFF" />
-                  <rect x="3.5" y="13.5" width="13.5" height="3.2" rx="1.6" fill="#FFFFFF" />
-                </svg>
-              )}
-              <div className="relative overflow-hidden w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#2E6B6B] flex items-center justify-center text-white shadow-xs transition-transform group-hover:scale-105">
-                {isChristmasLogo ? (
-                  <>
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute top-0 left-1.5 w-1 h-1 rounded-full bg-white/90 animate-logo-snow"
-                    />
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute top-0 left-4 w-1 h-1 rounded-full bg-white/80 animate-logo-snow"
-                      style={{ animationDelay: '0.8s' }}
-                    />
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute top-0 right-2 w-1 h-1 rounded-full bg-white/90 animate-logo-snow"
-                      style={{ animationDelay: '1.6s' }}
-                    />
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute top-0 left-6 w-0.5 h-0.5 rounded-full bg-white/80 animate-logo-snow"
-                      style={{ animationDelay: '2.2s' }}
-                    />
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-x-0 bottom-0 h-1 bg-white/25"
-                    />
-                    <svg
-                      viewBox="0 0 24 24"
-                      aria-hidden="true"
-                      className="w-5 h-5 relative z-10"
-                    >
-                      <polygon
-                        points="12,1.8 13.1,4.1 15.6,4.4 13.8,6.1 14.3,8.6 12,7.3 9.7,8.6 10.2,6.1 8.4,4.4 10.9,4.1"
-                        fill="#F2B544"
-                      />
-                      <polygon points="12,6.2 7.5,12.2 16.5,12.2" fill="#A7F3D0" />
-                      <polygon points="12,10 6.2,16.2 17.8,16.2" fill="#6EE7B7" />
-                      <polygon points="12,13.5 5,19.8 19,19.8" fill="#34D399" />
-                      <rect x="10.8" y="19.8" width="2.4" height="2.6" rx="0.4" fill="#FDE68A" />
-                    </svg>
-                  </>
-                ) : (
-                  <BookOpen className="w-4 h-4 text-white" />
-                )}
-              </div>
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#2E6B6B] flex items-center justify-center text-white shadow-xs transition-transform group-hover:scale-105 shrink-0">
+              <BookOpen className="w-4 h-4 text-white" />
             </div>
             <div className="flex flex-col min-w-0">
               <span className="text-base sm:text-lg font-bold tracking-tight text-slate-900 group-hover:text-[#2E6B6B] transition-colors font-heading leading-tight">
@@ -237,6 +182,31 @@ export function Navbar() {
                 Teacher &amp; Parent Resource
               </span>
             </div>
+            {isChristmasLogo && (
+              <div
+                aria-hidden="true"
+                className="relative w-10 h-10 sm:w-11 sm:h-11 shrink-0 overflow-hidden -ml-0.5 select-none pointer-events-none"
+              >
+                <img
+                  src="/images/christmas-tree-badge.png"
+                  alt=""
+                  className="w-full h-full object-contain relative z-10"
+                />
+                <span className="absolute top-0 left-1.5 w-1 h-1 rounded-full bg-sky-200 shadow-xs z-20 animate-logo-snow" />
+                <span
+                  className="absolute top-0 left-4 w-1 h-1 rounded-full bg-white shadow-xs z-20 animate-logo-snow"
+                  style={{ animationDelay: '0.8s' }}
+                />
+                <span
+                  className="absolute top-0 right-2 w-1 h-1 rounded-full bg-sky-200 shadow-xs z-20 animate-logo-snow"
+                  style={{ animationDelay: '1.6s' }}
+                />
+                <span
+                  className="absolute top-0 right-4 w-0.5 h-0.5 rounded-full bg-white shadow-xs z-20 animate-logo-snow"
+                  style={{ animationDelay: '2.2s' }}
+                />
+              </div>
+            )}
           </Link>
 
           {/* Desktop 5-Item Nav with Hover + Click Mega Menus */}
