@@ -77,25 +77,23 @@ const nextConfig: NextConfig = {
         destination: '/topics',
         permanent: true,
       },
+      // Redirect CDN assets directly to Cloudflare R2 (avoids Vercel Fast Origin Transfer)
+      {
+        source: '/clipart-color/:path*',
+        destination: 'https://cdn.kinderesl.com/clipart-color/:path*',
+        permanent: true,
+      },
+      {
+        source: '/games/:slug/assets/:path*',
+        destination: 'https://cdn.kinderesl.com/games/:slug/assets/:path*',
+        permanent: true,
+      },
+      {
+        source: '/audio/:path*',
+        destination: 'https://cdn.kinderesl.com/audio/:path*',
+        permanent: true,
+      },
     ];
-  },
-  async rewrites() {
-    return {
-      afterFiles: [
-        {
-          source: '/clipart-color/:path*',
-          destination: 'https://cdn.kinderesl.com/clipart-color/:path*',
-        },
-        {
-          source: '/games/:slug/assets/:path*',
-          destination: 'https://cdn.kinderesl.com/games/:slug/assets/:path*',
-        },
-        {
-          source: '/audio/:path*',
-          destination: 'https://cdn.kinderesl.com/audio/:path*',
-        },
-      ],
-    };
   },
   async headers() {
     return [
