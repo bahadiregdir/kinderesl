@@ -32,6 +32,7 @@ type MegaMenuKey = 'printables' | 'tools' | 'play' | 'topics';
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileSection, setMobileSection] = useState<'subjects' | 'ages' | 'tools' | null>(null);
   const [activeMenu, setActiveMenu] = useState<MegaMenuKey | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -759,73 +760,193 @@ export function Navbar() {
             </button>
           </form>
 
-          <div className="space-y-1">
-            {[
-              { title: 'Printable Worksheets', href: '/worksheets' },
-              { title: 'Lesson Plans', href: '/lesson-plans' },
-              { title: 'Complete Theme Packs', href: '/theme-packs' },
-              { title: 'Foldable Mini Books', href: '/mini-books' },
-              { title: 'Sunday Packs', href: '/sunday-packs' },
-              { title: 'Teacher Tools', href: '/tools' },
-              { title: 'Smartboard Games', href: '/games' },
-              { title: 'Classroom Songs', href: '/songs' },
-              { title: 'Picture Sound Library', href: '/listen' },
-              { title: 'Topics', href: '/topics' },
-              { title: 'Guides', href: '/guides' },
-            ].map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className={`block px-3 py-2 rounded-lg text-sm font-semibold transition-colors ${
-                  pathname === item.href
-                    ? 'bg-[#F0F7F7] text-[#2E6B6B]'
-                    : 'text-slate-700 hover:bg-slate-50'
-                }`}
-              >
-                {item.title}
-              </Link>
-            ))}
-            <Link
-              href="/preschool-themes"
-              onClick={() => setMobileOpen(false)}
-              className={`block px-3 py-2 rounded-lg text-sm font-semibold transition-colors ${
-                pathname === '/preschool-themes'
-                  ? 'bg-[#F0F7F7] text-[#2E6B6B]'
-                  : 'text-slate-700 hover:bg-slate-50'
-              }`}
-            >
-              Monthly Themes
-            </Link>
-            <Link
-              href="/about"
-              onClick={() => setMobileOpen(false)}
-              className={`block px-3 py-2 rounded-lg text-sm font-semibold transition-colors ${
-                pathname === '/about'
-                  ? 'bg-[#F0F7F7] text-[#2E6B6B]'
-                  : 'text-slate-700 hover:bg-slate-50'
-              }`}
-            >
-              About KinderESL
-            </Link>
+          {/* Printables & Packs */}
+          <div className="space-y-2">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1">
+              Printables &amp; Packs
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                { title: 'Worksheets', href: '/worksheets', icon: BookOpen },
+                { title: 'Theme Packs', href: '/theme-packs', icon: Sparkles },
+                { title: 'Lesson Plans', href: '/lesson-plans', icon: Layers },
+                { title: 'Mini Books', href: '/mini-books', icon: BookOpen },
+                { title: 'Sunday Packs', href: '/sunday-packs', icon: Sparkle },
+              ].map((item) => {
+                const Icon = item.icon;
+                const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileOpen(false)}
+                    className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border text-xs font-bold transition-colors ${
+                      active
+                        ? 'bg-[#F0F7F7] border-[#2E6B6B] text-[#2E6B6B]'
+                        : 'bg-slate-50/70 border-slate-200/80 text-slate-800 hover:bg-[#F0F7F7] hover:border-[#cde0e0]'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 text-[#2E6B6B] shrink-0" />
+                    <span className="truncate">{item.title}</span>
+                  </Link>
+                );
+              })}
+            </div>
           </div>
 
-          {/* Quick Subject Links in Mobile */}
-          <div className="pt-3 border-t border-slate-100">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-3">
-              Browse by Subject
-            </span>
-            <div className="grid grid-cols-2 gap-1.5 mt-2">
-              {subjectsList.map((s) => (
-                <Link
-                  key={s.href}
-                  href={s.href}
-                  onClick={() => setMobileOpen(false)}
-                  className="px-3 py-1.5 rounded-md text-xs text-slate-600 hover:bg-[#F0F7F7] hover:text-[#2E6B6B]"
-                >
-                  {s.title}
-                </Link>
-              ))}
+          {/* Tools, Games & Audio */}
+          <div className="space-y-2 pt-1">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1">
+              Tools, Games &amp; Audio
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                { title: `Teacher Tools (${TOOL_COUNT})`, href: '/tools', icon: PenTool },
+                { title: 'Smartboard Games', href: '/games', icon: Gamepad2 },
+                { title: 'Classroom Songs', href: '/songs', icon: Music },
+                { title: 'Sound Library', href: '/listen', icon: Volume2 },
+              ].map((item) => {
+                const Icon = item.icon;
+                const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileOpen(false)}
+                    className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border text-xs font-bold transition-colors ${
+                      active
+                        ? 'bg-[#F0F7F7] border-[#2E6B6B] text-[#2E6B6B]'
+                        : 'bg-slate-50/70 border-slate-200/80 text-slate-800 hover:bg-[#F0F7F7] hover:border-[#cde0e0]'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 text-[#2E6B6B] shrink-0" />
+                    <span className="truncate">{item.title}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Explore & Guides */}
+          <div className="space-y-2 pt-1">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1">
+              Explore &amp; Guides
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                { title: 'Topics', href: '/topics', icon: Compass },
+                { title: 'Monthly Themes', href: '/preschool-themes', icon: Calendar },
+                { title: 'Teaching Guides', href: '/guides', icon: BookOpen },
+                { title: 'About KinderESL', href: '/about', icon: Users },
+              ].map((item) => {
+                const Icon = item.icon;
+                const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileOpen(false)}
+                    className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border text-xs font-bold transition-colors ${
+                      active
+                        ? 'bg-[#F0F7F7] border-[#2E6B6B] text-[#2E6B6B]'
+                        : 'bg-slate-50/70 border-slate-200/80 text-slate-800 hover:bg-[#F0F7F7] hover:border-[#cde0e0]'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 text-[#2E6B6B] shrink-0" />
+                    <span className="truncate">{item.title}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Collapsible Accordions for Quick Filtering */}
+          <div className="pt-2 border-t border-slate-100 space-y-1.5">
+            <div>
+              <button
+                type="button"
+                onClick={() => setMobileSection(mobileSection === 'subjects' ? null : 'subjects')}
+                className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-slate-50"
+              >
+                <span>Browse by Subject</span>
+                <ChevronDown
+                  className={`w-4 h-4 text-slate-400 transition-transform ${
+                    mobileSection === 'subjects' ? 'rotate-180 text-[#2E6B6B]' : ''
+                  }`}
+                />
+              </button>
+              {mobileSection === 'subjects' && (
+                <div className="grid grid-cols-2 gap-1.5 px-2 pb-2 pt-1">
+                  {subjectsList.map((s) => (
+                    <Link
+                      key={s.href}
+                      href={s.href}
+                      onClick={() => setMobileOpen(false)}
+                      className="px-2.5 py-1.5 rounded-md text-xs text-slate-600 hover:bg-[#F0F7F7] hover:text-[#2E6B6B]"
+                    >
+                      {s.title}
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div>
+              <button
+                type="button"
+                onClick={() => setMobileSection(mobileSection === 'ages' ? null : 'ages')}
+                className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-slate-50"
+              >
+                <span>Browse by Age Band</span>
+                <ChevronDown
+                  className={`w-4 h-4 text-slate-400 transition-transform ${
+                    mobileSection === 'ages' ? 'rotate-180 text-[#2E6B6B]' : ''
+                  }`}
+                />
+              </button>
+              {mobileSection === 'ages' && (
+                <div className="grid grid-cols-2 gap-1.5 px-2 pb-2 pt-1">
+                  {agesList.map((a) => (
+                    <Link
+                      key={a.href}
+                      href={a.href}
+                      onClick={() => setMobileOpen(false)}
+                      className="px-2.5 py-1.5 rounded-md text-xs text-slate-600 hover:bg-[#F0F7F7] hover:text-[#2E6B6B]"
+                    >
+                      {a.title}
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div>
+              <button
+                type="button"
+                onClick={() => setMobileSection(mobileSection === 'tools' ? null : 'tools')}
+                className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-slate-50"
+              >
+                <span>Popular PDF Tools</span>
+                <ChevronDown
+                  className={`w-4 h-4 text-slate-400 transition-transform ${
+                    mobileSection === 'tools' ? 'rotate-180 text-[#2E6B6B]' : ''
+                  }`}
+                />
+              </button>
+              {mobileSection === 'tools' && (
+                <div className="grid grid-cols-2 gap-1.5 px-2 pb-2 pt-1">
+                  {[...tracingToolsList.slice(0, 4), ...gameToolsList.slice(0, 4)].map((t) => (
+                    <Link
+                      key={t.href}
+                      href={t.href}
+                      onClick={() => setMobileOpen(false)}
+                      className="px-2.5 py-1.5 rounded-md text-xs text-slate-600 hover:bg-[#F0F7F7] hover:text-[#2E6B6B] truncate"
+                    >
+                      {t.title}
+                    </Link>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </div>
