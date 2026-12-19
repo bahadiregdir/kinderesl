@@ -41,6 +41,7 @@ const MONDIAD_BANNERS = {
 export function AdUnit({ slotType, className = '' }: AdUnitProps) {
   const [adPreview, setAdPreview] = useState(false);
   const [isDesktop, setIsDesktop] = useState<boolean | null>(null);
+  const [mondiadFilled, setMondiadFilled] = useState(false);
   const mondiadRef = useRef<HTMLDivElement>(null);
 
   const isEnabled = siteConfig.adsense.enabled;
@@ -97,16 +98,31 @@ export function AdUnit({ slotType, className = '' }: AdUnitProps) {
     const p = window.location.pathname || '';
     if (p === '/games' || p.startsWith('/games/') || p.startsWith('/admin')) return;
 
+    const el = mondiadRef.current;
+    if (!el) return;
+
+    const checkFilled = () => {
+      if (el.childElementCount > 0 || el.offsetHeight > 10) {
+        setMondiadFilled(true);
+      }
+    };
+    checkFilled();
+
+    const observer = new MutationObserver(checkFilled);
+    observer.observe(el, { childList: true, subtree: true });
+
     const timer = window.setTimeout(() => {
-      const el = mondiadRef.current;
-      if (!el || el.childElementCount > 0) return;
+      if (el.childElementCount > 0) return;
       const s = document.createElement('script');
       s.async = true;
       s.src = 'https://ss.hokmnd.com/banner.js';
       document.head.appendChild(s);
     }, 250);
 
-    return () => window.clearTimeout(timer);
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(timer);
+    };
   }, [mondiadBanId]);
 
   useEffect(() => {
@@ -167,23 +183,20 @@ export function AdUnit({ slotType, className = '' }: AdUnitProps) {
   }
 
   if (mondiadBanId) {
-    const containerSize =
-      slotType === 'sidebar'
-        ? 'min-h-[250px]'
-        : slotType === 'pre-download'
-          ? 'min-h-[250px]'
-          : isDesktop
-            ? 'min-h-[90px]'
-            : 'min-h-[100px]';
-
     return (
       <aside
         aria-label="Advertisement"
-        className={`w-full my-6 flex flex-col items-center justify-center text-center ${containerSize} ${className}`}
+        className={
+          mondiadFilled
+            ? `w-full my-6 flex flex-col items-center justify-center text-center ${className}`
+            : 'w-full h-px overflow-hidden opacity-0 pointer-events-none'
+        }
       >
-        <div className="text-[10px] uppercase tracking-wider text-slate-400 mb-1">
-          Advertisement
-        </div>
+        {mondiadFilled && (
+          <div className="text-[10px] uppercase tracking-wider text-slate-400 mb-1">
+            Advertisement
+          </div>
+        )}
         <div
           ref={mondiadRef}
           data-mndbanid={mondiadBanId}
