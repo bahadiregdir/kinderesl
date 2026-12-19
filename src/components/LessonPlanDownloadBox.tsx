@@ -153,7 +153,7 @@ export function LessonPlanDownloadBox({
               </h3>
             </div>
 
-            <AdUnit slotType="in-content" />
+            <AdUnit slotType="pre-download" />
 
             <div className="flex items-center justify-between gap-3 pt-1">
               <a

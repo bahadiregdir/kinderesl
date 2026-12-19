@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { siteConfig } from '@/config/site';
 import { AD_PREVIEW_EVENT, syncAdPreviewFromUrl } from '@/lib/ad-preview';
 import { Megaphone } from 'lucide-react';
@@ -31,8 +31,17 @@ const SLOT_METADATA: Record<
   },
 };
 
+const MONDIAD_BANNERS = {
+  inContentDesktop: '3af2c394-2ed7-4b3c-98ab-2894cf1e9d2d',
+  inContentMobile: 'c88c18b8-50eb-4b2a-b5fb-4486fb7446de',
+  sidebar: 'c3214a46-3224-4e09-ac27-05634c6d27ac',
+  preDownload: '1f19e320-124e-4934-a243-5e412ccda680',
+} as const;
+
 export function AdUnit({ slotType, className = '' }: AdUnitProps) {
   const [adPreview, setAdPreview] = useState(false);
+  const [isDesktop, setIsDesktop] = useState<boolean | null>(null);
+  const mondiadRef = useRef<HTMLDivElement>(null);
 
   const isEnabled = siteConfig.adsense.enabled;
   const clientId = siteConfig.adsense.client?.trim() || '';
@@ -60,6 +69,45 @@ export function AdUnit({ slotType, className = '' }: AdUnitProps) {
     window.addEventListener(AD_PREVIEW_EVENT, updatePreview);
     return () => window.removeEventListener(AD_PREVIEW_EVENT, updatePreview);
   }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(min-width: 768px)');
+    const sync = () => setIsDesktop(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+
+  const mondiadBanId =
+    !shouldRenderLiveAd && !adPreview && isDesktop !== null
+      ? slotType === 'sidebar'
+        ? isDesktop
+          ? MONDIAD_BANNERS.sidebar
+          : null
+        : slotType === 'pre-download'
+          ? MONDIAD_BANNERS.preDownload
+          : isDesktop
+            ? MONDIAD_BANNERS.inContentDesktop
+            : MONDIAD_BANNERS.inContentMobile
+      : null;
+
+  useEffect(() => {
+    if (!mondiadBanId || typeof window === 'undefined') return;
+    const p = window.location.pathname || '';
+    if (p === '/games' || p.startsWith('/games/') || p.startsWith('/admin')) return;
+
+    const timer = window.setTimeout(() => {
+      const el = mondiadRef.current;
+      if (!el || el.childElementCount > 0) return;
+      const s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://ss.hokmnd.com/banner.js';
+      document.head.appendChild(s);
+    }, 250);
+
+    return () => window.clearTimeout(timer);
+  }, [mondiadBanId]);
 
   useEffect(() => {
     if (!shouldRenderLiveAd || typeof window === 'undefined') return;
@@ -114,6 +162,33 @@ export function AdUnit({ slotType, className = '' }: AdUnitProps) {
         <p className="text-[11px] text-slate-500">
           Stealth Mode · Visible only with <code className="font-mono">?adpreview=1</code>
         </p>
+      </aside>
+    );
+  }
+
+  if (mondiadBanId) {
+    const containerSize =
+      slotType === 'sidebar'
+        ? 'min-h-[250px]'
+        : slotType === 'pre-download'
+          ? 'min-h-[250px]'
+          : isDesktop
+            ? 'min-h-[90px]'
+            : 'min-h-[100px]';
+
+    return (
+      <aside
+        aria-label="Advertisement"
+        className={`w-full my-6 flex flex-col items-center justify-center text-center ${containerSize} ${className}`}
+      >
+        <div className="text-[10px] uppercase tracking-wider text-slate-400 mb-1">
+          Advertisement
+        </div>
+        <div
+          ref={mondiadRef}
+          data-mndbanid={mondiadBanId}
+          className="flex items-center justify-center w-full overflow-hidden"
+        />
       </aside>
     );
   }
