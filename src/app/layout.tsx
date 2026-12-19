@@ -120,11 +120,11 @@ export default async function RootLayout({
     },
   };
 
-  const isRealAdSense =
-    settings.adsense.enabled &&
-    settings.adsense.client &&
+  const hasAdSenseClient =
+    Boolean(settings.adsense.client) &&
     !settings.adsense.client.startsWith('ca-pub-XXX') &&
     settings.adsense.client.trim() !== '';
+  const isRealAdSense = settings.adsense.enabled && hasAdSenseClient;
 
   const ga4Id = settings.analytics?.ga4MeasurementId?.trim() || '';
   const isRealGa4 = /^G-[A-Z0-9]+$/i.test(ga4Id);
@@ -164,14 +164,16 @@ export default async function RootLayout({
             }}
           />
         )}
-        {/* Google AdSense CMP Script - disabled on /games* (100% ad-free classroom games) and /admin */}
-        {isRealAdSense ? (
+        {/* Google AdSense CMP Script (kept whenever a real ca-pub client is saved so review stays valid) */}
+        {hasAdSenseClient && (
           <script
             dangerouslySetInnerHTML={{
               __html: `(function(){var p=window.location.pathname||'';if(p==='/games'||p.indexOf('/games/')===0||p.indexOf('/admin')===0)return;var s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src=${JSON.stringify(`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${settings.adsense.client}`)};document.head.appendChild(s);})();`,
             }}
           />
-        ) : (
+        )}
+        {/* Temporary Mondiad banner delivery while AdSense display slots are paused */}
+        {!isRealAdSense && (
           <script
             dangerouslySetInnerHTML={{
               __html: `(function(){var p=window.location.pathname||'';if(p==='/games'||p.indexOf('/games/')===0||p.indexOf('/admin')===0)return;var s=document.createElement('script');s.async=true;s.src='https://ss.hokmnd.com/banner.js';document.head.appendChild(s);})();`,
