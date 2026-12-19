@@ -68,6 +68,7 @@ export async function generateMetadata(): Promise<Metadata> {
     other: {
       ...(pinterestToken !== '' ? { 'p:domain_verify': pinterestToken } : {}),
       'pinterest-rich-pin': 'true',
+      'mnd-ver': 'yf9qjsfln5b8q7qpivxzjw',
     },
     robots: {
       index: true,
